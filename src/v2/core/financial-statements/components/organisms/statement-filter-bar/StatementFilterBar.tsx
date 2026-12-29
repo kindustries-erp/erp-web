@@ -25,17 +25,20 @@ export interface StatementFilterBarProps {
   onChange: (next: StatementFilterValue) => void;
   showMonth?: boolean;
   showRegime?: boolean;
+  /** Ô Sổ và công tắc chờ duyệt; tắt cho báo cáo không lấy từ bút toán (B03). */
+  showLedger?: boolean;
   /** Chế độ đang áp (API trả về theo hồ sơ công ty) khi người dùng chưa chọn. */
   appliedRegime?: V2AccountingRegime;
   currentYear?: number;
 }
 
-/** Bộ lọc chung của 3 báo cáo: năm, kỳ, sổ, chế độ kế toán, gồm bút toán chờ duyệt. */
+/** Bộ lọc chung của các báo cáo: năm, kỳ, sổ, chế độ kế toán, gồm bút toán chờ duyệt. */
 export const StatementFilterBar: React.FC<StatementFilterBarProps> = ({
   value,
   onChange,
   showMonth = false,
   showRegime = false,
+  showLedger = true,
   appliedRegime,
   currentYear = new Date().getFullYear(),
 }) => {
@@ -77,18 +80,22 @@ export const StatementFilterBar: React.FC<StatementFilterBarProps> = ({
           />
         </div>
       )}
-      <div className="w-36">
-        <V2Combobox
-          aria-label={f("book")}
-          options={STATEMENT_BOOKS.map((b) => ({
-            value: b,
-            label: t(`v2.financialStatements.book.${b}`),
-          }))}
-          value={value.book}
-          onValueChange={(next) => next && set({ book: next as StatementBook })}
-          searchable={false}
-        />
-      </div>
+      {showLedger && (
+        <div className="w-36">
+          <V2Combobox
+            aria-label={f("book")}
+            options={STATEMENT_BOOKS.map((b) => ({
+              value: b,
+              label: t(`v2.financialStatements.book.${b}`),
+            }))}
+            value={value.book}
+            onValueChange={(next) =>
+              next && set({ book: next as StatementBook })
+            }
+            searchable={false}
+          />
+        </div>
+      )}
       {showRegime && (
         <div className="w-28">
           <V2Combobox
@@ -105,11 +112,13 @@ export const StatementFilterBar: React.FC<StatementFilterBarProps> = ({
           />
         </div>
       )}
-      <V2Switch
-        checked={value.includePending}
-        onCheckedChange={(checked) => set({ includePending: checked })}
-        label={f("includePending")}
-      />
+      {showLedger && (
+        <V2Switch
+          checked={value.includePending}
+          onCheckedChange={(checked) => set({ includePending: checked })}
+          label={f("includePending")}
+        />
+      )}
     </div>
   );
 };

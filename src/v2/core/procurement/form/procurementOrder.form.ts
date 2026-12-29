@@ -4,6 +4,10 @@ import type {
   ProcurementPoDraft,
   ProcurementRequestDetail,
 } from "../procurement.types";
+import {
+  validateAssetLines,
+  type AssetLinesError,
+} from "./procurementLine.asset";
 import { newProcurementLineKey } from "./procurementLine.form";
 import {
   emptyProcurementLine,
@@ -23,6 +27,8 @@ export interface ProcurementOrderFormValue {
   supplierName: string;
   remarks: string;
   supplierInvoiceNo: string;
+  /** Hóa đơn mua vào đã chọn; bỏ trống (undefined) ở luồng không có ô chọn hóa đơn. */
+  supplierInvoiceId?: string | null;
   /** PR nguồn; null khi đơn lập trực tiếp */
   requestId: string | null;
   lines: ProcurementLineFormValue[];
@@ -31,10 +37,13 @@ export interface ProcurementOrderFormValue {
 export interface ProcurementOrderFormErrors {
   branchId?: true;
   orderDate?: true;
-  lines?: ProcurementLinesError;
+  lines?: ProcurementLinesError | AssetLinesError;
 }
 
-export const emptyOrderForm = (today: string): ProcurementOrderFormValue => ({
+export const emptyOrderForm = (
+  today: string,
+  line: ProcurementLineFormValue = emptyProcurementLine(),
+): ProcurementOrderFormValue => ({
   branchId: "",
   branchName: "",
   orderDate: today,
@@ -44,7 +53,7 @@ export const emptyOrderForm = (today: string): ProcurementOrderFormValue => ({
   remarks: "",
   supplierInvoiceNo: "",
   requestId: null,
-  lines: [emptyProcurementLine()],
+  lines: [line],
 });
 
 export const validateOrderForm = (
@@ -55,7 +64,9 @@ export const validateOrderForm = (
   const errors: ProcurementOrderFormErrors = {};
   if (!branchOptional && !form.branchId) errors.branchId = true;
   if (!form.orderDate) errors.orderDate = true;
-  const linesError = validateProcurementLines(form.lines, itemCodeRequired);
+  const linesError =
+    validateProcurementLines(form.lines, itemCodeRequired) ??
+    validateAssetLines(form.lines);
   if (linesError) errors.lines = linesError;
   return errors;
 };
@@ -74,6 +85,7 @@ export const toOrderCreatePayload = (form: ProcurementOrderFormValue) => ({
   supplierId: form.supplierId ?? undefined,
   supplierName: form.supplierName.trim() || undefined,
   supplierInvoiceNo: form.supplierInvoiceNo.trim() || undefined,
+  supplierInvoiceId: form.supplierInvoiceId ?? undefined,
   requestId: form.requestId ?? undefined,
   remarks: form.remarks.trim() || undefined,
   lines: form.lines.map(toOrderLinePayload),
@@ -99,6 +111,9 @@ export const toOrderHeaderPayload = (
   supplierName: trimOrNull(form.supplierName),
   remarks: trimOrNull(form.remarks),
   supplierInvoiceNo: trimOrNull(form.supplierInvoiceNo),
+  ...(form.supplierInvoiceId !== undefined
+    ? { supplierInvoiceId: form.supplierInvoiceId }
+    : {}),
 });
 
 const dateOnly = (value: string | null | undefined): string =>
@@ -115,6 +130,7 @@ export const orderFormFromDetail = (
   supplierName: detail.supplierName ?? "",
   remarks: detail.remarks ?? "",
   supplierInvoiceNo: detail.supplierInvoiceNo ?? "",
+  supplierInvoiceId: detail.supplierInvoiceId,
   requestId: detail.requestId,
   lines: detail.lines.length
     ? detail.lines.map(procurementLineFromDetail)

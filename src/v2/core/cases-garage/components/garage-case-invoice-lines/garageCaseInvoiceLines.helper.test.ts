@@ -6,6 +6,7 @@ import {
   compareGarageInvoiceTotal,
   computeGarageInvoiceLineAmount,
   createGarageInvoiceLinesState,
+  createGarageInvoiceLineDraftFromStock,
   createNewGarageInvoiceLineDraft,
   isGarageInvoiceLinesDirty,
   validateGarageInvoiceLineDrafts,
@@ -174,5 +175,22 @@ describe("isGarageInvoiceLinesDirty", () => {
       drafts: [{ ...saved.drafts[0], unitPrice: 600_000 }],
     };
     expect(isGarageInvoiceLinesDirty(changed, saved)).toBe(true);
+  });
+});
+
+describe("createGarageInvoiceLineDraftFromStock", () => {
+  it("lấy mã, tên, đơn vị của món kho hóa đơn; đơn giá để trống cho người dùng nhập", () => {
+    const draft = createGarageInvoiceLineDraftFromStock(7, {
+      itemCode: "HD-1",
+      itemName: "Lọc dầu",
+      unit: null,
+    });
+    expect(draft).toMatchObject({
+      key: "inv-pick-HD-1-7",
+      productCode: "HD-1",
+      productName: "Lọc dầu",
+      unitName: "",
+      unitPrice: null,
+    });
   });
 });

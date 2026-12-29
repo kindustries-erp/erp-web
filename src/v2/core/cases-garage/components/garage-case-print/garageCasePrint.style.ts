@@ -1,5 +1,7 @@
+import { PRINT_FLOW_CSS } from "@/v2/shared/constants";
+
 /** Lớp Tailwind dùng chung cho hai bản in A4: viền đen, chữ nhỏ cố định, nền trắng. */
-export const PRINT_PAGE_CSS = "@page { size: A4 portrait; margin: 8mm 9mm; }";
+export const PRINT_PAGE_CSS = `@page { size: A4 portrait; margin: 8mm 9mm; } ${PRINT_FLOW_CSS}`;
 export const PRINT_CELL = "border border-black px-1 py-[1px] leading-[1.3]";
 export const PRINT_NUM = `${PRINT_CELL} text-right whitespace-nowrap`;
 export const PRINT_HEAD = `${PRINT_CELL} bg-neutral-200 text-center font-bold`;

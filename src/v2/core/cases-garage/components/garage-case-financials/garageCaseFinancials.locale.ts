@@ -5,8 +5,7 @@ import {
 
 export const garageCaseFinancialsLocale: V2ModuleLocale = {
   vi: {
-    receivableTitle: "1. Phải thu & cấn trừ",
-    payableTitle: "2. Phải trả & cấn trừ",
+    title: "Thanh toán theo khoản",
     loadFailed: "Không tải được số liệu tài chính của phiếu",
     checkPayer:
       "Một bên thu vượt trong khi tổng không vượt. Hãy kiểm tra người trả ghi trên khoản thu.",
@@ -30,19 +29,6 @@ export const garageCaseFinancialsLocale: V2ModuleLocale = {
       payableAmount: "Phải trả",
       commissionPaid: "Trong đó hoa hồng đã trả (không có dòng cấn trừ)",
       supplierExcess: "Chi vượt phần NCC",
-    },
-    table: {
-      item: "Chứng từ",
-      amount: "Số tiền",
-      share: "% tổng",
-      actions: "Xem",
-      view: "Xem tóm tắt",
-      empty: "Chưa có chứng từ cấn trừ",
-      insurerBadge: "BH trả",
-      deletedBadge: "Hóa đơn đã xóa",
-      referenceBadge: "Tham chiếu",
-      referenceNote:
-        "Hóa đơn chỉ để tham chiếu, không cộng vào số đã thu, đã chi.",
     },
     settlement: { receipt: "Khoản thu", payment: "Khoản chi" },
     invoice: { out: "Hóa đơn đầu ra", in: "Hóa đơn đầu vào" },
@@ -93,8 +79,7 @@ export const garageCaseFinancialsLocale: V2ModuleLocale = {
     },
   },
   en: {
-    receivableTitle: "1. Receivables & net-off",
-    payableTitle: "2. Payables & net-off",
+    title: "Payments by debt line",
     loadFailed: "Could not load the case financials",
     checkPayer:
       "One payer is over-collected while the total is not. Check the payer recorded on the receipts.",
@@ -118,19 +103,6 @@ export const garageCaseFinancialsLocale: V2ModuleLocale = {
       payableAmount: "Payable",
       commissionPaid: "Of which commission paid (no settlement line)",
       supplierExcess: "Paid above supplier share",
-    },
-    table: {
-      item: "Document",
-      amount: "Amount",
-      share: "% of total",
-      actions: "View",
-      view: "View summary",
-      empty: "No net-off documents yet",
-      insurerBadge: "Insurer paid",
-      deletedBadge: "Invoice deleted",
-      referenceBadge: "Reference",
-      referenceNote:
-        "Invoices are for reference only and are not added to collected or paid amounts.",
     },
     settlement: { receipt: "Receipt", payment: "Payment" },
     invoice: { out: "Sales invoice", in: "Purchase invoice" },

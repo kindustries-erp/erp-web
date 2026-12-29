@@ -37,6 +37,7 @@ export const V2AppLayoutDesktop: React.FC<V2AppLayoutProps> = ({
   tabs,
   activeTabId,
   onNavigate,
+  onSectionOpen,
   onSidebarItemContextMenu,
   onTabSelect,
   onTabClose,
@@ -93,6 +94,21 @@ export const V2AppLayoutDesktop: React.FC<V2AppLayoutProps> = ({
   const effectiveBranchName =
     branchName ?? t("v2.topbar.mainBranch", "Chi nhánh chính");
 
+  // Phần chung của sidebar và top-nav.
+  const navProps = {
+    sections: effectiveSections,
+    items: navItems,
+    activeId: activeNavId,
+    onNavigate,
+    onSectionOpen,
+    onItemContextMenu: onSidebarItemContextMenu,
+    appName,
+    logoUrl,
+    onClickLogo,
+    userMenuNode,
+    notificationNode: null,
+  };
+
   return (
     <div
       data-testid="v2-app-layout-desktop"
@@ -105,34 +121,16 @@ export const V2AppLayoutDesktop: React.FC<V2AppLayoutProps> = ({
       {isTopNav ? (
         <V2TopNavBar
           variant={V2TopNavBarVariant.SEAMLESS}
-          sections={effectiveSections}
-          items={navItems}
-          activeId={activeNavId}
-          onNavigate={onNavigate}
-          onItemContextMenu={onSidebarItemContextMenu}
-          appName={appName}
-          logoUrl={logoUrl}
-          onClickLogo={onClickLogo}
+          {...navProps}
           onSearchClick={onSearchClick}
-          userMenuNode={userMenuNode}
-          notificationNode={null}
           hideNavigation={hideSidebar}
         />
       ) : (
         !hideSidebar && (
           <V2Sidebar
-            sections={effectiveSections}
-            items={navItems}
-            activeId={activeNavId}
-            onNavigate={onNavigate}
-            onItemContextMenu={onSidebarItemContextMenu}
-            appName={appName}
-            logoUrl={logoUrl}
-            onClickLogo={onClickLogo}
+            {...navProps}
             collapsed={collapsed}
             onToggleCollapse={onToggleCollapse}
-            userMenuNode={userMenuNode}
-            notificationNode={null}
             user={{
               displayName: effectiveUserName,
               avatarInitials: effectiveUserName

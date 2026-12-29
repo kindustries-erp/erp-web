@@ -8,6 +8,7 @@ import type { V2ModuleListTab } from "@/v2/shared/components/templates/v2-module
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import { GarageCaseSourceSwitch } from "../components/garage-case-source-switch";
 import { toCaseListParams } from "../api/caseListParams";
 import { useCasesListQuery } from "../api/queries/useCasesListQuery";
 import type { CaseListParams } from "../domain/caseQuery.type";
@@ -158,6 +159,7 @@ export function useGarageCasesListTab({
         onSelectionChange: setSelectedKeys,
         selectionSummary: { primaryKey: "totalAmountWithTax" },
         toolbar,
+        toolbarExtra: React.createElement(GarageCaseSourceSwitch),
       },
       useData: (query) => {
         React.useEffect(() => rememberQuery(query), [query]);

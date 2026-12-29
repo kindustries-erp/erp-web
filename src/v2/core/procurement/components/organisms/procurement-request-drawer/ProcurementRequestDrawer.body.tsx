@@ -15,7 +15,7 @@ export interface ProcurementRequestDrawerBodyProps {
   inlineNav: boolean;
 }
 
-/** Cột trái tab Chi tiết, theo thứ tự mục lục: Thông tin → Tệp đính kèm → Dòng hàng. */
+/** Cột trái tab Chi tiết, theo thứ tự mục lục: Thông tin → Dòng hàng → Tệp đính kèm. */
 export function ProcurementRequestDrawerBody({
   props,
   state,
@@ -42,6 +42,13 @@ export function ProcurementRequestDrawerBody({
         branchLink={state.branchLink}
         setField={state.setField}
       />
+      <ProcurementRequestMainSections
+        form={state.form}
+        errors={state.errors}
+        linesViewing={state.linesViewing}
+        linesOptional={state.linesOptional}
+        setField={state.setField}
+      />
       {props.attachments && (
         <ProcurementRequestAttachmentsSection
           attachments={props.attachments}
@@ -59,13 +66,6 @@ export function ProcurementRequestDrawerBody({
           error={state.nav.attachmentError}
         />
       )}
-      <ProcurementRequestMainSections
-        form={state.form}
-        errors={state.errors}
-        linesViewing={state.linesViewing}
-        linesOptional={state.linesOptional}
-        setField={state.setField}
-      />
     </>
   );
 }

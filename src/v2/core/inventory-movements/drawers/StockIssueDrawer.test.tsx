@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { StockVoucherDetail } from "../domain/stockVoucher";
+import { stockWarehouseApiFixture } from "../stockWarehouse.fixture";
 import { StockIssueDrawer } from "./StockIssueDrawer";
 import type { StockIssueDrawerProps } from "./StockIssueDrawer.hook";
 
@@ -187,5 +188,30 @@ describe("StockIssueDrawer", () => {
     await screen.findAllByText("XK-0001");
     expect(screen.queryByRole("button", { name: "Ghi sổ" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Xóa nháp" })).toBeNull();
+  });
+
+  it("phiếu dịch vụ: kho hiện dạng chữ, bấm Đổi kho rồi xác nhận mới lưu", async () => {
+    const setWarehouse = vi.fn().mockResolvedValue(voucher());
+    getVoucher.mockResolvedValue(
+      voucher({ sourceId: "c1", sourceCode: "PDV-1", branchId: "b1" }),
+    );
+    renderDrawer({
+      config: {
+        ...config,
+        keys: { ...config.keys, warehouses: () => ["stock", "warehouses"] },
+        warehouses: { api: stockWarehouseApiFixture },
+        issue: { ...config.issue, api: { ...issueApi, setWarehouse } },
+      } as unknown as StockIssueDrawerProps["config"],
+    });
+    const change = await screen.findByRole("button", { name: "Đổi kho" });
+    expect(screen.queryByRole("combobox", { name: "Kho xuất" })).toBeNull();
+    fireEvent.click(change);
+    fireEvent.click(screen.getByRole("combobox", { name: "Kho xuất" }));
+    fireEvent.click((await screen.findAllByText("Kho xưởng"))[0]);
+    expect(await screen.findByText("Đổi kho xuất?")).toBeDefined();
+    expect(setWarehouse).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Đổi kho" }));
+    await waitFor(() => expect(setWarehouse).toHaveBeenCalledTimes(1));
+    expect(setWarehouse.mock.calls[0][1]).toBe("w-shop");
   });
 });

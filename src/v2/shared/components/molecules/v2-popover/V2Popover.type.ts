@@ -40,6 +40,10 @@ export interface V2PopoverProps {
   persistent?: boolean;
   /** Xử lý tương tác ngoài popover (vd: ngăn đóng khi đang mở modal con) */
   onInteractOutside?: (event: Event) => void;
+  /** Popover chỉ để xem (Desktop): không nhận focus khi mở, không trả focus về trigger khi đóng */
+  disableAutoFocus?: boolean;
+  /** Callback khi bấm Esc lúc popover đang mở (Desktop), kể cả khi focus ở ngoài popover */
+  onEscapeKeyDown?: (event: KeyboardEvent) => void;
   /** Style tùy chỉnh cho PopoverContent */
   style?: React.CSSProperties;
 }

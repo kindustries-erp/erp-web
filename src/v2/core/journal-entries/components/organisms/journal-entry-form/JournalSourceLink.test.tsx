@@ -18,6 +18,7 @@ describe("JournalSourceLink", () => {
     ["STOCK_RECEIPT", "garage_stock_voucher", "OTHER_RECEIPT"],
     ["STOCK_ISSUE", "garage_stock_voucher", "ISSUE"],
     ["STOCK_ADJUSTMENT", "garage_stock_voucher", "ADJUSTMENT"],
+    ["STOCK_TRANSFER", "garage_stock_voucher", "TRANSFER"],
     ["SERVICE_CASE", "garage_case", undefined],
   ] as const)("%s mở đúng chứng từ", async (sourceType, docType, tabKey) => {
     render(

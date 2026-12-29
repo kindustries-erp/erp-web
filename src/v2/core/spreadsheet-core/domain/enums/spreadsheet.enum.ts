@@ -110,6 +110,8 @@ export enum SpreadsheetShortcut {
   UNHIDE_ROWS = "unhide-rows",
   HIDE_COLS = "hide-cols",
   UNHIDE_COLS = "unhide-cols",
+  DELETE_SELECTION = "delete-selection",
+  INSERT_SELECTION = "insert-selection",
   EDIT_NOTE = "edit-note",
 }
 

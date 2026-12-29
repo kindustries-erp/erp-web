@@ -36,7 +36,27 @@ export const debtsGarageVi = {
     received: "Đã thu",
     count: "Số phiếu",
   },
+  excessDrawer: {
+    excess: "Số vượt",
+    count: "Số phiếu",
+    dueBaseDate: "Ngày tính nợ",
+    searchPlaceholder: "Tìm số phiếu, biển số, đối tượng…",
+    note: "Số tiền chỉ tính các khoản đang vượt của phiếu.",
+    supplierNote:
+      "Các phiếu này có dòng hoa hồng. Phần chi vượt không trừ vào hoa hồng, nên hoa hồng có thể vẫn ghi còn nợ.",
+    total: {
+      "over-collected": "Phải thu",
+      "over-paid": "Phải trả",
+      "supplier-excess": "Phải trả NCC",
+    },
+    paid: {
+      "over-collected": "Đã thu",
+      "over-paid": "Đã trả",
+      "supplier-excess": "Đã chi NCC",
+    },
+  },
   groupDrawer: {
+    unpaidCases: "Chưa thanh toán",
     createReceipt: "Tạo phiếu thu",
     related: "Liên quan",
     receivableParties: "Khách hàng, bảo hiểm (phải thu)",

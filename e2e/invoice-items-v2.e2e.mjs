@@ -1,4 +1,4 @@
-// E2E bảng kê dòng hàng (tab con "Chi tiết hóa đơn") trong drawer hóa đơn V2 (/invoices-v2), chỉ đọc: số dòng, thứ tự, tổng,
+// E2E bảng kê dòng hàng (tab con "Dòng hàng") trong drawer hóa đơn V2 (/invoices-finance), chỉ đọc: số dòng, thứ tự, tổng,
 // cuộn có header dính, trạng thái trống, mobile, tiếng Anh.
 // HĐ mẫu mặc định nằm trên erp_demo; DB khác thì đặt E2E_INVOICE_ID, E2E_INVOICE_LARGE_ID, E2E_INVOICE_EMPTY_ID.
 // Chạy: bun run e2e:invoice-items
@@ -15,7 +15,7 @@ import {
 requireEnv();
 const ADMIN = process.env.E2E_ADMIN_EMAIL ?? "ai-test-admin@example.com";
 const NORMAL =
-  process.env.E2E_INVOICE_ID ?? "4b032565-4939-478e-bd36-2178093c1c79";
+  process.env.E2E_INVOICE_ID ?? "e3760160-5c54-4f33-ad51-a4832c4fe972";
 const LARGE =
   process.env.E2E_INVOICE_LARGE_ID ?? "436e27f7-fba4-4d1a-958c-32cbce543616";
 const EMPTY =
@@ -36,9 +36,9 @@ const drawer = () => page.locator('[role="dialog"]').last();
 const table = (name = "Bảng kê chi tiết hàng hóa & dịch vụ") =>
   drawer().getByRole("table", { name, exact: true });
 
-async function openItemsTab(id, tabName = /Chi tiết hóa đơn/) {
+async function openItemsTab(id, tabName = /Dòng hàng/) {
   await page.goto(
-    `${WEB}/invoices-v2?overlay=${encodeURIComponent(`invoice:${id}`)}`,
+    `${WEB}/invoices-finance?overlay=${encodeURIComponent(`invoice:${id}`)}`,
     { waitUntil: "domcontentloaded" },
   );
   const tab = drawer().getByRole("tab", { name: tabName }).first();
@@ -144,7 +144,7 @@ try {
   await page.setViewportSize({ width: 1440, height: 900 });
 
   // E. Mở từ bảng danh sách: dòng danh sách không kèm items nên drawer phải tự tải
-  await page.goto(`${WEB}/invoices-v2`, { waitUntil: "domcontentloaded" });
+  await page.goto(`${WEB}/invoices-finance`, { waitUntil: "domcontentloaded" });
   await page.getByText("Hóa đơn mua vào", { exact: true }).first().click();
   const listRow = page.locator("table tbody tr").first();
   await listRow.waitFor({ timeout: 30000 });
@@ -154,11 +154,12 @@ try {
       /\/api\/v2\/invoices\/[0-9a-f-]{36}$/.test(r.url()),
     { timeout: 30000 },
   );
-  await listRow.locator("td").nth(3).click();
+  // Ô ngày: ô Số HĐ có nút copy ở giữa
+  await listRow.locator("td").nth(2).click();
   const body = await (await detail).json();
   const opened = body.data ?? body;
   await drawer()
-    .getByRole("tab", { name: /Chi tiết hóa đơn/ })
+    .getByRole("tab", { name: /Dòng hàng/ })
     .first()
     .click();
   await table().waitFor({ timeout: 30000 });
@@ -182,9 +183,10 @@ try {
     .last()
     .click();
   await page.keyboard.press("Escape");
-  await listRow.locator("td").nth(3).click();
+  // Ô ngày: ô Số HĐ có nút copy ở giữa
+  await listRow.locator("td").nth(2).click();
   await drawer()
-    .getByRole("tab", { name: /Invoice lines|Invoice details/ })
+    .getByRole("tab", { name: /Line items/ })
     .first()
     .click();
   await table("Goods and services details").waitFor({ timeout: 30000 });

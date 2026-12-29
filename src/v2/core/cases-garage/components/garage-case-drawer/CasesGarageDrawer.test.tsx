@@ -22,18 +22,17 @@ const props = (
     financials: <p>noi-dung-tai-chinh</p>,
     customer: <p>noi-dung-khach</p>,
   },
-  rightPanel: <p>cot-phai</p>,
   financialsRightPanel: <p>cot-phai-tai-chinh</p>,
   ...overrides,
 });
 
 describe("GarageCaseDrawer", () => {
-  it("hiện số chứng từ, trạng thái, nội dung chi tiết và cột phải", () => {
+  it("hiện số chứng từ, trạng thái, nội dung chi tiết; tab Chi tiết không có cột phải", () => {
     render(<GarageCaseDrawer {...props()} />);
     expect(screen.getByText(/: PDV-01$/)).toBeTruthy();
     expect(screen.getByText("Kết thúc")).toBeTruthy();
     expect(screen.getByText("noi-dung-nhap-lieu")).toBeTruthy();
-    expect(screen.getByText("cot-phai")).toBeTruthy();
+    expect(screen.queryByTestId("drawer-desktop-right-panel")).toBeNull();
     expect(screen.queryByRole("textbox")).toBeNull();
     expect(screen.queryByRole("combobox")).toBeNull();
   });
@@ -46,7 +45,6 @@ describe("GarageCaseDrawer", () => {
     );
     expect(screen.getByText("noi-dung-tai-chinh")).toBeTruthy();
     expect(screen.getByText("cot-phai-tai-chinh")).toBeTruthy();
-    expect(screen.queryByText("cot-phai")).toBeNull();
   });
 
   it("hiện nút Chứng từ liên kết ở footer và gọi onOpenLinkedDocs khi bấm", () => {
@@ -83,12 +81,11 @@ describe("GarageCaseDrawer", () => {
     );
   });
 
-  it("đang tải hiện khung chờ ở cả hai cột", () => {
+  it("đang tải hiện khung chờ", () => {
     render(
       <GarageCaseDrawer {...props({ loading: true, caseRecord: undefined })} />,
     );
     expect(screen.getByTestId("garage-case-drawer-main-skeleton")).toBeTruthy();
-    expect(screen.getByTestId("garage-case-drawer-side-skeleton")).toBeTruthy();
     expect(screen.queryByText("noi-dung-bao-gia")).toBeNull();
   });
 

@@ -1,4 +1,4 @@
-import { Copy } from "lucide-react";
+import { Copy, PackageSearch } from "lucide-react";
 import {
   DrawerSection,
   V2Button,
@@ -34,6 +34,8 @@ export interface GarageCaseInvoiceLinesSectionProps {
   onAdd: () => void;
   onRemoveLine: (key: string, index: number) => void;
   onCopyFromActual: () => void;
+  /** Mở danh sách món còn tồn trong kho hóa đơn; bỏ trống thì ẩn nút. */
+  onPickFromInvoiceStock?: () => void;
   /** Bỏ trống thì ẩn nút (lưu bằng nút ở chân drawer). */
   onReset?: () => void;
   onSave?: () => void;
@@ -95,6 +97,17 @@ export function GarageCaseInvoiceLinesSection(
                 >
                   {k("copyFromActual", "Sao chép từ dịch vụ thực làm")}
                 </V2Button>
+                {props.onPickFromInvoiceStock ? (
+                  <V2Button
+                    size="sm"
+                    variant="outline"
+                    leftIcon={<PackageSearch className="size-3.5" />}
+                    disabled={saving}
+                    onClick={props.onPickFromInvoiceStock}
+                  >
+                    {k("pickFromInvoiceStock", "Chọn từ kho hóa đơn")}
+                  </V2Button>
+                ) : null}
               </V2Stack>
             ) : null}
             <GarageCaseEntryLines

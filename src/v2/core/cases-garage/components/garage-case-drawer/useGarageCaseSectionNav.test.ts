@@ -10,14 +10,14 @@ const progress = {
 };
 
 describe("useGarageCaseSectionNav", () => {
-  it("gộp các section cùng hàng: khách hàng + xe, bảo hiểm + báo giá", () => {
+  it("ba bước theo màn chính: khách hàng & xe, hạng mục, báo giá", () => {
     const { result } = renderHook(() => useGarageCaseSectionNav(progress));
     expect(result.current.items.map((i) => i.key)).toEqual([
       "customer",
       "lines",
-      "insurance",
+      "quote",
     ]);
-    expect(result.current.items[2].label).toBe("Hóa đơn, BH & báo giá");
+    expect(result.current.items[2].label).toBe("Thông tin báo giá");
     expect(result.current.items[0]).toMatchObject({
       label: "Thông tin khách hàng & xe",
       status: V2SectionStatus.COMPLETE,

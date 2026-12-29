@@ -44,4 +44,16 @@ describe("spreadsheet-filter.helper", () => {
     };
     expect(rowPassesFilters(sheet, 1, get)).toBe(false);
   });
+
+  it("các dòng sau filterRowEnd không bị ẩn khi lọc", () => {
+    const sheet = {
+      ...base,
+      filterRow: 0,
+      filterRowEnd: 2,
+      columnFilters: { "0": ["x"] },
+    };
+    expect(rowPassesFilters(sheet, 2, get)).toBe(false);
+    expect(rowPassesFilters(sheet, 3, get)).toBe(true);
+    expect(rowPassesFilters(sheet, 4, get)).toBe(true);
+  });
 });

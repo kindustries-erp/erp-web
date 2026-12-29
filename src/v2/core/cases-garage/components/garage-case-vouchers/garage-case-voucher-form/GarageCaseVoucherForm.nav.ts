@@ -4,9 +4,9 @@ import type { GarageCaseVoucherErrors } from "../garageCaseVoucherDraft.helper";
 export enum GarageVoucherNavKey {
   INFO = "info",
   PARTNER = "partner",
-  TRANSFER = "transfer",
   ATTACHMENTS = "attachments",
   NOTE = "note",
+  TRANSFER = "transfer",
 }
 
 const ORDER = Object.values(GarageVoucherNavKey);

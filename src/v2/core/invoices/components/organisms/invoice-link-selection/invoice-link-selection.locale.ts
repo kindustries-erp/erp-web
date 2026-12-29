@@ -6,9 +6,9 @@ registerV2ModuleLocale("invoiceLinkSelection", {
     picker: { select: "Chọn", linked: "Đã liên kết" },
     invoice: {
       title: "Chọn hóa đơn",
+      searchPlaceholder: "Tìm số hóa đơn, đối tác, MST",
       empty: "Không có hóa đơn",
       loadError: "Không tải được danh sách hóa đơn",
-      direction: { OUT: "Đầu ra", IN: "Đầu vào" },
       col: {
         invoiceNo: "Số hóa đơn",
         direction: "Loại",
@@ -80,9 +80,9 @@ registerV2ModuleLocale("invoiceLinkSelection", {
     picker: { select: "Select", linked: "Linked" },
     invoice: {
       title: "Choose invoice",
+      searchPlaceholder: "Search by invoice no., partner or tax code",
       empty: "No invoices",
       loadError: "Could not load invoices",
-      direction: { OUT: "Output", IN: "Input" },
       col: {
         invoiceNo: "Invoice no.",
         direction: "Type",

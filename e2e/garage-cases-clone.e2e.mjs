@@ -121,12 +121,18 @@ const progressNav = async () => {
 const navOk = (items) =>
   items.length === 3 &&
   /khách hàng & xe/i.test(items[0]) &&
-  /hóa đơn, bh & báo giá/i.test(items[2]);
+  /báo giá/i.test(items[2]);
+// Chẩn đoán, ngày tiếp nhận nằm trong drawer "Thông tin khác" mở đè lên phiếu.
+const more = page.getByTestId("garage-case-entry-more");
 const openMoreInfo = async () => {
-  const toggle = page
-    .getByRole("button", { name: /^Thông tin khác/ })
-    .and(page.locator("[aria-expanded=false]"));
-  if (await toggle.count()) await toggle.first().click();
+  await createDrawer()
+    .getByRole("button", { name: /^Thông tin khác(?!h)/ })
+    .click();
+  await more.waitFor();
+};
+const closeMoreInfo = async () => {
+  await page.getByRole("button", { name: "Xong", exact: true }).last().click();
+  await more.waitFor({ state: "hidden" });
 };
 
 try {
@@ -202,10 +208,15 @@ try {
       .inputValue()
       .catch(() => "");
     check("B5 không chép ngày tiếp nhận", !receivedAt, receivedAt);
-    const names = await createDrawer()
-      .locator(`input[value^="${TAG}"]`)
-      .count();
-    check("B6 đủ 2 hạng mục điền sẵn", names >= 2, names);
+    await closeMoreInfo();
+    const names = [];
+    for (const n of [1, 2])
+      names.push(await field(`Tên SP-DV ${n}`).inputValue());
+    check(
+      "B6 đủ 2 hạng mục điền sẵn",
+      names.every((name) => name.startsWith(TAG)),
+      names.join(),
+    );
   });
 
   // ---------- C. Lưu ----------

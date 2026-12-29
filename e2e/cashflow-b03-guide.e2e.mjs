@@ -172,7 +172,7 @@ const openVoucher = async (page) => {
   });
   await page.getByText(code).first().waitFor();
 };
-/** Mở bút toán chờ duyệt của dòng thử ở Nhật ký chung (v2). */
+/** Mở bút toán chờ duyệt của dòng thử ở Nhật ký chung. */
 const openJournal = async (page) => {
   await page.goto(`${WEB}/journal-entries-finance`, {
     waitUntil: "domcontentloaded",
@@ -354,7 +354,7 @@ try {
       page,
       "3. Bút toán sinh ra",
       "Tạo bút toán chờ duyệt",
-      "Nhật ký chung (v2) → Tạo bút toán: chọn nguồn Dòng tiền và khoảng ngày để dựng lại bút toán chờ duyệt. Ở các bước sau bài test gọi đúng lệnh này qua API cho một dòng.",
+      "Nhật ký chung → Tạo bút toán: chọn nguồn Dòng tiền và khoảng ngày để dựng lại bút toán chờ duyệt. Ở các bước sau bài test gọi đúng lệnh này qua API cho một dòng.",
     );
     await visibleButton(page, "Đóng").click();
     check("K3.1 hộp Tạo bút toán chờ duyệt", true);
@@ -439,16 +439,16 @@ try {
 
   // ===== K4. Báo cáo B03 =====
   await step("K4.1 báo cáo B03", page, async () => {
-    await page.goto(`${WEB}/cashflow-management`, {
+    await page.goto(`${WEB}/financial-statements-finance`, {
       waitUntil: "domcontentloaded",
     });
-    await page.getByRole("tab", { name: /Báo cáo B03/ }).click();
+    await page.getByRole("tab", { name: "Lưu chuyển tiền tệ" }).click();
     await page.getByTestId("b03-row-70").waitFor();
     await shot(
       page,
       "4. Báo cáo B03",
       "Báo cáo lưu chuyển tiền tệ theo tháng",
-      "Tab Báo cáo B03: chỉ tiêu × 12 tháng theo B03-DN (trực tiếp). Số chi trong ngoặc, ô 0 để trống. Chi nhánh theo bộ chọn chi nhánh ở đầu trang.",
+      "Báo cáo tài chính, tab Lưu chuyển tiền tệ: chỉ tiêu × 12 tháng theo B03-DN (trực tiếp). Số chi trong ngoặc, ô 0 để trống. Chi nhánh theo bộ chọn chi nhánh ở đầu trang.",
     );
     await page.getByTestId("b03-row-70").scrollIntoViewIfNeeded();
     await shot(
@@ -466,10 +466,9 @@ try {
   });
   const phone = await uiLogin(mobile);
   await step("K4.2 báo cáo B03 trên điện thoại", phone, async () => {
-    await phone.goto(`${WEB}/cashflow-management`, {
+    await phone.goto(`${WEB}/financial-statements-finance?tab=b03`, {
       waitUntil: "domcontentloaded",
     });
-    await phone.getByRole("tab", { name: /Báo cáo B03/ }).click();
     await phone.getByTestId("b03-row-70").waitFor();
     await shot(
       phone,

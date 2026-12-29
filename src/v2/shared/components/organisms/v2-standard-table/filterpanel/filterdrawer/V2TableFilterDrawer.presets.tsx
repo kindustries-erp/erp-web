@@ -1,99 +1,98 @@
 import * as React from "react";
-import { Check, Pencil, Plus, Trash2 } from "lucide-react";
+import { MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import { V2Button } from "@/v2/shared/components/atoms/v2-button";
 import { V2Text } from "@/v2/shared/components/atoms/v2-text";
+import { V2Dropdown } from "@/v2/shared/components/molecules/v2-dropdown";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import type { V2TableFilterDrawerPresets } from "./V2TableFilterDrawer.type";
 
-interface V2TableFilterPresetsTabProps {
+interface V2TableSavedFiltersProps {
   presets: V2TableFilterDrawerPresets;
-  showCreateButton?: boolean;
 }
 
-/** Danh sách bộ lọc đã lưu trong drawer: tạo, chọn, sửa, xóa và bỏ lọc đang chọn. */
-export function V2TableFilterPresetsTab({
+/** Hàng bộ lọc đã lưu: bấm để áp dụng, bấm lại để bỏ; sửa và xóa nằm trong menu. */
+export const V2TableSavedFilters: React.FC<V2TableSavedFiltersProps> = ({
   presets,
-  showCreateButton = true,
-}: V2TableFilterPresetsTabProps) {
+}) => {
   const { t } = useV2Translation();
+  const { presets: items, activeKey, onSelect, onClearActive } = presets;
+  if (items.length === 0) return null;
+
+  const manageLabel = t(
+    "v2.table.manageSavedFilters",
+    "Sửa hoặc xóa bộ lọc đã lưu",
+  );
+  const groups = items.map((item) => ({
+    groupLabel: item.label,
+    items: [
+      {
+        key: `${item.key}-edit`,
+        label: t("v2.table.editFilterPreset", "Sửa bộ lọc"),
+        icon: <Pencil className="h-3.5 w-3.5" />,
+        onClick: () => presets.onEdit?.(item.key),
+        hidden: !presets.onEdit,
+      },
+      {
+        key: `${item.key}-delete`,
+        label: t("v2.table.deleteFilterPreset", "Xóa bộ lọc"),
+        icon: <Trash2 className="h-3.5 w-3.5" />,
+        variant: "danger" as const,
+        onClick: () => presets.onDelete?.(item.key),
+        hidden: !presets.onDelete,
+      },
+    ],
+  }));
 
   return (
-    <div className="flex flex-col gap-2">
-      {showCreateButton && presets.onCreate && (
-        <V2Button
-          type="button"
-          variant="outline"
-          size="sm"
-          leftIcon={<Plus className="h-4 w-4" />}
-          onClick={presets.onCreate}
-          className="w-full justify-start"
-        >
-          {t("v2.table.createFilterPreset", "Tạo bộ lọc mới")}
-        </V2Button>
-      )}
-      {presets.presets.length === 0 ? (
-        <V2Text as="p" variant="caption" className="py-6 text-center">
-          {t("v2.table.filterPresetsEmpty")}
-        </V2Text>
-      ) : (
-        <ul role="list" className="flex flex-col gap-1.5">
-          {presets.presets.map((item) => {
-            const active = item.key === presets.activeKey;
-            return (
-              <li key={item.key} className="flex items-center gap-1">
-                <V2Button
-                  type="button"
-                  variant={active ? "secondary" : "ghost"}
-                  aria-pressed={active}
-                  onClick={() => presets.onSelect(item.key)}
-                  className="h-10 min-w-0 flex-1 justify-start gap-2 px-3 text-sm"
-                >
-                  <V2Text
-                    as="span"
-                    variant="body-sm"
-                    className="flex-1 truncate text-left"
-                  >
-                    {item.label}
-                  </V2Text>
-                  {active && <Check className="h-4 w-4 text-primary" />}
-                </V2Button>
-                {presets.onEdit && (
-                  <V2Button
-                    type="button"
-                    variant="ghost"
-                    size="icon-xs"
-                    aria-label={t("v2.table.editFilterPreset", "Sửa bộ lọc")}
-                    onClick={() => presets.onEdit?.(item.key)}
-                  >
-                    <Pencil className="h-3.5 w-3.5" />
-                  </V2Button>
-                )}
-                {presets.onDelete && (
-                  <V2Button
-                    type="button"
-                    variant="ghost"
-                    size="icon-xs"
-                    aria-label={t("v2.table.deleteFilterPreset", "Xóa bộ lọc")}
-                    onClick={() => presets.onDelete?.(item.key)}
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </V2Button>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      )}
-      {presets.activeKey !== undefined && (
-        <V2Button
-          type="button"
-          variant="ghost"
-          onClick={presets.onClearActive}
-          className="h-11 justify-start px-3 text-sm"
-        >
-          {t("v2.table.filterPresetClear")}
-        </V2Button>
+    <div className="flex items-start gap-2">
+      <V2Text as="span" variant="caption" className="shrink-0 leading-7">
+        {t("v2.table.savedFilters", "Đã lưu")}
+      </V2Text>
+      <div
+        role="group"
+        aria-label={t("v2.table.savedFilters", "Đã lưu")}
+        className="flex max-h-24 min-w-0 flex-1 flex-wrap gap-1.5 overflow-y-auto"
+      >
+        {items.map((item) => {
+          const active = item.key === activeKey;
+          return (
+            <V2Button
+              key={item.key}
+              type="button"
+              size="sm"
+              variant={active ? "primary" : "outline"}
+              aria-pressed={active}
+              title={item.label}
+              onClick={() => (active ? onClearActive() : onSelect(item.key))}
+              className="h-7 max-w-[12rem] px-2.5"
+            >
+              <V2Text as="span" variant="body-sm" color="inherit" truncate>
+                {item.label}
+              </V2Text>
+            </V2Button>
+          );
+        })}
+      </div>
+      {(presets.onEdit || presets.onDelete) && (
+        <V2Dropdown
+          align="end"
+          title={manageLabel}
+          groups={groups}
+          className="max-h-80 overflow-y-auto"
+          trigger={
+            <V2Button
+              type="button"
+              variant="ghost"
+              size="icon-xs"
+              aria-label={manageLabel}
+              title={manageLabel}
+              className="h-7 w-7 shrink-0 text-muted-fg"
+            >
+              <MoreHorizontal className="h-4 w-4" />
+            </V2Button>
+          }
+        />
       )}
     </div>
   );
-}
+};

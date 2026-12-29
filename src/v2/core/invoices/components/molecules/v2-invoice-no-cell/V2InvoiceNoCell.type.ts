@@ -6,6 +6,8 @@ export interface V2InvoiceNoCellProps {
     "id" | "invoiceNo" | "serialNo" | "taxInvoiceStatus" | "relations"
   >;
   onOpen: () => void;
+  /** Hiện ký hiệu cạnh số; tắt khi bảng đã có cột Ký hiệu riêng (mặc định: bật) */
+  showSerial?: boolean;
   /** Mở hóa đơn gốc, điều chỉnh hoặc thay thế */
   onOpenRelated?: (id: string) => void;
 }

@@ -202,8 +202,10 @@ try {
     await noSyncInMenus("Garage V2");
     await shot("v2-danh-sach");
 
-    // Không khớp tab "Phiếu dịch vụ OJ".
-    await page.getByRole("tab", { name: /^Phiếu dịch vụ(?! OJ)/ }).click();
+    await page
+      .getByRole("tab", { name: /^\s*Phiếu dịch vụ/ })
+      .first()
+      .click();
     await page.waitForTimeout(3000);
     await rowsReady();
     await page

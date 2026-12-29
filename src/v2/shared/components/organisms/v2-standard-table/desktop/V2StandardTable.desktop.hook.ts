@@ -140,6 +140,7 @@ export function useV2DesktopTable<T>(props: V2StandardTableProps<T>) {
     filters,
     canFilter: (c) => Boolean(c.filter && view.fetchOptionsFor(c)),
     committedSearchOf: (key) => state.query.columnSearch[key] ?? "",
+    orderedKeys: prefs.orderedKeys,
   });
   const views = useV2ViewPresets({
     tableId,

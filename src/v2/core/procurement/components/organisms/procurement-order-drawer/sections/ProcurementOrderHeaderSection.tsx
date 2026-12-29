@@ -1,7 +1,7 @@
 import {
   DrawerSection,
   V2DrawerFieldGrid,
-  V2DrawerRowList,
+  V2DrawerInfoGrid,
   type V2DrawerFieldItem,
 } from "@/v2/shared/components";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
@@ -24,6 +24,8 @@ export interface ProcurementOrderHeaderSectionProps {
   branchOptional?: boolean;
   /** Số hóa đơn là combobox hóa đơn mua vào (Garage). Cần quyền đọc `invoices`, thiếu thì dùng ô text */
   invoicePicker?: boolean;
+  /** Ẩn ô Số hóa đơn NCC (đơn mua chung gắn hóa đơn ở mục riêng) */
+  hideInvoiceNo?: boolean;
   setField: <K extends keyof ProcurementOrderFormValue>(
     key: K,
     value: ProcurementOrderFormValue[K],
@@ -37,7 +39,7 @@ export interface ProcurementOrderHeaderSectionProps {
 }
 
 /**
- * Section đầu đơn mua (cột phải). Lưới 2 cột: Ngày đơn và Ngày dự kiến nhận cùng hàng.
+ * Section đầu đơn mua, nằm trên dòng hàng. Lưới 4 cột: Ngày đơn và Ngày dự kiến nhận cùng hàng.
  * Đơn Garage (`branchOptional`) sắp: ngày → đề nghị → số hóa đơn → NCC → chi nhánh → ghi chú.
  * Chi nhánh khóa khi đơn gắn đề nghị.
  */
@@ -48,6 +50,7 @@ export function ProcurementOrderHeaderSection({
   branchLocked,
   branchOptional = false,
   invoicePicker = false,
+  hideInvoiceNo = false,
   setField,
   canPickRequest = false,
   requestLabel = "",
@@ -61,10 +64,15 @@ export function ProcurementOrderHeaderSection({
   const title = t("v2.procurement.sections.header", "Thông tin đơn");
 
   if (viewing) {
-    const rows = buildOrderViewRows(form, t, requestLabel, branchOptional);
+    const rows = buildOrderViewRows(
+      form,
+      t,
+      requestLabel,
+      branchOptional,
+    ).filter((row) => !hideInvoiceNo || row.key !== "supplierInvoiceNo");
     return (
       <DrawerSection title={title}>
-        <V2DrawerRowList rows={rows} />
+        <V2DrawerInfoGrid rows={rows} />
       </DrawerSection>
     );
   }
@@ -81,11 +89,11 @@ export function ProcurementOrderHeaderSection({
     onPickRequest,
     setField,
     t,
-  });
+  }).filter((field) => !hideInvoiceNo || field.key !== "supplierInvoiceNo");
 
   return (
     <DrawerSection title={title}>
-      <V2DrawerFieldGrid fields={fields} />
+      <V2DrawerFieldGrid fields={fields} columns={4} />
     </DrawerSection>
   );
 }

@@ -2,13 +2,15 @@ import type { garageCashflowVi } from "./garageCashflow.vi";
 
 export const garageCashflowEn: typeof garageCashflowVi = {
   page: {
-    title: "Garage Finance",
+    title: "Garage accounting",
     subtitle:
       "Create and approve vouchers, settle debts; track receivables and payables",
   },
   tabs: {
     overview: "Overview",
     vouchers: "Vouchers",
+    receivable: "Receivables",
+    payable: "Payables",
     stats: {
       thisWeek: "This week",
       periodGroup: "In period",
@@ -56,16 +58,29 @@ export const garageCashflowEn: typeof garageCashflowVi = {
   },
   cancel: {
     title: "Cancel voucher",
-    message:
-      "Voucher {{code}} will be cancelled. Amounts it settled will be reversed and the debts restored. This cannot be undone.",
+    message: "Voucher {{code}} will be cancelled. This cannot be undone.",
     confirm: "Cancel voucher",
     back: "Go back",
+  },
+  impact: {
+    title: "When you confirm",
+    loading: "Calculating",
+    failed: "Could not preview the changes",
+    debtUp: "Debt goes back up by {{amount}}",
   },
   drawer: {
     viewTitle: "Voucher {{code}}",
     createTitle: "New voucher",
     editTitle: "Edit voucher {{code}}",
     tabDetail: "Details",
+    tabCases: "Service cases & debts",
+    tabStatement: "Statement",
+    settled: "Debt settled",
+    other: "Other",
+    otherRow: "Other, not for any service case: {{note}}",
+    caseOtherRow: "{{name}} · Other: {{note}}",
+    party: "Counterparty & transfer",
+    noNote: "No notes",
     sectionNav: "Voucher sections",
     attachments: "Attachments",
     tabAllocations: "Debt settlement",
@@ -78,6 +93,69 @@ export const garageCashflowEn: typeof garageCashflowVi = {
     licensePlatePlaceholder: "Plate number",
     voucherCodeAuto: "The code is generated on save",
     loadError: "Could not load the voucher",
+  },
+  statement: {
+    title: "Created from statement {{code}}",
+    noSender: "No sender name",
+    hint: "Amount, date and method follow the statement. Saving also links the statement.",
+    weak: "The transfer text does not show that this money is for this order. Check before saving.",
+    otherPlate:
+      "The transfer text mentions another plate. Check before saving.",
+  },
+  statementField: {
+    label: "Statement",
+    optional: "optional",
+    matches: "{{count}} lines match the amount and date",
+    noMatch: "No line matches the amount and date yet",
+    choose: "Choose line",
+    remove: "Unlink",
+    hidden: "Linked to a line you cannot view",
+    over: "The voucher is more than what is left on this line ({{amount}})",
+    otherAccount:
+      "The receiving account differs from the statement line account",
+    dropped: "Line {{code}} was removed because it no longer fits the voucher",
+  },
+  statementLink: {
+    title: "Statement, cash book",
+    short: "Statement",
+    linked: "Linked",
+    notLinked: "Not linked",
+    matches: "{{count}} lines match the amount and date",
+    noMatch: "No line matches the amount and date yet",
+    noSource: "Linking needs permission to view statements or the cash book",
+    hidden:
+      "This voucher is linked to a line. You cannot view that line, or it was deleted.",
+    link: "Link statement",
+    unlink: "Unlink",
+    openLine: "Open line {{code}}",
+    loadError: "Could not load the statement link",
+    retry: "Try again",
+    linkDone: "{{code}} linked to the voucher",
+    unlinkDone: "Line unlinked from the voucher",
+    linkError: "Could not link the statement",
+    unlinkError: "Could not unlink the statement",
+    picker: {
+      title: "Choose a statement or cash book line",
+      search: "Search code, content, sender, amount",
+      suggested: "Suggested",
+      others: "Other lines",
+      match: "Good match",
+      remaining: "{{amount}} not linked yet",
+      notEnough: "Not enough left, {{amount}} not linked yet",
+      empty: "No lines",
+      loadError: "Could not load the list",
+      posting:
+        "This payment belongs to a purchase order. Once linked, posting follows the statement line instead of the voucher.",
+      confirm: "Link to voucher",
+    },
+    unlinkConfirm: {
+      title: "Unlink the statement?",
+      message:
+        "{{code}} will no longer be linked to the line. Amounts and debts stay the same.",
+      posting: "Posting returns to this voucher.",
+      confirm: "Unlink",
+      cancel: "Keep it",
+    },
   },
   balances: {
     title: "Debts after this voucher",

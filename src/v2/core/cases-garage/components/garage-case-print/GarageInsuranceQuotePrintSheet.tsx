@@ -62,6 +62,7 @@ export const GarageInsuranceQuotePrintSheet = React.forwardRef<
       ) : null}
       <GarageInsuranceSettlementPrintTotals
         split={model.split}
+        payments={model.payments}
         advisorName={party.advisorName}
         widths={INSURANCE_QUOTE_SPLIT_WIDTHS}
         format={formatQuotePrintNumber}

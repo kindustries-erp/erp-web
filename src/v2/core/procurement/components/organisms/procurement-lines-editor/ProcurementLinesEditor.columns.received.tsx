@@ -26,7 +26,7 @@ export const procurementReceivedColumns: ProcurementLineColumn[] = [
     id: "received",
     headerKey: "v2.procurement.lines.received",
     defaultHeader: "Đã nhận",
-    layout: { width: 96, align: "right" },
+    layout: { width: 80, align: "right" },
     renderCell: ({ line }) => (
       <V2Text className="tabular-nums text-xs text-right">
         {fmtQty(lineReceivedQty(line))}
@@ -37,7 +37,7 @@ export const procurementReceivedColumns: ProcurementLineColumn[] = [
     id: "remaining",
     headerKey: "v2.procurement.lines.remaining",
     defaultHeader: "Còn lại",
-    layout: { width: 96, align: "right" },
+    layout: { width: 80, align: "right" },
     renderCell: ({ line }) => {
       const remaining = lineRemainingQty(line);
       return (

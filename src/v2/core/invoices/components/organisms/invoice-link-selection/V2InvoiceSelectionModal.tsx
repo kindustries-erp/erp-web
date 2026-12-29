@@ -1,13 +1,9 @@
 import React, { useMemo } from "react";
-import {
-  V2Badge,
-  V2TableText,
-  V2Text,
-  type V2Column,
-} from "@/v2/shared/components";
+import { V2TableText, V2Text, type V2Column } from "@/v2/shared/components";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { invoiceLinkApi } from "../../../api/linkSources/invoiceLinkApi";
 import type { InvoiceLinkDto } from "../../../api/linkSources/linkSourceDto";
+import { InvoiceDirectionBadge } from "../../molecules/invoice-direction-badge";
 import { useV2LinkPicker } from "./useV2LinkPicker";
 import { V2LinkPickerModal } from "./V2LinkPickerModal";
 import {
@@ -71,15 +67,8 @@ export function V2InvoiceSelectionModal({
       {
         key: "direction",
         label: label("direction"),
-        size: 90,
-        cell: (row) => (
-          <V2Badge
-            variant={row.direction === "IN" ? "secondary" : "outline"}
-            size="xs"
-          >
-            {t(`v2.invoiceLinkSelection.invoice.direction.${row.direction}`)}
-          </V2Badge>
-        ),
+        size: 110,
+        cell: (row) => <InvoiceDirectionBadge direction={row.direction} />,
       },
       {
         key: "partnerName",
@@ -107,6 +96,7 @@ export function V2InvoiceSelectionModal({
       open={open}
       onClose={onClose}
       title={t("v2.invoiceLinkSelection.invoice.title")}
+      searchPlaceholder={t("v2.invoiceLinkSelection.invoice.searchPlaceholder")}
       emptyLabel={t("v2.invoiceLinkSelection.invoice.empty")}
       loadErrorLabel={t("v2.invoiceLinkSelection.invoice.loadError")}
       tableId="v2-link-invoices"

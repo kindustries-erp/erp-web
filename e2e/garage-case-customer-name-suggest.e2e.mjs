@@ -1,9 +1,9 @@
-// E2E gợi ý khách garage theo tên ở ô "Khách hàng" của drawer tạo phiếu dịch vụ (/cases-garage). Chỉ đọc, không lưu.
-// A. Lấy một khách garage có thật qua API (`/api/v2/customers-garage`), có tên và SĐT.
-// B. Mở drawer tạo phiếu, gõ 4 ký tự đầu tên vào "Khách hàng": gọi `GET /customers-garage/suggest?q=`,
-//    khung gợi ý hiện "Tên · SĐT".
-// C. Chọn gợi ý: ô "Khách hàng", "Số điện thoại", "Mã khách hàng" điền theo khách; badge "Khách cũ".
-// D. Gõ đè tên khác: giữ mã khách đang gắn. Hủy drawer, không lưu.
+// E2E gợi ý ở ô "Khách hàng" của drawer tạo phiếu dịch vụ (/cases-garage). Chỉ đọc, không lưu.
+// A. Lấy qua API một khách đã từng sửa chữa (phiếu có tên, SĐT, biển số) và một khách danh bạ chưa có phiếu nào.
+// B. Gõ tên (bỏ dấu): gọi `GET /cases-garage/customer-suggest`, gợi ý "Tên · Biển số", phiếu mới nhất trước.
+// C. Chọn: điền khách và xe từ phiếu cũ; gõ đè tên vẫn giữ khách đang gắn.
+// D. Đang nhập biển số xe khác rồi chọn khách: chỉ điền khách, giữ biển số.
+// E. Khách chưa có phiếu vẫn gợi ý từ danh bạ "Tên · SĐT".
 // Biến môi trường: E2E_PASSWORD (bắt buộc), E2E_ADMIN_EMAIL, E2E_CHROME_PATH, E2E_API_URL, E2E_WEB_URL.
 // Chạy: bun run e2e:garage-case-customer-name-suggest
 import { chromium } from "playwright-core";
@@ -38,17 +38,60 @@ const login = await fetch(`${API}/api/v2/auth-sessions/login`, {
 });
 const token = (await login.json()).data?.accessToken;
 check("A0 đăng nhập API", Boolean(token));
-const list = await fetch(`${API}/api/v2/customers-garage?page=1&pageSize=50`, {
-  headers: { Authorization: `Bearer ${token}` },
-}).then((r) => r.json());
-const customer = (list.items ?? []).find(
-  (c) => c.name?.trim().length >= 4 && /^84\d{9}$/.test(c.phone ?? ""),
+const get = async (path) => {
+  const res = await fetch(`${API}${path}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const body = await res.json();
+  return body.data ?? body;
+};
+const noAccent = (v) =>
+  v
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/gi, "d")
+    .toLowerCase();
+const pastOf = (name) =>
+  get(`/api/v2/cases-garage/customer-suggest?q=${encodeURIComponent(name)}`);
+const phoneShown = (phone) =>
+  `+84 ${phone.slice(2, 5)} ${phone.slice(5, 8)} ${phone.slice(8)}`;
+const hasPhone = (phone) => /^84\d{9}$/.test(phone ?? "");
+
+// Khách đã sửa chữa: lấy đúng dòng đầu của gợi ý để so với màn hình.
+const cases = await get(
+  "/api/v2/cases-garage?page=1&pageSize=50&sort=-issuedAt",
 );
-check("A1 có khách garage để gợi ý", Boolean(customer), customer?.code);
-if (!customer) process.exit(1);
-const query = customer.name.trim().slice(0, 4);
-const phoneLocal = customer.phone.slice(2);
-const phoneShown = `+84 ${phoneLocal.slice(0, 3)} ${phoneLocal.slice(3, 6)} ${phoneLocal.slice(6)}`;
+let query = "";
+let past = null;
+for (const c of cases.items ?? []) {
+  if (!c.customerName || /E2E/i.test(c.customerName)) continue;
+  query = noAccent(c.customerName.trim());
+  const [top] = await pastOf(query);
+  if (top?.licensePlate && hasPhone(top.customerPhone)) {
+    past = top;
+    break;
+  }
+}
+check("A1 có khách đã từng sửa chữa", Boolean(past), past?.caseCode);
+const wide = await pastOf("ng");
+const times = wide.map((s) => (s.issuedAt ? Date.parse(s.issuedAt) : 0));
+check(
+  "A2 gợi ý xếp phiếu mới nhất trước",
+  times.length > 1 && times.every((v, i) => !i || v <= times[i - 1]),
+  wide.map((s) => s.caseCode).join(","),
+);
+const directory = await get("/api/v2/customers-garage?page=1&pageSize=50");
+let fresh = null;
+for (const c of directory.items ?? (Array.isArray(directory) ? directory : []))
+  if (
+    c.name?.trim().length >= 4 &&
+    hasPhone(c.phone) &&
+    !(await pastOf(c.name.trim())).length
+  ) {
+    fresh = c;
+    break;
+  }
+if (!past) process.exit(1);
 
 const browser = await chromium.launch({
   executablePath: CHROME,
@@ -69,56 +112,110 @@ try {
     null,
     { timeout: 30000 },
   );
-  await page.goto(`${WEB}/cases-garage?tab=cases&open=new`, {
-    waitUntil: "domcontentloaded",
-  });
+  const openNew = async () => {
+    await page.goto("about:blank");
+    await page.goto(`${WEB}/cases-garage?tab=cases&open=new`, {
+      waitUntil: "domcontentloaded",
+    });
+    await drawer.waitFor({ timeout: 40000 });
+  };
   const drawer = page
     .locator('[role="dialog"]')
     .filter({ hasText: "Phiếu dịch vụ mới" })
     .first();
-  await drawer.waitFor({ timeout: 40000 });
   const field = (label) => drawer.locator(`[aria-label="${label}"]`).first();
+  // Ô ít nhập nằm trong drawer "Thông tin khác" mở đè lên phiếu.
+  const more = page.getByTestId("garage-case-entry-more");
+  const openMore = async () => {
+    await drawer.getByRole("button", { name: /^Thông tin khác(?!h)/ }).click();
+    await more.waitFor();
+  };
+  const closeMore = async () => {
+    await page
+      .getByRole("button", { name: "Xong", exact: true })
+      .last()
+      .click();
+    await more.waitFor({ state: "hidden" });
+  };
+  const moreValue = (label) =>
+    more.locator(`[aria-label="${label}"]`).first().inputValue();
 
-  // B. gõ tên → gọi suggest, hiện gợi ý
   const name = field("Khách hàng");
+  const plate = field("Biển số xe");
+  const optionOf = (label) => page.getByText(label, { exact: true }).first();
+  const pastLabel = `${past.customerName} · ${past.licensePlate}`;
+
+  // B. gõ tên → khách đã từng sửa chữa
+  await openNew();
   const suggestReq = page.waitForResponse(
     (r) =>
-      r.url().includes("/customers-garage/suggest") &&
+      r.url().includes("/cases-garage/customer-suggest") &&
       new URL(r.url()).searchParams.get("q") === query,
   );
   await name.click();
-  await name.pressSequentially(query, { delay: 40 });
-  const res = await suggestReq;
-  check("B1 gọi suggest theo tên", res.status() === 200, `q=${query}`);
-  const option = page.getByText(`${customer.name} · ${phoneShown}`).first();
-  await option.waitFor({ timeout: 10000 });
-  check("B2 hiện gợi ý Tên · SĐT", true, `${customer.name} · ${phoneShown}`);
+  await name.pressSequentially(query, { delay: 30 });
+  check("B1 gọi customer-suggest theo tên bỏ dấu", (await suggestReq).ok());
+  await optionOf(pastLabel).waitFor({ timeout: 10000 });
+  const first = await page.getByRole("option").first().innerText();
+  check(
+    "B2 dòng đầu là phiếu mới nhất, có mã phiếu cũ",
+    first.includes(past.licensePlate) && first.includes(past.caseCode),
+    past.caseCode,
+  );
   await shot(page, "B-suggest");
 
-  // C. chọn gợi ý → điền đủ
-  await option.click();
-  await page.waitForTimeout(500);
-  const nameVal = await name.inputValue();
-  const phoneVal = await field("Số điện thoại").inputValue();
-  const codeVal = await field("Mã khách hàng").inputValue();
-  check("C1 tên khách điền theo gợi ý", nameVal === customer.name, nameVal);
+  // C. chọn → điền khách và xe
+  await optionOf(pastLabel).click();
+  await page.waitForTimeout(1200);
+  const phone = (await field("Số điện thoại").inputValue()).replace(/\D/g, "");
   check(
-    "C2 SĐT điền theo khách",
-    phoneVal.replace(/\D/g, "") === phoneLocal,
-    phoneVal,
+    "C1 điền tên, SĐT và biển số từ phiếu cũ",
+    (await name.inputValue()) === past.customerName &&
+      phone === past.customerPhone.slice(2) &&
+      (await plate.inputValue()) === past.licensePlate,
   );
-  check("C3 mã khách điền theo khách", codeVal === customer.code, codeVal);
-  const existing = await drawer.getByText(/Khách cũ/).count();
-  check("C4 badge Khách cũ", existing > 0);
+  await openMore();
+  const code = await moreValue("Mã khách hàng");
+  await closeMore();
   await shot(page, "C-picked");
-
-  // D. gõ đè tên → giữ khách
   await name.fill("Tên in khác E2E");
-  await page.waitForTimeout(500);
+  await openMore();
   check(
-    "D1 gõ đè tên vẫn giữ mã khách đang gắn",
-    (await field("Mã khách hàng").inputValue()) === customer.code,
+    "C2 gõ đè tên vẫn giữ mã khách đang gắn",
+    (await moreValue("Mã khách hàng")) === code,
+    code,
   );
+  await closeMore();
+
+  // D. đang nhập xe khác → giữ biển số
+  await openNew();
+  await plate.fill("99Z-E2E.99");
+  await plate.press("Tab");
+  await name.click();
+  await name.pressSequentially(query, { delay: 30 });
+  await optionOf(pastLabel).click();
+  await page.waitForTimeout(1200);
+  check(
+    "D1 đang nhập biển số khác: điền khách, giữ biển số",
+    (await name.inputValue()) === past.customerName &&
+      (await plate.inputValue()) === "99Z-E2E.99",
+    await plate.inputValue(),
+  );
+
+  // E. khách chưa có phiếu
+  if (fresh) {
+    await openNew();
+    await name.click();
+    await name.pressSequentially(fresh.name.trim(), { delay: 30 });
+    await optionOf(`${fresh.name} · ${phoneShown(fresh.phone)}`).click();
+    await page.waitForTimeout(500);
+    await openMore();
+    check(
+      "E1 khách chưa có phiếu vẫn chọn được từ danh bạ",
+      (await moreValue("Mã khách hàng")) === fresh.code,
+      fresh.code,
+    );
+  } else console.log("SKIP  E1 không có khách danh bạ nào chưa có phiếu");
 } catch (err) {
   await shot(page, "error");
   check("lỗi không mong đợi", false, err instanceof Error ? err.message : err);

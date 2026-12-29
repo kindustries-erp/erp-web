@@ -71,7 +71,7 @@ const renderDrawer = (
 describe("GarageCashflowDrawer", () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it("xem phiếu: Chi tiết hiện mã phiếu DV; tab Trừ công nợ hiện phân bổ", async () => {
+  it("xem phiếu: tab Phiếu DV & công nợ mở sẵn, hiện phân bổ", async () => {
     api.get.mockResolvedValue(row);
     api.allocations.mockResolvedValue([
       {
@@ -90,11 +90,9 @@ describe("GarageCashflowDrawer", () => {
       },
     ]);
     renderDrawer(GarageCashflowDrawerMode.VIEW, "v1");
-    expect(await screen.findByText("PDV001")).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("tab", { name: /Trừ công nợ/ }));
-    expect(
-      await screen.findByTestId("cashflow-allocations"),
-    ).toBeInTheDocument();
+    expect(await screen.findByTestId("cashflow-allocations")).toHaveTextContent(
+      "PDV001",
+    );
   });
 
   it("tạo phiếu: thiếu số tiền thì không gọi API", async () => {

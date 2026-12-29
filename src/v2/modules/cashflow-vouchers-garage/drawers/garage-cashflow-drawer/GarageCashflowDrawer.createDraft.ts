@@ -7,6 +7,7 @@ import type {
   GarageCashflowDrawerPreset,
   GarageCashflowSplitPreset,
 } from "./GarageCashflowDrawer.type";
+import { statementDraft } from "./GarageCashflowDrawer.statement";
 
 const EMPTY_CONTEXT: GarageCaseVoucherContext = { caseCode: "" };
 
@@ -47,5 +48,6 @@ export function createGarageCashflowDraft(
         ? sharedValue(options.map((o) => o.customerName))
         : "",
     expected: initialExpected,
+    ...(preset?.statement ? statementDraft(preset.statement) : {}),
   };
 }

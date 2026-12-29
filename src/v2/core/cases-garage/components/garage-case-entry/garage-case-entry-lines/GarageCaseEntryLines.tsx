@@ -1,16 +1,17 @@
 import * as React from "react";
 import { V2DrawerLinesTable, V2Stack, V2Text } from "@/v2/shared/components";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
-import type { GarageCaseLine, GarageCaseOrigin } from "../../../cases";
 import { formatQuoteNumber } from "../../garage-case-quote";
 import {
   activeGarageCaseLines,
   applyGarageLinesDiscountPct,
   createGarageCaseLineDraft,
+  sortGarageLinesForView,
   sumGarageEntryLinesTotals,
   type GarageCaseEntryLineDraft,
 } from "../garageCaseEntryLines.helper";
 import "../garageCaseEntry.locale";
+import { useGarageLineGroup } from "../useGarageLineGroup";
 import { GarageCaseEntryBulkBar } from "./GarageCaseEntryBulkBar";
 import { GarageCaseEntryLineCell } from "./GarageCaseEntryLineCell";
 import {
@@ -21,41 +22,10 @@ import {
   buildGarageEntryLineColumns,
   GarageEntryLineColumn,
 } from "./GarageCaseEntryLines.columns";
-import { moveGarageLineFocus } from "./garageCaseEntryLinesNav";
-import { useGarageLinesScrollSync } from "./useGarageLinesScrollSync";
+import type { GarageCaseEntryLinesProps } from "./GarageCaseEntryLines.type";
+import { useGarageLinesKeyNav } from "./useGarageLinesKeyNav";
 
-export interface GarageCaseEntryLinesProps {
-  /** Dòng đang lưu của phiếu. */
-  lines?: GarageCaseLine[];
-  /** Có bản nháp là đang sửa; bỏ trống là chỉ xem. */
-  drafts?: GarageCaseEntryLineDraft[];
-  /** Khóa dòng sai sau lần bấm Lưu. */
-  errors?: readonly string[];
-  /** Khóa dòng sai thuế suất khi xuất hóa đơn. */
-  taxErrors?: readonly string[];
-  onChange?: (drafts: GarageCaseEntryLineDraft[]) => void;
-  /** Thêm dòng trống (loại mặc định phụ tùng; chọn hàng từ danh mục thì tự đổi loại). */
-  onAdd?: () => void;
-  /** Về giá trị KGara của một dòng (chỉ khi xem); bỏ trống thì ẩn nút. */
-  onRevertLine?: (lineId: string) => void;
-  /** Hiện cột thuế (theo trạng thái Xuất hóa đơn); mặc định true. */
-  showTax?: boolean;
-  /** Hiện cột giá vốn (bảng hạng mục chính); `origin` quyết định cách đọc giá vốn đang lưu. */
-  showCost?: boolean;
-  origin?: GarageCaseOrigin;
-  /** Bảng điều chỉnh trước thuế & phân bổ thanh toán đặt dưới BulkBar, đồng bộ cuộn ngang. */
-  renderSummary?: (sync: {
-    scrollRef: React.RefObject<HTMLDivElement>;
-    onScroll: React.UIEventHandler<HTMLDivElement>;
-  }) => React.ReactNode;
-  /** Bấm xóa một dòng; bỏ trống thì xóa ngay (bảng hóa đơn riêng dùng để hỏi xác nhận). */
-  onRemoveLine?: (key: string, index: number) => void;
-  /** Nhãn bảng (aria); mặc định "Hạng mục". */
-  title?: string;
-  testId?: string;
-  /** Câu báo dòng sai; mặc định theo quy tắc hạng mục. */
-  invalidMessage?: string;
-}
+export type { GarageCaseEntryLinesProps } from "./GarageCaseEntryLines.type";
 
 const NO_ERRORS: readonly string[] = [];
 
@@ -69,9 +39,9 @@ export function GarageCaseEntryLines({
   onAdd,
   onRevertLine,
   showTax = true,
-  showCost = false,
   origin,
-  renderSummary,
+  compact = false,
+  fillHeight = false,
   onRemoveLine,
   title: titleProp,
   testId = "garage-case-entry-lines",
@@ -86,31 +56,33 @@ export function GarageCaseEntryLines({
   const editing = Boolean(drafts && onChange);
   const rows = React.useMemo(
     () =>
-      drafts ??
-      originals.map((line) => createGarageCaseLineDraft(line, origin)),
-    [drafts, originals, origin],
+      editing && drafts
+        ? drafts
+        : sortGarageLinesForView(
+            drafts ??
+              originals.map((line) => createGarageCaseLineDraft(line, origin)),
+          ),
+    [editing, drafts, originals, origin],
   );
+  const getRowGroup = useGarageLineGroup(rows);
   const totals = React.useMemo(
     () => sumGarageEntryLinesTotals(lines, rows),
     [lines, rows],
   );
+  const overridden =
+    !editing && originals.some((line) => line.overriddenFields?.length);
   const columns = React.useMemo(
-    () => buildGarageEntryLineColumns(t, showTax, showCost),
-    [t, showTax, showCost],
+    () => buildGarageEntryLineColumns(t, showTax, compact, overridden),
+    [t, showTax, compact, overridden],
   );
-  const rowsRef = React.useRef(rows);
-  rowsRef.current = rows;
-  const onChangeRef = React.useRef(onChange);
-  onChangeRef.current = onChange;
-  const onRevertLineRef = React.useRef(onRevertLine);
-  onRevertLineRef.current = onRevertLine;
-  const onRemoveLineRef = React.useRef(onRemoveLine);
-  onRemoveLineRef.current = onRemoveLine;
+  // Hàng của bảng được memo nên callback của ô phải ổn định, đọc giá trị mới nhất qua ref.
+  const latest = React.useRef({ rows, onChange, onRevertLine, onRemoveLine });
+  latest.current = { rows, onChange, onRevertLine, onRemoveLine };
 
   const replace = React.useCallback(
     (key: string, next?: GarageCaseEntryLineDraft) =>
-      onChangeRef.current?.(
-        rowsRef.current.flatMap((row) =>
+      latest.current.onChange?.(
+        latest.current.rows.flatMap((row) =>
           row.key !== key ? [row] : next ? [next] : [],
         ),
       ),
@@ -128,13 +100,13 @@ export function GarageCaseEntryLines({
         taxInvalid={taxErrors.includes(row.key)}
         onChange={(next) => replace(row.key, next)}
         onRemove={() =>
-          onRemoveLineRef.current
-            ? onRemoveLineRef.current(row.key, index)
+          latest.current.onRemoveLine
+            ? latest.current.onRemoveLine(row.key, index)
             : replace(row.key)
         }
         onRevert={
-          onRevertLineRef.current && row.lineId
-            ? () => onRevertLineRef.current?.(row.lineId as string)
+          latest.current.onRevertLine && row.lineId
+            ? () => latest.current.onRevertLine?.(row.lineId as string)
             : undefined
         }
       />
@@ -142,88 +114,67 @@ export function GarageCaseEntryLines({
     [byId, editing, replace, taxErrors],
   );
   const title = titleProp ?? t("v2.garageCaseEntry.linesTitle", "Hạng mục");
-  const container = React.useRef<HTMLDivElement>(null);
-  const scroll = useGarageLinesScrollSync();
-  const focusNew = React.useRef(false);
-  const add = () => {
-    focusNew.current = true;
-    onAdd?.();
-  };
-
-  // Dòng vừa thêm: đưa con trỏ vào ô đầu tiên (Mã SP) để gõ tiếp, không cần chuột.
-  React.useEffect(() => {
-    if (!focusNew.current) return;
-    focusNew.current = false;
-    const lastRow = container.current?.querySelector("tbody tr:last-of-type");
-    lastRow?.querySelector<HTMLInputElement>("input")?.focus();
-  }, [rows.length]);
-
-  /** Mũi tên chuyển ô như bảng tính; Enter ở dòng cuối (khi không đang chọn gợi ý) thì thêm dòng mới. */
-  const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
-    if (moveGarageLineFocus(event)) {
-      event.preventDefault();
-      return;
-    }
-    if (event.key !== "Enter" || event.defaultPrevented || !onAdd) return;
-    const target = event.target as HTMLElement;
-    if (target.tagName !== "INPUT") return;
-    const row = target.closest("tr");
-    const rowsInBody = container.current?.querySelectorAll("tbody tr");
-    if (!row || !rowsInBody || row !== rowsInBody[rowsInBody.length - 1])
-      return;
-    event.preventDefault();
-    add();
-  };
-
+  const nav = useGarageLinesKeyNav(rows.length, onAdd);
   const rowNumbersOf = (keys: readonly string[]) =>
     keys.map((key) => rows.findIndex((r) => r.key === key) + 1);
   const totalLabel = t("v2.garageCaseEntry.total", "Tổng cộng");
   const addLineButton =
-    editing && onAdd ? <GarageCaseEntryAddLine onAdd={add} /> : null;
+    editing && onAdd ? <GarageCaseEntryAddLine onAdd={nav.add} /> : null;
+
+  const bulkBar = editing && rows.length > 0 && (
+    <GarageCaseEntryBulkBar
+      showTax={showTax}
+      onApplyTax={(rate) =>
+        onChange?.(rows.map((row) => ({ ...row, taxRate: rate })))
+      }
+      onApplyDiscountPct={(pct) =>
+        onChange?.(applyGarageLinesDiscountPct(rows, pct))
+      }
+    />
+  );
 
   return (
     <V2Stack
-      ref={container}
+      ref={nav.container}
       gap="xs"
       data-testid={testId}
-      onKeyDown={editing ? onKeyDown : undefined}
+      className={fillHeight ? "min-h-0 flex-1" : undefined}
+      onKeyDown={editing ? nav.onKeyDown : undefined}
     >
-      <div
-        ref={scroll.linesWrapRef}
-        onScrollCapture={scroll.onLinesScrollCapture}
-      >
-        <V2DrawerLinesTable<GarageCaseEntryLineDraft>
-          ariaLabel={title}
-          columns={columns}
-          rows={rows}
-          getRowKey={(row) => row.key}
-          renderCell={renderCell}
-          maxHeight="none"
-          footerOffsetCols={addLineButton ? 1 : 0}
-          footerLabel={
-            addLineButton ? (
-              <div className="flex items-center justify-between gap-2">
-                {addLineButton}
-                <V2Text as="span" variant="body-sm" weight="semibold">
-                  {totalLabel}
-                </V2Text>
-              </div>
-            ) : (
-              totalLabel
-            )
-          }
-          footerCells={{
-            [GarageEntryLineColumn.AMOUNT]: formatQuoteNumber(totals.beforeTax),
-            [GarageEntryLineColumn.TAX_AMOUNT]: formatQuoteNumber(
-              totals.taxAmount,
-            ),
-            [GarageEntryLineColumn.AFTER_TAX_AMOUNT]: formatQuoteNumber(
-              totals.withTax,
-            ),
-          }}
-          emptyLabel={t("v2.garageCaseEntry.empty", "Chưa có hạng mục")}
-        />
-      </div>
+      {compact && bulkBar}
+      <V2DrawerLinesTable<GarageCaseEntryLineDraft>
+        ariaLabel={title}
+        columns={columns}
+        rows={rows}
+        getRowKey={(row) => row.key}
+        renderCell={renderCell}
+        getRowGroup={editing ? undefined : getRowGroup}
+        maxHeight="none"
+        fillHeight={fillHeight}
+        footerOffsetCols={addLineButton ? 1 : 0}
+        footerLabel={
+          addLineButton ? (
+            <div className="flex items-center justify-between gap-2">
+              {addLineButton}
+              <V2Text as="span" variant="body-sm" weight="semibold">
+                {totalLabel}
+              </V2Text>
+            </div>
+          ) : (
+            totalLabel
+          )
+        }
+        footerCells={{
+          [GarageEntryLineColumn.AMOUNT]: formatQuoteNumber(totals.beforeTax),
+          [GarageEntryLineColumn.TAX_AMOUNT]: formatQuoteNumber(
+            totals.taxAmount,
+          ),
+          [GarageEntryLineColumn.AFTER_TAX_AMOUNT]: formatQuoteNumber(
+            totals.withTax,
+          ),
+        }}
+        emptyLabel={t("v2.garageCaseEntry.empty", "Chưa có hạng mục")}
+      />
       {rows.length === 0 && addLineButton}
       {editing && (
         <>
@@ -240,21 +191,7 @@ export function GarageCaseEntryLines({
           />
         </>
       )}
-      {editing && rows.length > 0 && (
-        <GarageCaseEntryBulkBar
-          showTax={showTax}
-          onApplyTax={(rate) =>
-            onChange?.(rows.map((row) => ({ ...row, taxRate: rate })))
-          }
-          onApplyDiscountPct={(pct) =>
-            onChange?.(applyGarageLinesDiscountPct(rows, pct))
-          }
-        />
-      )}
-      {renderSummary?.({
-        scrollRef: scroll.summaryScrollRef,
-        onScroll: scroll.onSummaryScroll,
-      })}
+      {!compact && bulkBar}
     </V2Stack>
   );
 }

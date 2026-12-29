@@ -34,11 +34,16 @@ const cellOf = (key: string, onMatch?: (r: InvoiceItemLinkRow) => void) =>
     .cell(row, 0);
 
 describe("buildInvoiceItemLinkColumns", () => {
-  it("có cột lọc trạng thái, loại hóa đơn và ngày", () => {
+  it("có cột lọc ngày, loại hóa đơn, trạng thái và thay thế", () => {
     const filtered = buildInvoiceItemLinkColumns(t)
       .filter((c) => c.filter)
       .map((c) => c.key);
-    expect(filtered).toEqual(["invoiceDate", "direction", "status"]);
+    expect(filtered).toEqual([
+      "invoiceDate",
+      "direction",
+      "status",
+      "substitute",
+    ]);
   });
 
   it("trạng thái và loại hóa đơn hiện nhãn tiếng Việt", () => {
@@ -74,5 +79,24 @@ describe("buildInvoiceItemLinkColumns", () => {
       { value: "OUT", label: "Bán ra" },
     ]);
     expect(invoiceItemLinkFilterOptions(t, "note")).toEqual([]);
+    expect(
+      invoiceItemLinkFilterOptions(t, "substitute").map((o) => o.value),
+    ).toEqual(["1", "0"]);
+  });
+
+  it("cột Thay thế và Bù phiếu nhập: có thì hiện nhãn và số phiếu kèm số lượng, không thì gạch", () => {
+    const columns = buildInvoiceItemLinkColumns(t);
+    const substitute = columns.find((c) => c.key === "substitute")!;
+    const offset = columns.find((c) => c.key === "offsetReceiptNo")!;
+    expect(substitute.cell(row, 0)).toBe("—");
+    expect(offset.cell(row, 0)).toBe("—");
+    render(
+      <>
+        {substitute.cell({ ...row, isSubstitute: true }, 0)}
+        {offset.cell({ ...row, offsetReceiptNo: "PNK-1", offsetQty: 3 }, 0)}
+      </>,
+    );
+    expect(screen.getByText("Thay thế")).toBeTruthy();
+    expect(screen.getByText("PNK-1 · 3")).toBeTruthy();
   });
 });

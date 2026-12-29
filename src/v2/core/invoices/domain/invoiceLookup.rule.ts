@@ -1,5 +1,6 @@
 import type {
   InvoiceBranchRef,
+  InvoicePdfStatus,
   InvoiceRow,
   InvoiceView,
 } from "./invoice.types";
@@ -8,6 +9,15 @@ const VIEW_KEYS: readonly InvoiceView[] = ["overview", "audit", "tax"];
 
 export function isInvoiceView(value: string): value is InvoiceView {
   return (VIEW_KEYS as readonly string[]).includes(value);
+}
+
+/** Trạng thái PDF của dòng; API cũ chưa trả `pdfStatus` thì suy từ khóa file. */
+export function resolveInvoicePdfStatus(
+  row: Pick<InvoiceRow, "pdfStatus" | "pdfFileKey" | "pdfSource">,
+): InvoicePdfStatus {
+  if (row.pdfStatus) return row.pdfStatus;
+  if (row.pdfFileKey) return "AVAILABLE";
+  return row.pdfSource === "failed" ? "FAILED" : "MISSING";
 }
 
 /**

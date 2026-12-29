@@ -20,7 +20,7 @@ export interface InvoiceSyncDrawerV2Props {
 }
 
 /**
- * Drawer đồng bộ hóa đơn của invoices-v2: dùng drawer trình bày của core, gọi route V2
+ * Drawer đồng bộ hóa đơn của invoices-finance: dùng drawer trình bày của core, gọi route V2
  * `einvoice-sync-finance` và hiện terminal của lượt đang theo dõi (kể cả lượt chạy nền).
  */
 export const InvoiceSyncDrawerV2: React.FC<InvoiceSyncDrawerV2Props> = ({

@@ -1,6 +1,9 @@
 import type { ReactNode } from "react";
 
-import type { WorkflowCardActions } from "./workflowCardAction.type";
+import type {
+  WorkflowCardActions,
+  WorkflowHeaderActions,
+} from "./workflowCardAction.type";
 import type { WorkflowCanvasOption } from "./ToolbarSelect";
 import type { WorkflowCanvasDefinition } from "./workflowTypes";
 import type { WorkflowVersionBannerProps } from "./WorkflowVersionBanner";
@@ -32,6 +35,8 @@ export interface WorkflowCanvasProps {
   onToggleRead?: () => void;
   /** Nút mở trang hoặc ổ khóa trên từng thẻ. Bấm thân thẻ luôn là làm nổi. */
   cardActions?: WorkflowCardActions;
+  /** Tên cột, tên lane bấm được (mở trang chi tiết); không áp dụng khi xuất file. */
+  headerActions?: WorkflowHeaderActions;
   /** Có thì chuột phải trên thẻ sẽ chọn thẻ và gọi hàm này thay cho menu của trình duyệt. */
   onCardContextMenu?: (event: WorkflowCardMenuEvent) => void;
   /** Nút riêng của host, nằm sát phải trên thanh công cụ; nhận id thẻ đang chọn. */
@@ -51,6 +56,13 @@ export interface WorkflowCanvasProps {
   onSelectVersion?: (versionId: string) => void;
   /** Có khi đang xem bản cũ: dải báo dưới toolbar. */
   versionBanner?: WorkflowVersionBannerProps;
+  /**
+   * Luồng đang làm nổi do host điều khiển (ví dụ chọn một việc ở ngoài sơ đồ). Bỏ trống
+   * (`undefined`) thì sơ đồ tự giữ; `null` là không làm nổi luồng nào.
+   */
+  activeFlowId?: string | null;
+  /** Gọi khi người dùng đổi luồng trên thanh công cụ, chọn thẻ hoặc bỏ chọn (`null`). */
+  onActiveFlowChange?: (flowId: string | null) => void;
   /** Kiểu khung hiển thị theo enum WorkflowCanvasVariant (mặc định FRAMED). */
   variant?: WorkflowCanvasVariant;
 }

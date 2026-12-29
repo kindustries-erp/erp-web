@@ -1,13 +1,15 @@
+import { todayIsoDate } from "@/v2/core/procurement";
 import { V2DocumentStatus } from "@/v2/shared/types";
 import { GOODS_RECEIPT_DEFAULT_UNIT } from "./goodsReceiptConstants";
 import type { GoodsReceiptFormLine } from "./goodsReceiptLine";
+import type { ReceiptLineInvoice } from "./receiptInvoice";
 
 export const GoodsReceiptStatus = V2DocumentStatus;
 export type GoodsReceiptStatus = V2DocumentStatus;
 export type GoodsReceiptStatusType = V2DocumentStatus | `${V2DocumentStatus}`;
 
 /** Dòng phiếu như API trả về */
-export interface GoodsReceiptRecordLine {
+export interface GoodsReceiptRecordLine extends ReceiptLineInvoice {
   id?: string;
   lineNo?: number;
   itemCode?: string | null;
@@ -30,6 +32,8 @@ export interface GoodsReceiptRecord {
   supplierName?: string | null;
   branchId?: string | null;
   branchName?: string | null;
+  /** Kho nhận hàng; trống là kho mặc định của chi nhánh */
+  warehouseId?: string | null;
   totalAmount?: number | null;
   status?: string | null;
   paymentStatus?: string | null;
@@ -38,8 +42,11 @@ export interface GoodsReceiptRecord {
   sourceOrderId?: string | null;
   /** Số đơn mua nguồn (chỉ đọc) */
   sourceOrderNo?: string | null;
-  /** Tổng tiền đơn mua nguồn (chỉ đọc) */
-  sourceOrderTotal?: number | null;
+  /** Tiền hàng đặt trên đơn và đã nhập kho theo đơn (chỉ đọc); phiếu đã nhập kho thì gồm cả phiếu này */
+  orderGoodsAmount?: number | null;
+  orderReceivedAmount?: number | null;
+  /** Đơn mua đã chọn nhà cung cấp từ danh mục */
+  orderSupplierPicked?: boolean;
   /** Phiếu đã nhập kho còn hoàn nhập được (hàng chưa xuất/điều chỉnh); chỉ họ có kiểm tra này mới trả */
   reversible?: boolean;
   /** Lý do chưa hoàn nhập được */
@@ -57,15 +64,19 @@ export interface GoodsReceiptFormValue {
   supplierName: string;
   branchId: string;
   branchName: string;
+  warehouseId: string;
   totalAmount: string;
   status: GoodsReceiptStatusType;
   paymentStatus: string;
   remarks: string;
   /** Id đơn mua nguồn; rỗng nếu không nhập từ đơn mua */
   sourceOrderId: string;
-  /** Số và tổng tiền đơn mua nguồn: chỉ để hiển thị, không gửi API */
+  /** Số đơn và tiền hàng của đơn mua nguồn: chỉ để hiển thị, không gửi API */
   sourceOrderNo: string;
-  sourceOrderTotal: string;
+  orderGoodsAmount: number | null;
+  orderReceivedAmount: number;
+  /** Nhà cung cấp lấy theo đơn mua nên không chọn trên phiếu */
+  supplierFromOrder: boolean;
   lines: GoodsReceiptFormLine[];
 }
 
@@ -74,18 +85,21 @@ export type GoodsReceiptFormField = keyof GoodsReceiptFormValue;
 
 export const emptyGoodsReceiptForm = (): GoodsReceiptFormValue => ({
   receiptNo: "",
-  receiptDate: new Date().toISOString().slice(0, 10),
+  receiptDate: todayIsoDate(),
   supplierId: "",
   supplierName: "",
   branchId: "",
   branchName: "",
+  warehouseId: "",
   totalAmount: "0",
   status: GoodsReceiptStatus.DRAFT,
   paymentStatus: "UNPAID",
   remarks: "",
   sourceOrderId: "",
   sourceOrderNo: "",
-  sourceOrderTotal: "",
+  orderGoodsAmount: null,
+  orderReceivedAmount: 0,
+  supplierFromOrder: false,
   lines: [],
 });
 
@@ -95,7 +109,8 @@ export const applyGoodsReceiptPrefill = (
   prefill: {
     sourceOrderId: string;
     sourceOrderNo?: string;
-    sourceOrderTotal?: number;
+    orderGoodsAmount?: number;
+    orderReceivedAmount?: number;
     supplierId: string;
     supplierName: string;
     branchId: string;
@@ -106,12 +121,15 @@ export const applyGoodsReceiptPrefill = (
   ...form,
   sourceOrderId: prefill.sourceOrderId,
   sourceOrderNo: prefill.sourceOrderNo ?? "",
-  sourceOrderTotal:
-    prefill.sourceOrderTotal == null ? "" : String(prefill.sourceOrderTotal),
+  orderGoodsAmount: prefill.orderGoodsAmount ?? null,
+  orderReceivedAmount: prefill.orderReceivedAmount ?? 0,
+  supplierFromOrder: Boolean(prefill.supplierId),
   supplierId: prefill.supplierId,
   supplierName: prefill.supplierName,
   branchId: prefill.branchId,
   branchName: prefill.branchName,
+  // Kho thuộc chi nhánh của đơn cũ nên chọn lại
+  warehouseId: "",
   lines: prefill.lines,
   totalAmount: String(
     prefill.lines.reduce((sum, l) => sum + (Number(l.amount) || 0), 0),
@@ -128,14 +146,16 @@ export const toGoodsReceiptForm = (
   supplierName: data.supplierName ?? "",
   branchId: data.branchId ?? "",
   branchName: data.branchName ?? "",
+  warehouseId: data.warehouseId ?? "",
   totalAmount: data.totalAmount == null ? "" : String(data.totalAmount),
   status: (data.status as GoodsReceiptStatusType) || GoodsReceiptStatus.DRAFT,
   paymentStatus: data.paymentStatus || "UNPAID",
   remarks: data.remarks ?? "",
   sourceOrderId: data.sourceOrderId ?? "",
   sourceOrderNo: data.sourceOrderNo ?? "",
-  sourceOrderTotal:
-    data.sourceOrderTotal == null ? "" : String(data.sourceOrderTotal),
+  orderGoodsAmount: data.orderGoodsAmount ?? null,
+  orderReceivedAmount: data.orderReceivedAmount ?? 0,
+  supplierFromOrder: data.orderSupplierPicked ?? false,
   lines:
     data.lines?.map((l) => ({
       id: l.id,
@@ -147,6 +167,10 @@ export const toGoodsReceiptForm = (
       amount: String(l.amount ?? 0),
       notes: l.notes ?? "",
       hasInvoice: l.hasInvoice,
+      invoiceStatus: l.invoiceStatus,
+      matchedQty: l.matchedQty,
+      noInvoiceQty: l.noInvoiceQty,
+      matchedInvoices: l.matchedInvoices,
       sourceLineId: l.sourceLineId ?? "",
     })) || [],
 });
@@ -158,11 +182,14 @@ export const clearGoodsReceiptSourceOrder = (
   ...form,
   sourceOrderId: "",
   sourceOrderNo: "",
-  sourceOrderTotal: "",
+  orderGoodsAmount: null,
+  orderReceivedAmount: 0,
+  supplierFromOrder: false,
   supplierId: "",
   supplierName: "",
   branchId: "",
   branchName: "",
+  warehouseId: "",
   totalAmount: "0",
   lines: [],
 });

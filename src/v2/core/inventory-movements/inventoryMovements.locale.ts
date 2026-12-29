@@ -7,7 +7,12 @@ registerV2ModuleLocale("inventoryMovements", {
     empty: "Chưa có chứng từ kho nào",
     views: { overview: "Tổng quan", all: "Tất cả cột" },
     allTypes: "Tất cả",
-    status: { draft: "Nháp", posted: "Đã ghi sổ", cancelled: "Đã hủy" },
+    status: {
+      draft: "Nháp",
+      sent: "Đang chuyển",
+      posted: "Đã ghi sổ",
+      cancelled: "Đã hủy",
+    },
     columns: {
       voucherNo: "Số phiếu",
       type: "Loại phiếu",
@@ -63,6 +68,11 @@ registerV2ModuleLocale("inventoryMovements", {
       },
     },
     ledger: {
+      totalTransfer: "Điều chuyển (đến trừ đi)",
+      documentTypes: {
+        GARAGE_RECEIPT_NO_INVOICE: "Chốt không có hóa đơn",
+        GARAGE_INVOICE_OFFSET: "Bù hóa đơn thay thế",
+      },
       title: "Thẻ kho",
       date: "Ngày",
       type: "Nghiệp vụ",
@@ -70,6 +80,21 @@ registerV2ModuleLocale("inventoryMovements", {
       qtyOut: "Xuất",
       unitCost: "Đơn giá",
       empty: "Chưa có giao dịch",
+      types: {
+        RECEIPT: "Nhập kho",
+        PURCHASE_RECEIPT: "Nhập mua hàng",
+        OTHER_RECEIPT: "Nhập khác",
+        RECEIPT_CANCEL: "Hủy nhập kho",
+        ISSUE: "Xuất kho",
+        ISSUE_CANCEL: "Hủy xuất kho",
+        ADJUSTMENT: "Điều chỉnh",
+        ADJUSTMENT_CANCEL: "Hủy điều chỉnh",
+        INVENTORY_COUNT: "Kiểm kê kho",
+        TRANSFER: "Chuyển kho",
+        TRANSFER_CANCEL: "Hủy chuyển kho",
+        TRANSFER_BRANCH: "Chuyển chi nhánh",
+        TRANSFER_BRANCH_CANCEL: "Hủy chuyển chi nhánh",
+      },
     },
     issue: {
       create: "Xuất kho",
@@ -105,6 +130,8 @@ registerV2ModuleLocale("inventoryMovements", {
         INSUFFICIENT_STOCK: "Chưa ghi sổ được vì thiếu tồn kho",
         ITEM_NOT_IN_CATALOG:
           "Chưa ghi sổ được vì mã hàng chưa có trong danh mục",
+        STOCK_IN_OTHER_WAREHOUSE:
+          "Kho lấy hàng không đủ nhưng kho khác còn. Đổi kho xuất hoặc điều chuyển hàng về",
       },
       saveSuccess: "Đã lưu phiếu xuất",
       saveError: "Không thể lưu phiếu xuất",
@@ -121,6 +148,7 @@ registerV2ModuleLocale("inventoryMovements", {
       empty: "Chưa có hàng trong kho hóa đơn",
       qtyOnHand: "Tồn hóa đơn",
       realQtyOnHand: "Tồn thật",
+      invoiceOnly: "Chỉ trên hóa đơn",
       gap: "Chênh lệch",
       gapTooltip: "Tồn hóa đơn trừ tồn thật",
       status: {
@@ -156,10 +184,44 @@ registerV2ModuleLocale("inventoryMovements", {
         reset: "Đưa về chờ ghép",
         rescan: "Quét lại",
       },
+      receipt: {
+        column: "Phiếu nhập",
+        matched: "Đã khớp",
+        suggested: "Có gợi ý",
+        none: "Chưa có phiếu nhập",
+      },
+      substitute: {
+        toggle: "Thay cho hàng khác",
+        hint: "Hóa đơn ghi tên hàng khác với hàng thực nhận. Kho hóa đơn theo dõi theo món ghi trên hóa đơn.",
+        invoiceItem: "Món trên hóa đơn",
+        invoiceItemPlaceholder: "Món trên hóa đơn: tự tạo theo tên trên dòng",
+        issued: "đã xuất",
+        issuedHint:
+          "Phần đã xuất kho chỉ chuyển sổ kế toán, không chuyển ngăn kho.",
+        needsOffset: "Cần bù phiếu nhập",
+        onInvoice: "trên hóa đơn",
+        receipt: "Bù cho phiếu nhập không hóa đơn",
+        receiptPlaceholder: "Không bù phiếu nhập",
+        noReceipt:
+          "Mã hàng này không có dòng phiếu nhập không hóa đơn nào còn bù được. Phiếu đang chờ hóa đơn thì chốt không có hóa đơn trước.",
+        remaining: "còn",
+        qty: "Số lượng bù",
+        max: "tối đa",
+        otherSupplier: "Khác bên xuất hóa đơn",
+        otherSupplierHint:
+          "Công nợ không hóa đơn sẽ đảo trên nhà cung cấp của phiếu nhập.",
+        column: "Thay thế",
+        badge: "Thay thế",
+        offsetColumn: "Bù phiếu nhập",
+        yes: "Thay cho hàng khác",
+        no: "Đúng hàng trên hóa đơn",
+      },
       match: {
         title: "Ghép dòng hóa đơn với mã hàng",
         description:
           "Tên hàng trên hóa đơn sẽ được ghi nhớ; hóa đơn sau có cùng tên và đơn vị sẽ tự ghép.",
+        descriptionSubstitute:
+          "Dòng này thay cho hàng khác: chọn mã hàng thực nhận; tên trên hóa đơn được theo dõi riêng trong kho hóa đơn.",
         itemCode: "Mã hàng trong danh mục",
         placeholder: "Gõ mã hoặc tên để tìm",
         submit: "Ghép",
@@ -188,7 +250,12 @@ registerV2ModuleLocale("inventoryMovements", {
     empty: "No stock vouchers yet",
     views: { overview: "Overview", all: "All columns" },
     allTypes: "All",
-    status: { draft: "Draft", posted: "Posted", cancelled: "Cancelled" },
+    status: {
+      draft: "Draft",
+      sent: "In transit",
+      posted: "Posted",
+      cancelled: "Cancelled",
+    },
     columns: {
       voucherNo: "Voucher No.",
       type: "Type",
@@ -244,6 +311,11 @@ registerV2ModuleLocale("inventoryMovements", {
       },
     },
     ledger: {
+      totalTransfer: "Transfers (in minus out)",
+      documentTypes: {
+        GARAGE_RECEIPT_NO_INVOICE: "Confirmed without invoice",
+        GARAGE_INVOICE_OFFSET: "Substitute invoice offset",
+      },
       title: "Stock card",
       date: "Date",
       type: "Transaction",
@@ -251,6 +323,21 @@ registerV2ModuleLocale("inventoryMovements", {
       qtyOut: "Out",
       unitCost: "Unit cost",
       empty: "No transactions yet",
+      types: {
+        RECEIPT: "Receipt",
+        PURCHASE_RECEIPT: "Purchase receipt",
+        OTHER_RECEIPT: "Other receipt",
+        RECEIPT_CANCEL: "Receipt cancelled",
+        ISSUE: "Issue",
+        ISSUE_CANCEL: "Issue cancelled",
+        ADJUSTMENT: "Adjustment",
+        ADJUSTMENT_CANCEL: "Adjustment cancelled",
+        INVENTORY_COUNT: "Stock count",
+        TRANSFER: "Warehouse transfer",
+        TRANSFER_CANCEL: "Warehouse transfer cancelled",
+        TRANSFER_BRANCH: "Branch transfer",
+        TRANSFER_BRANCH_CANCEL: "Branch transfer cancelled",
+      },
     },
     issue: {
       create: "Issue stock",
@@ -285,6 +372,8 @@ registerV2ModuleLocale("inventoryMovements", {
       pending: {
         INSUFFICIENT_STOCK: "Not posted yet: insufficient stock",
         ITEM_NOT_IN_CATALOG: "Not posted yet: item code is not in the catalog",
+        STOCK_IN_OTHER_WAREHOUSE:
+          "Not enough in the picking warehouse but another one has stock. Change the warehouse or transfer it over",
       },
       saveSuccess: "Stock issue saved",
       saveError: "Unable to save the stock issue",
@@ -301,6 +390,7 @@ registerV2ModuleLocale("inventoryMovements", {
       empty: "No items in invoice stock yet",
       qtyOnHand: "Invoice on hand",
       realQtyOnHand: "Physical on hand",
+      invoiceOnly: "Invoice only",
       gap: "Difference",
       gapTooltip: "Invoice stock minus physical stock",
       status: {
@@ -336,10 +426,45 @@ registerV2ModuleLocale("inventoryMovements", {
         reset: "Back to pending",
         rescan: "Rescan",
       },
+      receipt: {
+        column: "Receipt",
+        matched: "Matched",
+        suggested: "Suggested",
+        none: "No receipt yet",
+      },
+      substitute: {
+        toggle: "Stands in for another item",
+        hint: "The invoice names a different item from the one received. Invoice stock tracks the item named on the invoice.",
+        receipt: "Offset a receipt without invoice",
+        receiptPlaceholder: "No receipt offset",
+        invoiceItem: "Item on the invoice",
+        invoiceItemPlaceholder:
+          "Item on the invoice: created from the line name",
+        issued: "issued",
+        issuedHint:
+          "The issued part only moves between books; no stock bucket changes.",
+        needsOffset: "Needs receipt offset",
+        onInvoice: "on invoice",
+        noReceipt:
+          "This item has no receipt line without invoice left to offset. For a receipt still awaiting its invoice, confirm it as without invoice first.",
+        remaining: "left",
+        qty: "Offset quantity",
+        max: "up to",
+        otherSupplier: "Different from the invoice issuer",
+        otherSupplierHint:
+          "The no-invoice payable is reversed on the receipt's supplier.",
+        column: "Substitute",
+        badge: "Substitute",
+        offsetColumn: "Offsets receipt",
+        yes: "Stands in for another item",
+        no: "Same item as invoiced",
+      },
       match: {
         title: "Match invoice line to an item",
         description:
           "The item name on the invoice is remembered; later invoices with the same name and unit are matched automatically.",
+        descriptionSubstitute:
+          "This line stands in for another item: pick the item actually received; the invoice name is tracked separately in the invoice stock.",
         itemCode: "Catalog item code",
         placeholder: "Type a code or name to search",
         submit: "Match",

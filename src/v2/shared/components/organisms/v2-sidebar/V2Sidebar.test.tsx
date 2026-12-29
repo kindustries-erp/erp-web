@@ -180,4 +180,21 @@ describe("V2Sidebar Organism", () => {
       expect.any(Object),
     );
   });
+
+  it("nhóm có processGroup: bấm tên nhóm gọi onSectionOpen, nhóm khác giữ cách cũ", () => {
+    const onSectionOpen = vi.fn();
+    const withProcess = [
+      mockSections[0],
+      { ...mockSections[1], processGroup: "sales" },
+    ];
+    render(<V2Sidebar sections={withProcess} onSectionOpen={onSectionOpen} />);
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Mở quy trình BÁN HÀNG" }),
+    );
+    expect(onSectionOpen).toHaveBeenCalledWith(withProcess[1]);
+    expect(
+      screen.queryByRole("button", { name: "Mở quy trình TỔNG QUAN" }),
+    ).toBeNull();
+  });
 });

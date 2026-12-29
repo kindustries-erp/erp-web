@@ -22,6 +22,11 @@ vi.mock("../../api/garageStockApi", () => ({
   garageStockApi: api,
   createGarageLedgerReadApi: () => ({}),
 }));
+vi.mock("../../api/garageWarehouseApi", async () => ({
+  garageWarehouseApi: (
+    await import("@/v2/core/inventory-movements/stockWarehouse.fixture")
+  ).stockWarehouseApiFixture,
+}));
 const invoiceApi = vi.hoisted(() => ({
   listBalances: vi.fn(),
   listTransactions: vi.fn(),
@@ -41,6 +46,8 @@ vi.mock("@/v2/shared/hooks/useV2HasPermission", () => ({
 describe("GarageStockBalancesPage", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    // Tab đang mở nằm trên URL: trả về mặc định để các ca không ảnh hưởng nhau
+    window.history.replaceState(null, "", "/");
     api.listBalances.mockResolvedValue({
       items: [
         {
@@ -90,7 +97,11 @@ describe("GarageStockBalancesPage", () => {
     expect(screen.getAllByTestId("tab-bar-stats-info").length).toBeGreaterThan(
       0,
     );
-    expect(api.listBalances).toHaveBeenCalledWith(expect.anything(), "ALL");
+    expect(api.listBalances).toHaveBeenCalledWith(
+      expect.anything(),
+      "ALL",
+      undefined,
+    );
     fireEvent.click(screen.getAllByRole("button", { name: "Xem chi tiết" })[0]);
     await waitFor(() =>
       expect(api.listTransactions).toHaveBeenCalledWith(
@@ -98,6 +109,7 @@ describe("GarageStockBalancesPage", () => {
         1,
         200,
         "WEIGHTED_AVG",
+        undefined,
         undefined,
       ),
     );
@@ -170,5 +182,36 @@ describe("GarageStockBalancesPage", () => {
     expect(scope).toBe("garage");
     expect(query.columnFilters.status).toEqual(["PENDING", "SHORT"]);
     expect(screen.getByRole("button", { name: /Quét lại/ })).toBeTruthy();
+  });
+
+  it("tab Danh mục kho mở modal sửa; lọc tồn theo kho gọi API kèm kho", async () => {
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    render(
+      <QueryClientProvider client={client}>
+        <div className="h-[800px]">
+          <GarageStockBalancesPage />
+        </div>
+      </QueryClientProvider>,
+    );
+    fireEvent.click(await screen.findByRole("combobox", { name: "Kho" }));
+    fireEvent.click(await screen.findByText("Kho xưởng · Phú Quốc"));
+    await waitFor(() =>
+      expect(api.listBalances).toHaveBeenLastCalledWith(
+        expect.anything(),
+        "ALL",
+        "w-shop",
+      ),
+    );
+    expect(api.getBalanceStats).toHaveBeenLastCalledWith("w-shop");
+
+    fireEvent.click(
+      screen
+        .getAllByRole("tab")
+        .find((el) => el.textContent?.includes("Danh mục kho"))!,
+    );
+    fireEvent.click(await screen.findByRole("button", { name: "Thêm kho" }));
+    expect(await screen.findByLabelText("Mục đích")).toBeTruthy();
   });
 });

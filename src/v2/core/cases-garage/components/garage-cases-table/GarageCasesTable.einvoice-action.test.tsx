@@ -21,33 +21,40 @@ const build = (
     .flatMap((group) => group.items)
     .find((action) => action.label === LABEL);
 
-const completed = (wantsInvoice: boolean, status = "COMPLETED") =>
+const einvoiceCase = (wantsInvoice: boolean, status = "COMPLETED") =>
   caseItem({ status: status as GarageCaseListItem["status"], wantsInvoice });
 
 describe("menu dòng: Tạo hóa đơn nháp", () => {
   it("phiếu kết thúc có xuất hóa đơn: có mục, bấm gọi onCreateEinvoice với dòng", () => {
     const onCreateEinvoice = vi.fn();
-    const item = completed(true);
+    const item = einvoiceCase(true);
     const action = build(item, { onCreateEinvoice });
     expect(action?.disabled).toBe(false);
     action?.onClick?.();
     expect(onCreateEinvoice).toHaveBeenCalledWith(item);
   });
 
-  it("ẩn khi phiếu chưa kết thúc, đã hủy, không xuất hóa đơn hoặc màn không truyền handler", () => {
+  it.each(["INTAKE", "QUOTED", "IN_PROGRESS"])(
+    "phiếu %s có xuất hóa đơn: có mục, không cần kết thúc",
+    (status) => {
+      const action = build(einvoiceCase(true, status), {
+        onCreateEinvoice: vi.fn(),
+      });
+      expect(action?.disabled).toBe(false);
+    },
+  );
+
+  it("ẩn khi phiếu đã hủy, không xuất hóa đơn hoặc màn không truyền handler", () => {
     const onCreateEinvoice = vi.fn();
     expect(
-      build(completed(true, "IN_PROGRESS"), { onCreateEinvoice }),
+      build(einvoiceCase(true, "CANCELLED"), { onCreateEinvoice }),
     ).toBeUndefined();
-    expect(
-      build(completed(true, "CANCELLED"), { onCreateEinvoice }),
-    ).toBeUndefined();
-    expect(build(completed(false), { onCreateEinvoice })).toBeUndefined();
-    expect(build(completed(true))).toBeUndefined();
+    expect(build(einvoiceCase(false), { onCreateEinvoice })).toBeUndefined();
+    expect(build(einvoiceCase(true))).toBeUndefined();
   });
 
   it("không có quyền sửa: khóa kèm lý do", () => {
-    const action = build(completed(true), {
+    const action = build(einvoiceCase(true), {
       canUpdate: false,
       onCreateEinvoice: vi.fn(),
     });

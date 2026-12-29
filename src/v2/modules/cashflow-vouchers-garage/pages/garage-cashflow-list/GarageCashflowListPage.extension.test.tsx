@@ -108,7 +108,7 @@ describe("GarageCashflowListPage – tab công nợ gắn thêm", () => {
     expect(screen.getByTestId("garage-cashflow-create")).toBeInTheDocument();
   });
 
-  it("?tab=vouchers hiển thị nút View Mode dropdown và xếp tab Phiếu thu chi cuối cùng", () => {
+  it("?tab=vouchers hiển thị nút View Mode dropdown; tab Thu chi đứng ngay sau Tổng quan, tab ghép thêm ở sau", () => {
     renderAt("/cashflow-garage?tab=vouchers");
     const btn = screen.getByRole("button", { name: /Chế độ xem/i });
     expect(btn).toBeInTheDocument();
@@ -117,8 +117,8 @@ describe("GarageCashflowListPage – tab công nợ gắn thêm", () => {
     const tabs = screen.getAllByRole("tab");
     expect(tabs.map((el) => el.textContent)).toEqual([
       expect.stringContaining("Tổng quan"),
+      expect.stringContaining("Thu chi"),
       expect.stringContaining("Phải thu"),
-      expect.stringContaining("Phiếu thu chi"),
     ]);
   });
 
@@ -143,7 +143,7 @@ describe("GarageCashflowListPage – tab công nợ gắn thêm", () => {
     });
     expect(overviewRefresh).toHaveBeenCalledTimes(1);
 
-    fireEvent.click(screen.getByText("Phiếu thu chi"));
+    fireEvent.click(screen.getByRole("tab", { name: /Thu chi/ }));
     expect(screen.queryByTestId("cashflow-garage-overview-reload")).toBeNull();
   });
 });

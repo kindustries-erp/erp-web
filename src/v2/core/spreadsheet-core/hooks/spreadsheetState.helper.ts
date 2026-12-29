@@ -85,7 +85,7 @@ export function applyBorderToRange(
   preset: BorderPreset,
   edge: CellBorderEdge = {
     style: SpreadsheetBorderLineStyle.THIN,
-    color: "#1f2937",
+    color: "var(--foreground)",
   },
 ): SpreadsheetSheet {
   const { minRow, maxRow, minCol, maxCol } = normalizeSelectionRange(range);
@@ -196,13 +196,17 @@ export function sortSheetByColumn(
     sheet.filterRow !== undefined && sheet.filterRow !== null
       ? sheet.filterRow + 1
       : 0;
+  const endRow =
+    sheet.filterRowEnd !== undefined && sheet.filterRowEnd !== null
+      ? Math.min(sheet.rowCount - 1, sheet.filterRowEnd)
+      : sheet.rowCount - 1;
   const rowsWithData: {
     rowIdx: number;
     sortKey: string | number;
     data: Record<number, CellRawData>;
   }[] = [];
 
-  for (let r = startRow; r < sheet.rowCount; r += 1) {
+  for (let r = startRow; r <= endRow; r += 1) {
     const rowData: Record<number, CellRawData> = {};
     let hasAny = false;
     for (let c = 0; c < sheet.colCount; c += 1) {
@@ -233,8 +237,9 @@ export function sortSheetByColumn(
   const nextCells: Record<string, CellRawData> = {};
   for (const [addr, cell] of Object.entries(sheet.cells)) {
     const match = /^[A-Z]+(\d+)$/.exec(addr);
-    if (match && Number(match[1]) - 1 < startRow) {
-      nextCells[addr] = cell;
+    if (match) {
+      const r0 = Number(match[1]) - 1;
+      if (r0 < startRow || r0 > endRow) nextCells[addr] = cell;
     }
   }
 
@@ -248,13 +253,44 @@ export function sortSheetByColumn(
   return { ...sheet, cells: nextCells };
 }
 
-/** Bật lọc tại dòng `row`, hoặc tắt lọc nếu đang bật (xóa luôn điều kiện lọc). */
+/** Bật lọc tại dòng (hoặc vùng cột đang quét), hoặc tắt lọc nếu đang bật (xóa luôn điều kiện lọc). */
 export function toggleFilterRow(
   sheet: SpreadsheetSheet,
-  row: number,
+  target: number | SelectionRange,
 ): SpreadsheetSheet {
   const isOn = sheet.filterRow !== undefined && sheet.filterRow !== null;
-  return { ...sheet, filterRow: isOn ? null : row, columnFilters: {} };
+  if (isOn) {
+    return {
+      ...sheet,
+      filterRow: null,
+      filterRowEnd: null,
+      filterColRange: null,
+      columnFilters: {},
+    };
+  }
+  if (typeof target === "number") {
+    return {
+      ...sheet,
+      filterRow: target,
+      filterRowEnd: null,
+      filterColRange: null,
+      columnFilters: {},
+    };
+  }
+  const norm = normalizeSelectionRange(target);
+  const isPartialColRange =
+    norm.maxCol > norm.minCol &&
+    !(norm.minCol === 0 && norm.maxCol === sheet.colCount - 1);
+  const isPartialRowRange =
+    norm.maxRow > norm.minRow &&
+    !(norm.minRow === 0 && norm.maxRow === sheet.rowCount - 1);
+  return {
+    ...sheet,
+    filterRow: norm.minRow,
+    filterRowEnd: isPartialRowRange ? norm.maxRow : null,
+    filterColRange: isPartialColRange ? [norm.minCol, norm.maxCol] : null,
+    columnFilters: {},
+  };
 }
 
 /** Đặt danh sách giá trị được giữ của cột; null hoặc rỗng là bỏ lọc cột đó. */

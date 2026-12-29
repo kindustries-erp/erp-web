@@ -69,7 +69,7 @@ const summary = (total: number) => ({
   cumulative: total,
 });
 
-describe("Công nợ trong Tài chính Garage", () => {
+describe("Công nợ trong Kế toán Garage", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     window.history.replaceState(null, "", "/cashflow-garage?tab=overview");
@@ -106,7 +106,7 @@ describe("Công nợ trong Tài chính Garage", () => {
   it("tab Phải thu: gọi RECEIVABLE theo xe, gửi summaryKeys tiền, hiện dòng và tổng", async () => {
     renderPage();
     fireEvent.click(
-      screen.getByRole("tab", { name: new RegExp("^\\s*Phải thu") }),
+      screen.getByRole("tab", { name: new RegExp("^\\s*Công nợ phải thu") }),
     );
     expect((await screen.findAllByText("30A12345")).length).toBeGreaterThan(0);
     expect(api.list).toHaveBeenCalledWith(
@@ -128,7 +128,7 @@ describe("Công nợ trong Tài chính Garage", () => {
   it("tab Phải trả: gọi PAYABLE, có cột Phải trả NCC và Phải trả HH", async () => {
     renderPage();
     fireEvent.click(
-      screen.getByRole("tab", { name: new RegExp("^\\s*Phải trả") }),
+      screen.getByRole("tab", { name: new RegExp("^\\s*Công nợ phải trả") }),
     );
     expect((await screen.findAllByText("51K99999")).length).toBeGreaterThan(0);
     await waitFor(() =>
@@ -146,7 +146,7 @@ describe("Công nợ trong Tài chính Garage", () => {
     api.cases.mockResolvedValue({ items: [], total: 0, extra: null });
     renderPage();
     fireEvent.click(
-      screen.getByRole("tab", { name: new RegExp("^\\s*Phải thu") }),
+      screen.getByRole("tab", { name: new RegExp("^\\s*Công nợ phải thu") }),
     );
     fireEvent.click((await screen.findAllByText("30A12345"))[0]);
     await waitFor(() =>
@@ -163,7 +163,7 @@ describe("Công nợ trong Tài chính Garage", () => {
   it("mặc định Còn nợ; chọn Tất cả thì bảng tải lại từ trang 1 với scope all", async () => {
     renderPage();
     fireEvent.click(
-      screen.getByRole("tab", { name: new RegExp("^\\s*Phải thu") }),
+      screen.getByRole("tab", { name: new RegExp("^\\s*Công nợ phải thu") }),
     );
     expect((await screen.findAllByText("30A12345")).length).toBeGreaterThan(0);
     const toggle = screen.getAllByRole("button", {
@@ -184,7 +184,7 @@ describe("Công nợ trong Tài chính Garage", () => {
   it("chọn dòng ở Phải thu hiện chip tổng; sang Phải trả thì không mang lựa chọn", async () => {
     renderPage();
     fireEvent.click(
-      screen.getByRole("tab", { name: new RegExp("^\\s*Phải thu") }),
+      screen.getByRole("tab", { name: new RegExp("^\\s*Công nợ phải thu") }),
     );
     expect((await screen.findAllByText("30A12345")).length).toBeGreaterThan(0);
 
@@ -202,7 +202,7 @@ describe("Công nợ trong Tài chính Garage", () => {
     ).toBeGreaterThan(0);
 
     fireEvent.click(
-      screen.getByRole("tab", { name: new RegExp("^\\s*Phải trả") }),
+      screen.getByRole("tab", { name: new RegExp("^\\s*Công nợ phải trả") }),
     );
     expect((await screen.findAllByText("51K99999")).length).toBeGreaterThan(0);
     expect(
@@ -215,7 +215,7 @@ describe("Công nợ trong Tài chính Garage", () => {
   it("nút Xuất Excel ở tab Phải trả mở drawer chọn sẵn Phải trả", async () => {
     renderPage();
     fireEvent.click(
-      screen.getByRole("tab", { name: new RegExp("^\\s*Phải trả") }),
+      screen.getByRole("tab", { name: new RegExp("^\\s*Công nợ phải trả") }),
     );
     expect((await screen.findAllByText("51K99999")).length).toBeGreaterThan(0);
     fireEvent.click(screen.getByTestId("debts-garage-export"));

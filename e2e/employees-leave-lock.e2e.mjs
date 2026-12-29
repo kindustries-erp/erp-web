@@ -134,7 +134,9 @@ try {
     );
     check("B3 người dùng đăng nhập được trên web", true);
     await userPage.waitForTimeout(2000);
-    await userPage.screenshot({ path: `${SHOTS}leave-lock-1-user-logged-in.png` });
+    await userPage.screenshot({
+      path: `${SHOTS}leave-lock-1-user-logged-in.png`,
+    });
   });
 
   await step("C. admin chuyển nhân viên sang nghỉ việc qua UI", async () => {
@@ -172,7 +174,9 @@ try {
     await dialog.getByRole("button", { name: "Xác nhận", exact: true }).click();
     check("C2 đổi trạng thái thành công", (await done).ok());
     await adminPage.waitForTimeout(1500);
-    await adminPage.screenshot({ path: `${SHOTS}leave-lock-3-employee-inactive.png` });
+    await adminPage.screenshot({
+      path: `${SHOTS}leave-lock-3-employee-inactive.png`,
+    });
   });
 
   await step("D. tài khoản bị khóa và đá ra ngay", async () => {
@@ -193,7 +197,9 @@ try {
     await userPage.reload({ waitUntil: "domcontentloaded" });
     await userPage.locator("input[type=password]").waitFor({ timeout: 30000 });
     check("D4 web của người dùng quay về màn đăng nhập", true);
-    await userPage.screenshot({ path: `${SHOTS}leave-lock-5-user-kicked-to-login.png` });
+    await userPage.screenshot({
+      path: `${SHOTS}leave-lock-5-user-kicked-to-login.png`,
+    });
     await adminPage.goto(`${WEB}/users-management`, {
       waitUntil: "domcontentloaded",
     });
@@ -204,7 +210,9 @@ try {
       .first()
       .waitFor({ timeout: 15000 });
     await adminPage.waitForTimeout(1000);
-    await adminPage.screenshot({ path: `${SHOTS}leave-lock-4-user-locked.png` });
+    await adminPage.screenshot({
+      path: `${SHOTS}leave-lock-4-user-locked.png`,
+    });
   });
 
   await step("E. đi làm lại không tự mở tài khoản", async () => {

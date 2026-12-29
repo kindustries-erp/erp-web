@@ -71,3 +71,10 @@ Dùng ngoài module:
 - Kiểu dùng chung: `src/v2/shared/types/v2-pagination.ts` (`V2PaginationMeta`, `V2PaginatedResponse`, `V2PaginatedResponseWithSummaries`).
 - Bảng V2 vẫn nhận `V2FetchOptionsResult` (`items`, `total`, `next`). API client dùng `toFetchOptionsResult` (`src/v2/shared/utils/v2FetchOptionsAdapter.ts`) để đổi; `V2StandardTable` không đổi.
 - Lớp API client V1 đổi wire sang kiểu phẳng cũ bằng `fromPaginatedWire` / `fromColumnOptionsWire` (`src/shared/types/pagination.ts`), nên màn hình V1 không đổi.
+
+## Phân hệ và liên kết đối tác (2026-12-24, KINDU-6175)
+
+- Cột "Phân hệ" (`scopes`) trong bảng: lọc gửi qua tham số `groupKey` (nhiều giá trị cách nhau dấu phẩy), không đi trong `column_filters` (`toBusinessPartnerListParams`).
+- Drawer: mục "Phân hệ sử dụng" (`BusinessPartnerScopeField`, form `scopeGroups`), lưu gửi `scopes: [{ groupKey }]`; API giữ mã riêng của phân hệ. Mục "Đối tác liên kết" (`BusinessPartnerLinksSection`) chỉ hiện khi xem đối tác đã lưu: thêm (tìm cả khách và NCC), chọn loại "Cùng một đối tượng" / "Có liên quan", gỡ có xác nhận.
+- API client: `businessPartnerLinksApi`, hook `useBusinessPartnerLinks.ts`.
+- Lưu ý: trang V2 `/customers-v2`, `/suppliers-v2` hiện chỉ email admin mở được, nên chưa có E2E bằng tài khoản `ai-test-*` cho phần này; kiểm bằng unit test.

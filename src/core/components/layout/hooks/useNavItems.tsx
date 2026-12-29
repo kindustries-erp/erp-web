@@ -129,6 +129,14 @@ export function useNavItems(): NavSearchItem[] {
     ErpResource.CASH_STATEMENTS,
     ErpAction.READ,
   );
+  const canReadProcurementOrders = useHasPermission(
+    ErpResource.PROCUREMENT_ORDERS,
+    ErpAction.READ,
+  );
+  const canReadFixedAssets = useHasPermission(
+    ErpResource.FIXED_ASSETS,
+    ErpAction.READ,
+  );
   const canReadJournalEntries = useHasPermission(
     ErpResource.JOURNAL_ENTRIES,
     ErpAction.READ,
@@ -143,6 +151,7 @@ export function useNavItems(): NavSearchItem[] {
     canReadDebts ||
     canReadCashflow ||
     canReadJournalEntries ||
+    canReadFixedAssets ||
     canReadAccountingConfigs;
 
   const canReadEmployees = useHasPermission(
@@ -248,6 +257,15 @@ export function useNavItems(): NavSearchItem[] {
         icon: <FileText className="w-4 h-4" />,
       });
     }
+    if (canReadProcurementOrders) {
+      items.push({
+        key: "procurement-orders-erp",
+        label: t("nav.items.procurementOrdersErp"),
+        section: purchasingSection,
+        keywords: ["don mua chung", "mua tai san", "ccdc", "purchase order"],
+        icon: <FileText className="w-4 h-4" />,
+      });
+    }
     if (canReadSuppliers) {
       items.push({
         key: "erp-suppliers",
@@ -344,126 +362,7 @@ export function useNavItems(): NavSearchItem[] {
       });
     }
 
-    // 6. Garage
-    const garageSection = t("nav.sections.garage", "GARAGE");
-    if (canReadGarage) {
-      items.push({
-        key: "garage-cases-legacy",
-        label: t("nav.items.garageCasesLegacy", "Hoạt động garage (legacy)"),
-        section: garageSection,
-        keywords: [
-          "garage",
-          "tong quan garage",
-          "dashboard",
-          "phieu dich vu",
-          "so bao gia",
-          "sua chua",
-          "xuong",
-        ],
-        icon: <Car className="w-4 h-4" />,
-      });
-    }
-    if (canReadGarageCashflow) {
-      items.push({
-        key: "garage-cashflow-legacy",
-        label: t("nav.items.garageCashflowLegacy", "Thu chi garage (legacy)"),
-        section: garageSection,
-        keywords: [
-          "garage",
-          "thu chi garage",
-          "thu chi xuong",
-          "thu chi xưởng",
-          "dong tien xuong",
-          "dòng tiền xưởng",
-          "so quy",
-          "sổ quỹ",
-          "garage cashflow",
-          "phieu thu",
-          "phieu chi",
-        ],
-        icon: <Wallet className="w-4 h-4" />,
-      });
-    }
-    if (canReadGarage) {
-      items.push({
-        key: "garage-debts-legacy",
-        label: t("nav.items.garageDebtsLegacy", "Công nợ garage (legacy)"),
-        section: garageSection,
-        keywords: [
-          "garage",
-          "cong no",
-          "cong no garage",
-          "khach hang",
-          "doi tac",
-          "phai thu",
-          "phai tra",
-          "tuoi no",
-        ],
-        icon: <Users className="w-4 h-4" />,
-      });
-      items.push({
-        key: "garage-opex-legacy",
-        label: t(
-          "nav.items.garageOpexLegacy",
-          "Chi phí vận hành Garage (legacy)",
-        ),
-        section: garageSection,
-        keywords: [
-          "garage",
-          "chi phi van hanh garage",
-          "opex",
-          "luong",
-          "mat bang",
-          "hoa hong",
-          "chi phi",
-        ],
-        icon: <ReceiptText className="w-4 h-4" />,
-      });
-    }
-    if (canReadGarageProcurementRequests) {
-      items.push({
-        key: "garage-procurement",
-        label: t("nav.items.garageProcurement", "Mua hàng Garage"),
-        section: garageSection,
-        keywords: [
-          "garage",
-          "de nghi mua hang",
-          "đề nghị mua hàng",
-          "de nghi mua hang garage",
-          "đề nghị mua hàng garage",
-          "pr garage",
-          "mua hang garage",
-          "mua hàng garage",
-          "phu tung",
-          "phụ tùng",
-        ],
-        icon: <ClipboardList className="w-4 h-4" />,
-      });
-    }
-
-    // 6. Vinfast
-    const vinfastSection = t("nav.sections.vinfast");
-    const vinfastPartsGroup = t("nav.items.vinfastPartsGroup");
-    if (canReadVinfast) {
-      items.push({
-        key: "vinfast-parts-stock",
-        label: t("nav.items.vinfastPartsGroup", "Phụ tùng Vinfast"),
-        group: vinfastPartsGroup,
-        section: vinfastSection,
-        keywords: [
-          "vinfast",
-          "phu tung",
-          "tong quan",
-          "dashboard",
-          "ton kho",
-          "oto",
-          "xe may",
-        ],
-        icon: <Package className="w-4 h-4" />,
-      });
-    }
-
-    // 7. Accounting (Kế toán)
+    // 6. Accounting (Kế toán)
     const accountingSection = t("nav.sections.accounting");
     if (
       isAdminEmail &&
@@ -566,21 +465,21 @@ export function useNavItems(): NavSearchItem[] {
     if (showAccounting) {
       if (canReadJournalEntries) {
         items.push({
-          key: "journal-entry",
-          label: t("nav.items.reportJournal"),
-          section: accountingSection,
-          keywords: ["nhat ky chung", "so cai", "ke toan", "journal", "ledger"],
-          icon: <FileText className="w-4 h-4" />,
-        });
-      }
-      if (canReadJournalEntries) {
-        items.push({
           key: "journal-entries-finance",
           label: t("nav.items.journalV2"),
           section: accountingSection,
-          keywords: ["nhat ky chung", "cho duyet", "journal"],
+          keywords: [
+            "nhat ky chung",
+            "cho duyet",
+            "so cai",
+            "ke toan",
+            "journal",
+            "ledger",
+          ],
           icon: <FileText className="w-4 h-4" />,
         });
+      }
+      if (canReadJournalEntries || canReadCashflow) {
         items.push({
           key: "financial-statements-finance",
           label: t("nav.items.financialStatementsV2"),
@@ -590,9 +489,27 @@ export function useNavItems(): NavSearchItem[] {
             "can doi",
             "b01",
             "b02",
+            "b03",
             "ket qua kinh doanh",
+            "luu chuyen tien te",
           ],
           icon: <FileText className="w-4 h-4" />,
+        });
+      }
+      if (canReadFixedAssets) {
+        items.push({
+          key: "fixed-assets-finance",
+          label: t("nav.items.fixedAssets"),
+          section: accountingSection,
+          keywords: [
+            "tai san co dinh",
+            "tscd",
+            "ccdc",
+            "cong cu dung cu",
+            "khau hao",
+            "phan bo",
+          ],
+          icon: <Layers className="w-4 h-4" />,
         });
       }
       if (canReadAccountingConfigs) {
@@ -613,7 +530,7 @@ export function useNavItems(): NavSearchItem[] {
       }
     }
 
-    // 8. Admin (Quản trị)
+    // 7. Admin (Quản trị)
     const adminSection = t("nav.sections.admin");
     if (showHR) {
       items.push({
@@ -631,6 +548,125 @@ export function useNavItems(): NavSearchItem[] {
         section: adminSection,
         keywords: ["tai lieu", "dinh kem", "attachments", "files"],
         icon: <Paperclip className="w-4 h-4" />,
+      });
+    }
+
+    // 8. Garage
+    const garageSection = t("nav.sections.garage", "GARAGE");
+    if (canReadGarage) {
+      items.push({
+        key: "garage-cases-legacy",
+        label: t("nav.items.garageCasesLegacy", "Hoạt động garage (legacy)"),
+        section: garageSection,
+        keywords: [
+          "garage",
+          "tong quan garage",
+          "dashboard",
+          "phieu dich vu",
+          "so bao gia",
+          "sua chua",
+          "xuong",
+        ],
+        icon: <Car className="w-4 h-4" />,
+      });
+    }
+    if (canReadGarageCashflow) {
+      items.push({
+        key: "garage-cashflow-legacy",
+        label: t("nav.items.garageCashflowLegacy", "Thu chi garage (legacy)"),
+        section: garageSection,
+        keywords: [
+          "garage",
+          "thu chi garage",
+          "thu chi xuong",
+          "thu chi xưởng",
+          "dong tien xuong",
+          "dòng tiền xưởng",
+          "so quy",
+          "sổ quỹ",
+          "garage cashflow",
+          "phieu thu",
+          "phieu chi",
+        ],
+        icon: <Wallet className="w-4 h-4" />,
+      });
+    }
+    if (canReadGarage) {
+      items.push({
+        key: "garage-debts-legacy",
+        label: t("nav.items.garageDebtsLegacy", "Công nợ garage (legacy)"),
+        section: garageSection,
+        keywords: [
+          "garage",
+          "cong no",
+          "cong no garage",
+          "khach hang",
+          "doi tac",
+          "phai thu",
+          "phai tra",
+          "tuoi no",
+        ],
+        icon: <Users className="w-4 h-4" />,
+      });
+      items.push({
+        key: "garage-opex-legacy",
+        label: t(
+          "nav.items.garageOpexLegacy",
+          "Chi phí vận hành Garage (legacy)",
+        ),
+        section: garageSection,
+        keywords: [
+          "garage",
+          "chi phi van hanh garage",
+          "opex",
+          "luong",
+          "mat bang",
+          "hoa hong",
+          "chi phi",
+        ],
+        icon: <ReceiptText className="w-4 h-4" />,
+      });
+    }
+    if (canReadGarageProcurementRequests) {
+      items.push({
+        key: "garage-procurement",
+        label: t("nav.items.garageProcurement", "Mua hàng Garage"),
+        section: garageSection,
+        keywords: [
+          "garage",
+          "de nghi mua hang",
+          "đề nghị mua hàng",
+          "de nghi mua hang garage",
+          "đề nghị mua hàng garage",
+          "pr garage",
+          "mua hang garage",
+          "mua hàng garage",
+          "phu tung",
+          "phụ tùng",
+        ],
+        icon: <ClipboardList className="w-4 h-4" />,
+      });
+    }
+
+    // 8.1 Vinfast
+    const vinfastSection = t("nav.sections.vinfast");
+    const vinfastPartsGroup = t("nav.items.vinfastPartsGroup");
+    if (canReadVinfast) {
+      items.push({
+        key: "vinfast-parts-stock",
+        label: t("nav.items.vinfastPartsGroup", "Phụ tùng Vinfast"),
+        group: vinfastPartsGroup,
+        section: vinfastSection,
+        keywords: [
+          "vinfast",
+          "phu tung",
+          "tong quan",
+          "dashboard",
+          "ton kho",
+          "oto",
+          "xe may",
+        ],
+        icon: <Package className="w-4 h-4" />,
       });
     }
 
@@ -808,7 +844,10 @@ export function useNavItems(): NavSearchItem[] {
     canReadGarage,
     canReadInvoices,
     canReadBankStatements,
+    canReadCashflow,
     canReadJournalEntries,
+    canReadProcurementOrders,
+    canReadFixedAssets,
     canReadAccountingConfigs,
     isImpersonating,
     showAccounting,

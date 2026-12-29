@@ -48,6 +48,22 @@ describe("DrawerMobilePanels", () => {
     );
   });
 
+  it("puts the right panel above the main content when asked", () => {
+    render(
+      <DrawerMobilePanels
+        props={{ mobileRightPanelFirst: true } as V2StandardDrawerProps}
+        h={{ ...hookState, activeRightPanel: <p>Panel phụ</p> } as DrawerHook}
+        mainContent={<p>Nội dung chính</p>}
+        hasRelated={false}
+      />,
+    );
+    const panel = screen.getByTestId("drawer-mobile-stacked-panel");
+    expect(
+      panel.compareDocumentPosition(screen.getByText("Nội dung chính")) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
   it("hides the stacked panel when the active tab hides the right panel", () => {
     render(
       <DrawerMobilePanels

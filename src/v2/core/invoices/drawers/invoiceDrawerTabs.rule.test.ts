@@ -9,7 +9,7 @@ describe("invoiceDrawerTabs.rule", () => {
   it.each([
     ["info", "detail", "lines"],
     ["items", "detail", "lines"],
-    ["documents", "detail", "lines"],
+    ["documents", "detail", "documents"],
     ["netoff", "detail", "linked"],
     ["accounting", "detail", "accounting"],
     ["partner", "partner", "lines"],

@@ -7,6 +7,7 @@ import {
   useJournalActionMutation,
   type JournalAction,
 } from "../api/mutations/useJournalEntryMutations";
+import { useJournalPairsQuery } from "../api/queries/useJournalPairsQuery";
 import { SOURCE_CHANGED_ISSUE } from "../domain/journalEntry";
 
 export interface JournalActionTarget {
@@ -26,6 +27,10 @@ export function useJournalFlow(onDone: () => void) {
     setTarget(null);
     onDone();
   });
+
+  const lookup = useJournalPairsQuery(
+    approveIds ?? (target ? [target.id] : []),
+  );
 
   const runApprove = (ids: string[], acceptStale = false) =>
     approve.mutate(
@@ -58,6 +63,8 @@ export function useJournalFlow(onDone: () => void) {
     closeApprove: () => setApproveIds(null),
     runApprove,
     approving: approve.isPending,
+    /** Bút toán sắp xử lý kèm bút toán cặp, để hộp xác nhận nói rõ */
+    lookup,
     failures,
     staleIds,
     closeFailures: () => setFailures([]),

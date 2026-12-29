@@ -5,7 +5,6 @@ import {
   isDraftDebtRuleLocked,
   type GarageCaseConfigDraft,
 } from "../garageCaseConfigDraft.helper";
-import { GarageCaseCategoryField } from "../garage-case-category-field";
 import { GarageCaseFlagField } from "../garage-case-flag-field";
 import { GarageCaseAttributeInputs } from "./GarageCaseAttributeInputs";
 
@@ -17,11 +16,9 @@ export interface GarageCaseConfigFormProps {
   draft: GarageCaseConfigDraft;
   onChange: (draft: GarageCaseConfigDraft) => void;
   disabled?: boolean;
-  /** Mở sẵn dropdown phân loại khi vừa bật edit từ click ở chế độ xem. */
-  defaultOpenCategory?: boolean;
 }
 
-/** Sửa phân loại, hai cờ loại trừ và thuộc tính tùy chỉnh của phiếu. */
+/** Sửa hai cờ loại trừ và thuộc tính tùy chỉnh của phiếu (Phân loại nằm ở cột Thông tin báo giá). */
 export function GarageCaseConfigForm({
   record,
   options,
@@ -29,7 +26,6 @@ export function GarageCaseConfigForm({
   draft,
   onChange,
   disabled,
-  defaultOpenCategory,
 }: GarageCaseConfigFormProps) {
   const { t } = useV2Translation();
   const patch = (change: Partial<GarageCaseConfigDraft>) =>
@@ -44,15 +40,6 @@ export function GarageCaseConfigForm({
           "Thuộc tính mặc định",
         )}
       >
-        <GarageCaseCategoryField
-          record={record}
-          categories={options.categories}
-          value={draft.categoryId}
-          baselineId={baseline.categoryId}
-          onChange={(categoryId) => patch({ categoryId })}
-          disabled={disabled}
-          defaultOpen={defaultOpenCategory}
-        />
         <GarageCaseFlagField
           label={t(
             "v2.garageCases.exclusion.reports",

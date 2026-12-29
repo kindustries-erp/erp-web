@@ -36,6 +36,7 @@ export function canvasHeaderRects(
   canvas.lanes
     .filter((lane) => showRead || lane.layer !== "read")
     .forEach((lane) => {
+      if (lane.headerPassThrough) return;
       rects.push(
         resolveLaneHeaderSide(lane) === "left"
           ? {

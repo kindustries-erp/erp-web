@@ -1,19 +1,21 @@
 /** Ô nhập điều hướng được bằng phím mũi tên trong bảng hạng mục. */
 const CELL_INPUT =
-  "input:not([disabled]):not([readonly]):not([type=checkbox]):not([type=hidden])";
+  "input:not([disabled]):not([readonly]):not([type=checkbox]):not([type=hidden]), textarea:not([disabled]):not([readonly])";
+
+type CellInput = HTMLInputElement | HTMLTextAreaElement;
 
 const inputsOf = (el: Element) =>
-  Array.from(el.querySelectorAll<HTMLInputElement>(CELL_INPUT));
+  Array.from(el.querySelectorAll<CellInput>(CELL_INPUT));
 
 /** Con trỏ đang ở mép trái/phải (hoặc đang chọn hết chữ) thì mũi tên trái/phải mới chuyển ô. */
-function atEdge(input: HTMLInputElement, dir: -1 | 1): boolean {
+function atEdge(input: CellInput, dir: -1 | 1): boolean {
   const { selectionStart: start, selectionEnd: end, value } = input;
   if (start === null || end === null) return true;
   if (start === 0 && end === value.length) return true;
   return dir < 0 ? end === 0 : start === value.length;
 }
 
-function focusCell(input: HTMLInputElement) {
+function focusCell(input: CellInput) {
   input.focus();
   input.select();
 }
@@ -37,7 +39,13 @@ export function moveGarageLineFocus(event: GarageLineNavKeyEvent): boolean {
   const { target } = event;
   if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)
     return false;
-  if (!(target instanceof HTMLInputElement) || !target.matches(CELL_INPUT))
+  if (
+    !(
+      target instanceof HTMLInputElement ||
+      target instanceof HTMLTextAreaElement
+    ) ||
+    !target.matches(CELL_INPUT)
+  )
     return false;
   const cell = target.closest("td");
   const row = target.closest("tr");

@@ -38,6 +38,9 @@ export interface SpreadsheetGridCellProps {
   caretPos?: number;
   highlightColor?: string;
   showFilterButton: boolean;
+  /** Nhường viền lưới mặc định khi ô kề phải/dưới có border tùy chỉnh (tránh đè trong border-collapse). */
+  suppressRightGridBorder?: boolean;
+  suppressBottomGridBorder?: boolean;
   evalMap: Record<string, EvaluatedCell>;
   onMouseDown: (e: React.MouseEvent) => void;
   onMouseEnter: () => void;
@@ -72,6 +75,8 @@ export const SpreadsheetGridCell: React.FC<SpreadsheetGridCellProps> =
       caretPos,
       highlightColor,
       showFilterButton,
+      suppressRightGridBorder,
+      suppressBottomGridBorder,
       evalMap,
       onMouseDown,
       onMouseEnter,
@@ -111,7 +116,9 @@ export const SpreadsheetGridCell: React.FC<SpreadsheetGridCellProps> =
           onDoubleClick={onDoubleClick}
           className={cn(
             // scroll-mt/ml: chừa chỗ cho header cột (h-7) và cột số dòng (w-11) sticky khi scrollIntoView.
-            "relative h-7 scroll-ml-11 scroll-mt-7 border-b border-r px-1.5 text-xs select-none",
+            "relative h-7 scroll-ml-11 scroll-mt-7 px-1.5 text-xs select-none",
+            !suppressBottomGridBorder && "border-b",
+            !suppressRightGridBorder && "border-r",
             TONE.gridLine,
             align === SpreadsheetCellAlign.RIGHT && "text-right",
             align === SpreadsheetCellAlign.CENTER && "text-center",

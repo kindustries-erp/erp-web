@@ -4,13 +4,17 @@ import { V2MoneyInput } from "@/v2/shared/components/molecules/v2-money-input";
 import { V2RadioCardLayout } from "@/v2/shared/components/molecules/v2-radio-card-group";
 import {
   GARAGE_VOUCHER_METHODS,
+  defaultGarageVoucherContent,
   garageVoucherContentsFor,
+  isGarageVoucherPayerContent,
 } from "../garageCaseVoucherCatalog";
 import { garageVoucherContentLabel } from "../garageCaseVoucherContent";
 import type {
   GarageCaseVoucherDraft,
   GarageCaseVoucherErrors,
 } from "../garageCaseVoucherDraft.helper";
+
+import type { GarageOtherVoucherScope } from "../garageOtherVoucher.rule";
 
 type Translate = (key: string) => string;
 
@@ -26,7 +30,6 @@ const FIELD_SECTION: Partial<
 > = {
   payerType: GarageVoucherSection.PARTNER,
   partnerName: GarageVoucherSection.PARTNER,
-  licensePlate: GarageVoucherSection.PARTNER,
   note: GarageVoucherSection.NOTE,
 };
 
@@ -46,15 +49,36 @@ export function groupGarageVoucherFields(
   return groups;
 }
 
+/** Khóa các ô do nơi mở quyết định (vd. số tiền, ngày theo dòng sao kê). */
+export function lockGarageVoucherFields(
+  fields: V2FormFieldConfig<GarageCaseVoucherDraft>[],
+  locked: readonly (keyof GarageCaseVoucherDraft)[] = [],
+): V2FormFieldConfig<GarageCaseVoucherDraft>[] {
+  if (!locked.length) return fields;
+  return fields.map((field) =>
+    locked.includes(field.name)
+      ? {
+          ...field,
+          disabled: true,
+          options: field.options?.map((o) => ({ ...o, disabled: true })),
+        }
+      : field,
+  );
+}
+
 export interface GarageVoucherFieldParams {
   t: Translate;
   draft: GarageCaseVoucherDraft;
   errors: GarageCaseVoucherErrors;
   disabled?: boolean;
   lockType?: boolean;
-  showLicensePlate?: boolean;
+  scope?: GarageOtherVoucherScope;
   /** Ô đối tượng do module gắn vào (gợi ý danh bạ): ẩn ô nhập tên mặc định. */
   hidePartnerName?: boolean;
+  /** Khóa đối tượng tới khi có số tiền (modal); drawer thì số tiền có thể tự cộng từ các khoản nợ. */
+  amountFirst?: boolean;
+  /** Ghép trạng thái sau khi lưu vào gợi ý loại phiếu (form rộng, không có dòng `statusNote`). */
+  statusInTypeHint?: boolean;
 }
 
 /** Cấu hình ô của form phiếu thu chi garage. */
@@ -64,8 +88,10 @@ export function buildGarageVoucherFields({
   errors,
   disabled,
   lockType,
-  showLicensePlate,
   hidePartnerName,
+  statusInTypeHint,
+  amountFirst,
+  scope,
 }: GarageVoucherFieldParams): V2FormFieldConfig<GarageCaseVoucherDraft>[] {
   const tr = (key: string) => t(`v2.garageCaseVouchers.form.${key}`);
   const error = (field: keyof GarageCaseVoucherErrors) =>
@@ -80,14 +106,23 @@ export function buildGarageVoucherFields({
     label,
     disabled: disabled || lockType,
   });
-  // Đối tượng và xe chỉ mở khi đã nhập số tiền (xem `amountFirstHint` ở form).
   const partnerDisabled = (values: GarageCaseVoucherDraft) =>
-    !!disabled || !(Number(values.amount) > 0);
-  const contents = garageVoucherContentsFor(draft.voucherType);
+    !!disabled || (!!amountFirst && !(Number(values.amount) > 0));
+  const contents = garageVoucherContentsFor(draft.voucherType).filter(
+    (content) => !scope?.hiddenContents.includes(content),
+  );
+  // Khách hay bảo hiểm trả đã rõ ở Bên trả và khoản được chọn: form chỉ còn một mục "Thanh toán".
+  const payerContent = isGarageVoucherPayerContent(draft.paymentContent)
+    ? draft.paymentContent
+    : defaultGarageVoucherContent("RECEIPT", draft.payerType);
+  const offered = contents.filter(
+    (content) =>
+      !isGarageVoucherPayerContent(content) || content === payerContent,
+  );
   const contentOptions =
-    draft.paymentContent && !contents.includes(draft.paymentContent)
-      ? [draft.paymentContent, ...contents]
-      : contents;
+    draft.paymentContent && !offered.includes(draft.paymentContent)
+      ? [draft.paymentContent, ...offered]
+      : offered;
 
   return [
     {
@@ -96,16 +131,20 @@ export function buildGarageVoucherFields({
       type: "radio",
       colSpan: 2,
       optionsLayout: V2RadioCardLayout.INLINE,
+      // Chỉ còn phiếu chi thì không có gì để chọn.
+      visible: () => scope?.canReceive !== false,
       options: [
         typeOption("RECEIPT", t("v2.garageCaseVouchers.type.RECEIPT")),
         typeOption("PAYMENT", t("v2.garageCaseVouchers.type.PAYMENT")),
       ],
-      helperText: (values) =>
-        lockType
-          ? tr("typeLocked")
-          : tr(
-              values.voucherType === "RECEIPT" ? "receiptHint" : "paymentHint",
-            ),
+      helperText: (values) => {
+        if (lockType) return tr("typeLocked");
+        const type = values.voucherType === "RECEIPT" ? "receipt" : "payment";
+        const hint = tr(`${type}Hint`);
+        return statusInTypeHint && !values.expected
+          ? `${hint}. ${tr(`${type}Status`)}`
+          : hint;
+      },
     },
     {
       name: "amount",
@@ -176,16 +215,13 @@ export function buildGarageVoucherFields({
       disabled,
       error: error("paymentContent"),
       options: contentOptions.map((content) =>
-        option(content, garageVoucherContentLabel(t, content)),
+        option(
+          content,
+          isGarageVoucherPayerContent(content)
+            ? tr("contentLabel.payment")
+            : garageVoucherContentLabel(t, content),
+        ),
       ),
-    },
-    {
-      name: "licensePlate",
-      label: tr("licensePlate"),
-      placeholder: tr("licensePlatePlaceholder"),
-      uppercase: true,
-      disabled: partnerDisabled,
-      visible: () => !!showLicensePlate,
     },
     {
       name: "note",

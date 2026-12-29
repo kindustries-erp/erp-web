@@ -6,7 +6,7 @@ import {
 } from "../../cases";
 import type { GarageCaseTranslate } from "./GarageCaseColumns.type";
 
-/** Nhóm "Hóa đơn điện tử" của menu dòng: chỉ phiếu kết thúc có chọn xuất hóa đơn; thiếu quyền sửa thì khóa. */
+/** Nhóm "Hóa đơn điện tử" của menu dòng: mọi phiếu có chọn xuất hóa đơn, trừ phiếu đã hủy; thiếu quyền sửa thì khóa. */
 export function buildGarageCaseEinvoiceActionGroups(
   t: GarageCaseTranslate,
   item: GarageCaseListItem,

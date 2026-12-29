@@ -111,6 +111,13 @@ export const casesApi = {
       limit,
     }),
 
+  /** Khách đã từng sửa chữa theo tên (bỏ dấu), phiếu mới nhất trước; mỗi xe của khách một dòng. */
+  customerSuggest: (q: string, limit = 8, branchId?: string) =>
+    getData<GarageCasePlateSuggestion[]>(`${BASE}/customer-suggest`, branchId, {
+      q,
+      limit,
+    }),
+
   detailByCode: (code: string, branchId?: string) =>
     getData<GarageCaseDetail>(
       `${BASE}/by-code/${encodeURIComponent(code)}`,

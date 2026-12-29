@@ -16,6 +16,7 @@ export interface WorkflowEdgeData extends Record<string, unknown> {
   label?: string;
   mechanism?: string;
   dashed?: boolean;
+  dotted?: boolean;
   step?: number;
   /** Luồng chỉ đọc dữ liệu: nét chấm nhạt, ẩn mặc định. */
   read?: boolean;
@@ -120,14 +121,15 @@ export function WorkflowEdge({
         markerEnd={markerEnd}
         style={{
           stroke: data?.read ? colors.read : (data?.color ?? colors.stroke),
-          strokeWidth: data?.read ? 1.25 : 2.25,
+          strokeWidth: data?.read ? 1.25 : data?.dotted ? 1.5 : 2.25,
           opacity: data?.dimmed ? 0.12 : 1,
           strokeLinejoin: "round",
-          strokeDasharray: data?.read
-            ? "2 4"
-            : data?.dashed
-              ? "6 4"
-              : undefined,
+          strokeDasharray:
+            data?.read || data?.dotted
+              ? "2 4"
+              : data?.dashed
+                ? "6 4"
+                : undefined,
         }}
       />
       {hasLabel && labelPoint && (

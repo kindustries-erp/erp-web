@@ -5,6 +5,7 @@ import type {
   V2TableFilterPanelConfig,
   V2TableToolbarConfig,
 } from "../V2StandardTable.type";
+import { sortColumnsByKeys } from "../utils/v2ColumnPreferences";
 import { useV2FilterCardsState } from "./V2StandardTable.filtercards.hook";
 
 interface UseV2FilterPanelParams<T> {
@@ -14,6 +15,8 @@ interface UseV2FilterPanelParams<T> {
   /** Chỉ cột có spec filter và có nguồn options mới lọc được (giống header) */
   canFilter: (column: V2Column<T>) => boolean;
   committedSearchOf: (columnKey: string) => string;
+  /** Thứ tự cột đang hiển thị trên bảng (người dùng kéo thả); bỏ trống thì theo khai báo */
+  orderedKeys?: string[];
 }
 
 export function useV2FilterPanel<T>({
@@ -22,12 +25,17 @@ export function useV2FilterPanel<T>({
   filters,
   canFilter,
   committedSearchOf,
+  orderedKeys,
 }: UseV2FilterPanelParams<T>) {
   const enabled = config !== undefined;
   const [innerOpen, setInnerOpen] = useState(config?.defaultOpen ?? false);
   const open = enabled && (config?.open ?? innerOpen);
+  const orderedColumns = useMemo(
+    () => sortColumnsByKeys(columns, orderedKeys),
+    [columns, orderedKeys],
+  );
   const cards = useV2FilterCardsState({
-    columns,
+    columns: orderedColumns,
     filters,
     canFilter,
     committedSearchOf,

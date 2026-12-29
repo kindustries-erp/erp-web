@@ -110,7 +110,10 @@ export function GarageCaseEntryQuote({
   };
 
   // % và tiền chiết khấu chung một dòng "Chiết khấu" như KGara.
-  const discountLabel = t("v2.garageCaseEntry.quote.discount", "Chiết khấu");
+  const discountLabel = t(
+    "v2.garageCaseEntry.quote.discount",
+    "Chiết khấu phiếu",
+  );
   const discountItem = (invalid: boolean): V2DrawerFieldItem => ({
     key: "discount",
     label: discountLabel,

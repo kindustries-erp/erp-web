@@ -55,6 +55,7 @@ export const GarageInsuranceSettlementPrintSheet = React.forwardRef<
       </div>
       <GarageInsuranceSettlementPrintTotals
         split={model.split}
+        payments={model.payments}
         advisorName={party.advisorName}
       />
     </div>

@@ -4,6 +4,7 @@ import { v2HttpClient } from "@/v2/shared/api/v2HttpClient";
 import { caseEinvoiceDraftsApi } from "./caseEinvoiceDraftsApi";
 
 vi.mock("@/v2/shared/api/v2HttpClient", () => ({
+  V2_API_BASE_URL: "",
   v2HttpClient: { get: vi.fn(), post: vi.fn() },
 }));
 

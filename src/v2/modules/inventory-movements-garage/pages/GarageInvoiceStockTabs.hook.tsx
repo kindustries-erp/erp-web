@@ -35,7 +35,12 @@ export const GARAGE_INVOICE_LINKS_TAB = "invoice-links";
 const P = "v2.inventoryMovements.invoiceStock";
 
 /** Hai tab kho hóa đơn của trang tồn kho: danh mục xuất hóa đơn và ghép dòng hóa đơn với mã hàng */
-export function useGarageInvoiceStockTabs(t: Translate, canUpdate: boolean) {
+export function useGarageInvoiceStockTabs(
+  t: Translate,
+  canUpdate: boolean,
+  /** Mở cửa sổ chọn phiếu nhập cho dòng hóa đơn; bỏ trống khi không có quyền xem phiếu nhập */
+  onReceipt?: (row: InvoiceItemLinkRow) => void,
+) {
   const [ledger, setLedger] = React.useState<InvoiceStockBalanceRow | null>(
     null,
   );
@@ -59,8 +64,8 @@ export function useGarageInvoiceStockTabs(t: Translate, canUpdate: boolean) {
 
   const rowActions = React.useCallback(
     (row: InvoiceItemLinkRow) =>
-      buildInvoiceLinkRowActions(t, row, setMatching, setConfirm),
-    [t],
+      buildInvoiceLinkRowActions(t, row, setMatching, setConfirm, onReceipt),
+    [onReceipt, t],
   );
 
   // V2ModulePage chỉ nhận một kiểu dòng cho mọi tab
@@ -106,6 +111,7 @@ export function useGarageInvoiceStockTabs(t: Translate, canUpdate: boolean) {
         columns: buildInvoiceItemLinkColumns(
           t,
           canUpdate ? setMatching : undefined,
+          { onPick: canUpdate ? onReceipt : undefined },
         ),
         getRowKey: (row) => row.id,
         mode: "server",
@@ -161,7 +167,7 @@ export function useGarageInvoiceStockTabs(t: Translate, canUpdate: boolean) {
     } satisfies V2ModuleTab<InvoiceItemLinkRow>;
 
     return [stockTab, linksTab] as unknown as V2ModuleTab<StockBalanceRow>[];
-  }, [canUpdate, onError, rowActions, scope, t]);
+  }, [canUpdate, onError, onReceipt, rowActions, scope, t]);
 
   return {
     tabs,

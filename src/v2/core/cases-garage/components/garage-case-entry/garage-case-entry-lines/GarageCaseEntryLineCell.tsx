@@ -13,7 +13,6 @@ import {
   LineItemSearchInput,
   type LineItemSearchPick,
 } from "@/v2/shared/context/LineItemSearchFieldContext";
-import { Checkbox } from "@/v2/shared/ui/checkbox";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import type { GarageCaseLine } from "../../../cases";
 import { formatQuoteNumber } from "../../garage-case-quote";
@@ -24,10 +23,12 @@ import {
   isGarageServiceDraft,
   type GarageCaseEntryLineDraft,
 } from "../garageCaseEntryLines.helper";
-import { garageLineLedgerOutsource } from "../garageCaseEntryLineCost.helper";
 import { applyGarageItemPickToLine } from "../garageCaseEntryLinePick.helper";
 import { GarageEntryLineColumn as C } from "./GarageCaseEntryLines.columns";
-import { GarageCaseEntryLineDiscountCell } from "./GarageCaseEntryLineDiscountCell";
+import {
+  GarageCaseEntryLineDiscountCell,
+  GarageCaseEntryLineDiscountPair,
+} from "./GarageCaseEntryLineDiscountCell";
 
 export interface GarageCaseEntryLineCellProps {
   column: string;
@@ -43,12 +44,11 @@ export interface GarageCaseEntryLineCellProps {
   onRevert?: () => void;
 }
 
-type NumberField = "quantity" | "unitPrice" | "unitCost" | "taxRate";
+type NumberField = "quantity" | "unitPrice" | "taxRate";
 
 const NUMBER_FIELDS: Partial<Record<string, NumberField>> = {
   [C.QUANTITY]: "quantity",
   [C.UNIT_PRICE]: "unitPrice",
-  [C.UNIT_COST]: "unitCost",
   [C.TAX_RATE]: "taxRate",
 };
 
@@ -84,19 +84,34 @@ export function GarageCaseEntryLineCell({
           : amounts.withTax;
     return formatQuoteNumber(value);
   }
-  if (column === C.DISCOUNT_RATE || column === C.DISCOUNT) {
+  if (
+    column === C.DISCOUNT_RATE ||
+    column === C.DISCOUNT ||
+    column === C.DISCOUNT_PAIR
+  ) {
+    const discount = {
+      base: (draft.quantity ?? 0) * (draft.unitPrice ?? 0),
+      amount: draft.lineDiscountAmount,
+      editing,
+      onChange: (lineDiscountAmount: number | null) =>
+        onChange({ ...draft, lineDiscountAmount }),
+    };
+    const rateLabel = label(C.DISCOUNT_RATE, "CK (%)");
+    const amountLabel = label(C.DISCOUNT, "Chiết khấu");
+    if (column === C.DISCOUNT_PAIR)
+      return (
+        <GarageCaseEntryLineDiscountPair
+          {...discount}
+          rateLabel={rateLabel}
+          amountLabel={amountLabel}
+        />
+      );
     const isRate = column === C.DISCOUNT_RATE;
-    const base = (draft.quantity ?? 0) * (draft.unitPrice ?? 0);
     return (
       <GarageCaseEntryLineDiscountCell
+        {...discount}
         mode={isRate ? "rate" : "amount"}
-        label={label(column, isRate ? "CK (%)" : "Chiết khấu")}
-        base={base}
-        amount={draft.lineDiscountAmount}
-        editing={editing}
-        onChange={(lineDiscountAmount) =>
-          onChange({ ...draft, lineDiscountAmount })
-        }
+        label={isRate ? rateLabel : amountLabel}
       />
     );
   }
@@ -112,29 +127,12 @@ export function GarageCaseEntryLineCell({
         min={0}
         max={numberField === "taxRate" ? 100 : undefined}
         decimals={numberField === "quantity" ? 4 : 2}
+        // Ô hẹp: nút máy tính chiếm chỗ của số, chỉ giữ ở đơn giá.
+        showCalculator={numberField === "unitPrice"}
         value={draft[numberField]}
         onValueChange={(value) => onChange({ ...draft, [numberField]: value })}
       />
     );
-  }
-  if (column === C.OUTSOURCED) {
-    const ledger = garageLineLedgerOutsource(original);
-    if (ledger) return formatQuoteNumber(ledger);
-    if (!isGarageServiceDraft(draft)) return null;
-    if (editing)
-      return (
-        <Checkbox
-          aria-label={label("outsourced", "GCN")}
-          checked={draft.isOutsourced}
-          onCheckedChange={(value) =>
-            onChange({ ...draft, isOutsourced: value === true })
-          }
-        />
-      );
-    if (!draft.isOutsourced) return null;
-    return original?.outsourceCost
-      ? formatQuoteNumber(original.outsourceCost)
-      : "✓";
   }
   if (column === C.TYPE) {
     const isService = isGarageServiceDraft(draft);
@@ -143,7 +141,7 @@ export function GarageCaseEntryLineCell({
     if (!editing) return text;
     return (
       <V2Button
-        size="sm"
+        size="xs"
         variant="outline"
         aria-label={label("type", "Loại")}
         onClick={() =>
@@ -173,6 +171,7 @@ export function GarageCaseEntryLineCell({
         field={
           isCode ? LineItemSearchFieldKind.CODE : LineItemSearchFieldKind.NAME
         }
+        multiline={!isCode}
         value={draft[key]}
         onTextChange={(value) => onChange({ ...draft, [key]: value })}
         onPick={pick}

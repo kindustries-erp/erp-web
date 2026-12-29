@@ -67,6 +67,18 @@ export const createNewGarageInvoiceLineDraft = (
   key: `inv-new-${seq}`,
 });
 
+/** Dòng xuất hóa đơn lấy mã, tên, đơn vị của món trong kho hóa đơn; số lượng và đơn giá bán do người dùng nhập. */
+export const createGarageInvoiceLineDraftFromStock = (
+  seq: number,
+  item: { itemCode: string; itemName: string; unit?: string | null },
+): GarageCaseEntryLineDraft => ({
+  ...createNewGarageInvoiceLineDraft(seq),
+  key: `inv-pick-${item.itemCode}-${seq}`,
+  productCode: item.itemCode,
+  productName: item.itemName,
+  unitName: item.unit ?? "",
+});
+
 const str = (value: string) => value.trim() || undefined;
 const num = (value: number | null) => value ?? undefined;
 

@@ -15,6 +15,7 @@ import type {
   GarageCashflowAllocation,
   GarageCashflowCreatePayload,
   GarageCashflowDashboard,
+  GarageCashflowDebtLine,
   GarageCashflowDuplicateQuery,
   GarageCashflowDuplicateResult,
   GarageCashflowListFilter,
@@ -143,6 +144,14 @@ export const garageCashflowApi = {
         url(id, "/allocations"),
       )
     ).data,
+  /** Các khoản nợ của một phiếu dịch vụ; có `voucherId` thì còn nợ là số trước khi có phiếu đó. */
+  caseDebtLines: async (caseId: string, voucherId?: string) =>
+    (
+      await v2HttpClient.get<GarageCashflowDebtLine[]>(
+        `${GARAGE_CASHFLOW_BASE}/case-debt-lines`,
+        { params: { caseId, voucherId } },
+      )
+    ).data,
   duplicateCheck: async (q: GarageCashflowDuplicateQuery) =>
     (
       await v2HttpClient.get<GarageCashflowDuplicateResult>(
@@ -174,6 +183,10 @@ export const garageCashflowApi = {
         { params: { search: search.trim() || undefined, limit } },
       )
     ).data ?? [],
-  cancel: (id: string) =>
-    flowRequest<GarageCashflowRow>({ url: url(id, "/cancel") }),
+  /** `dryRun`: chỉ tính những gì sẽ bị gỡ, không ghi. */
+  cancel: (id: string, dryRun = false) =>
+    flowRequest<GarageCashflowRow>({
+      url: url(id, "/cancel"),
+      ...(dryRun ? { body: { dryRun } } : {}),
+    }),
 };

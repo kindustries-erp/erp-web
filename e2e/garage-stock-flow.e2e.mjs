@@ -124,6 +124,13 @@ try {
   });
   const trigger = page.getByRole("button", { name: "Chuyển trạng thái" });
   await trigger.first().waitFor({ timeout: 40000 });
+  // Phiếu xuất kho nằm ở tab Tài chính của drawer (KINDU-6144)
+  const openFinance = async () => {
+    const tab = page.getByRole("tab", { name: "Tài chính" }).first();
+    await tab.waitFor({ timeout: 40000 });
+    await tab.click();
+  };
+  await openFinance();
   check(
     "A1 phiếu Đã báo giá chưa hiện mục Phiếu xuất kho",
     !(await page
@@ -153,6 +160,7 @@ try {
   let linkSeen = await seen(link, 8000);
   if (!linkSeen) {
     await page.reload({ waitUntil: "domcontentloaded" });
+    await openFinance();
     linkSeen = await seen(link, 40000);
   }
   check(
@@ -268,13 +276,10 @@ try {
     .getByText("Chứng từ kho Garage", { exact: true })
     .first()
     .waitFor({ timeout: 40000 });
-  const more = page.getByRole("button", { name: /Thao tác khác|Mở menu|More/ });
-  if (await seen(more, 5000)) await more.first().click();
-  else
-    await page
-      .getByRole("button", { name: "Nhập mua hàng" })
-      .locator("xpath=following-sibling::button[1]")
-      .click();
+  await page
+    .getByRole("button", { name: "Thao tác khác" })
+    .first()
+    .click({ timeout: 40000 });
   const createItem = page.getByRole("button", {
     name: "Xuất kho",
     exact: true,

@@ -71,6 +71,7 @@ describe("StockIssueForm", () => {
       />,
     );
     expect(screen.getByText("XK-0001")).toBeDefined();
+    expect(screen.getByText("20/12/2026")).toBeDefined();
     expect(screen.getByText("GR-PDV-1")).toBeDefined();
     expect(
       screen.getByText("Chưa ghi sổ được vì thiếu tồn kho: PT-001"),

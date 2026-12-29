@@ -51,12 +51,11 @@ describe("garageCustomerRules", () => {
     );
   });
 
-  it("cá nhân: CCCD không bắt buộc, có nhập thì đủ 12 số; bỏ qua MST", () => {
+  it("cá nhân: CCCD không bắt buộc, có nhập thì đủ 12 số", () => {
     const base = {
       ...emptyGarageCustomerForm(),
       name: "An",
       phoneLocal: "912345678",
-      taxCode: "sai",
     };
     expect(validateGarageCustomerForm(base)).toEqual({});
     expect(
@@ -65,6 +64,20 @@ describe("garageCustomerRules", () => {
     expect(
       validateGarageCustomerForm({ ...base, identityNumber: "001090012345" }),
     ).toEqual({});
+  });
+
+  it("cá nhân: MST không bắt buộc, có nhập thì kiểm định dạng như công ty", () => {
+    const base = {
+      ...emptyGarageCustomerForm(),
+      name: "An",
+      phoneLocal: "912345678",
+    };
+    expect(
+      validateGarageCustomerForm({ ...base, taxCode: "0312345678" }),
+    ).toEqual({});
+    expect(validateGarageCustomerForm({ ...base, taxCode: "sai" })).toEqual({
+      taxCode: GarageCustomerFormError.TAX_CODE_INVALID,
+    });
   });
 
   it("công ty: MST 10 số hoặc 10-3 số; bỏ qua CCCD", () => {

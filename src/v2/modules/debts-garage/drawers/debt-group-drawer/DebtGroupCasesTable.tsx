@@ -10,6 +10,7 @@ import { DebtGroupPaymentDetails } from "../../components/debt-group-payment-det
 import {
   applyV2ColumnSummaries,
   getV2SummaryKeys,
+  type V2FilterGroup,
 } from "@/v2/shared/components";
 import {
   V2StandardTable,
@@ -35,7 +36,24 @@ export interface DebtGroupCasesTableProps {
   rowActions?: (row: DebtGroupCaseRow) => V2RowActionGroup[];
   /** Nhóm đang xem, để popup ô theo bên tải phiếu thu/chi của phiếu DV. */
   group?: { groupBy: DebtGroupBy; groupKey: string };
+  /** Bộ lọc nhanh "Còn nợ | Tất cả" (drawer theo tháng). */
+  filterGroup?: V2FilterGroup;
 }
+
+/**
+ * Nhóm để tải phiếu thu/chi của một phiếu DV. API trả tối đa 200 dòng mỗi nhóm nên theo tháng (nhiều xe)
+ * thì tải theo xe của phiếu; phiếu không biển số có khóa riêng `case:<id>`.
+ */
+const allocationGroup = (
+  group: { groupBy: DebtGroupBy; groupKey: string },
+  row: DebtGroupCaseRow,
+): { groupBy: DebtGroupBy; groupKey: string } =>
+  group.groupBy === "month"
+    ? {
+        groupBy: "vehicle",
+        groupKey: row.licensePlate || `case:${row.caseId}`,
+      }
+    : group;
 
 /** Bảng phiếu của nhóm theo một chiều nợ (server: lọc, sắp, phân trang, dòng tổng). */
 export const DebtGroupCasesTable: React.FC<DebtGroupCasesTableProps> = ({
@@ -45,6 +63,7 @@ export const DebtGroupCasesTable: React.FC<DebtGroupCasesTableProps> = ({
   onQueryChange,
   rowActions,
   group,
+  filterGroup,
 }) => {
   const { t } = useV2Translation();
   const base = React.useMemo(
@@ -55,8 +74,7 @@ export const DebtGroupCasesTable: React.FC<DebtGroupCasesTableProps> = ({
           ? (row, party) => (
               <DebtGroupPaymentDetails
                 direction={direction}
-                groupBy={group.groupBy}
-                groupKey={group.groupKey}
+                {...allocationGroup(group, row)}
                 party={party}
                 caseId={row.caseId}
               />
@@ -86,7 +104,7 @@ export const DebtGroupCasesTable: React.FC<DebtGroupCasesTableProps> = ({
       rowActions={rowActions}
       enableColumnVisibility={false}
       emptyLabel={t("v2.debtsGarage.groupDrawer.noDebt")}
-      toolbar={{ search: {} }}
+      toolbar={{ search: {}, filterGroup }}
     />
   );
 };

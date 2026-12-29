@@ -14,7 +14,10 @@ import {
   GarageCasePrintFrame,
   useGarageCasePrint,
 } from "../components/garage-case-print";
-import { GarageCaseSidePanel } from "../components/garage-case-side-panel";
+import {
+  GarageCaseManagementPanel,
+  GarageCaseOwnerFields,
+} from "../components/garage-case-side-panel";
 import { useGarageCaseCreate } from "../hooks/useGarageCaseCreate";
 import { buildGarageCaseEntryProgress } from "./GarageCaseDetailDrawer.helper";
 
@@ -45,8 +48,7 @@ export interface CasesGarageCreateDrawerProps {
 }
 
 /**
- * Drawer tạo phiếu dịch vụ: dùng chung shell `CasesGarageDrawer` (XL) và `GarageCaseSidePanel`
- * ở cột phải (`rightPanel`) giống drawer xem/sửa chi tiết.
+ * Drawer tạo phiếu dịch vụ: cùng shell `CasesGarageDrawer` và cùng bố cục một màn hình với drawer xem/sửa.
  */
 export function CasesGarageCreateDrawer({
   fromReception,
@@ -85,26 +87,12 @@ export function CasesGarageCreateDrawer({
           "v2.garageCasesPage.create.hint",
           "Nhập biển số, khách hàng và hạng mục rồi bấm Lưu",
         );
-  const sidePanel = c.form ? (
-    <GarageCaseSidePanel
-      record={NEW_RECORD}
-      createConfig={{
-        caseCode: c.caseCode,
-        onCaseCodeChange: c.setCaseCode,
-        branch: c.branch,
-        onBranchChange: c.setBranch,
-        configDraft: c.config,
-        onConfigChange: c.setConfig,
-        saving: c.saving,
-      }}
-      headerEdit={{
-        origin: "NATIVE",
-        draft: c.form.draft.header,
-        errors: c.form.errors?.header,
-        onChange: c.form.onHeaderChange,
-      }}
-    />
-  ) : null;
+  const configForm = {
+    baseline: c.config,
+    draft: c.config,
+    saving: c.saving,
+    onChange: c.setConfig,
+  };
 
   return (
     <>
@@ -135,16 +123,48 @@ export function CasesGarageCreateDrawer({
         }
         panels={{
           entry: c.form ? (
-            <div data-testid="case-garage-create-drawer">
+            <div
+              className="flex min-h-0 flex-1 flex-col"
+              data-testid="case-garage-create-drawer"
+            >
               <GarageCaseEntryView
                 record={NEW_RECORD}
                 form={c.form}
                 excludeHeaderKeys={GARAGE_CASE_GENERAL_HEADER_KEYS}
+                quoteExtra={
+                  <GarageCaseOwnerFields
+                    record={NEW_RECORD}
+                    config={configForm}
+                    header={{
+                      draft: c.form.draft.header,
+                      onChange: c.form.onHeaderChange,
+                    }}
+                  />
+                }
+                moreExtra={
+                  <GarageCaseManagementPanel
+                    record={NEW_RECORD}
+                    createConfig={{
+                      caseCode: c.caseCode,
+                      onCaseCodeChange: c.setCaseCode,
+                      branch: c.branch,
+                      onBranchChange: c.setBranch,
+                      configDraft: c.config,
+                      onConfigChange: c.setConfig,
+                      saving: c.saving,
+                    }}
+                    headerEdit={{
+                      origin: "NATIVE",
+                      draft: c.form.draft.header,
+                      errors: c.form.errors?.header,
+                      onChange: c.form.onHeaderChange,
+                    }}
+                  />
+                }
               />
             </div>
           ) : null,
         }}
-        rightPanel={sidePanel}
       />
       {quickItem.overlay}
       <GarageCasePrintFrame printer={printer} PrintHeader={PrintHeader} />

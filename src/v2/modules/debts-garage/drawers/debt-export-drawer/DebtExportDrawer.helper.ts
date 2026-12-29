@@ -1,7 +1,8 @@
-import type {
-  DebtDirection,
-  DebtGroupBy,
-  DebtListFilter,
+import {
+  debtGroupByOf,
+  type DebtDirection,
+  type DebtGroupBy,
+  type DebtListFilter,
 } from "@/v2/core/debts";
 import type { V2TableQuery } from "@/v2/shared/types/v2-table";
 import { toDebtFilterParams } from "../../api/debtsGarageApi";
@@ -54,25 +55,39 @@ export function buildDebtExportPayload(
 ): DebtsGarageExportQuery {
   const base = { groupBy: filter.groupBy, scope: filter.scope };
   if (kind === "all") return drop(base);
-  const query = queries[DEBT_EXPORT_DIRECTIONS[kind][0]];
-  return drop(query ? { ...toDebtFilterParams(query, filter) } : base);
+  const [direction] = DEBT_EXPORT_DIRECTIONS[kind];
+  const query = queries[direction];
+  const groupBy = debtGroupByOf(direction, filter.groupBy);
+  return drop(
+    query
+      ? { ...toDebtFilterParams(query, { ...filter, groupBy }) }
+      : { ...base, groupBy },
+  );
 }
 
 /** Cột trong file theo chiều và cách gộp (khớp `debt-export.columns.ts` bên API). */
 export function debtExportColumnKeys(
   direction: DebtDirection,
-  groupBy: DebtGroupBy,
+  selected: DebtGroupBy,
 ): string[] {
+  const groupBy = debtGroupByOf(direction, selected);
   const parts =
     direction === "RECEIVABLE"
       ? ["parties.CUSTOMER", "parties.INSURER"]
       : ["parties.SUPPLIER", "parties.COMMISSION_BROKER"];
+  // Một tháng gồm nhiều xe, nhiều khách: file không có các cột mô tả.
+  const context =
+    groupBy === "month"
+      ? []
+      : [
+          ...(groupBy === "vehicle" ? [] : ["fields.licensePlates"]),
+          ...(groupBy === "customer" ? [] : ["fields.customerNames"]),
+          "fields.partyNames",
+          "fields.accountKey",
+        ];
   return [
     groupBy === "vehicle" ? "fields.licensePlates" : `groupBy.${groupBy}`,
-    ...(groupBy === "vehicle" ? [] : ["fields.licensePlates"]),
-    ...(groupBy === "customer" ? [] : ["fields.customerNames"]),
-    "fields.partyNames",
-    "fields.accountKey",
+    ...context,
     "fields.caseCount",
     "fields.totalAmount",
     "fields.paidAmount",

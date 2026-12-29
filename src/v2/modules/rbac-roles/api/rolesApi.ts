@@ -6,10 +6,8 @@ import type {
 } from "@/v2/shared/types/v2-table";
 import { toFetchOptionsResult } from "@/v2/shared/utils/v2FetchOptionsAdapter";
 import type { Role, RoleFormValue } from "../domain/entities/role";
-import {
-  FALLBACK_RESOURCES,
-  type ResourceItem,
-} from "../domain/entities/permission";
+import { FALLBACK_RESOURCES } from "../domain/data/fallbackResources.data";
+import type { ResourceItem } from "../domain/entities/permission";
 import type {
   RoleEnvelopeDto,
   RoleListResultDto,

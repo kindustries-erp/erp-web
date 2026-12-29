@@ -13,18 +13,24 @@ interface FilterDrawerActionParams {
   onReset: () => void;
   onClose: () => void;
   onApply?: () => void;
+  /** Mở form lưu bộ lọc; undefined thì khóa nút */
+  onSave?: () => void;
+  /** Bảng có bật bộ lọc đã lưu */
+  canSaveFilters?: boolean;
   onResetLayout?: () => void;
   isCustomized?: boolean;
   t: Translate;
 }
 
-/** Footer của drawer lọc & cài đặt: Khôi phục (tab Hiển thị cột) hoặc Xóa bộ lọc (bên trái) và Áp dụng / Đóng */
+/** Footer của drawer lọc & cài đặt: Khôi phục (tab Hiển thị cột) hoặc Xóa tất cả (bên trái), Lưu bộ lọc và Áp dụng / Đóng */
 export function buildFilterDrawerActions({
   tab,
   activeCount,
   onReset,
   onClose,
   onApply,
+  onSave,
+  canSaveFilters = false,
   onResetLayout,
   isCustomized = false,
   t,
@@ -50,16 +56,27 @@ export function buildFilterDrawerActions({
   const showApply = tab === V2FilterDrawerTab.COLUMNS && Boolean(onApply);
   return [
     {
-      label: t("v2.table.resetAllFilters"),
+      label: t("v2.table.clearAll", "Xóa tất cả"),
       onClick: onReset,
       disabled: activeCount === 0,
       variant: "outline",
       align: "left",
     },
+    ...(canSaveFilters
+      ? [
+          {
+            label: t("v2.table.saveCurrentFilter", "Lưu bộ lọc"),
+            onClick: onSave,
+            disabled: !onSave,
+            variant: "outline" as const,
+            align: "right" as const,
+          },
+        ]
+      : []),
     {
       label: showApply
         ? t("v2.table.apply", "Áp dụng")
-        : t("v2.table.filterDone"),
+        : t("v2.table.filterDone", "Đóng"),
       onClick: showApply ? onApply : onClose,
       primary: true,
       variant: "primary",

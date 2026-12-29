@@ -1,4 +1,4 @@
-import { Ban, CheckCircle2, Coins, FileEdit, Sigma } from "lucide-react";
+import { Ban, CheckCircle2, Coins, FileEdit, Sigma, Truck } from "lucide-react";
 import type {
   V2TabMetric,
   V2TabTooltipRow,
@@ -17,6 +17,7 @@ export interface GarageVoucherChipStat {
 
 const STATUSES = [
   ["DRAFT", "Nháp", FileEdit, "neutral"],
+  ["SENT", "Đang chuyển", Truck, "warning"],
   ["POSTED", "Đã ghi sổ", CheckCircle2, "success"],
   ["CANCELLED", "Đã hủy", Ban, "neutral"],
 ] as const;

@@ -2,6 +2,7 @@ import {
   type V2SidebarNavItem,
   type V2SidebarSectionData,
 } from "@/v2/shared/components";
+import { buildV2ProcessNavId } from "@/v2/shared/types/v2-nav.type";
 import { MAX_PINNED_MOBILE_NAV } from "@/v2/shared/stores/useV2MobileNavStore";
 
 export const PREFERRED_DEFAULT_NAV_IDS = [
@@ -133,4 +134,31 @@ export function resolveBottomActiveId(
     if (matched) return matched.id;
   }
   return "catalog";
+}
+
+/**
+ * Chèn dòng "Quy trình" lên đầu nhóm có trang quy trình, để danh mục mobile có
+ * lối vào tương đương việc bấm tên nhóm trên desktop.
+ */
+export function withProcessEntries(
+  sections: V2SidebarSectionData[],
+  label: string,
+  icon: V2SidebarNavItem["icon"],
+): V2SidebarSectionData[] {
+  return sections.map((sec) =>
+    sec.processGroup
+      ? {
+          ...sec,
+          items: [
+            {
+              id: buildV2ProcessNavId(sec.processGroup),
+              label,
+              icon,
+              href: `/workflow?group=${sec.processGroup}`,
+            },
+            ...sec.items,
+          ],
+        }
+      : sec,
+  );
 }

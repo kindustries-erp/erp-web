@@ -8,7 +8,7 @@ import { SPREADSHEET_RANGE_TINT } from "../../../utils/spreadsheetTone";
 
 function borderCss(edge?: CellBorderEdge): string | undefined {
   if (!edge) return undefined;
-  return `${edge.style === SpreadsheetBorderLineStyle.MEDIUM ? "2px" : "1px"} solid ${edge.color || "#1f2937"}`;
+  return `${edge.style === SpreadsheetBorderLineStyle.MEDIUM ? "2px" : "1px"} solid ${edge.color || "var(--foreground)"}`;
 }
 
 export interface CellStyleInput {

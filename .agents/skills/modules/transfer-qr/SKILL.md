@@ -69,6 +69,7 @@ description: Tri thức frontend cho drawer tạo mã QR chuyển khoản VietQR
 - `TransferQrPaymentCardDetails` nhận `stacked?: boolean` (mặc định `false`). `TransferQrPaymentCard` truyền `stacked={isHorizontal}`.
 - `stacked`: "Chủ tài khoản" và "Nội dung" xếp nhãn một dòng, giá trị xuống dòng bên dưới (`break-words` / `break-all`, không `truncate`). "Số tài khoản" và "Số tiền" giữ bố cục nhãn trái, giá trị phải.
 - Biến thể `FULL` không đổi (drawer, tải QR, PDF hàng loạt).
+- Biến thể `QR_ONLY`: chỉ mã QR và logo, dùng trong drawer sao kê và thu chi Garage. Logo ngân hàng lỗi thì hiện tên.
 - Test: `TransferQrPaymentCardDetails.test.tsx`.
 
 ## Token theme trong thẻ QR (2026-11-27)

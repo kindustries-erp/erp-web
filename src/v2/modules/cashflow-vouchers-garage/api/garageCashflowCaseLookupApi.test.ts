@@ -20,7 +20,8 @@ describe("garageCashflowCaseLookupApi", () => {
             customerName: "A",
             totalAmountWithTax: 3000,
             outstandingAmount: 800,
-            status: "OPEN",
+            status: "QUOTED",
+            statusName: "Báo giá",
           },
           {
             id: "c2",
@@ -33,12 +34,21 @@ describe("garageCashflowCaseLookupApi", () => {
     });
     const found = await garageCashflowCaseLookupApi.search("  sc ");
     expect(v2HttpClient.get).toHaveBeenCalledWith("/api/v2/cases-garage", {
-      params: { page: 1, pageSize: 20, search: "sc" },
+      params: {
+        page: 1,
+        pageSize: 20,
+        search: "sc",
+        column_operators: JSON.stringify({
+          statusName: { operator: "not_equals", value: "Phiếu hủy" },
+        }),
+      },
     });
     expect(found).toEqual([
       {
         id: "c1",
         caseCode: "SC-1",
+        status: "QUOTED",
+        statusName: "Báo giá",
         licensePlate: "51A",
         customerCode: "KH01",
         customerName: "A",
@@ -49,10 +59,13 @@ describe("garageCashflowCaseLookupApi", () => {
         remainingPayable: null,
         customerReceivable: null,
         insurerReceivable: null,
+        hasInvoice: false,
       },
       {
         id: "c2",
         caseCode: "SC-2",
+        status: null,
+        statusName: null,
         licensePlate: null,
         customerCode: null,
         customerName: null,
@@ -63,6 +76,7 @@ describe("garageCashflowCaseLookupApi", () => {
         remainingPayable: null,
         customerReceivable: null,
         insurerReceivable: null,
+        hasInvoice: false,
       },
     ]);
   });
@@ -83,6 +97,7 @@ describe("garageCashflowCaseLookupApi", () => {
             remainingPayable: 1200,
             customerReceivableAmount: 1000,
             insurerReceivableAmount: 4000,
+            linkedInvoiceCount: 1,
           },
         ],
       },
@@ -94,6 +109,7 @@ describe("garageCashflowCaseLookupApi", () => {
       remainingPayable: 1200,
       customerReceivable: 1000,
       insurerReceivable: 4000,
+      hasInvoice: true,
     });
   });
 });

@@ -17,7 +17,11 @@ import type {
 
 /** Hợp đồng API của họ employees. Xóa là xóa mềm; liên kết tài khoản nằm ở users-management. */
 export interface EmployeeApi {
-  list: (query: V2TableQuery) => Promise<EmployeeListResultDto>;
+  /** `branchId`: chỉ nhân viên làm ở chi nhánh đó (trang nhân sự của đơn vị con) */
+  list: (
+    query: V2TableQuery,
+    scope?: { branchId?: string },
+  ) => Promise<EmployeeListResultDto>;
   options: (params: V2FetchOptionsParams) => Promise<V2FetchOptionsResult>;
   get: (id: string) => Promise<EmployeeRecord>;
   /** CCCD đầy đủ (cần quyền cập nhật), dùng khi mở form sửa */

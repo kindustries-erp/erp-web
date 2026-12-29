@@ -3,7 +3,7 @@ import {
   type V2ModuleLocale,
 } from "@/v2/shared/locales/moduleRegistry";
 
-/** Chữ của hai bản in A4 (Báo giá sửa chữa, Lợi nhuận dự kiến) và menu In báo giá (`v2.garageCasePrint.*`). */
+/** Chữ của các bản in A4 và menu In báo giá (`v2.garageCasePrint.*`). */
 export const garageCasePrintLocale: V2ModuleLocale = {
   vi: {
     menu: {
@@ -12,6 +12,7 @@ export const garageCasePrintLocale: V2ModuleLocale = {
       expectedProfit: "Lợi nhuận dự kiến",
       repairQuoteExcel: "Xuất Excel báo giá",
       excelFailed: "Không xuất được file Excel",
+      repairOrder: "Lệnh sửa chữa",
       insuranceSettlement: "Quyết toán lệnh",
       insuranceSettlementExcel: "Xuất Excel quyết toán",
     },
@@ -61,12 +62,17 @@ export const garageCasePrintLocale: V2ModuleLocale = {
       grandTotal: "Tổng cộng",
       paid: "Đã TT",
       remaining: "Còn phải TT",
+      over: "Thu dư",
       inWords: "Số tiền bằng chữ",
       signAdvisor: "CỐ VẤN DỊCH VỤ",
       signDirector: "GIÁM ĐỐC DỊCH VỤ",
       signCustomer: "KHÁCH HÀNG",
       signNote: "(Ký, họ tên)",
       completionNote: "Ghi chú",
+    },
+    order: {
+      title: "Lệnh sửa chữa",
+      columns: { technician: "KTV", note: "Ghi chú" },
     },
     settlement: {
       title: "QUYẾT TOÁN LỆNH",
@@ -170,6 +176,7 @@ export const garageCasePrintLocale: V2ModuleLocale = {
       expectedProfit: "Expected profit",
       repairQuoteExcel: "Export quote to Excel",
       excelFailed: "Could not export the Excel file",
+      repairOrder: "Repair order",
       insuranceSettlement: "Settlement",
       insuranceSettlementExcel: "Export settlement to Excel",
     },
@@ -219,12 +226,17 @@ export const garageCasePrintLocale: V2ModuleLocale = {
       grandTotal: "Grand total",
       paid: "Paid",
       remaining: "Balance due",
+      over: "Overpaid",
       inWords: "Amount in words",
       signAdvisor: "SERVICE ADVISOR",
       signDirector: "SERVICE DIRECTOR",
       signCustomer: "CUSTOMER",
       signNote: "(Sign, full name)",
       completionNote: "Note",
+    },
+    order: {
+      title: "Repair Order",
+      columns: { technician: "Technician", note: "Note" },
     },
     settlement: {
       title: "INSURANCE SETTLEMENT",

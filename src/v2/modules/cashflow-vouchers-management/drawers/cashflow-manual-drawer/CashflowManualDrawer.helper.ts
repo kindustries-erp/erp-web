@@ -1,6 +1,7 @@
 import { toPartnerSelectionPayload } from "@/v2/core/business-partners";
 import {
   classificationOf,
+  isCashflowAccountNumberInvalid,
   isPurposeAllowedForDirection,
 } from "@/v2/core/cashflow-vouchers";
 import type { CashflowInvoiceStatus } from "@/v2/core/cashflow-vouchers";
@@ -18,6 +19,9 @@ export interface CashflowManualForm {
   description: string;
   referenceNumber: string;
   correspondentName: string;
+  /** Mã ngân hàng và số tài khoản nhận, chỉ dùng cho tiền ra của ngân hàng. */
+  correspondentBank: string | null;
+  correspondentAccount: string;
   note: string;
   partner: string | null;
   partnerLabel: string | null;
@@ -32,7 +36,8 @@ export type CashflowManualFieldError =
   | "accountId"
   | "transactedAt"
   | "amount"
-  | "purpose";
+  | "purpose"
+  | "correspondentAccount";
 
 export const emptyCashflowManualForm = (
   transactedAt = "",
@@ -45,6 +50,8 @@ export const emptyCashflowManualForm = (
   description: "",
   referenceNumber: "",
   correspondentName: "",
+  correspondentBank: null,
+  correspondentAccount: "",
   note: "",
   partner: null,
   partnerLabel: null,
@@ -62,6 +69,12 @@ export const validateCashflowManualForm = (
   if (!form.amount || form.amount <= 0) return "amount";
   if (!isPurposeAllowedForDirection(form.purpose, form.direction)) {
     return "purpose";
+  }
+  if (
+    form.direction === "OUT" &&
+    isCashflowAccountNumberInvalid(form.correspondentAccount)
+  ) {
+    return "correspondentAccount";
   }
   return null;
 };
@@ -90,6 +103,7 @@ export const toCashflowManualPayload = (
   sourceType: CashflowSourceType,
 ): CashflowManualCreatePayload => {
   const picked = toPartnerSelectionPayload(form.partner, "IN");
+  const hasReceiver = sourceType === "BANK" && form.direction === "OUT";
   return {
     sourceType,
     ...(sourceType === "BANK"
@@ -101,6 +115,10 @@ export const toCashflowManualPayload = (
     description: text(form.description),
     referenceNumber: text(form.referenceNumber),
     correspondentName: text(form.correspondentName),
+    ...(hasReceiver && {
+      correspondentBank: form.correspondentBank ?? undefined,
+      correspondentAccount: text(form.correspondentAccount),
+    }),
     note: text(form.note),
     partnerId:
       "partnerId" in picked ? (picked.partnerId ?? undefined) : undefined,

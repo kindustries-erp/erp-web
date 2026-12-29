@@ -54,7 +54,7 @@ describe("homeWorkflowView", () => {
   it("getFlowCardIds lấy đúng các thẻ thuộc luồng tài chính", () => {
     const ids = getFlowCardIds("finance");
     expect(ids.has("erp-invoices")).toBe(true);
-    expect(ids.has("journal-entry")).toBe(true);
+    expect(ids.has("journal-entries-finance")).toBe(true);
     expect(ids.has("erp-bom")).toBe(false);
   });
 

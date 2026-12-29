@@ -13,6 +13,8 @@ export const financialStatementsKeys = {
     year: number,
     regime?: V2AccountingRegime,
   ) => [...financialStatementsKeys.all, form, scope, year, regime] as const,
+  b03: (year: number, regime?: V2AccountingRegime) =>
+    [...financialStatementsKeys.all, "b03", year, regime] as const,
 };
 
 const OPTIONS = { placeholderData: keepPreviousData, staleTime: 60_000 };
@@ -42,4 +44,16 @@ export const useStatementReportQuery = (
     queryFn: () => financialStatementsApi.report(form, scope, year, regime),
     enabled,
     ...OPTIONS,
+  });
+
+/** B03 lấy từ sao kê, sổ quỹ; các trang đó không xóa cache này nên mỗi lần mở tab thì tải lại. */
+export const useCashflowB03Query = (
+  year: number,
+  regime?: V2AccountingRegime,
+) =>
+  useQuery({
+    queryKey: financialStatementsKeys.b03(year, regime),
+    queryFn: () => financialStatementsApi.b03(year, regime),
+    placeholderData: keepPreviousData,
+    staleTime: 0,
   });

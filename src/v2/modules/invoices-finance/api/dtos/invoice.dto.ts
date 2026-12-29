@@ -1,5 +1,5 @@
 import type { V2PaginationMeta } from "@/v2/shared/types/v2-pagination";
-import type { InvoiceDirection } from "@/v2/core/invoices";
+import type { InvoiceDirection, InvoicePdfStatus } from "@/v2/core/invoices";
 import type { V2SummaryMetric } from "@/v2/shared/types/v2-table";
 
 /** Một dòng hóa đơn từ `GET /api/v1/erp-invoices`; số tiền API trả dạng chuỗi decimal */
@@ -29,6 +29,7 @@ export interface InvoiceDto {
   settlementOrder?: string | null;
   licensePlate?: string | null;
   pdfSource?: string | null;
+  pdfStatus?: InvoicePdfStatus | null;
   pdfError?: string | null;
   postingStatus?: string | null;
   notes?: string | null;
@@ -51,37 +52,4 @@ export type InvoiceColumnOptionDto = string | { value: string; label: string };
 export interface InvoiceColumnOptionsResponseDto {
   items: InvoiceColumnOptionDto[];
   pagination: V2PaginationMeta;
-}
-
-/** `GET /api/v1/erp-invoices/stats`: KPI theo tháng/tuần/ngày của một chiều hóa đơn */
-export interface InvoiceStatsDto {
-  monthTotal: number;
-  monthPreVat: number;
-}
-
-/** Một tháng trong `GET /api/v1/erp-invoices/dashboard/stats` */
-export interface InvoiceCashTrendDto {
-  label: string;
-  cashIn: number;
-  cashOut: number;
-  vatIn?: number;
-  vatOut?: number;
-}
-
-export interface InvoiceDashboardStatsDto {
-  cashTrend: InvoiceCashTrendDto[];
-}
-
-export interface InvoiceDashboardPartnerDto {
-  taxCode: string;
-  partnerName: string;
-  totalInAmount: number;
-  totalOutAmount: number;
-  payableAmount: number;
-  receivableAmount: number;
-}
-
-export interface InvoiceDashboardPartnersDto {
-  items: InvoiceDashboardPartnerDto[];
-  total: number;
 }

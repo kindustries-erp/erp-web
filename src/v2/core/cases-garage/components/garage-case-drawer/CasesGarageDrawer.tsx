@@ -21,6 +21,7 @@ import {
   buildGarageCaseDrawerPrintItems,
 } from "./CasesGarageDrawer.edit";
 import { GarageCaseDrawerSkeleton } from "./GarageCaseDrawerSkeleton";
+import { useGarageCaseFixedLayout } from "../garage-case-entry/garage-case-entry-view/useGarageCaseFixedLayout";
 import { useGarageCaseSectionNav } from "./useGarageCaseSectionNav";
 import {
   GarageCaseDrawerSection,
@@ -41,12 +42,6 @@ export function CasesGarageDrawer(props: CasesGarageDrawerProps) {
         ...props,
         badges: undefined,
         panels: {},
-        rightPanel: (
-          <GarageCaseDrawerSkeleton
-            rows={3}
-            testId="garage-case-drawer-side-skeleton"
-          />
-        ),
         financialsRightPanel: undefined,
       }
     : props;
@@ -55,6 +50,12 @@ export function CasesGarageDrawer(props: CasesGarageDrawerProps) {
     props.title ??
     (caseRecord ? `${defaultTitle}: ${caseRecord.caseCode}` : defaultTitle);
   const { isMobile } = useViewport();
+  // Tab Chi tiết và form tạo giữ trong một màn hình; tab khác vẫn cuộn cả trang.
+  const fixedLayout = useGarageCaseFixedLayout();
+  const fillHeight =
+    fixedLayout &&
+    !loading &&
+    (createMode || section === GarageCaseDrawerSection.DETAIL);
   const edit = loading ? undefined : props.edit;
   const editing = createMode ? true : Boolean(edit?.editing);
   const [collapsed, setCollapsed] = React.useState(false);
@@ -72,13 +73,6 @@ export function CasesGarageDrawer(props: CasesGarageDrawerProps) {
       scrollRootRef={sectionNav.scrollRootRef}
     />
   ) : undefined;
-  // Form sửa nằm ở cột phải: bắt đầu sửa thì mở lại cột đang thu gọn.
-  const [wasEditing, setWasEditing] = React.useState(editing);
-  if (wasEditing !== editing) {
-    setWasEditing(editing);
-    if (editing) setCollapsed(false);
-  }
-
   const actions = buildGarageCaseDrawerActions(
     t,
     edit,
@@ -101,7 +95,11 @@ export function CasesGarageDrawer(props: CasesGarageDrawerProps) {
 
   const createLeftPanel =
     createMode && !loading && props.panels.entry ? (
-      <div ref={sectionNav.anchorRef} data-testid="case-garage-create-body">
+      <div
+        ref={sectionNav.anchorRef}
+        className="flex min-h-0 flex-1 flex-col"
+        data-testid="case-garage-create-body"
+      >
         {props.panels.entry}
       </div>
     ) : undefined;
@@ -138,6 +136,7 @@ export function CasesGarageDrawer(props: CasesGarageDrawerProps) {
       onRightPanelCollapseChange={setCollapsed}
       size={V2DrawerSize.XL}
       layout={V2DrawerLayout.TWO_COLUMNS}
+      fillHeight={fillHeight}
       icon={props.icon}
       title={resolvedTitle}
       subtitle={props.subtitle}
@@ -168,7 +167,6 @@ export function CasesGarageDrawer(props: CasesGarageDrawerProps) {
           : (key) => props.onSectionChange?.(key as GarageCaseDrawerSection)
       }
       leftPanel={createLeftPanel}
-      rightPanel={createMode ? content.rightPanel : undefined}
     >
       {loading ? (
         <GarageCaseDrawerSkeleton

@@ -26,9 +26,19 @@ export enum V2ErpResource {
   GARAGE_STOCK_ISSUES = "garage_stock_issues",
   /** Phiếu điều chỉnh kho */
   GARAGE_STOCK_ADJUSTMENTS = "garage_stock_adjustments",
+  /** Phiếu điều chuyển giữa các kho */
+  GARAGE_STOCK_TRANSFERS = "garage_stock_transfers",
+  /** Danh mục kho */
+  GARAGE_WAREHOUSES = "garage_warehouses",
   GARAGE_STOCK_LEDGER = "garage_stock_ledger",
   GARAGE_INVOICE_STOCK = "garage_invoice_stock",
   GARAGE_ITEMS = "garage_items",
+  /** Đề nghị mua chung */
+  PROCUREMENT_REQUESTS = "procurement_requests",
+  /** Đơn mua chung toàn công ty (tài sản, công cụ dụng cụ, dịch vụ) */
+  PROCUREMENT_ORDERS = "procurement_orders",
+  /** Sổ tài sản cố định và công cụ dụng cụ */
+  FIXED_ASSETS = "fixed_assets",
   GARAGE_PROCUREMENT_ORDERS = "garage_procurement_orders",
   GARAGE_PROCUREMENT_REQUESTS = "garage_procurement_requests",
   /** Phiếu tiếp nhận và bàn giao xe */
@@ -39,6 +49,7 @@ export enum V2ErpResource {
   GARAGE_CUSTOMERS = "garage_customers",
   GARAGE_CUSTOMER_CARE = "garage_customer_care",
   AI_HUB_GARAGE = "ai_hub_garage",
+  AI_HUB_GATEWAY = "ai_hub_gateway",
   COMPANY_PROFILE = "company_profile",
   ACCOUNTING_CONFIGS = "accounting_configs",
   INVOICES = "invoices",

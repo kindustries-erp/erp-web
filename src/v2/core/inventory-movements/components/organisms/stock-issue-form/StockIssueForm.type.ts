@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type {
   StockIssueFormError,
   StockIssueFormLine,
@@ -28,6 +29,8 @@ export interface StockIssueFormProps {
   /** Lý do phiếu sinh tự động còn ở nháp */
   pendingReason?: string | null;
   pendingItemCodes?: string[];
+  /** Ô kho xuất do drawer dựng; họ không theo dõi kho thì bỏ trống */
+  warehouseField?: ReactNode;
 }
 
 export interface StockIssueLineCellContext {

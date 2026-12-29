@@ -20,6 +20,7 @@ import {
   isSingleDirectSection,
   sectionContainsNavId,
 } from "./V2TopNavBar.hook";
+import { V2TopNavBarSplitTrigger } from "./V2TopNavBarSplitTrigger";
 
 interface V2TopNavBarNavProps {
   navAreaRef: React.RefObject<HTMLElement>;
@@ -29,6 +30,8 @@ interface V2TopNavBarNavProps {
   activeId?: string;
   onSelectSection: (id: string | null) => void;
   onNavigate?: (item: V2NavItem) => void;
+  /** Bấm tên nhóm có `processGroup`: mở trang quy trình của nhóm. */
+  onSectionOpen?: (section: V2NavSectionData) => void;
 }
 
 export const V2TopNavBarNav: React.FC<V2TopNavBarNavProps> = ({
@@ -39,6 +42,7 @@ export const V2TopNavBarNav: React.FC<V2TopNavBarNavProps> = ({
   activeId,
   onSelectSection,
   onNavigate,
+  onSectionOpen,
 }) => {
   const { t } = useV2Translation();
   const isMoreOpen = openSectionId === MORE_SECTION_ID;
@@ -56,6 +60,26 @@ export const V2TopNavBarNav: React.FC<V2TopNavBarNavProps> = ({
         const label = formatV2TopNavLabel(
           sec.label ?? sec.items[0]?.label ?? "",
         );
+
+        if (!isDirect && sec.processGroup && onSectionOpen) {
+          return (
+            <V2TopNavBarSplitTrigger
+              key={sec.id}
+              sectionId={sec.id}
+              label={label}
+              isOpen={isOpen}
+              isActive={isSectionActive}
+              onLabelClick={() => {
+                onSelectSection(null);
+                onSectionOpen(sec);
+              }}
+              onToggle={() => onSelectSection(isOpen ? null : sec.id)}
+              onMouseEnter={() => {
+                if (openSectionId) onSelectSection(sec.id);
+              }}
+            />
+          );
+        }
 
         return (
           <V2Button

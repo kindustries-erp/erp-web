@@ -54,8 +54,10 @@ export interface GarageCaseEntryHeaderProps {
   /** Bản nháp báo giá để sửa 3 field xe (Số máy, Số km, Số km lần trước) ngay trong Thông tin xe. */
   quoteDraft?: GarageCaseQuoteDraft;
   quoteErrors?: readonly GarageCaseQuoteKey[];
-  /** Ẩn các field đã hiển thị ở Thông tin chung / Thông tin khách hàng. */
-  excludeKeys?: ReadonlySet<GarageCaseHeaderKey>;
+  /** Ẩn các field (đầu phiếu hoặc field xe của báo giá) đã hiển thị ở nơi khác. */
+  excludeKeys?: ReadonlySet<string>;
+  /** Chỉ hiện các field này (hàng đầu của phiếu); bỏ trống là hiện đủ. */
+  includeKeys?: ReadonlySet<string>;
   onChange?: (draft: GarageCaseHeaderDraft) => void;
   onQuoteChange?: (draft: GarageCaseQuoteDraft) => void;
   /** Về giá trị KGara của một field (chỉ khi xem); bỏ trống thì ẩn nút. */
@@ -106,6 +108,7 @@ export function GarageCaseEntryHeader({
   quoteDraft,
   quoteErrors = [],
   excludeKeys,
+  includeKeys,
   onChange,
   onQuoteChange,
   onRevert,
@@ -114,9 +117,6 @@ export function GarageCaseEntryHeader({
   const { t } = useV2Translation();
   const values = draft ?? createGarageCaseHeaderDraft(record);
   const quoteValues = quoteDraft ?? createGarageCaseQuoteDraft(record);
-  const visibleFields = excludeKeys
-    ? VISIBLE_FIELDS.filter((f) => !excludeKeys.has(f.key))
-    : VISIBLE_FIELDS;
 
   const renderView = (field: GarageCaseHeaderField, label: string) => {
     const value = values[field.key];
@@ -218,10 +218,17 @@ export function GarageCaseEntryHeader({
     };
   });
 
-  return (
-    <V2DrawerFieldGrid
-      columns={2}
-      fields={orderVehicleFields([...visibleFields.map(toItem), ...quoteItems])}
-    />
+  const items = orderVehicleFields(
+    [...VISIBLE_FIELDS.map(toItem), ...quoteItems].filter(
+      (item) => !excludeKeys?.has(item.key),
+    ),
   );
+  if (includeKeys)
+    return (
+      <V2DrawerFieldGrid
+        columns={1}
+        fields={items.filter((item) => includeKeys.has(item.key))}
+      />
+    );
+  return <V2DrawerFieldGrid columns={2} fields={items} />;
 }

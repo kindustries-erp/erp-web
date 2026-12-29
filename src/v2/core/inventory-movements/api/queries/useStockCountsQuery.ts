@@ -23,18 +23,19 @@ export function useStockVoucherStatsQuery({
   }).data;
 }
 
-/** Tổng quan tồn kho toàn bộ: số mã từng tab, tổng tồn và trị giá (`GET stats`). */
+/** Tổng quan tồn kho toàn bộ, hoặc của một kho: số mã từng tab, tổng tồn và trị giá (`GET stats`). */
 export function useStockBalancesOverviewQuery({
   api,
   keys,
-}: UseStockCountsQueryParams): {
+  warehouseId,
+}: UseStockCountsQueryParams & { warehouseId?: string }): {
   tabCounts: Record<string, number>;
   totalQty?: number;
   totalValue?: number;
 } {
   const { data } = useQuery({
-    queryKey: keys.counts("balances"),
-    queryFn: () => api.getBalanceStats(),
+    queryKey: keys.counts("balances", warehouseId),
+    queryFn: () => api.getBalanceStats(warehouseId),
     staleTime: 30_000,
   });
   return {

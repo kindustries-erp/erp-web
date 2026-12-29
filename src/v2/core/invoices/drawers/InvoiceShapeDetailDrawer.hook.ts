@@ -1,5 +1,6 @@
 import * as React from "react";
 import { createV2OwnerFilesApi, useV2OwnerFilesQuery } from "@/v2/shared/files";
+import { invoiceFilesPath } from "../api/invoiceFilesPath";
 import type {
   InvoiceDetailMode,
   InvoiceDetailTabKey,
@@ -29,6 +30,10 @@ export function useInvoiceShapeDetailDrawer(
   /** Vị trí gần nhất trong tab Chi tiết, để quay lại đúng tab con. */
   const [detailTab, setDetailTab] = React.useState<InvoiceDetailTabKey>("info");
   const [sideCollapsed, setSideCollapsed] = React.useState(false);
+  /** Tab Tài liệu & PDF nhớ riêng: thu gọn sẵn cho PDF rộng, trừ khi đang sửa. */
+  const [documentsSideCollapsed, setDocumentsSideCollapsed] = React.useState(
+    mode !== "edit",
+  );
   const [branchIds, setBranchIds] = React.useState(() => branchIdsOf(invoice));
   const [notes, setNotes] = React.useState(() => notesOf(invoice));
   const [categoryId, setCategoryId] = React.useState<string | null>(
@@ -37,6 +42,7 @@ export function useInvoiceShapeDetailDrawer(
 
   React.useEffect(() => {
     setDrawerMode(mode);
+    if (mode === "edit") setDocumentsSideCollapsed(false);
   }, [mode, invoice.id]);
 
   React.useEffect(() => {
@@ -55,7 +61,7 @@ export function useInvoiceShapeDetailDrawer(
   }, [reset]);
 
   const api = React.useMemo(
-    () => createV2OwnerFilesApi(`/api/v2/invoices/${invoice.id}/attachments`),
+    () => createV2OwnerFilesApi(invoiceFilesPath(invoice.id)),
     [invoice.id],
   );
   const files = useV2OwnerFilesQuery(api, open);
@@ -89,12 +95,14 @@ export function useInvoiceShapeDetailDrawer(
     tab,
     detailTab,
     setTab: changeTab,
-    sideCollapsed,
-    setSideCollapsed,
+    sideCollapsed: tab === "documents" ? documentsSideCollapsed : sideCollapsed,
+    setSideCollapsed:
+      tab === "documents" ? setDocumentsSideCollapsed : setSideCollapsed,
     startEdit: () => {
       // Form sửa nằm ở cột phải của tab Chi tiết: mở lại cột nếu đang thu gọn.
       changeTab("info");
       setSideCollapsed(false);
+      setDocumentsSideCollapsed(false);
       setDrawerMode("edit");
     },
     cancelEdit: () => {

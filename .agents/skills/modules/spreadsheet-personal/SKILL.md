@@ -41,7 +41,8 @@ Chiều phụ thuộc `modules/spreadsheet-personal → core/spreadsheet-core �
 - Ẩn/hiện: Ctrl+9 / Ctrl+Shift+9 (dòng), Ctrl+0 / Ctrl+Shift+0 (cột), đọc theo `e.code` (`Digit9`/`Digit0`). Mũi tên bỏ qua dòng/cột ẩn; double-click dấu đôi trên header hiện lại.
 - Ô gộp: click hoặc mũi tên vào khối thì chọn cả khối, mũi tên từ khối bước ra từ mép khối. Shift+F2 mở ghi chú.
 - Alt+=: đang lọc thì sinh `=SUBTOTAL(109,…)`, không lọc thì `=SUM(…)`.
-- Phím tắt (enum `SpreadsheetShortcut`): Ctrl+S/Z/Y/C/X/V, Ctrl+Shift+V (dán giá trị), Ctrl+D/R, Ctrl+Enter (điền cả vùng), Ctrl+B/I/U, Ctrl+5 (gạch ngang), Ctrl+Shift+1/3/4/5 (số/ngày/tiền/%), Ctrl+A, Ctrl+Space, Shift+Space, Ctrl+F/H, Ctrl+Home/End, Alt+=, Ctrl+Shift+L, Ctrl+;.
+- Phím tắt (enum `SpreadsheetShortcut`): Ctrl+S/Z/Y/C/X/V, Ctrl+Shift+V (dán giá trị), Ctrl+D/R, Ctrl+Enter (điền cả vùng), Ctrl+B/I/U, Ctrl+5 (gạch ngang), Ctrl+Shift+1/3/4/5 (số/ngày/tiền/%), Ctrl+A, Ctrl+Space, Shift+Space, Ctrl+Shift++ (chèn cột nếu chọn cả cột, ngược lại chèn dòng), Ctrl+- (xóa cột nếu chọn cả cột, ngược lại xóa dòng), Ctrl+F/H, Ctrl+Home/End, Alt+=, Ctrl+Shift+L (lưu `filterColRange` và `filterRowEnd` khi quét vùng để chỉ lọc/sort đúng trong vùng đã quét), Ctrl+;.
+- Tô viền ô: `applyBorderToRange` dùng màu mặc định `var(--foreground)`; `SpreadsheetGridRow`/`HeaderRow`/`Cell` nhường `border-r`/`border-b` lưới mặc định khi ô liền kề có border tùy chỉnh để tránh bị đè trong `border-collapse`.
 - Focus trả về lưới bằng `preventScroll`; mũi tên không cuộn trang.
 
 ## 3. Menu chuột phải

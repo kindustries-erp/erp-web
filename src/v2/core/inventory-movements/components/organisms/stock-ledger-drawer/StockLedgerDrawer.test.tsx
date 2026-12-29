@@ -64,6 +64,7 @@ describe("StockLedgerDrawer", () => {
       200,
       "WEIGHTED_AVG",
       undefined,
+      undefined,
     );
   });
 

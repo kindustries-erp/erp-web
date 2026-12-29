@@ -14,7 +14,11 @@ import { DebtsOverviewTab } from "./DebtsOverviewTab";
 const renderTab = (
   props: Partial<React.ComponentProps<typeof DebtsOverviewTab>> = {},
 ) => {
-  const handlers = { onOpenHorizon: vi.fn(), onOpenGroup: vi.fn() };
+  const handlers = {
+    onOpenHorizon: vi.fn(),
+    onOpenExcess: vi.fn(),
+    onOpenGroup: vi.fn(),
+  };
   render(
     <QueryClientProvider
       client={
@@ -49,6 +53,28 @@ describe("DebtsOverviewTab", () => {
       "RECEIVABLE",
       debtsAnalyticsFixture.topReceivableCustomers[0],
     );
+  });
+
+  it("bấm thẻ thu dư mở danh sách", async () => {
+    const h = renderTab();
+    await screen.findByText("40.000.000 đ");
+    fireEvent.click(screen.getByTestId("debt-excess-over-collected"));
+    expect(h.onOpenExcess).toHaveBeenCalledWith("over-collected");
+  });
+
+  it("API cũ chưa trả số thu/chi vượt thì ẩn cả hàng", async () => {
+    api.analytics.mockResolvedValue({
+      ...debtsAnalyticsFixture,
+      summary: {
+        ...debtsAnalyticsFixture.summary,
+        overCollected: undefined,
+        overPaid: undefined,
+        supplierExcess: undefined,
+      },
+    });
+    renderTab();
+    await screen.findByText("40.000.000 đ");
+    expect(screen.queryByTestId("debt-excess-grid")).not.toBeInTheDocument();
   });
 
   it("lỗi tải thì báo", async () => {

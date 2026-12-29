@@ -3,6 +3,7 @@ import { registerV2ModuleLocale } from "@/v2/shared/locales";
 /** Nhãn editor dòng hạch toán, đăng ký dưới namespace `v2.postingLines.*` */
 registerV2ModuleLocale("postingLines", {
   vi: {
+    title: "Dòng hạch toán",
     addLine: "Thêm dòng",
     removeLine: "Xóa dòng",
     account: "Tài khoản",
@@ -17,6 +18,7 @@ registerV2ModuleLocale("postingLines", {
     empty: "Chưa có dòng hạch toán",
   },
   en: {
+    title: "Posting lines",
     addLine: "Add line",
     removeLine: "Remove line",
     account: "Account",

@@ -12,7 +12,7 @@ const openGeneralJournal = () => {
   window.dispatchEvent(new PopStateEvent("popstate"));
 };
 
-/** Tab Hạch toán: bút toán sổ cũ chỉ để xem và gỡ; bút toán mới nằm ở Nhật ký chung (v2) */
+/** Tab Hạch toán: bút toán sổ cũ chỉ để xem và gỡ; bút toán mới nằm ở Nhật ký chung */
 export function CashPostingSection(props: CashPostingSectionProps) {
   const { t, posting, editMode } = props;
   const accountLabel = (id: string) =>

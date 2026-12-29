@@ -10,6 +10,8 @@ const mutations = vi.hoisted(() => ({
 
 vi.mock("@/v2/core/inventory-movements", () => ({
   useInvoiceItemLinkMutations: () => mutations,
+  useInvoiceOffsetCandidatesQuery: () => ({ data: [], isFetching: false }),
+  useInvoiceOnlyItemsQuery: () => ({ data: [] }),
   recentDateRange: (days: number) => ({ dateFrom: `-${days}`, dateTo: "0" }),
   StockLedgerDrawer: ({ itemCode }: { itemCode: string }) => (
     <div data-testid="ledger">{itemCode}</div>
@@ -19,10 +21,10 @@ vi.mock("@/v2/core/inventory-movements", () => ({
     onSubmit,
   }: {
     row: { id: string } | null;
-    onSubmit: (code: string) => void;
+    onSubmit: (payload: { itemCode: string }) => void;
   }) =>
     row ? (
-      <div data-testid="match" onClick={() => onSubmit("PT-1")}>
+      <div data-testid="match" onClick={() => onSubmit({ itemCode: "PT-1" })}>
         {row.id}
       </div>
     ) : null,
@@ -52,6 +54,7 @@ vi.mock("@/v2/modules/items-garage", () => ({
 vi.mock("../inventoryMovementsGarage.config", () => ({
   garageInvoiceItemLinks: { api: {} },
   garageInvoiceStockConfig: { keys: {} },
+  inventoryMovementsGarageConfig: { keys: { all: ["stock"] } },
 }));
 
 const state = (patch: Partial<GarageInvoiceStockTabsState>) =>

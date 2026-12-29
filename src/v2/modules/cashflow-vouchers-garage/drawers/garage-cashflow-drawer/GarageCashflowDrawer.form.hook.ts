@@ -1,8 +1,4 @@
 import * as React from "react";
-import type {
-  CashflowQrChangeMeta,
-  CashflowVoucherQrFields,
-} from "@/v2/core/cashflow-vouchers";
 import {
   garageVoucherDraftFromRecord,
   hasGarageVoucherErrors,
@@ -15,7 +11,6 @@ import {
   type GarageCaseVoucherErrors,
 } from "@/v2/core/cases-garage";
 import type {
-  GarageCashflowCaseOption,
   GarageCashflowCreatePayload,
   GarageCashflowRow,
   GarageCashflowUpdatePayload,
@@ -24,33 +19,35 @@ import {
   createGarageCashflowDraft,
   presetCaseSplit,
 } from "./GarageCashflowDrawer.createDraft";
+import { useGarageCashflowQr } from "./GarageCashflowDrawer.qr.hook";
+import { validateStatementReceipt } from "./GarageCashflowDrawer.statement";
 import type { GarageCashflowDrawerPreset } from "./GarageCashflowDrawer.type";
-import { useGarageCashflowCaseSplits } from "./GarageCashflowDrawer.splits.hook";
+import { changeDraft } from "./GarageCashflowDrawer.changes";
+import {
+  moneyOf,
+  splitErrorOf,
+  type GarageCashflowFormState,
+} from "./GarageCashflowDrawer.money";
+import {
+  caseSplitItemsFromPresets,
+  caseSplitItemsFromRecord,
+  splitsPayload,
+  splitsSignature,
+  SplitPending,
+} from "./GarageCashflowDrawer.splits";
+import { useGarageCashflowSplits } from "./GarageCashflowDrawer.splits.hook";
 
-/** 6 field chuyển khoản của phiếu đang sửa (phiếu mới: rỗng). */
-export const pickVoucherQr = (
-  record?: CashflowVoucherQrFields,
-): CashflowVoucherQrFields =>
-  record
-    ? {
-        qrCompanyAccountId: record.qrCompanyAccountId ?? null,
-        qrBankBin: record.qrBankBin ?? null,
-        qrBankCode: record.qrBankCode ?? null,
-        qrAccountNumber: record.qrAccountNumber ?? null,
-        qrAccountName: record.qrAccountName ?? null,
-        qrTransferContent: record.qrTransferContent ?? null,
-      }
-    : {};
+type State = GarageCashflowFormState;
 
-const QR_KEYS = Object.keys(
-  pickVoucherQr({}),
-) as (keyof CashflowVoucherQrFields)[];
+/** Đã sửa: so nháp, các phiếu DV và ô Khác; dòng trống không tính. */
+const stateSignature = (s: State) =>
+  JSON.stringify([
+    { ...s.draft, amount: moneyOf(s).total },
+    splitsSignature(s.items),
+    s.otherNote.trim(),
+  ]);
 
-/** Hai bộ field chuyển khoản giống nhau (coi `undefined` như `null`). */
-const sameQr = (a: CashflowVoucherQrFields, b: CashflowVoucherQrFields) =>
-  QR_KEYS.every((key) => (a[key] ?? null) === (b[key] ?? null));
-
-/** Form phiếu: nháp, các phiếu DV cấn trừ (phiếu DV đầu điền biển số, đối tượng), kiểm lỗi, dựng body tạo / sửa. */
+/** Form phiếu: nháp, các phiếu DV và khoản nợ (phiếu DV đầu điền biển số, đối tượng), kiểm lỗi, dựng body tạo / sửa. */
 export function useGarageCashflowForm(
   record: GarageCashflowRow | undefined,
   editing: boolean,
@@ -59,92 +56,116 @@ export function useGarageCashflowForm(
   initialExpected = false,
   preset?: GarageCashflowDrawerPreset,
 ) {
-  const initial = React.useCallback(
-    () =>
-      editing && record
-        ? garageVoucherDraftFromRecord(record)
-        : createGarageCashflowDraft(initialType, initialExpected, preset),
-    [editing, initialExpected, initialType, preset, record],
-  );
-  // Phiếu DV chọn sẵn: một giá trị ổn định theo `preset`, không đổi theo số tiền đang gõ.
-  const presetSplit = React.useMemo(() => presetCaseSplit(preset), [preset]);
-  const [draft, setDraft] = React.useState<GarageCaseVoucherDraft>(initial);
-  const splits = useGarageCashflowCaseSplits(
-    record,
-    editing,
+  const fromStatement = !!preset?.statement;
+  const initial = React.useCallback((): State => {
+    if (editing && record)
+      return {
+        draft: garageVoucherDraftFromRecord(record),
+        items: caseSplitItemsFromRecord(record, caseCode),
+        typed: true,
+        other: null,
+        otherNote: record.otherNote ?? "",
+      };
+    const cases = presetCaseSplit(preset);
+    return {
+      draft: createGarageCashflowDraft(initialType, initialExpected, preset),
+      items: caseSplitItemsFromPresets(
+        cases,
+        initialType,
+        fromStatement ? undefined : SplitPending.PLAN,
+      ),
+      // Phiếu DV điền sẵn: số tiền phiếu tự cộng từ các khoản được tick sẵn.
+      typed: fromStatement || (!cases && preset?.amount != null),
+      other: null,
+      otherNote: "",
+    };
+  }, [
     caseCode,
-    draft.amount,
-    draft.voucherType,
-    presetSplit,
+    editing,
+    fromStatement,
+    initialExpected,
+    initialType,
+    preset,
+    record,
+  ]);
+  const [{ state, base }, setForm] = React.useState(() => {
+    const first = initial();
+    return { state: first, base: first };
+  });
+  const setState = React.useCallback(
+    (next: React.SetStateAction<State>) =>
+      setForm((f) => ({
+        ...f,
+        state: typeof next === "function" ? next(f.state) : next,
+      })),
+    [],
+  );
+  const settle = React.useCallback(
+    (change: (s: State) => State) =>
+      setForm((f) => {
+        const next = change(f.state);
+        const clean = stateSignature(f.state) === stateSignature(f.base);
+        return { state: next, base: clean ? next : f.base };
+      }),
+    [],
+  );
+  const splits = useGarageCashflowSplits(
+    state,
+    setState,
+    settle,
+    editing ? record?.id : undefined,
+    !fromStatement,
+  );
+  const draft = React.useMemo(
+    () => ({ ...state.draft, amount: splits.total }),
+    [state.draft, splits.total],
   );
   const [splitError, setSplitError] = React.useState<string | null>(null);
   const [errors, setErrors] = React.useState<GarageCaseVoucherErrors>({});
-  const [qr, setQr] = React.useState<CashflowVoucherQrFields>(() =>
-    pickVoucherQr(editing ? record : undefined),
+  const { qr, setQr, changeQr, resetQr, qrDirty } = useGarageCashflowQr(
+    editing ? record : undefined,
   );
-  // Mốc so "đã sửa" của QR: thay đổi section tự làm (`meta.auto`) dời mốc theo, không tính là sửa.
-  const [qrBase, setQrBase] = React.useState(qr);
 
   React.useEffect(() => {
-    const nextQr = pickVoucherQr(editing ? record : undefined);
-    setDraft(initial());
+    const first = initial();
+    setForm({ state: first, base: first });
     setErrors({});
     setSplitError(null);
-    setQr(nextQr);
-    setQrBase(nextQr);
-  }, [editing, initial, record]);
+    resetQr();
+  }, [initial, resetQr]);
 
-  const changeQr = (
-    next: CashflowVoucherQrFields,
-    meta?: CashflowQrChangeMeta,
-  ) => {
-    setQr(next);
-    if (meta?.auto) setQrBase(next);
-  };
-
-  const dirty =
-    JSON.stringify(draft) !== JSON.stringify(initial()) ||
-    splits.dirty ||
-    !sameQr(qr, qrBase);
-
-  /** Chọn phiếu DV cho dòng `index`; phiếu DV đầu điền sẵn biển số và đối tượng còn trống. */
-  const pickCase = (index: number, next: GarageCashflowCaseOption | null) => {
-    splits.pick(index, next);
-    if (!next || splits.items.slice(0, index).some((i) => i.caseId)) return;
-    setDraft((d) => ({
-      ...d,
-      licensePlate: d.licensePlate?.trim()
-        ? d.licensePlate
-        : (next.licensePlate ?? ""),
-      partnerName:
-        d.voucherType === "RECEIPT" && !d.partnerName.trim()
-          ? (next.customerName ?? "")
-          : d.partnerName,
-    }));
-  };
+  const splitsDirty =
+    splitsSignature(state.items) !== splitsSignature(base.items);
+  const moneyDirty = splitsDirty || splits.total !== moneyOf(base).total;
+  const dirty = stateSignature(state) !== stateSignature(base) || qrDirty;
 
   const context: GarageCaseVoucherContext = {
     caseCode: splits.first?.caseCode ?? "",
     licensePlate: splits.first?.licensePlate,
   };
 
-  React.useEffect(() => {
-    if (splitError === "CASE_REQUIRED" || splitError === "CASE_LINKED") {
-      const next = validateCaseContentRequirement(
-        draft.paymentContent,
-        !!splits.first,
-        draft.note,
-      );
-      if (!next) setSplitError(null);
-    }
-  }, [splitError, draft.paymentContent, draft.note, splits.first]);
+  // Lỗi phiếu DV tự hết khi người dùng sửa phần liên quan.
+  const splitInputs = JSON.stringify([
+    splitsSignature(state.items),
+    splits.total,
+    !!state.otherNote.trim(),
+    draft.paymentContent,
+    !!draft.note.trim(),
+  ]);
+  React.useEffect(() => setSplitError(null), [splitInputs]);
 
   /** Kiểm lỗi; hợp lệ thì trả body, không thì `null`. */
   const validate = () => {
-    const found = validateGarageVoucherDraft(
-      draft,
-      editing ? (record?.paymentContent ?? undefined) : undefined,
-    );
+    const statement = preset?.statement
+      ? validateStatementReceipt(draft, state.items, preset.statement.debt)
+      : null;
+    const found = {
+      ...validateGarageVoucherDraft(
+        draft,
+        editing ? (record?.paymentContent ?? undefined) : undefined,
+      ),
+      ...statement?.errors,
+    };
     setErrors(found);
     const hasCase = !!splits.first;
     const unchangedEdit =
@@ -153,40 +174,54 @@ export function useGarageCashflowForm(
       draft.paymentContent === (record.paymentContent ?? "") &&
       hasCase === !!(record.caseId || record.caseSplits?.length) &&
       draft.note.trim() === (record.note ?? "").trim();
-    const contentCaseError = unchangedEdit
-      ? null
-      : validateCaseContentRequirement(
-          draft.paymentContent,
-          hasCase,
-          draft.note,
-        );
-    const splitCode = splits.errors[0] ?? contentCaseError ?? null;
+    const splitCode =
+      splitErrorOf(state, splits.linesOf, {
+        requireReason: !fromStatement && (!editing || moneyDirty),
+        checkBalance: !editing || splitsDirty,
+      }) ??
+      statement?.splitError ??
+      (unchangedEdit
+        ? null
+        : validateCaseContentRequirement(
+            draft.paymentContent,
+            hasCase,
+            draft.note,
+          ));
     setSplitError(splitCode);
     return !hasGarageVoucherErrors(found) && !splitCode;
   };
 
+  const otherNote =
+    splits.first && splits.other > 0 ? state.otherNote.trim() || null : null;
   const createPayload = (): GarageCashflowCreatePayload => ({
     ...toGarageVoucherPayload(draft),
     ...qr,
-    ...(splits.first ? { caseSplits: splits.payload() } : {}),
+    ...(splits.first
+      ? { caseSplits: splitsPayload(state.items, splits.linesOfItem) }
+      : {}),
+    ...(otherNote ? { otherNote } : {}),
   });
   const updatePayload = (): GarageCashflowUpdatePayload => ({
     ...toGarageVoucherUpdatePayload(draft),
     ...qr,
-    ...(splits.dirty ? { caseSplits: splits.payload() } : {}),
+    ...(splitsDirty
+      ? { caseSplits: splitsPayload(state.items, splits.linesOfItem) }
+      : {}),
+    ...(otherNote !== (record?.otherNote ?? null) ? { otherNote } : {}),
   });
 
   return {
     draft,
-    setDraft,
+    setDraft: (next: GarageCaseVoucherDraft) =>
+      setState((s) => changeDraft(s, next)),
     splits,
-    pickCase,
-    /** Mã lỗi đầu tiên của danh sách chia khi bấm lưu (`OVER_TOTAL`, `MISSING_CASE`...). */
+    /** Mã lỗi đầu tiên của phần phiếu DV khi bấm lưu (`OVER_TOTAL`, `NO_LINE`...). */
     splitError,
     errors,
     qr,
     setQr,
     changeQr,
+    qrDirty,
     dirty,
     context,
     validate,

@@ -7,6 +7,7 @@ import {
   type PermissionMap,
   type ResourceItem,
 } from "../../../domain/entities/permission";
+import { RoleBranchScopeSelect } from "./RoleBranchScopeSelect";
 
 interface RolePermissionsMatrixRowProps {
   item: ResourceItem;
@@ -49,6 +50,10 @@ export const RolePermissionsMatrixRow: React.FC<
           >
             {item.resource}
           </V2Text>
+          <RoleBranchScopeSelect
+            resource={item.resource}
+            disabled={isView || !anyRowChecked}
+          />
         </div>
       </TableCell>
       {MATRIX_COLUMNS.map(({ action }) => (

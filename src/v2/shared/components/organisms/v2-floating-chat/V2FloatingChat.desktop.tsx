@@ -8,7 +8,11 @@ import {
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { FLOATING_SURFACE_CLASS } from "@/v2/shared/ui/floating-surface";
 import { cn } from "@/v2/shared/utils/cn";
-import { useChatAutoScroll, useCloseOnEscape } from "./V2FloatingChat.hook";
+import {
+  FLOATING_CHAT_PANEL_ATTR,
+  useChatAutoScroll,
+  useCloseOnEscape,
+} from "./V2FloatingChat.hook";
 import type { V2FloatingChatProps } from "./V2FloatingChat.type";
 
 export const V2FloatingChatDesktop: React.FC<V2FloatingChatProps> = ({
@@ -44,6 +48,7 @@ export const V2FloatingChatDesktop: React.FC<V2FloatingChatProps> = ({
       role="dialog"
       aria-label={title}
       data-testid="v2-floating-chat-panel"
+      {...{ [FLOATING_CHAT_PANEL_ATTR]: "true" }}
       className={cn(
         "fixed bottom-6 right-6 z-40 flex flex-col overflow-hidden rounded-2xl border border-border text-foreground",
         "h-[min(38rem,calc(100dvh-6rem))] w-[min(26rem,calc(100vw-2rem))]",

@@ -60,6 +60,8 @@ describe("stockIssue", () => {
       voucherDate: "2026-12-22",
       partnerName: "Khách A",
       remarks: undefined,
+      warehouseId: null,
+      branchId: null,
       lines: [
         {
           itemCode: "PT-1",
@@ -129,5 +131,29 @@ describe("stockIssue", () => {
     expect(canPostStockIssue(issue)).toBe(false);
     expect(canDeleteStockIssue(issue)).toBe(false);
     expect(canCancelStockIssue(issue)).toBe(true);
+  });
+
+  it("bỏ kho đã chọn thì gửi chi nhánh trống để phiếu về chi nhánh mặc định", () => {
+    const form = {
+      ...toStockIssueForm(detail()),
+      warehouseId: "",
+      branchId: "",
+    };
+    expect(toStockIssuePayload(form)).toMatchObject({
+      warehouseId: null,
+      branchId: null,
+    });
+  });
+
+  it("chọn kho thì gửi kho kèm chi nhánh của kho", () => {
+    const form = {
+      ...toStockIssueForm(detail()),
+      warehouseId: "w1",
+      branchId: "b1",
+    };
+    expect(toStockIssuePayload(form)).toMatchObject({
+      warehouseId: "w1",
+      branchId: "b1",
+    });
   });
 });

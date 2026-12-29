@@ -120,4 +120,66 @@ describe("V2TopNavBar Organism", () => {
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
   });
+
+  describe("nhóm có trang quy trình", () => {
+    const processSections = [
+      sections[0],
+      { ...sections[1], processGroup: "sales" },
+      {
+        id: "sec-stock",
+        label: "Kho",
+        items: [
+          { id: "vouchers", label: "Chứng từ kho", icon: Boxes, href: "/v" },
+          { id: "stock", label: "Tồn kho", icon: Boxes, href: "/s" },
+        ],
+      },
+    ];
+    const setup = (onSectionOpen: (() => void) | undefined = vi.fn()) => {
+      render(
+        <V2TopNavBar
+          appName="ERP Test"
+          sections={processSections}
+          onNavigate={vi.fn()}
+          onSectionOpen={onSectionOpen}
+        />,
+      );
+      return onSectionOpen;
+    };
+
+    it("bấm tên nhóm mở trang quy trình, không mở menu con", () => {
+      const onSectionOpen = setup();
+      fireEvent.click(screen.getByTestId("top-nav-label-sec-sales"));
+      expect(onSectionOpen).toHaveBeenCalledWith(processSections[1]);
+      expect(screen.queryByTestId("v2-top-nav-mega-menu")).toBeNull();
+    });
+
+    it("bấm mũi tên mở rồi đóng menu con, không mở trang", () => {
+      const onSectionOpen = setup();
+      const arrow = screen.getByTestId("top-nav-trigger-sec-sales");
+      expect(arrow).toHaveAttribute("aria-label", "Mở hoặc thu gọn Bán hàng");
+      fireEvent.click(arrow);
+      expect(screen.getByTestId("v2-top-nav-mega-menu")).toBeInTheDocument();
+      expect(arrow).toHaveAttribute("aria-expanded", "true");
+      fireEvent.click(arrow);
+      expect(screen.queryByTestId("v2-top-nav-mega-menu")).toBeNull();
+      expect(onSectionOpen).not.toHaveBeenCalled();
+    });
+
+    it("đang mở menu nhóm khác, rê chuột qua thì chuyển sang nhóm này", () => {
+      setup();
+      fireEvent.click(screen.getByTestId("top-nav-trigger-sec-stock"));
+      fireEvent.mouseEnter(screen.getByTestId("top-nav-split-sec-sales"));
+      expect(screen.getByTestId("top-nav-trigger-sec-sales")).toHaveAttribute(
+        "aria-expanded",
+        "true",
+      );
+    });
+
+    it("nhóm không có trang quy trình giữ cách bấm cũ", () => {
+      setup();
+      expect(screen.queryByTestId("top-nav-label-sec-stock")).toBeNull();
+      fireEvent.click(screen.getByTestId("top-nav-trigger-sec-stock"));
+      expect(screen.getByTestId("v2-top-nav-mega-menu")).toBeInTheDocument();
+    });
+  });
 });

@@ -14,10 +14,10 @@ export enum GarageEntryLineColumn {
   UNIT = "unit",
   QUANTITY = "quantity",
   UNIT_PRICE = "unitPrice",
-  UNIT_COST = "unitCost",
-  OUTSOURCED = "outsourced",
   DISCOUNT_RATE = "discountRate",
   DISCOUNT = "discount",
+  /** Bảng gọn: % và tiền chiết khấu chung một ô. */
+  DISCOUNT_PAIR = "discountPair",
   AMOUNT = "amount",
   TAX_RATE = "taxRate",
   TAX_AMOUNT = "taxAmount",
@@ -26,7 +26,7 @@ export enum GarageEntryLineColumn {
 }
 
 const C = GarageEntryLineColumn;
-export const GARAGE_ENTRY_LINE_LAYOUT: Record<
+const GARAGE_ENTRY_LINE_LAYOUT: Record<
   GarageEntryLineColumn,
   V2DrawerLinesLayout
 > = {
@@ -37,10 +37,9 @@ export const GARAGE_ENTRY_LINE_LAYOUT: Record<
   [C.UNIT]: { width: 64 },
   [C.QUANTITY]: { width: 76, align: "right" },
   [C.UNIT_PRICE]: { width: 132, align: "right" },
-  [C.UNIT_COST]: { width: 132, align: "right" },
-  [C.OUTSOURCED]: { width: 88, align: "center" },
   [C.DISCOUNT_RATE]: { width: 72, align: "right" },
   [C.DISCOUNT]: { width: 112, align: "right" },
+  [C.DISCOUNT_PAIR]: { width: 164, align: "right" },
   [C.AMOUNT]: { width: 118, align: "right" },
   [C.TAX_RATE]: { width: 68, align: "right" },
   [C.TAX_AMOUNT]: { width: 104, align: "right" },
@@ -55,10 +54,9 @@ const FALLBACK: Record<GarageEntryLineColumn, string> = {
   [C.UNIT]: "ĐVT",
   [C.QUANTITY]: "Số lượng",
   [C.UNIT_PRICE]: "Đơn giá",
-  [C.UNIT_COST]: "Giá vốn",
-  [C.OUTSOURCED]: "GCN",
   [C.DISCOUNT_RATE]: "CK (%)",
   [C.DISCOUNT]: "Chiết khấu",
+  [C.DISCOUNT_PAIR]: "Chiết khấu (% / đ)",
   [C.AMOUNT]: "Thành tiền trước thuế",
   [C.TAX_RATE]: "Thuế suất",
   [C.TAX_AMOUNT]: "Tiền thuế",
@@ -72,36 +70,82 @@ const TAX_COLUMNS = new Set<GarageEntryLineColumn>([
   C.AFTER_TAX_AMOUNT,
 ]);
 
-/** Cột giá vốn và gia công ngoài (GCN). */
-const COST_COLUMNS = new Set<GarageEntryLineColumn>([
-  C.UNIT_COST,
-  C.OUTSOURCED,
-]);
+const FULL_COLUMNS = Object.values(GarageEntryLineColumn).filter(
+  (id) => id !== C.DISCOUNT_PAIR,
+);
 
-/** Cột hiện: bỏ nhóm thuế khi không xuất hóa đơn; cột giá vốn, GCN chỉ có ở bảng hạng mục chính. */
+/** Bảng gọn ở tab Chi tiết: gộp chiết khấu, thuế chỉ còn thuế suất (tiền thuế xem ở khối tổng cột báo giá). */
+const COMPACT_COLUMNS: readonly GarageEntryLineColumn[] = [
+  C.INDEX,
+  C.TYPE,
+  C.CODE,
+  C.NAME,
+  C.UNIT,
+  C.QUANTITY,
+  C.UNIT_PRICE,
+  C.DISCOUNT_PAIR,
+  C.TAX_RATE,
+  C.AMOUNT,
+  C.ACTIONS,
+];
+
+/**
+ * Bảng gọn: tổng các cột (kể cả thuế suất) phải vừa chỗ còn lại cạnh cột Thông tin báo giá ở màn hình 1440, nếu không
+ * cột Thành tiền bị đẩy ra ngoài.
+ */
+const COMPACT_LAYOUT: Partial<
+  Record<GarageEntryLineColumn, V2DrawerLinesLayout>
+> = {
+  [C.INDEX]: { width: 28 },
+  [C.TYPE]: { width: 48 },
+  [C.CODE]: { width: 88 },
+  [C.NAME]: { minWidth: 130 },
+  [C.UNIT]: { width: 48 },
+  [C.QUANTITY]: { width: 56 },
+  [C.UNIT_PRICE]: { width: 108 },
+  [C.DISCOUNT_PAIR]: { width: 152 },
+  [C.TAX_RATE]: { width: 60 },
+  [C.AMOUNT]: { width: 96 },
+  [C.ACTIONS]: { width: 44 },
+};
+/** Cột hẹp dùng tiêu đề ngắn. */
+const COMPACT_HEADER: Partial<Record<GarageEntryLineColumn, string>> = {
+  [C.QUANTITY]: "SL",
+  [C.TAX_RATE]: "Thuế %",
+};
+/** Chỗ cho nhãn "Đã sửa ở ERP" và nút trả về giá trị KGara khi xem. */
+const COMPACT_OVERRIDDEN_WIDTH = 128;
+
+/** Cột hiện: bỏ nhóm thuế khi không xuất hóa đơn. Giá vốn và GCN chỉ có ở modal Thông tin nội bộ. */
 export function getGarageEntryVisibleColumns(
   showTax = true,
-  showCost = false,
+  compact = false,
 ): GarageEntryLineColumn[] {
-  return Object.values(GarageEntryLineColumn).filter(
-    (id) =>
-      (showTax || !TAX_COLUMNS.has(id)) && (showCost || !COST_COLUMNS.has(id)),
+  return (compact ? COMPACT_COLUMNS : FULL_COLUMNS).filter(
+    (id) => showTax || !TAX_COLUMNS.has(id),
   );
 }
 
 export function buildGarageEntryLineColumns(
   t: Translate,
   showTax = true,
-  showCost = false,
+  compact = false,
+  overridden = false,
 ): V2DrawerLinesColumn[] {
-  return getGarageEntryVisibleColumns(showTax, showCost).map((id) => ({
+  return getGarageEntryVisibleColumns(showTax, compact).map((id) => ({
     id,
     header:
       id === C.INDEX || id === C.ACTIONS
         ? FALLBACK[id]
-        : id === C.AMOUNT && !showTax
+        : id === C.AMOUNT && (compact || !showTax)
           ? t("v2.garageCaseEntry.columns.amountNoTax", "Thành tiền")
-          : t(`v2.garageCaseEntry.columns.${id}`, FALLBACK[id]),
+          : compact && COMPACT_HEADER[id]
+            ? t(`v2.garageCaseEntry.columns.${id}Short`, COMPACT_HEADER[id])
+            : t(`v2.garageCaseEntry.columns.${id}`, FALLBACK[id]),
     ...GARAGE_ENTRY_LINE_LAYOUT[id],
+    ...(compact ? COMPACT_LAYOUT[id] : undefined),
+    ...(compact && overridden && id === C.ACTIONS
+      ? { width: COMPACT_OVERRIDDEN_WIDTH }
+      : undefined),
   }));
 }

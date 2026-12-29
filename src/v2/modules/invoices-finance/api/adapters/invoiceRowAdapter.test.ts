@@ -26,6 +26,9 @@ describe("toInvoiceRow", () => {
       toInvoiceRow({ id: "1", pdfSource: "failed", pdfError: "timeout" }, "IN"),
     ).toMatchObject({ pdfSource: "failed", pdfError: "timeout" });
     expect(toInvoiceRow({ id: "2" }, "IN").pdfSource).toBeNull();
+    expect(
+      toInvoiceRow({ id: "3", pdfStatus: "AVAILABLE" }, "IN").pdfStatus,
+    ).toBe("AVAILABLE");
   });
 
   it("converts decimal string amounts into numbers", () => {

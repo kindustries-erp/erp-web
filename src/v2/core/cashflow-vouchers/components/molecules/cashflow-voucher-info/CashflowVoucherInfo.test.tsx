@@ -24,20 +24,28 @@ const record: CashflowVoucherRecord = {
 };
 
 describe("CashflowVoucherInfo", () => {
-  it("hiện mã, trạng thái theo loại, ngày dd/mm/yyyy, mã phiếu DV; phiếu chi ẩn bên trả", () => {
+  it("hiện mã, trạng thái theo loại, ngày dd/mm/yyyy, biển số khi không gắn phiếu DV", () => {
     render(
       <CashflowVoucherInfo
         record={record}
-        caseCode="PDV001"
+        licensePlate="51A-1"
         warningSlot={<span data-testid="warn" />}
       />,
     );
     expect(screen.getByText("PC-009")).toBeInTheDocument();
     expect(screen.getByText("Đã chi")).toBeInTheDocument();
     expect(screen.getByText("30/11/2026")).toBeInTheDocument();
-    expect(screen.getByText("PDV001")).toBeInTheDocument();
+    expect(screen.getByText("51A-1")).toBeInTheDocument();
     expect(screen.getByTestId("warn")).toBeInTheDocument();
-    expect(screen.getByText("Bên trả").nextSibling).toHaveTextContent("—");
+    const labels = [...screen.getByTestId("drawer-info-grid").children].map(
+      (el) => el.firstElementChild?.textContent,
+    );
+    expect(labels.slice(0, 4)).toEqual([
+      "Loại",
+      "Số tiền",
+      "Ngày",
+      "Hình thức",
+    ]);
   });
 
   it("nội dung: mặc định in chuỗi đã lưu, có formatContent thì in nhãn module cấp", () => {

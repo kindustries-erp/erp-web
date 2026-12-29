@@ -11,7 +11,10 @@ import {
 
 import { useWorkflowThemeContext } from "./useWorkflowTheme";
 import { WorkflowCardControls } from "./WorkflowCardControls";
-import type { WorkflowCardAction as CardAction } from "./workflowCardAction.type";
+import type {
+  WorkflowCardAction as CardAction,
+  WorkflowHeaderAction,
+} from "./workflowCardAction.type";
 import { WorkflowCardStep } from "./WorkflowCardStep";
 
 export const HANDLE_SIDES = ["top", "right", "bottom", "left"] as const;
@@ -49,10 +52,14 @@ export interface WorkflowLaneData extends Record<string, unknown> {
   headerSide: "top" | "left";
   icon?: WorkflowCanvasIconName;
   headerWidth?: number;
+  /** Có thì tên lane là liên kết mở trang chi tiết. */
+  action?: WorkflowHeaderAction;
 }
 
 export interface WorkflowColumnData extends Record<string, unknown> {
   title: string;
+  /** Có thì tên cột là liên kết mở trang chi tiết. */
+  action?: WorkflowHeaderAction;
 }
 
 export interface WorkflowHeadingData extends Record<string, unknown> {
@@ -89,9 +96,15 @@ export function WorkflowCardNode({ data }: NodeProps<WorkflowCardNode>) {
 
   return (
     <div
+      aria-disabled={action?.locked || undefined}
       style={{
         position: "relative",
-        ...(action && { display: "flex", alignItems: "center" }),
+        // Thẻ có hành động: nội dung xếp dọc và canh giữa theo chiều cao thẻ.
+        ...(action && {
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "center",
+        }),
         width: WORKFLOW_NODE_WIDTH,
         minHeight: data.minHeight ?? WORKFLOW_CARD_MIN_HEIGHT,
         boxSizing: "border-box",
@@ -107,7 +120,7 @@ export function WorkflowCardNode({ data }: NodeProps<WorkflowCardNode>) {
           ? `0 0 0 3px ${accent}66, ${card.selectedShadow}`
           : card.shadow,
         opacity,
-        cursor: "pointer",
+        cursor: action?.locked ? "not-allowed" : "pointer",
         transition: "opacity 150ms ease, box-shadow 150ms ease",
       }}
     >
@@ -157,7 +170,8 @@ export function WorkflowCardNode({ data }: NodeProps<WorkflowCardNode>) {
       {data.badges.length > 0 && (
         <ul
           style={{
-            margin: "5px 0 0",
+            margin: "3px 0 0",
+            ...(action && { paddingRight: 28 }),
             padding: 0,
             listStyle: "none",
             fontSize: 11,

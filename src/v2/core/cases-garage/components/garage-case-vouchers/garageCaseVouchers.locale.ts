@@ -8,11 +8,14 @@ export const garageCaseVouchersLocale: V2ModuleLocale = {
     title: "Phiếu thu chi",
     loadFailed: "Không tải được phiếu thu chi của phiếu",
     empty: "Chưa có phiếu thu chi",
+    shareOther: "Gồm khác {{amount}} · {{note}}",
     summary: {
       receiptPaid: "Đã thu",
       paymentPaid: "Đã chi",
       receiptPending: "Thu đang chờ",
       paymentPending: "Chi đang chờ",
+      receiptOther: "Thu khác, không trừ nợ",
+      paymentOther: "Chi khác, không trừ nợ",
       outstanding: "Còn phải thu",
     },
     table: {
@@ -33,6 +36,7 @@ export const garageCaseVouchersLocale: V2ModuleLocale = {
     warning: { title: "Cảnh báo phiếu thu chi" },
     create: {
       button: "Tạo phiếu thu/chi",
+      other: "Khoản khác",
       title: "Tạo phiếu thu chi",
       save: "Lưu phiếu",
       cancel: "Hủy",
@@ -83,7 +87,74 @@ export const garageCaseVouchersLocale: V2ModuleLocale = {
         CASE_LINKED: "Nội dung này bắt buộc gắn phiếu dịch vụ",
         CASE_REQUIRED:
           "Nội dung này cần gắn phiếu dịch vụ. Nếu chưa có (thu trước, trả gộp), hãy ghi lý do vào Ghi chú",
+        NO_LINE:
+          "Có phiếu dịch vụ chưa chọn khoản nào. Tick một khoản, tick Khác của phiếu này hoặc bỏ phiếu đó ra",
+        LINE_OVER: "Hoa hồng không được chi quá số còn nợ",
+        OTHER_REASON: "Phần tiền Khác phải có lý do",
+        LINES_LOADING:
+          "Đang tải các khoản của phiếu dịch vụ, thử lại sau giây lát",
+        STATEMENT_CASE: "Chọn ít nhất một phiếu dịch vụ mà khoản tiền này trả",
+        STATEMENT_OVER:
+          "Số chia vượt số còn nợ của phiếu dịch vụ. Giảm lại, phần dư để chưa chia và ghi lý do vào Ghi chú",
       },
+    },
+    debtLines: {
+      item: "Khoản",
+      originalReceipt: "Phải thu",
+      originalPayment: "Phải trả",
+      balance: "Còn nợ",
+      nowReceipt: "Thu lần này",
+      nowPayment: "Chi lần này",
+      amountFor: "Số tiền cho {{name}}",
+      party: {
+        CUSTOMER: "Khách hàng",
+        INSURER: "Bảo hiểm",
+        SUPPLIER: "Nhà cung cấp",
+        STOCK: "Vật tư kho",
+        COMMISSION_BROKER: "Hoa hồng môi giới",
+        COMMISSION_ASSESSOR: "Hoa hồng giám định viên",
+      },
+      lock: {
+        settled: "Đã hết nợ",
+        commissionAlone: "Lập phiếu riêng",
+        commissionActive: "Đang chi hoa hồng",
+      },
+      overReceipt: "Thu dư {{amount}}",
+      overPayment: "Chi dư {{amount}}",
+      overBlocked: "Quá số hoa hồng còn nợ {{amount}}",
+      caseOther: "Khác của phiếu này",
+      caseOtherAmount: "Số tiền khác của phiếu này",
+      caseOtherReason: "Lý do khác của phiếu này",
+      loadError: "Không tải được các khoản của phiếu dịch vụ",
+      retry: "Thử lại",
+      advanceReceipt: "Thu trước cho phiếu này",
+      advancePayment: "Chi trước cho phiếu này",
+      noDebt: {
+        RECEIPT: {
+          notCompleted:
+            'Xe đang "{{status}}", chưa ghi công nợ. Tiền thu là tạm ứng, tự trừ khi xe hoàn thành',
+          completed: "Phiếu dịch vụ đã kết thúc, không có khoản phải thu",
+          cancelled: "Phiếu dịch vụ đã hủy, không có khoản phải thu",
+          unknown: "Phiếu dịch vụ chưa có khoản phải thu",
+        },
+        PAYMENT: {
+          notCompleted: 'Xe đang "{{status}}", chưa ghi khoản phải trả',
+          completed:
+            "Phiếu dịch vụ đã kết thúc, không có khoản phải trả hợp với nội dung đang chọn",
+          cancelled: "Phiếu dịch vụ đã hủy, không có khoản phải trả",
+          unknown:
+            "Phiếu dịch vụ chưa có khoản phải trả hợp với nội dung đang chọn",
+        },
+      },
+      nonDebt: "Số tiền cho phiếu này",
+      nonDebtHint: "Nội dung đang chọn không trừ công nợ",
+      other: "Khác, không thuộc phiếu DV nào",
+      otherReason: "Lý do",
+      otherReasonPlaceholder: "Ví dụ: phí gửi xe",
+      sum: "{{total}} = {{cases}} cho phiếu dịch vụ + {{other}} khác, không trừ nợ",
+      sumPlain: "{{total}} cho phiếu dịch vụ",
+      overTotal: "Các khoản cộng lại {{cases}}, vượt số tiền phiếu {{total}}",
+      amountAuto: "Tự cộng từ các khoản đã chọn",
     },
     form: {
       section: {
@@ -119,6 +190,8 @@ export const garageCaseVouchersLocale: V2ModuleLocale = {
       type: "Loại phiếu",
       receiptHint: "Tiền khách hoặc bảo hiểm trả cho phiếu dịch vụ",
       paymentHint: "Tiền chi cho nhà cung cấp, gia công ngoài",
+      receiptStatus: "Lưu xong là ghi đã thu.",
+      paymentStatus: "Lưu xong ở trạng thái chờ duyệt.",
       expected: "Phiếu dự kiến",
       expectedHintAria: "Giải thích phiếu dự kiến",
       expectedHint:
@@ -134,6 +207,7 @@ export const garageCaseVouchersLocale: V2ModuleLocale = {
       paymentContent: "Nội dung",
       paymentContentPlaceholder: "Chọn nội dung",
       contentLabel: {
+        payment: "1. Thanh toán",
         customerPays: "1. Khách hàng thanh toán",
         insurancePays: "3. Bảo hiểm thanh toán",
         salesCommission: "5. Hoa hồng bán hàng",
@@ -147,6 +221,8 @@ export const garageCaseVouchersLocale: V2ModuleLocale = {
       licensePlate: "Biển số",
       licensePlatePlaceholder: "Biển số xe (không bắt buộc)",
       typeLocked: "Không đổi được loại phiếu sau khi tạo",
+      otherHint:
+        "Ở đây chỉ lập phiếu chi không trừ công nợ. Thu, chi theo khoản thì bấm nút ở từng khoản; thu dư thì lập ở trang Thu chi.",
       statusNote:
         "Phiếu thu ghi là đã thu ngay. Phiếu chi ở trạng thái chờ duyệt. Mã phiếu do hệ thống tự sinh.",
       amountFirstHint: "Nhập số tiền trước để chọn đối tượng và phiếu dịch vụ.",
@@ -155,6 +231,7 @@ export const garageCaseVouchersLocale: V2ModuleLocale = {
         invalid: "Nội dung không dùng cho loại phiếu này",
         positive: "Số tiền phải lớn hơn 0",
         tooLarge: "Số tiền quá lớn",
+        restNote: "Còn tiền chưa chia cho phiếu dịch vụ, hãy ghi lý do",
         tooLong: "Quá dài",
       },
     },
@@ -163,11 +240,14 @@ export const garageCaseVouchersLocale: V2ModuleLocale = {
     title: "Cash vouchers",
     loadFailed: "Could not load the cash vouchers of this case",
     empty: "No cash vouchers yet",
+    shareOther: "Includes other {{amount}} · {{note}}",
     summary: {
       receiptPaid: "Received",
       paymentPaid: "Paid out",
       receiptPending: "Receipts pending",
       paymentPending: "Payments pending",
+      receiptOther: "Other receipts, no debt settled",
+      paymentOther: "Other payments, no debt settled",
       outstanding: "Still to collect",
     },
     table: {
@@ -188,6 +268,7 @@ export const garageCaseVouchersLocale: V2ModuleLocale = {
     warning: { title: "Voucher warnings" },
     create: {
       button: "New receipt/payment",
+      other: "Other",
       title: "New cash voucher",
       save: "Save voucher",
       cancel: "Cancel",
@@ -239,7 +320,75 @@ export const garageCaseVouchersLocale: V2ModuleLocale = {
         CASE_LINKED: "This payment content requires linking a service case",
         CASE_REQUIRED:
           "This payment content requires a service case, or enter a reason in Notes",
+        NO_LINE:
+          "A service case has no item selected. Tick one or remove the case",
+        LINE_OVER:
+          "An item is more than what is still owed. Lower it and move the rest to Other",
+        OTHER_REASON: "Enter a reason for the Other amount",
+        LINES_LOADING:
+          "Service case items are still loading, try again shortly",
+        STATEMENT_CASE: "Select at least one service case this money pays for",
+        STATEMENT_OVER:
+          "The amount is more than the service case still owes. Lower it, leave the rest unsplit and enter a reason in Notes",
       },
+    },
+    debtLines: {
+      item: "Item",
+      originalReceipt: "Receivable",
+      originalPayment: "Payable",
+      balance: "Still owed",
+      nowReceipt: "Collect now",
+      nowPayment: "Pay now",
+      amountFor: "Amount for {{name}}",
+      party: {
+        CUSTOMER: "Customer",
+        INSURER: "Insurer",
+        SUPPLIER: "Supplier",
+        STOCK: "Stock parts",
+        COMMISSION_BROKER: "Broker commission",
+        COMMISSION_ASSESSOR: "Assessor commission",
+      },
+      lock: {
+        settled: "Settled",
+        commissionAlone: "Needs its own voucher",
+        commissionActive: "Paying commission",
+      },
+      overReceipt: "Overcollected {{amount}}",
+      overPayment: "Overpaid {{amount}}",
+      overBlocked: "{{amount}} more than the commission still owed",
+      caseOther: "Other for this case",
+      caseOtherAmount: "Other amount for this case",
+      caseOtherReason: "Other reason for this case",
+      loadError: "Could not load the service case items",
+      retry: "Retry",
+      advanceReceipt: "Advance received for this case",
+      advancePayment: "Advance paid for this case",
+      noDebt: {
+        RECEIPT: {
+          notCompleted:
+            'The case is "{{status}}", no debt recorded yet. Money collected now is an advance, deducted when the case is completed',
+          completed: "The case is completed and has nothing to collect",
+          cancelled: "The case is cancelled and has nothing to collect",
+          unknown: "This case has nothing to collect yet",
+        },
+        PAYMENT: {
+          notCompleted: 'The case is "{{status}}", no payable recorded yet',
+          completed:
+            "The case is completed and has no payable matching the selected content",
+          cancelled: "The case is cancelled and has nothing to pay",
+          unknown: "This case has no payable matching the selected content yet",
+        },
+      },
+      nonDebt: "Amount for this case",
+      nonDebtHint: "The selected content does not settle debts",
+      other: "Other, not for any service case",
+      otherReason: "Reason",
+      otherReasonPlaceholder: "For example: parking fee",
+      sum: "{{total}} = {{cases}} for service cases + {{other}} other, no debt settled",
+      sumPlain: "{{total}} for service cases",
+      overTotal:
+        "Items add up to {{cases}}, more than the voucher amount {{total}}",
+      amountAuto: "Added up from the selected items",
     },
     form: {
       section: {
@@ -274,6 +423,8 @@ export const garageCaseVouchersLocale: V2ModuleLocale = {
       type: "Voucher type",
       receiptHint: "Money paid by the customer or insurer for this case",
       paymentHint: "Money paid to suppliers and outside work",
+      receiptStatus: "Recorded as received once saved.",
+      paymentStatus: "Waits for approval once saved.",
       expected: "Expected voucher",
       expectedHintAria: "About expected vouchers",
       expectedHint:
@@ -289,6 +440,7 @@ export const garageCaseVouchersLocale: V2ModuleLocale = {
       paymentContent: "Description",
       paymentContentPlaceholder: "Choose a description",
       contentLabel: {
+        payment: "1. Payment",
         customerPays: "1. Customer payment",
         insurancePays: "3. Insurance payment",
         salesCommission: "5. Sales commission",
@@ -302,6 +454,8 @@ export const garageCaseVouchersLocale: V2ModuleLocale = {
       licensePlate: "License plate",
       licensePlatePlaceholder: "Vehicle plate (optional)",
       typeLocked: "Voucher type cannot change after creation",
+      otherHint:
+        "Only payments that settle no debt are created here. To collect or pay a line, use its button; record overpayments on the Cash flow page.",
       statusNote:
         "Receipts are recorded as received right away. Payments wait for approval. The voucher code is generated automatically.",
       amountFirstHint:
@@ -311,6 +465,7 @@ export const garageCaseVouchersLocale: V2ModuleLocale = {
         invalid: "This description does not fit the voucher type",
         positive: "The amount must be greater than 0",
         tooLarge: "The amount is too large",
+        restNote: "Part of the money is not split yet, enter a reason",
         tooLong: "Too long",
       },
     },

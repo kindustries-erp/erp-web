@@ -6,6 +6,7 @@ export interface GarageCaseDetailSlotTarget {
   caseId: string;
   openTab: GarageCaseDrawerTab;
   openEdit: boolean;
+  openProfit: boolean;
 }
 
 export interface GarageCaseCreateSlotTarget {
@@ -19,6 +20,7 @@ export function useGarageCaseDrawerSlots(params: {
   openId: string | null;
   openTab: GarageCaseDrawerTab;
   openEdit: boolean;
+  openProfit: boolean;
   creating: boolean;
   fromReception: string | null;
   cloneFrom: string | null;
@@ -37,10 +39,11 @@ export function useGarageCaseDrawerSlots(params: {
             caseId: params.openId,
             openTab: params.openTab,
             openEdit: params.openEdit,
+            openProfit: params.openProfit,
           }
         : null,
     );
-  }, [params.openId, params.openTab, params.openEdit]);
+  }, [params.openId, params.openTab, params.openEdit, params.openProfit]);
 
   React.useEffect(() => {
     createSlots.setDrawer(

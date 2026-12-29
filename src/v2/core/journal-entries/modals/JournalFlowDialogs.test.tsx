@@ -3,7 +3,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
-const api = vi.hoisted(() => ({ approve: vi.fn() }));
+const api = vi.hoisted(() => ({ approve: vi.fn(), get: vi.fn() }));
 vi.mock("../api/journalEntriesApi", () => ({ journalEntriesV2Api: api }));
 
 import "../journalEntries.locale";
@@ -24,16 +24,20 @@ const Harness = ({ ids }: { ids: string[] }) => {
   return (
     <>
       <button onClick={() => flow.runApprove(ids)}>start</button>
+      <button onClick={() => flow.askApprove(ids)}>ask</button>
+      <button onClick={() => flow.ask("reject", ids[0])}>reject</button>
       <JournalFlowDialogs flow={flow} />
     </>
   );
 };
-const approve = async (ids: string[]) => {
+const mount = (ids: string[]) =>
   render(
     <QueryClientProvider client={new QueryClient()}>
       <Harness ids={ids} />
     </QueryClientProvider>,
   );
+const approve = async (ids: string[]) => {
+  mount(ids);
   await userEvent.click(screen.getByRole("button", { name: "start" }));
 };
 
@@ -74,5 +78,29 @@ describe("JournalFlowDialogs kết quả duyệt", () => {
     await approve(["e2"]);
     await screen.findByText("Bút toán chưa cân Nợ Có.");
     expect(screen.queryByRole("button", { name: ACCEPT_STALE })).toBeNull();
+  });
+});
+
+describe("JournalFlowDialogs hộp xác nhận cả cặp", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    api.get.mockResolvedValue({
+      id: "e1",
+      status: "PENDING",
+      reference: "GGR-1",
+      totalAmount: 500,
+      siblings: [{ id: "e0", status: "PENDING" }],
+    });
+  });
+
+  it("duyệt và từ chối đều nói rõ có hai bút toán", async () => {
+    mount(["e1"]);
+    await userEvent.click(screen.getByRole("button", { name: "ask" }));
+    expect(await screen.findByText(/GGR-1.*cùng ghi sổ/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Hủy" }));
+    await userEvent.click(screen.getByRole("button", { name: "reject" }));
+    expect(
+      await screen.findByText(/GGR-1.*cùng bị từ chối/),
+    ).toBeInTheDocument();
   });
 });

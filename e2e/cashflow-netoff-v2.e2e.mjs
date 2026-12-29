@@ -4,8 +4,8 @@
 // D. Lịch sử: Đã bỏ, x/y, file kết quả, hoàn tác; số liệu đổi sau xem trước thì hiện lỗi FlowResult; bỏ lô.
 // E. Mobile 390x844: drawer cấn trừ và đối chiếu không tràn ngang.
 // F. Mục liên kết tra cứu: tìm theo số tiền và số HĐ, gắn, gỡ; icon giải thích.
-// H. Drawer 1 cột 3 tab: chọn được mọi combobox, kể cả khi toàn màn hình.
-// I. Thanh bước riêng từng tab; nút hành động ở footer; icon × đứng trước mũi tên; gõ tìm chỉ gọi 1 lần.
+// H. Drawer hai cột: chọn được mọi combobox, kể cả khi toàn màn hình.
+// I. Màn xem có tab con, màn sửa có mục lục; nút hành động ở footer; icon × đứng trước mũi tên; gõ tìm chỉ gọi 1 lần.
 // G. Theo đối tượng: gắn đối tượng trong drawer, phân bổ tự động, để trên đối tượng, lịch sử,
 //    cột/bộ lọc "Cấn trừ" ở bảng. Cần E2E_PARTNER_TAX_CODE (khách còn ≥2 HĐ bán mở); thiếu thì bỏ qua.
 // CÓ GHI DB và R2: chỉ chạy trên DB dev/demo. Cấn thử được gỡ/hoàn tác; `finally` dọn phần sót.
@@ -37,7 +37,8 @@ const VOUCHERS = "/api/v2/cashflow-vouchers-management";
 const NETOFF = "/api/v2/netoff-flow-finance";
 const PAGE_URL = `${WEB}/cashflow-management`;
 const SEARCH = "Số HĐ, ký hiệu, đối tác, MST, diễn giải, số tiền";
-const NETOFF_TAB = "Cấn trừ & liên kết";
+const NETOFF_TAB = /^Cấn trừ/;
+const LINKS_TAB = /^Liên kết/;
 const results = [];
 const check = (step, pass, detail = "") => {
   results.push({ step, pass: !!pass });
@@ -107,8 +108,11 @@ const netoff = async (id) => (await api("GET", `${NETOFF}/sources/${id}`)).data;
 let target = null;
 let invoices = [];
 const list = await api("GET", `${VOUCHERS}?transactionType=IN&pageSize=200`);
-for (const row of list.data?.items ?? []) {
-  if (row.branchIds?.length || row.amount < 5000) continue;
+// Ưu tiên dòng chưa gắn chi nhánh; demo đã gắn hết thì lấy dòng có chi nhánh.
+const rows = (list.data?.items ?? [])
+  .filter((row) => row.amount >= 5000)
+  .sort((a, b) => (a.branchIds?.length ?? 0) - (b.branchIds?.length ?? 0));
+for (const row of rows) {
   const d = await netoff(row.id);
   const s = d?.source;
   if (!s || s.blockedReason || s.journalPosted || s.used > 0) continue;
@@ -174,9 +178,9 @@ const inFooter = async (page, locator) => {
 /** Nút "Cấn trừ" của footer (thanh bước có mục cùng tên, đứng trước trong DOM). */
 const footerSubmit = (page) =>
   page.getByRole("button", { name: "Cấn trừ", exact: true }).last();
-/** Chuyển tab chính của drawer. */
+/** Chuyển tab chính hoặc tab con của drawer (tên tab con có kèm số đếm). */
 const openTab = (page, name) =>
-  page.getByRole("tab", { name, exact: true }).click();
+  page.getByRole("tab", { name, exact: typeof name === "string" }).click();
 /** "Đối chiếu" nằm trong menu của nút chính trên trang. */
 const openReconcile = async (page) => {
   await page.getByTestId("cashflow-actions-menu").click();
@@ -185,10 +189,12 @@ const openReconcile = async (page) => {
     .last()
     .click();
 };
-/** Chưa có đối tượng thì tab cấn trừ dẫn về tab Chi tiết (chế độ sửa) để chọn; trả về ô chọn. */
+/** Chưa có đối tượng thì tab Cấn trừ mở form sửa để chọn; trả về ô chọn. */
 const goPickPartner = async (page) => {
   await openTab(page, NETOFF_TAB);
-  await page.getByRole("button", { name: "Chọn đối tác ở Chi tiết" }).click();
+  await page
+    .getByRole("button", { name: "Chọn đối tượng", exact: true })
+    .click();
   return page.getByRole("combobox", { name: "Chọn đối tượng..." }).first();
 };
 /** Ô tìm của mục cấn trừ (mở tab trước); mục này tải sau nên phải chờ rồi mới lấy ô đầu tiên. */
@@ -411,12 +417,7 @@ const editDrawer = async (page) => {
 /** Mở từng ô và chọn dòng đầu; click hỏng nghĩa là danh sách bị che. Chi nhánh để cuối (chọn nhiều). */
 const pickAll = async (page, drawer) => {
   const failed = [];
-  for (const name of [
-    "Chọn đối tượng...",
-    "Phân loại",
-    "Mục đích",
-    "Chi nhánh",
-  ]) {
+  for (const name of ["Chọn đối tượng...", "Mục đích", "Chi nhánh"]) {
     try {
       await drawer.getByRole("combobox", { name }).first().click();
       await page
@@ -471,7 +472,9 @@ try {
       res.ok() && after.source.used === 3000 && after.items.length === 2,
       `${res.status()} used=${after.source.used}`,
     );
+    await openTab(page, LINKS_TAB);
     await page.getByText("2 hóa đơn đã cấn trừ, xem ở mục Cấn trừ.").waitFor();
+    await openTab(page, NETOFF_TAB);
     await page.getByText("Đã cấn trừ").first().scrollIntoViewIfNeeded();
     await shot(page, "drawer");
   });
@@ -733,7 +736,7 @@ try {
     async () => {
       await page.goto(drawerUrl, { waitUntil: "domcontentloaded" });
       const [invoice] = invoices;
-      await netoffSearch(page);
+      await openTab(page, LINKS_TAB);
       const box = page.getByLabel(SEARCH).last();
       await box.scrollIntoViewIfNeeded();
       const searched = (term) =>
@@ -830,37 +833,37 @@ try {
     );
   });
 
-  await step("I1 thanh bước riêng từng tab", page, async () => {
+  await step("I1 màn xem có tab con, màn sửa có mục lục", page, async () => {
     await page.goto(drawerUrl, { waitUntil: "domcontentloaded" });
+    await page.getByTestId("cashflow-management-drawer").waitFor();
+    const tabs = (
+      await page.getByRole("dialog").last().getByRole("tab").allInnerTexts()
+    ).map((s) => s.replace(/[\s\d]+$/, "").trim());
     const nav = page.getByTestId("v2-section-nav");
+    const viewNav = await nav.count();
+    await editDrawer(page);
     await nav.waitFor();
-    const detail = await nav.textContent();
-    await openTab(page, NETOFF_TAB);
-    await nav.getByText("Liên kết").first().waitFor({ state: "attached" });
-    const flow = await nav.textContent();
-    await openTab(page, "Lịch sử");
-    await nav.waitFor({ state: "detached" });
     check(
-      "I1 thanh bước riêng từng tab",
-      /Thông tin/.test(detail) &&
-        /Đối tượng/.test(detail) &&
-        !/Cấn trừ|Liên kết/.test(detail) &&
-        /Cấn trừ/.test(flow) &&
-        !/Thông tin|Đối tượng/.test(flow),
-      `tab1=${detail} | tab2=${flow}`,
+      "I1 màn xem có tab con, màn sửa có mục lục",
+      tabs.slice(1).join("|") === "Lịch sử|Cấn trừ|Liên kết|Đính kèm" &&
+        viewNav === 0,
+      `tab=${tabs.join("|")} mục lục=${viewNav}`,
     );
   });
 
-  await step("I2 Hủy/Lưu ở footer, đổi tab không mất", page, async () => {
+  await step("I2 Đóng/Lưu ở footer, đổi tab không mất", page, async () => {
     const drawer = await editDrawer(page);
     const note = drawer.getByRole("textbox", { name: "Ghi chú" });
     await note.fill("[E2E] chưa lưu");
     const dialog = page.getByRole("dialog").last();
     const save = dialog.getByRole("button", { name: "Lưu", exact: true });
-    const cancel = dialog.getByRole("button", { name: "Hủy", exact: true });
+    // Nút × trên header cũng tên "Đóng"; nút ở footer đứng sau.
+    const cancel = dialog
+      .getByRole("button", { name: "Đóng", exact: true })
+      .last();
     const placed =
       (await inFooter(page, save)) && (await inFooter(page, cancel));
-    await openTab(page, NETOFF_TAB);
+    await openTab(page, "Lịch sử");
     await openTab(page, "Chi tiết sao kê").catch(() =>
       openTab(page, "Chi tiết sổ quỹ"),
     );
@@ -869,7 +872,7 @@ try {
     await cancel.click();
     await page.getByRole("button", { name: /^Bỏ/ }).last().click();
     check(
-      "I2 Hủy/Lưu ở footer, đổi tab không mất",
+      "I2 Đóng/Lưu ở footer, đổi tab không mất",
       placed && kept === "[E2E] chưa lưu",
       `footer=${placed} giữ=${kept}`,
     );
@@ -987,7 +990,7 @@ try {
   });
   await step("E3 mục liên kết và icon giải thích ở 390px", small, async () => {
     await small.goto(drawerUrl, { waitUntil: "domcontentloaded" });
-    await netoffSearch(small);
+    await openTab(small, LINKS_TAB);
     const box = small.getByLabel(SEARCH).last();
     await box.scrollIntoViewIfNeeded();
     await box.fill(invoices[0].code);
@@ -995,6 +998,7 @@ try {
     const height = (await box.boundingBox()).height;
     const fontSize = await box.evaluate((el) => getComputedStyle(el).fontSize);
     await shot(small, "mobile-link-search");
+    await openTab(small, NETOFF_TAB);
     const hint = small.getByTestId("cashflow-hint-netoff");
     await hint.scrollIntoViewIfNeeded();
     await hint.tap();

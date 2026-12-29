@@ -3,16 +3,16 @@ import {
   DEFAULT_DEBT_LIST_SCOPE,
   buildDebtGroupColumns,
   buildDebtGroupRowActions,
+  debtGroupByOf,
   debtGroupDisplayLabel,
   parseDebtListScope,
   useDebtGroupByParam,
-  type DebtAgingHorizon,
+  type DebtDiagnosisCreateReceipt,
   type DebtDirection,
   type DebtGroupBy,
   type DebtListScope,
 } from "@/v2/core/debts";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
-import { useV2DockedDrawerSlots } from "@/v2/shared/hooks/useV2DockedDrawerSlots";
 import { useV2UrlParam } from "@/v2/shared/hooks/useV2UrlParam";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
@@ -20,12 +20,14 @@ import type { GarageCashflowDrawerState } from "@/v2/modules/cashflow-vouchers-g
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import type { V2TableQuery } from "@/v2/shared/types/v2-table";
 import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
+import { resetV2TableUrl } from "@/v2/shared/utils/v2TableUrl";
 import {
   GARAGE_DEBTS_SCOPE_PARAM,
   type GarageDebtsTabKey,
 } from "./garageDebtsList.config";
 import { DebtGroupPaymentDetails } from "../../components/debt-group-payment-details";
-import { useGarageDebtsDrawerParams } from "./useGarageDebtsDrawerParams";
+import { voucherDrawerStateFromBankLine } from "./diagnosisReceiptDrawer.helper";
+import { useGarageDebtsDrawers } from "./useGarageDebtsDrawers";
 import { useGarageDebtsSelection } from "./useGarageDebtsSelection";
 import { useGroupVoucherOpener } from "./useGroupVoucherOpener";
 import type { DebtVoucherType } from "../../drawers/debt-group-drawer/debtGroupVoucherDrawer.helper";
@@ -53,6 +55,8 @@ export function useGarageDebtsListPage(options: GarageDebtsListOptions = {}) {
   const activeTab = options.activeTab ?? ownTab;
   // "Xem theo" nằm trên URL (`?groupBy=`); mặc định theo xe cho cả hai chiều.
   const { groupBy, setGroupBy: writeGroupBy } = useDebtGroupByParam();
+  // Tổng quan có cả hai chiều nên dùng cách gộp chung (theo tháng chỉ có ở phải thu).
+  const sharedGroupBy = debtGroupByOf("PAYABLE", groupBy);
   // Bảng mặc định chỉ hiện nhóm còn nợ; gạt "Tất cả" để xem cả nhóm đã trả hết (nằm trên URL).
   const [scopeParam, writeScope] = useV2UrlParam(GARAGE_DEBTS_SCOPE_PARAM);
   const scope = parseDebtListScope(scopeParam);
@@ -64,23 +68,15 @@ export function useGarageDebtsListPage(options: GarageDebtsListOptions = {}) {
   // Chọn dòng theo chiều nợ; đổi cách gộp hoặc phạm vi thì lựa chọn cũ tự hết hiệu lực.
   const selection = useGarageDebtsSelection(`${groupBy}:${scope}`);
   const [exportOpen, setExportOpen] = React.useState(false);
-  const { horizon, setHorizon, selectedGroup, setSelectedGroup } =
-    useGarageDebtsDrawerParams();
-  const groupSlots = useV2DockedDrawerSlots<SelectedDebtGroup>(
-    (g) => `debt-group:${g.direction}:${g.groupBy}:${g.groupKey}`,
-  );
-  const horizonSlots = useV2DockedDrawerSlots<DebtAgingHorizon>(
-    (h) => `debt-horizon:${groupBy}:${h}`,
-  );
-  React.useEffect(() => {
-    groupSlots.setDrawer(selectedGroup);
-  }, [selectedGroup]);
-  React.useEffect(() => {
-    horizonSlots.setDrawer(horizon);
-  }, [horizon]);
+  const drawers = useGarageDebtsDrawers(sharedGroupBy);
+  const { closeDrawers, setSelectedGroup } = drawers;
   // Drawer phiếu thu chi mở từ công nợ (cùng lúc chỉ mở một drawer nhóm hoặc phiếu thu chi).
   const [voucherDrawer, setVoucherDrawer] =
     React.useState<GarageCashflowDrawerState | null>(null);
+  // Câu hỏi "Vì sao còn nợ?" gửi từ drawer sang khung chat; object mới là một lần hỏi mới.
+  const [diagnosisRequest, setDiagnosisRequest] = React.useState<{
+    question: string;
+  } | null>(null);
   /** Query bảng mới nhất theo chiều nợ, cho xuất Excel theo bộ lọc hiện tại */
   const tableQueries = React.useRef<
     Partial<Record<DebtDirection, V2TableQuery>>
@@ -89,11 +85,13 @@ export function useGarageDebtsListPage(options: GarageDebtsListOptions = {}) {
   /** Đổi cách gộp: đóng drawer đang mở (khóa nhóm cũ không còn đúng); bảng tự về trang 1 qua `resetKey`. */
   const setGroupBy = React.useCallback(
     (next: DebtGroupBy) => {
-      setSelectedGroup(null);
-      setHorizon(null);
+      closeDrawers();
+      // Bảng tháng có cột khác hẳn: bộ lọc cũ (vd. lọc biển số) sẽ làm bảng rỗng.
+      if (next === "month" || groupBy === "month")
+        resetV2TableUrl("receivable");
       writeGroupBy(next);
     },
-    [setHorizon, setSelectedGroup, writeGroupBy],
+    [closeDrawers, groupBy, writeGroupBy],
   );
 
   const onListError = React.useCallback(
@@ -113,19 +111,19 @@ export function useGarageDebtsListPage(options: GarageDebtsListOptions = {}) {
       if (!row.groupKey) return;
       setSelectedGroup({
         direction,
-        groupBy: row.groupBy ?? groupBy,
+        groupBy: row.groupBy ?? sharedGroupBy,
         groupKey: row.groupKey,
         label: row.label,
       });
     },
-    [groupBy, setSelectedGroup],
+    [sharedGroupBy, setSelectedGroup],
   );
 
   const columns = React.useMemo(() => {
     const build = (direction: DebtDirection) =>
       buildDebtGroupColumns(t, {
         direction,
-        groupBy,
+        groupBy: debtGroupByOf(direction, groupBy),
         openGroup: (row) =>
           openGroup(direction, {
             ...row,
@@ -147,16 +145,24 @@ export function useGarageDebtsListPage(options: GarageDebtsListOptions = {}) {
     action: V2ErpAction.CREATE,
   });
 
-  /** Mở drawer phiếu thu chi; đóng drawer nhóm và drawer mốc đang mở để không chồng lên nhau. */
+  /** Mở drawer phiếu thu chi; đóng các drawer công nợ đang mở để không chồng lên nhau. */
   const { onOpenVoucher } = options;
   const openVoucher = React.useCallback(
     (next: GarageCashflowDrawerState) => {
-      setSelectedGroup(null);
-      setHorizon(null);
+      closeDrawers();
       if (onOpenVoucher) onOpenVoucher(next);
       else setVoucherDrawer(next);
     },
-    [onOpenVoucher, setHorizon, setSelectedGroup],
+    [closeDrawers, onOpenVoucher],
+  );
+
+  /** Đóng drawer (drawer che khung chat) rồi hỏi trong chat. */
+  const askWhyOwed = React.useCallback(
+    (question: string) => {
+      closeDrawers();
+      setDiagnosisRequest({ question });
+    },
+    [closeDrawers],
   );
 
   const openGroupVoucher = useGroupVoucherOpener(openVoucher);
@@ -176,11 +182,16 @@ export function useGarageDebtsListPage(options: GarageDebtsListOptions = {}) {
     return { RECEIVABLE: build("RECEIVABLE"), PAYABLE: build("PAYABLE") };
   }, [canCreateVoucher, openGroup, openGroupVoucher, t]);
 
+  /** Lập phiếu thu từ dòng sao kê trong chat, dùng chung drawer phiếu thu chi. */
+  const createDiagnosisReceipt: DebtDiagnosisCreateReceipt = (source, done) =>
+    openVoucher(voucherDrawerStateFromBankLine(source, done));
+
   return {
     t,
     activeTab,
     setActiveTab,
     groupBy,
+    sharedGroupBy,
     setGroupBy,
     scope,
     setScope,
@@ -191,16 +202,16 @@ export function useGarageDebtsListPage(options: GarageDebtsListOptions = {}) {
     tableQueries,
     exportOpen,
     setExportOpen,
-    horizon,
-    setHorizon,
-    renderHorizonDrawers: horizonSlots.renderSlots,
-    selectedGroup,
-    setSelectedGroup,
-    renderGroupDrawers: groupSlots.renderSlots,
+    ...drawers,
     openGroup,
     voucherDrawer,
     setVoucherDrawer,
     openVoucher,
+    diagnosisRequest,
+    createDiagnosisReceipt: canCreateVoucher
+      ? createDiagnosisReceipt
+      : undefined,
+    askWhyOwed,
   };
 }
 

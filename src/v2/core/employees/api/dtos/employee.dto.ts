@@ -68,6 +68,8 @@ export interface EmployeeBranchOptionDto {
   id: string;
   code: string;
   name: string;
+  /** Mã số chi nhánh (2 chữ số), dùng để nhận chi nhánh từ `?branch=` */
+  branchNo?: string | null;
 }
 
 /** Ngân hàng trong danh mục `/api/v2/banks-management` (chỉ các trường form cần) */

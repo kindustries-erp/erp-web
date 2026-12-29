@@ -98,4 +98,16 @@ describe("V2ComboboxList tooltip", () => {
     expect(detail.className).not.toContain("truncate");
     expect(detail.className).toContain("whitespace-normal");
   });
+
+  it("badge nằm ngay sau nhãn, cùng hàng", () => {
+    render(
+      <V2ComboboxList
+        {...baseProps}
+        options={[{ value: "1", label: "SC-1", badge: <i>Báo giá</i> }]}
+      />,
+    );
+    expect(screen.getByText("SC-1").nextElementSibling).toBe(
+      screen.getByText("Báo giá"),
+    );
+  });
 });

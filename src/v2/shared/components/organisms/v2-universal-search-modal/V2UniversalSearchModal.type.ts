@@ -1,7 +1,7 @@
 import type React from "react";
 import type { V2BaseProps } from "@/v2/shared/types";
 
-export type V2SearchSection = "calculator" | "open-tab" | "menu";
+export type V2SearchSection = "calculator" | "open-tab" | "menu" | "intent";
 
 export interface V2SearchItem {
   id: string;
@@ -10,8 +10,12 @@ export interface V2SearchItem {
   group?: string;
   keywords?: string[];
   icon?: React.ReactNode;
-  /** Nhóm hiển thị: tab đang mở hoặc mục menu */
+  /** Nhóm hiển thị: tab đang mở, mục menu hoặc câu "Tôi muốn…" */
   section?: V2SearchSection;
+  /** Section `intent`: phân hệ có trang quy trình chứa câu này. */
+  processGroup?: string;
+  /** Section `intent`: id câu "Tôi muốn…" cần bung khi mở trang quy trình. */
+  intentId?: string;
   /** Định danh instance của tab (ví dụ "erp-invoices-in__2") */
   instanceId?: string;
   /** Tab đang được xem */

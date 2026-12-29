@@ -7,7 +7,12 @@ import type {
 import type { V2ModuleListData } from "@/v2/shared/components";
 import type { V2TableQuery } from "@/v2/shared/types/v2-table";
 import { operatingExpensesGarageApi as api } from "../operatingExpensesGarageApi";
-import { opexGarageBranchesKey, opexGarageKeys } from "./opexGarageKeys";
+import { opexGarageDepreciationApi } from "../opexGarageDepreciationApi";
+import {
+  opexGarageBranchesKey,
+  opexGarageDepreciationKey,
+  opexGarageKeys,
+} from "./opexGarageKeys";
 
 /** Danh sách cho tab bảng; tổng cột lấy từ `summaries` của API. */
 export function useOpexGarageListQuery(
@@ -47,4 +52,12 @@ export const useOpexGarageBranchesQuery = () =>
     queryKey: opexGarageBranchesKey,
     queryFn: () => api.listBranches(),
     staleTime: 5 * 60_000,
+  });
+
+/** Khấu hao cả năm từ sổ tài sản; năm trước 2027 vẫn là số nhập tay nên không hỏi. */
+export const useOpexGarageDepreciationQuery = (year: number) =>
+  useQuery({
+    queryKey: opexGarageDepreciationKey(year),
+    queryFn: () => opexGarageDepreciationApi.list(`${year}-01`, `${year}-12`),
+    staleTime: 30_000,
   });

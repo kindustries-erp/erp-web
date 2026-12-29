@@ -52,13 +52,11 @@ describe("GarageCaseConfigForm", () => {
     });
   });
 
-  it("xe tài khoản OJ khóa phân loại và cờ công nợ", () => {
+  it("xe tài khoản OJ khóa cờ công nợ; Phân loại không nằm ở đây", () => {
     renderForm(caseDetail({ accountKey: "OJ" }));
     expect(
-      screen.getByRole("combobox", {
-        name: /Phân loại|Classification/,
-      }),
-    ).toBeDisabled();
+      screen.queryByRole("combobox", { name: /Phân loại|Classification/ }),
+    ).toBeNull();
     expect(box(DEBT)).toBeDisabled();
     expect(box(REPORTS)).toBeEnabled();
   });

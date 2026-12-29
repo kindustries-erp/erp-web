@@ -127,8 +127,12 @@ describe("GarageCaseEntryQuote", () => {
   it("Chiết khấu: gõ % thì ô tiền suy ra từ thành tiền trước thuế; gõ tiền thì bỏ %", () => {
     const onChange = vi.fn();
     render(<Editing onChange={onChange} />);
-    const rate = screen.getByLabelText("Chiết khấu (%)") as HTMLInputElement;
-    const amount = screen.getByLabelText("Chiết khấu") as HTMLInputElement;
+    const rate = screen.getByLabelText(
+      "Chiết khấu phiếu (%)",
+    ) as HTMLInputElement;
+    const amount = screen.getByLabelText(
+      "Chiết khấu phiếu",
+    ) as HTMLInputElement;
     expect(amount.value).toBe("50.000");
     fireEvent.change(rate, { target: { value: "10" } });
     expect(onChange).toHaveBeenLastCalledWith(
@@ -147,7 +151,7 @@ describe("GarageCaseEntryQuote", () => {
       quoteDetail: quoteDetail({ discountRate: 5, discountAmount: null }),
     });
     render(<GarageCaseEntryQuote record={rated} preTaxAmount={200_000} />);
-    expect(screen.getByText("Chiết khấu")).toBeTruthy();
+    expect(screen.getByText("Chiết khấu phiếu")).toBeTruthy();
     expect(screen.getByText(/5% · 10\.000/)).toBeTruthy();
   });
   it("Hoa hồng: gõ % tính tiền trên thành tiền sau chiết khấu; gõ tiền thì xóa %", () => {
@@ -171,8 +175,12 @@ describe("GarageCaseEntryQuote", () => {
   it("Chiết khấu: gõ số tiền thì hiển thị % tương ứng theo thành tiền trước thuế", () => {
     const onChange = vi.fn();
     render(<Editing onChange={onChange} />);
-    const rate = screen.getByLabelText("Chiết khấu (%)") as HTMLInputElement;
-    const amount = screen.getByLabelText("Chiết khấu") as HTMLInputElement;
+    const rate = screen.getByLabelText(
+      "Chiết khấu phiếu (%)",
+    ) as HTMLInputElement;
+    const amount = screen.getByLabelText(
+      "Chiết khấu phiếu",
+    ) as HTMLInputElement;
     // native có discountAmount = 50.000 trên preTaxAmount = 1.000.000 -> 5%
     expect(rate.value).toBe("5");
     fireEvent.change(amount, { target: { value: "20000" } });

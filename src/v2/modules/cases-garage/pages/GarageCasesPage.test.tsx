@@ -180,15 +180,37 @@ describe("trang phiếu dịch vụ garage V2", () => {
     expect(screen.getByText("Phiếu dịch vụ")).toBeTruthy();
   });
 
-  it("có quyền thì chip Tiến độ xưởng nằm sau Phiếu dịch vụ", () => {
+  it("chip xếp theo đường đi của xe, Tổng quan ở cuối; phiếu OJ không có chip riêng", () => {
     renderAt("/cases-garage");
-    const labels = ["Tổng quan", "Phiếu dịch vụ", "Tiến độ xưởng"].map((l) =>
-      screen.getByText(l),
+    const names = screen.getAllByRole("tab").map((el) => el.textContent ?? "");
+    const at = (label: string) =>
+      names.findIndex((name) => name.includes(label));
+    expect(at("Phiếu dịch vụ")).toBeGreaterThanOrEqual(0);
+    expect(at("Tiến độ xưởng")).toBeGreaterThan(at("Phiếu dịch vụ"));
+    expect(at("Tổng quan")).toBeGreaterThan(at("Tiến độ xưởng"));
+    expect(names.some((name) => name.includes("OJ"))).toBe(false);
+    // URL chưa có tab thì vẫn mở Tổng quan.
+    expect(screen.getByTestId("dashboard")).toBeInTheDocument();
+  });
+
+  it("bộ chọn nguồn đổi giữa phiếu Garage và phiếu OJ, chip Phiếu dịch vụ vẫn sáng", async () => {
+    renderAt("/cases-garage?tab=cases");
+    await waitFor(() => expect(casesApi.list).toHaveBeenCalled());
+    const pick = (name: string) =>
+      within(
+        screen.getAllByRole("tablist", { name: "Nguồn phiếu" })[0],
+      ).getByRole("tab", { name });
+    fireEvent.click(pick("OJ"));
+    await waitFor(() =>
+      expect(vi.mocked(casesApi.list).mock.lastCall![0]).toMatchObject({
+        caseSource: "KGARA_OJ",
+      }),
     );
-    const order = labels.map((el) =>
-      Array.from(document.querySelectorAll("*")).indexOf(el),
-    );
-    expect([...order].sort((a, b) => a - b)).toEqual(order);
+    expect(window.location.search).toContain("tab=oj");
+    const chip = screen
+      .getAllByRole("tab")
+      .find((el) => el.textContent?.includes("Phiếu dịch vụ"));
+    expect(chip).toHaveAttribute("aria-selected", "true");
   });
 
   it("?tab=cases tải danh sách theo query trên URL, kèm khóa tổng của cột", async () => {

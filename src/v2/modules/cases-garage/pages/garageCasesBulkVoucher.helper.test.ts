@@ -35,6 +35,15 @@ describe("garageCaseVoucherAmount", () => {
     ).toBe(1_500);
   });
 
+  it("thu: khách đã trả dư, bảo hiểm còn nợ thì điền đúng phần bảo hiểm", () => {
+    expect(
+      garageCaseVoucherAmount(
+        "RECEIPT",
+        row({ customerOutstandingAmount: 0, outstandingAmount: 2_160 }),
+      ),
+    ).toBe(2_160);
+  });
+
   it("chi: còn phải trả", () => {
     expect(garageCaseVoucherAmount("PAYMENT", row({}))).toBe(2_000);
   });

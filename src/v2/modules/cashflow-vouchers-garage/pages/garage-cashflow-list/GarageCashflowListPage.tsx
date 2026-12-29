@@ -3,7 +3,6 @@ import { useIsFetching } from "@tanstack/react-query";
 import { Wallet } from "lucide-react";
 import type { CashflowVoucherRecord } from "@/v2/core/cashflow-vouchers";
 import {
-  V2ConfirmModal,
   V2ModulePage,
   V2ModulePageTabVariant,
   V2PermissionGate,
@@ -11,6 +10,7 @@ import {
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { useV2InvalidateQueries } from "@/v2/shared/hooks/useV2InvalidateQueries";
 import { GarageVoucherBalancesModal } from "../../components/garage-voucher-balances";
+import { GarageCashflowCancelModal } from "../../components/garage-cashflow-cancel-modal";
 import { GarageCashflowPrintFrame } from "../../components/garage-cashflow-print";
 import { GarageCashflowDrawer } from "../../drawers/garage-cashflow-drawer";
 import { GarageCashflowExportDrawer } from "../../drawers/garage-cashflow-export-drawer";
@@ -39,8 +39,8 @@ export interface GarageCashflowListPageProps {
 }
 
 /**
- * Trang `/cashflow-garage`: Tổng quan, Phiếu thu chi (gồm dự thu, dự chi) và phần công nợ
- * (tab, khối tổng quan) do tầng ghép gắn thêm. Tab đang mở nằm trên URL (`?tab=`) nên rời trang rồi quay lại vẫn giữ.
+ * Trang `/cashflow-garage` (Kế toán Garage): Tổng quan, Thu chi (gồm dự thu, dự chi) và các tab do tầng ghép
+ * gắn thêm (công nợ phải thu, phải trả, chi phí vận hành). Tab đang mở nằm trên URL (`?tab=`) nên rời trang rồi quay lại vẫn giữ.
  */
 const GarageCashflowListPageContent: React.FC<GarageCashflowListPageProps> = ({
   className,
@@ -73,12 +73,11 @@ const GarageCashflowListPageContent: React.FC<GarageCashflowListPageProps> = ({
     refreshExtensionStats?.();
   }, [refreshOwnStats, refreshExtensionStats]);
   const tabs = React.useMemo(() => {
-    const [overviewTab, ...restOwnTabs] = buildGarageCashflowTabs(
-      state,
-      chipStats,
-      extension.overview,
-    );
-    return [overviewTab, ...extension.tabs, ...restOwnTabs];
+    // Thứ tự theo việc của kế toán: Tổng quan, Thu chi, rồi các tab ghép thêm (công nợ, chi phí vận hành).
+    return [
+      ...buildGarageCashflowTabs(state, chipStats, extension.overview),
+      ...extension.tabs,
+    ];
   }, [state, chipStats, extension.overview, extension.tabs]);
   // Tab không tồn tại (ví dụ thiếu quyền công nợ) thì khung mở tab mặc định.
   const activeKey = tabs.some((tab) => tab.key === urlTab)
@@ -154,20 +153,14 @@ const GarageCashflowListPageContent: React.FC<GarageCashflowListPageProps> = ({
             result={state.commands.balances}
             onClose={state.commands.closeBalances}
           />
-          <V2ConfirmModal
-            open={!!cancelTarget}
-            title={t("v2.garageCashflow.cancel.title")}
-            message={t("v2.garageCashflow.cancel.message", {
-              code: cancelTarget?.voucherCode ?? "",
-            })}
-            confirmLabel={t("v2.garageCashflow.cancel.confirm")}
-            cancelLabel={t("v2.garageCashflow.cancel.back")}
-            variant="danger"
-            isLoading={state.commands.cancelling}
-            onConfirm={() => void state.commands.confirmCancel()}
-            onCancel={state.commands.closeCancel}
-            onOpenChange={(open) => !open && state.commands.closeCancel()}
-          />
+          {cancelTarget && (
+            <GarageCashflowCancelModal
+              voucher={cancelTarget}
+              cancelling={state.commands.cancelling}
+              onConfirm={() => void state.commands.confirmCancel()}
+              onClose={state.commands.closeCancel}
+            />
+          )}
         </>
       }
     />

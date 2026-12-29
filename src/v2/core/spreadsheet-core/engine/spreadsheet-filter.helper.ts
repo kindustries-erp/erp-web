@@ -23,6 +23,13 @@ export function rowPassesFilters(
   if (filterRow === undefined || filterRow === null || row <= filterRow) {
     return true;
   }
+  if (
+    sheet.filterRowEnd !== undefined &&
+    sheet.filterRowEnd !== null &&
+    row > sheet.filterRowEnd
+  ) {
+    return true;
+  }
   for (const [colKey, allowed] of Object.entries(sheet.columnFilters ?? {})) {
     if (!allowed || allowed.length === 0) continue;
     const display = getDisplay(formatCellAddress(row, Number(colKey)));

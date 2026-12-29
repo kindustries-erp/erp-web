@@ -74,6 +74,7 @@ export const SpreadsheetStyleMenus: React.FC<{
   onApplyBorder: (preset: BorderPreset) => void;
 }> = ({ onApplyStyle, onApplyBorder }) => {
   const { t } = useV2Translation();
+  const [borderOpen, setBorderOpen] = React.useState(false);
 
   return (
     <div className="flex items-center gap-0.5">
@@ -136,6 +137,8 @@ export const SpreadsheetStyleMenus: React.FC<{
       />
 
       <V2Popover
+        open={borderOpen}
+        onOpenChange={setBorderOpen}
         className="w-40 p-1"
         trigger={
           <ToolBtn
@@ -151,7 +154,10 @@ export const SpreadsheetStyleMenus: React.FC<{
                 variant="ghost"
                 size="xs"
                 className="justify-start text-xs h-7"
-                onClick={() => onApplyBorder(opt.key)}
+                onClick={() => {
+                  onApplyBorder(opt.key);
+                  setBorderOpen(false);
+                }}
               >
                 {t(opt.labelKey, opt.fallback)}
               </V2Button>

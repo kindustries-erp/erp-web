@@ -40,6 +40,8 @@ export interface ProcurementOrderRow {
   branchName: string | null;
   paymentStatus: string;
   supplierInvoiceNo: string | null;
+  /** Hóa đơn mua vào gắn với đơn (chỉ đơn mua Garage trả về). */
+  supplierInvoiceId?: string | null;
   /** Id người tạo (API), dùng để nhận diện người tạo khi duyệt. */
   createdBy: string | null;
   /** Email người tạo (API), hiển thị ở cột và tóm tắt "Người tạo". */
@@ -118,7 +120,10 @@ export interface ProcurementApprovalEvent {
 /** Dòng chi tiết dùng chung của PR và PO khi đọc một chứng từ. */
 export interface ProcurementDetailLine {
   id: string;
-  lineType: "GOODS" | "SERVICE";
+  lineType: "GOODS" | "SERVICE" | "EXPENSE" | "ASSET" | "ASSET_COST";
+  /** Loại và nhóm tài sản (chỉ dòng ASSET của đơn mua chung) */
+  assetClass?: "FIXED_ASSET" | "TOOL" | null;
+  assetCategoryId?: string | null;
   itemId?: string | null;
   itemCode?: string | null;
   itemName?: string | null;
@@ -170,7 +175,7 @@ export interface ProcurementListResponse<T> {
 export interface ProcurementPoDraftLine {
   requestLineId: string;
   lineNo: number;
-  lineType: "GOODS" | "SERVICE";
+  lineType: "GOODS" | "SERVICE" | "EXPENSE";
   itemId: string | null;
   itemCode: string | null;
   itemName: string | null;

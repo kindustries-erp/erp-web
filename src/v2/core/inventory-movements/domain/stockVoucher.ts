@@ -3,6 +3,8 @@ import type { V2SummaryMetric } from "@/v2/shared/types/v2-table";
 /** Trạng thái chứng từ kho */
 export const StockVoucherStatus = {
   DRAFT: "DRAFT",
+  /** Phiếu điều chuyển khác chi nhánh đã gửi, chờ bên nhận xác nhận */
+  SENT: "SENT",
   POSTED: "POSTED",
   CANCELLED: "CANCELLED",
 } as const;
@@ -51,6 +53,8 @@ export interface StockVoucherDetail extends Omit<StockVoucherRow, "type"> {
   /** Lý do phiếu sinh tự động còn ở nháp: `INSUFFICIENT_STOCK`, `ITEM_NOT_IN_CATALOG` */
   pendingReason?: string | null;
   pendingItemCodes?: string[];
+  /** Kho của phiếu; trống là để hệ thống tự chọn */
+  warehouseId?: string | null;
 }
 
 export interface StockVoucherListResult {

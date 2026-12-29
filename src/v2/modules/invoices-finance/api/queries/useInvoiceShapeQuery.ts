@@ -6,7 +6,7 @@ import type {
   FakeInvoice,
   InvoiceDirection,
   InvoiceExcludedSummary,
-  TaxTab,
+  InvoiceListFilter,
 } from "@/v2/core/invoices";
 import { INVOICE_ROWS, queryInvoices } from "@/v2/core/invoices";
 import { v2InvoiceQueryToParams } from "../adapters/invoiceQueryAdapter";
@@ -23,22 +23,22 @@ export interface InvoiceListData extends V2ModuleListData<FakeInvoice> {
 
 export function useInvoiceList(
   direction: InvoiceDirection,
-  taxTab: TaxTab,
+  listFilter: InvoiceListFilter,
   query: V2TableQuery,
   onError?: (error: unknown) => void,
 ): InvoiceListData {
   const sampleMode = useSampleMode();
   const params = React.useMemo(
-    () => v2InvoiceQueryToParams(direction, taxTab, query),
-    [direction, taxTab, query],
+    () => v2InvoiceQueryToParams(direction, listFilter, query),
+    [direction, listFilter, query],
   );
 
   const result = useQuery({
-    queryKey: ["finance-invoices", direction, taxTab, query, sampleMode],
+    queryKey: ["finance-invoices", direction, listFilter, query, sampleMode],
     queryFn: async () => {
       if (sampleMode) {
         return {
-          ...queryInvoices(INVOICE_ROWS[direction], query, taxTab),
+          ...queryInvoices(INVOICE_ROWS[direction], query, listFilter),
           excluded: undefined,
         };
       }

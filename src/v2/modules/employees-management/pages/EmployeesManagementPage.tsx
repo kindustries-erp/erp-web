@@ -37,7 +37,7 @@ function EmployeesManagementContent() {
         key: "list",
         label: t("v2.employeesManagement.list", "Danh sách"),
         kind: "list",
-        resetKey: `${state.tableId}-${state.tableKey}`,
+        resetKey: `${state.tableId}-${state.tableKey}-${state.branchScope?.id ?? "all"}`,
         table: {
           tableId: state.tableId,
           columns: state.columns,
@@ -74,6 +74,7 @@ function EmployeesManagementContent() {
             api: employeesManagementConfig.api,
             keys: employeesManagementConfig.keys,
             query,
+            branchId: state.branchScope?.id,
             onError: state.onListError,
           }),
       },
@@ -84,10 +85,16 @@ function EmployeesManagementContent() {
   return (
     <V2ModulePage<EmployeeRecord>
       title={t("v2.employeesManagement.title", "Quản lý nhân viên")}
-      description={t(
-        "v2.employeesManagement.description",
-        "Hồ sơ nhân viên, chức danh, phòng ban, chi nhánh và trạng thái",
-      )}
+      description={
+        state.branchScope
+          ? t("v2.employeesManagement.branchScope", {
+              branch: state.branchScope.label,
+            })
+          : t(
+              "v2.employeesManagement.description",
+              "Hồ sơ nhân viên, chức danh, phòng ban, chi nhánh và trạng thái",
+            )
+      }
       icon={<UserRound className="h-4 w-4" />}
       tabs={tabs}
       actions={<EmployeesManagementActions state={state} />}
@@ -109,6 +116,9 @@ function EmployeesManagementContent() {
               recordId={slotDrawer.id}
               mode={slotDrawer.mode}
               canUpdate={state.canUpdate}
+              defaultBranchIds={
+                state.branchScope ? [state.branchScope.id] : undefined
+              }
               onClose={slot.close}
             />
           ))}

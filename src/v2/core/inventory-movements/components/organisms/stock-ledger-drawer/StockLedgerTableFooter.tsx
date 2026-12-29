@@ -5,6 +5,8 @@ import type { StockLedgerTotals } from "./stockLedgerCalculator";
 
 interface StockLedgerTableFooterProps {
   totals: StockLedgerTotals;
+  /** Có dòng điều chuyển thì thêm một hàng ghi phần thuần, để các tổng vẫn cộng ra tồn cuối */
+  hasTransfers?: boolean;
 }
 
 const num = (val: number) => Number(val ?? 0).toLocaleString("vi-VN");
@@ -21,11 +23,33 @@ const tintStock = "bg-slate-500/[0.03] dark:bg-zinc-500/[0.05]";
 
 export function StockLedgerTableFooter({
   totals,
+  hasTransfers = false,
 }: StockLedgerTableFooterProps) {
   const { t } = useV2Translation();
 
   return (
     <TableFooter className="sticky bottom-0 z-10 font-semibold table-footer-glass border-t border-border/40 shadow-[0_-2px_6px_rgba(0,0,0,0.04)]">
+      {hasTransfers && (
+        <TableRow
+          className="hover:bg-transparent bg-transparent"
+          data-testid="stock-ledger-transfer-row"
+        >
+          <TableCell
+            colSpan={7}
+            className="px-3 py-2 text-right text-xs font-medium text-muted-foreground"
+          >
+            {t(
+              "v2.inventoryMovements.ledger.totalTransfer",
+              "Điều chuyển (đến trừ đi)",
+            )}
+          </TableCell>
+          <TableCell className={`${baseCell} text-right tabular-nums`}>
+            {totals.totalTransferQty > 0 ? "+" : ""}
+            {num(totals.totalTransferQty)}
+          </TableCell>
+          <TableCell className={dividerCell} />
+        </TableRow>
+      )}
       <TableRow className="hover:bg-transparent bg-transparent">
         {/* Colspan 4: #, Ngày, Nghiệp vụ, Số phiếu */}
         <TableCell

@@ -1,5 +1,6 @@
 import {
   Home,
+  Workflow,
   Boxes,
   Users,
   FileText,
@@ -28,35 +29,25 @@ import {
   Banknote,
   Contact,
   MessageSquareText,
+  ClipboardCheck,
+  ShoppingCart,
+  Armchair,
 } from "lucide-react";
-import type { V2SidebarItem } from "@/v2/shared/components/organisms/v2-sidebar";
+import { APPROVAL_INBOX_PERMISSIONS } from "@/v2/modules/approvals-inbox/data/approvalPermissions";
+import { FINANCIAL_STATEMENTS_RESOURCES } from "@/v2/app/branch-scope/v2BranchScopedPages.config";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import type { V2PermissionRequirement } from "@/v2/shared/utils/v2PermissionCheck";
+import {
+  DAO_TRI_BRANCH,
+  DAO_TRI_BRANCH_NAV,
+  FINANCIAL_STATEMENTS_READ,
+  GARAGE_BRANCH,
+  GARAGE_BRANCH_NAV,
+} from "./branchNavItems.config";
+import type { V2ShellSectionDef } from "./v2ShellNavigation.type";
 
-export interface V2ShellNavItemDef {
-  id: string;
-  labelKey: string;
-  fallback: string;
-  icon: V2SidebarItem["icon"];
-  href: string;
-  permission?: V2PermissionRequirement;
-  adminOnly?: boolean;
-  /** Mục cá nhân hóa: mở cho mọi user đăng nhập, ẩn khi đang đăng nhập hộ */
-  personalOnly?: boolean;
-  /** Trang chủ: không cần quyền riêng, chỉ hiện khi người dùng có ít nhất một trang được phép */
-  landing?: boolean;
-  /** Đánh dấu mục phiên bản V2 để chèn divider ngăn cách với V1 trong menu */
-  isV2?: boolean;
-  children?: V2ShellNavItemDef[];
-}
-
-export interface V2ShellSectionDef {
-  id: string;
-  labelKey?: string;
-  fallback?: string;
-  personalOnly?: boolean;
-  items: V2ShellNavItemDef[];
-}
+export * from "./v2ShellNavigation.type";
+export { DAO_TRI_BRANCH, GARAGE_BRANCH } from "./branchNavItems.config";
 
 const CUSTOM_FIELDS_PERMS: V2PermissionRequirement = [
   { collection: V2ErpResource.ADMIN_USERS, action: V2ErpAction.READ },
@@ -67,6 +58,11 @@ const CUSTOM_FIELDS_PERMS: V2PermissionRequirement = [
   { collection: V2ErpResource.INVENTORY_VOUCHERS, action: V2ErpAction.READ },
 ];
 
+/**
+ * Menu shell chính. Bộ phận công ty đứng trước, đơn vị (Garage, Đào Trí) đứng sau. Kế toán, Garage
+ * và Đào Trí dùng chung khung nhóm con: Mua hàng & kho, Tiền & công nợ, Sổ sách & báo cáo.
+ * Trong một nhóm: việc hằng ngày, rồi danh mục, rồi báo cáo, bản legacy cuối cùng.
+ */
 export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
   {
     id: "sec-dashboard",
@@ -78,6 +74,24 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
         icon: Home,
         href: "/",
         landing: true,
+      },
+      // Sơ đồ quy trình toàn công ty: lối vào thẳng, không qua nhóm Kế toán.
+      {
+        id: "workflow",
+        labelKey: "v2.nav.items.workflow",
+        fallback: "Quy trình",
+        icon: Workflow,
+        href: "/workflow",
+        landing: true,
+      },
+      {
+        id: "approvals",
+        labelKey: "v2.nav.items.approvals",
+        fallback: "Chờ duyệt",
+        icon: ClipboardCheck,
+        href: "/approvals",
+        inbox: true,
+        permission: APPROVAL_INBOX_PERMISSIONS,
       },
       // Tạm thời tắt page Tổng quan (/dashboard), giữ Tổng quan Quản trị (v2)
       {
@@ -100,22 +114,22 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
     fallback: "BÁN HÀNG",
     items: [
       {
-        id: "sales-report-dashboard",
-        labelKey: "v2.nav.items.salesReportDashboard",
-        fallback: "Báo cáo bán hàng",
-        icon: LayoutDashboard,
-        href: "/sales-report-dashboard",
-        permission: {
-          collection: V2ErpResource.SALES_REPORTS,
-          action: V2ErpAction.READ,
-        },
-      },
-      {
         id: "erp-sales-orders",
         labelKey: "v2.nav.items.erpSalesOrders",
         fallback: "Đơn bán hàng",
         icon: Boxes,
         href: "/erp-sales-orders",
+        permission: {
+          collection: V2ErpResource.SALES_ORDERS,
+          action: V2ErpAction.READ,
+        },
+      },
+      {
+        id: "after-sales",
+        labelKey: "v2.nav.items.afterSales",
+        fallback: "Sau bán hàng",
+        icon: Shield,
+        href: "/after-sales",
         permission: {
           collection: V2ErpResource.SALES_ORDERS,
           action: V2ErpAction.READ,
@@ -145,13 +159,13 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
         },
       },
       {
-        id: "after-sales",
-        labelKey: "v2.nav.items.afterSales",
-        fallback: "Sau bán hàng",
-        icon: Shield,
-        href: "/after-sales",
+        id: "sales-report-dashboard",
+        labelKey: "v2.nav.items.salesReportDashboard",
+        fallback: "Báo cáo bán hàng",
+        icon: LayoutDashboard,
+        href: "/sales-report-dashboard",
         permission: {
-          collection: V2ErpResource.SALES_ORDERS,
+          collection: V2ErpResource.SALES_REPORTS,
           action: V2ErpAction.READ,
         },
       },
@@ -163,17 +177,6 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
     fallback: "MUA HÀNG",
     items: [
       {
-        id: "purchasing-report-dashboard",
-        labelKey: "v2.nav.items.purchasingReportDashboard",
-        fallback: "Báo cáo mua hàng",
-        icon: LayoutDashboard,
-        href: "/purchasing-report-dashboard",
-        permission: {
-          collection: V2ErpResource.PURCHASING_REPORTS,
-          action: V2ErpAction.READ,
-        },
-      },
-      {
         id: "purchasing",
         labelKey: "v2.nav.items.purchasing",
         fallback: "Mua hàng",
@@ -181,6 +184,18 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
         href: "/purchasing",
         permission: {
           collection: V2ErpResource.PURCHASE_ORDERS,
+          action: V2ErpAction.READ,
+        },
+      },
+      {
+        id: "procurement-orders-erp",
+        hiddenWhenBranchRestricted: V2ErpResource.PROCUREMENT_ORDERS,
+        labelKey: "v2.nav.items.procurementOrdersErp",
+        fallback: "Đơn mua chung",
+        icon: ShoppingCart,
+        href: "/procurement-orders-erp",
+        permission: {
+          collection: V2ErpResource.PROCUREMENT_ORDERS,
           action: V2ErpAction.READ,
         },
       },
@@ -207,6 +222,17 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
           action: V2ErpAction.READ,
         },
       },
+      {
+        id: "purchasing-report-dashboard",
+        labelKey: "v2.nav.items.purchasingReportDashboard",
+        fallback: "Báo cáo mua hàng",
+        icon: LayoutDashboard,
+        href: "/purchasing-report-dashboard",
+        permission: {
+          collection: V2ErpResource.PURCHASING_REPORTS,
+          action: V2ErpAction.READ,
+        },
+      },
     ],
   },
   {
@@ -214,17 +240,6 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
     labelKey: "v2.nav.sections.inventory",
     fallback: "KHO",
     items: [
-      {
-        id: "inventory-dashboard",
-        labelKey: "v2.nav.items.inventoryDashboard",
-        fallback: "Tổng quan kho",
-        icon: LayoutDashboard,
-        href: "/inventory-dashboard",
-        permission: {
-          collection: V2ErpResource.INVENTORY_ITEMS,
-          action: V2ErpAction.READ,
-        },
-      },
       {
         id: "erp-inventory-vouchers",
         labelKey: "v2.nav.items.erpInventoryVouchers",
@@ -258,6 +273,17 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
           action: V2ErpAction.READ,
         },
       },
+      {
+        id: "inventory-dashboard",
+        labelKey: "v2.nav.items.inventoryDashboard",
+        fallback: "Tổng quan kho",
+        icon: LayoutDashboard,
+        href: "/inventory-dashboard",
+        permission: {
+          collection: V2ErpResource.INVENTORY_ITEMS,
+          action: V2ErpAction.READ,
+        },
+      },
     ],
   },
   {
@@ -265,17 +291,6 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
     labelKey: "v2.nav.sections.manufacturing",
     fallback: "SẢN XUẤT / XƯỞNG",
     items: [
-      {
-        id: "erp-bom",
-        labelKey: "v2.nav.items.erpBom",
-        fallback: "Định mức BOM",
-        icon: Network,
-        href: "/erp-bom",
-        permission: {
-          collection: V2ErpResource.BOM,
-          action: V2ErpAction.READ,
-        },
-      },
       {
         id: "erp-production",
         labelKey: "v2.nav.items.erpProduction",
@@ -301,187 +316,14 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
           },
         ],
       },
-    ],
-  },
-  {
-    id: "sec-garage",
-    labelKey: "v2.nav.sections.garage",
-    fallback: "GARAGE",
-    items: [
       {
-        id: "garage-cases-legacy",
-        labelKey: "v2.nav.items.garageCasesLegacy",
-        fallback: "Hoạt động garage (legacy)",
-        icon: Car,
-        href: "/garage-cases-legacy",
+        id: "erp-bom",
+        labelKey: "v2.nav.items.erpBom",
+        fallback: "Định mức BOM",
+        icon: Network,
+        href: "/erp-bom",
         permission: {
-          collection: V2ErpResource.GARAGE,
-          action: V2ErpAction.READ,
-        },
-      },
-      {
-        id: "cases-garage",
-        labelKey: "v2.nav.items.garageCases",
-        fallback: "Hoạt động garage",
-        icon: Car,
-        href: "/cases-garage",
-        isV2: true,
-        permission: {
-          collection: V2ErpResource.GARAGE,
-          action: V2ErpAction.READ,
-        },
-      },
-      {
-        id: "garage-cashflow-legacy",
-        labelKey: "v2.nav.items.garageCashflowLegacy",
-        fallback: "Thu chi garage (legacy)",
-        icon: Wallet,
-        href: "/garage-cashflow-legacy",
-        permission: {
-          collection: V2ErpResource.GARAGE_CASHFLOW,
-          action: V2ErpAction.READ,
-        },
-      },
-      {
-        id: "garage-debts-legacy",
-        labelKey: "v2.nav.items.garageDebtsLegacy",
-        fallback: "Công nợ garage (legacy)",
-        icon: Users,
-        href: "/garage-debts-legacy",
-        permission: {
-          collection: V2ErpResource.GARAGE_DEBTS,
-          action: V2ErpAction.READ,
-        },
-      },
-      {
-        id: "garage-customer-profiles",
-        labelKey: "v2.nav.items.garageCustomerProfiles",
-        fallback: "Khách hàng garage",
-        icon: Contact,
-        href: "/garage-customer-profiles",
-        isV2: true,
-        permission: {
-          collection: V2ErpResource.GARAGE_CUSTOMERS,
-          action: V2ErpAction.READ,
-        },
-      },
-      {
-        id: "garage-customer-care",
-        labelKey: "v2.nav.items.garageCustomerCare",
-        fallback: "Chăm sóc khách Zalo",
-        icon: MessageSquareText,
-        href: "/garage-customer-care",
-        adminOnly: true,
-        isV2: true,
-        permission: {
-          collection: V2ErpResource.GARAGE_CUSTOMER_CARE,
-          action: V2ErpAction.READ,
-        },
-      },
-      {
-        id: "cashflow-garage",
-        labelKey: "v2.nav.items.garageCashflow",
-        fallback: "Tài chính garage",
-        icon: Wallet,
-        href: "/cashflow-garage",
-        isV2: true,
-        permission: {
-          collection: V2ErpResource.GARAGE_CASHFLOW,
-          action: V2ErpAction.READ,
-        },
-      },
-      {
-        id: "garage-opex-legacy",
-        labelKey: "v2.nav.items.garageOpexLegacy",
-        fallback: "Chi phí vận hành Garage (legacy)",
-        icon: Receipt,
-        href: "/garage-opex-legacy",
-        permission: {
-          collection: V2ErpResource.GARAGE,
-          action: V2ErpAction.READ,
-        },
-      },
-      {
-        id: "garage-opex",
-        labelKey: "v2.nav.items.garageOpex",
-        fallback: "Chi phí vận hành Garage",
-        icon: Receipt,
-        href: "/garage-opex",
-        isV2: true,
-        permission: {
-          collection: V2ErpResource.GARAGE,
-          action: V2ErpAction.READ,
-        },
-      },
-      {
-        id: "garage-procurement",
-        labelKey: "v2.nav.items.garageProcurement",
-        fallback: "Mua hàng Garage",
-        icon: ClipboardList,
-        href: "/garage-procurement?tab=requests",
-        isV2: true,
-        permission: [
-          {
-            collection: V2ErpResource.GARAGE_PROCUREMENT_REQUESTS,
-            action: V2ErpAction.READ,
-          },
-          {
-            collection: V2ErpResource.GARAGE_PROCUREMENT_ORDERS,
-            action: V2ErpAction.READ,
-          },
-        ],
-      },
-      {
-        id: "garage-stock-vouchers",
-        labelKey: "v2.nav.items.garageStockVouchers",
-        fallback: "Chứng từ kho Garage",
-        icon: Package,
-        href: "/garage-stock-vouchers",
-        isV2: true,
-        permission: {
-          collection: V2ErpResource.GARAGE_STOCK_VOUCHERS,
-          action: V2ErpAction.READ,
-        },
-      },
-      {
-        id: "garage-stock-balances",
-        labelKey: "v2.nav.items.garageStockBalances",
-        fallback: "Tồn kho Garage",
-        icon: Warehouse,
-        href: "/garage-stock-balances",
-        isV2: true,
-        permission: {
-          collection: V2ErpResource.GARAGE_STOCK_LEDGER,
-          action: V2ErpAction.READ,
-        },
-      },
-      {
-        id: "garage-items",
-        labelKey: "v2.nav.items.garageItems",
-        fallback: "Danh mục hàng Garage",
-        icon: Boxes,
-        href: "/garage-items",
-        isV2: true,
-        permission: {
-          collection: V2ErpResource.GARAGE_ITEMS,
-          action: V2ErpAction.READ,
-        },
-      },
-    ],
-  },
-  {
-    id: "sec-vinfast",
-    labelKey: "v2.nav.sections.vinfast",
-    fallback: "VINFAST",
-    items: [
-      {
-        id: "vinfast-parts-stock",
-        labelKey: "v2.nav.items.vinfastPartsGroup",
-        fallback: "Phụ tùng Vinfast",
-        icon: Package,
-        href: "/vinfast-parts-stock",
-        permission: {
-          collection: V2ErpResource.VINFAST,
+          collection: V2ErpResource.BOM,
           action: V2ErpAction.READ,
         },
       },
@@ -491,142 +333,178 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
     id: "sec-accounting",
     labelKey: "v2.nav.sections.accounting",
     fallback: "KẾ TOÁN",
+    processGroup: "accounting",
     items: [
       {
-        id: "cashflow-legacy",
-        labelKey: "v2.nav.items.cashflow",
-        fallback: "Dòng tiền (legacy)",
-        icon: Wallet,
-        href: "/cashflow-legacy",
-        adminOnly: true,
-        permission: [
-          {
-            collection: V2ErpResource.BANK_STATEMENTS,
-            action: V2ErpAction.READ,
-          },
-          {
-            collection: V2ErpResource.CASH_STATEMENTS,
-            action: V2ErpAction.READ,
-          },
-        ],
-      },
-      {
-        id: "cashflow-management",
-        labelKey: "v2.nav.items.cashflowManagement",
-        fallback: "Sao kê & sổ quỹ",
+        id: "sub-accounting-money",
+        labelKey: "v2.nav.items.navGroupMoney",
+        fallback: "Tiền & công nợ",
         icon: Wallet,
         href: "/cashflow-management",
-        permission: [
+        children: [
           {
-            collection: V2ErpResource.BANK_STATEMENTS,
-            action: V2ErpAction.READ,
+            id: "cashflow-management",
+            hiddenWhenBranchRestricted: V2ErpResource.BANK_STATEMENTS,
+            labelKey: "v2.nav.items.cashflowManagement",
+            fallback: "Sao kê & sổ quỹ",
+            icon: Wallet,
+            href: "/cashflow-management",
+            permission: [
+              {
+                collection: V2ErpResource.BANK_STATEMENTS,
+                action: V2ErpAction.READ,
+              },
+              {
+                collection: V2ErpResource.CASH_STATEMENTS,
+                action: V2ErpAction.READ,
+              },
+            ],
           },
           {
-            collection: V2ErpResource.CASH_STATEMENTS,
-            action: V2ErpAction.READ,
+            id: "erp-invoices",
+            hiddenWhenBranchRestricted: V2ErpResource.INVOICES,
+            labelKey: "v2.nav.items.erpInvoices",
+            fallback: "Hóa đơn",
+            icon: ReceiptText,
+            href: "/erp-invoices",
+            permission: {
+              collection: V2ErpResource.INVOICES,
+              action: V2ErpAction.READ,
+            },
+          },
+          {
+            id: "invoices-finance",
+            isV2: true,
+            hiddenWhenBranchRestricted: V2ErpResource.INVOICES,
+            labelKey: "v2.nav.items.invoicesV2",
+            fallback: "Hóa đơn điện tử (v2)",
+            icon: ReceiptText,
+            href: "/invoices-finance",
+            adminOnly: true,
+            permission: {
+              collection: V2ErpResource.INVOICES,
+              action: V2ErpAction.READ,
+            },
+          },
+          {
+            id: "invoice-debts",
+            hiddenWhenBranchRestricted: V2ErpResource.INVOICE_DEBTS,
+            labelKey: "v2.nav.items.debts",
+            fallback: "Công nợ theo đối tượng",
+            icon: Users,
+            href: "/invoice-debts",
+            permission: [
+              {
+                collection: V2ErpResource.INVOICE_DEBTS,
+                action: V2ErpAction.READ,
+              },
+              { collection: V2ErpResource.INVOICES, action: V2ErpAction.READ },
+            ],
+          },
+          {
+            id: "opex",
+            labelKey: "v2.nav.items.opex",
+            fallback: "Chi phí vận hành",
+            icon: Receipt,
+            href: "/opex",
+            adminOnly: true,
+            permission: {
+              collection: V2ErpResource.BANK_STATEMENTS,
+              action: V2ErpAction.READ,
+            },
+          },
+          {
+            id: "cashflow-legacy",
+            labelKey: "v2.nav.items.cashflow",
+            fallback: "Dòng tiền (legacy)",
+            icon: Wallet,
+            href: "/cashflow-legacy",
+            adminOnly: true,
+            permission: [
+              {
+                collection: V2ErpResource.BANK_STATEMENTS,
+                action: V2ErpAction.READ,
+              },
+              {
+                collection: V2ErpResource.CASH_STATEMENTS,
+                action: V2ErpAction.READ,
+              },
+            ],
           },
         ],
       },
       {
-        id: "erp-invoices",
-        labelKey: "v2.nav.items.erpInvoices",
-        fallback: "Hóa đơn",
-        icon: ReceiptText,
-        href: "/erp-invoices",
-        permission: {
-          collection: V2ErpResource.INVOICES,
-          action: V2ErpAction.READ,
-        },
-      },
-      {
-        id: "invoices-v2",
-        labelKey: "v2.nav.items.invoicesV2",
-        fallback: "Hóa đơn điện tử (v2)",
-        icon: ReceiptText,
-        href: "/invoices-v2",
-        adminOnly: true,
-        permission: {
-          collection: V2ErpResource.INVOICES,
-          action: V2ErpAction.READ,
-        },
-      },
-      {
-        id: "invoice-debts",
-        labelKey: "v2.nav.items.debts",
-        fallback: "Công nợ theo đối tượng",
-        icon: Users,
-        href: "/invoice-debts",
-        permission: [
-          { collection: V2ErpResource.INVOICE_DEBTS, action: V2ErpAction.READ },
-          { collection: V2ErpResource.INVOICES, action: V2ErpAction.READ },
-        ],
-      },
-      {
-        id: "opex",
-        labelKey: "v2.nav.items.opex",
-        fallback: "Chi phí vận hành",
-        icon: Receipt,
-        href: "/opex",
-        adminOnly: true,
-        permission: {
-          collection: V2ErpResource.BANK_STATEMENTS,
-          action: V2ErpAction.READ,
-        },
-      },
-      {
-        id: "journal-entry",
-        labelKey: "v2.nav.items.journal",
-        fallback: "Nhật ký chung",
-        icon: FileText,
-        href: "/journal-entry",
-        permission: {
-          collection: V2ErpResource.JOURNAL_ENTRIES,
-          action: V2ErpAction.READ,
-        },
-      },
-      {
-        id: "settings-accounts",
-        labelKey: "v2.nav.items.accounts",
-        fallback: "Hệ thống tài khoản",
-        icon: Layers,
-        href: "/settings-accounts",
-        permission: {
-          collection: V2ErpResource.ACCOUNTING_CONFIGS,
-          action: V2ErpAction.READ,
-        },
-      },
-      {
-        id: "journal-entries-finance",
-        labelKey: "v2.nav.items.journalV2",
-        fallback: "Nhật ký chung (v2)",
-        icon: FileText,
+        id: "sub-accounting-books",
+        labelKey: "v2.nav.items.navGroupBooks",
+        fallback: "Sổ sách & báo cáo",
+        icon: Landmark,
         href: "/journal-entries-finance",
-        permission: {
-          collection: V2ErpResource.JOURNAL_ENTRIES,
-          action: V2ErpAction.READ,
-        },
+        children: [
+          {
+            id: "journal-entries-finance",
+            hiddenWhenBranchRestricted: V2ErpResource.JOURNAL_ENTRIES,
+            labelKey: "v2.nav.items.journal",
+            fallback: "Nhật ký chung",
+            icon: FileText,
+            href: "/journal-entries-finance",
+            permission: {
+              collection: V2ErpResource.JOURNAL_ENTRIES,
+              action: V2ErpAction.READ,
+            },
+          },
+          {
+            id: "financial-statements-finance",
+            hiddenWhenBranchRestricted: FINANCIAL_STATEMENTS_RESOURCES,
+            labelKey: "v2.nav.items.financialStatementsV2",
+            fallback: "Báo cáo tài chính (v2)",
+            icon: FileText,
+            href: "/financial-statements-finance",
+            permission: FINANCIAL_STATEMENTS_READ,
+          },
+          {
+            id: "fixed-assets-finance",
+            hiddenWhenBranchRestricted: V2ErpResource.FIXED_ASSETS,
+            labelKey: "v2.nav.items.fixedAssets",
+            fallback: "Tài sản & công cụ dụng cụ",
+            icon: Armchair,
+            href: "/fixed-assets-finance",
+            permission: {
+              collection: V2ErpResource.FIXED_ASSETS,
+              action: V2ErpAction.READ,
+            },
+          },
+        ],
       },
       {
-        id: "financial-statements-finance",
-        labelKey: "v2.nav.items.financialStatementsV2",
-        fallback: "Báo cáo tài chính (v2)",
-        icon: FileText,
-        href: "/financial-statements-finance",
-        permission: {
-          collection: V2ErpResource.JOURNAL_ENTRIES,
-          action: V2ErpAction.READ,
-        },
-      },
-      {
-        id: "posting-rules-finance",
-        labelKey: "v2.nav.items.postingRules",
-        fallback: "Quy tắc hạch toán",
-        icon: Layers,
-        href: "/posting-rules-finance",
-        permission: {
-          collection: V2ErpResource.ACCOUNTING_CONFIGS,
-          action: V2ErpAction.READ,
-        },
+        id: "sub-accounting-setup",
+        labelKey: "v2.nav.items.navGroupAccountingSetup",
+        fallback: "Thiết lập kế toán",
+        icon: Sliders,
+        href: "/settings-accounts",
+        children: [
+          {
+            id: "settings-accounts",
+            labelKey: "v2.nav.items.accounts",
+            fallback: "Hệ thống tài khoản",
+            icon: Layers,
+            href: "/settings-accounts",
+            permission: {
+              collection: V2ErpResource.ACCOUNTING_CONFIGS,
+              action: V2ErpAction.READ,
+            },
+          },
+          {
+            id: "posting-rules-finance",
+            labelKey: "v2.nav.items.postingRules",
+            fallback: "Quy tắc hạch toán",
+            icon: Layers,
+            href: "/posting-rules-finance",
+            permission: {
+              collection: V2ErpResource.ACCOUNTING_CONFIGS,
+              action: V2ErpAction.READ,
+            },
+          },
+        ],
       },
     ],
   },
@@ -637,6 +515,7 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
     items: [
       {
         id: "employees-management",
+        hiddenWhenBranchRestricted: V2ErpResource.EMPLOYEES,
         labelKey: "v2.nav.items.erpEmployees",
         fallback: "Nhân sự",
         icon: UserSquare2,
@@ -657,6 +536,266 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
           action: V2ErpAction.READ,
         },
       },
+    ],
+  },
+  {
+    id: "sec-garage",
+    labelKey: "v2.nav.sections.garage",
+    fallback: "GARAGE",
+    processGroup: "garage",
+    items: [
+      {
+        id: "sub-garage-service",
+        labelKey: "v2.nav.items.garageGroupService",
+        fallback: "Dịch vụ & khách hàng",
+        icon: Car,
+        href: "/cases-garage",
+        children: [
+          {
+            id: "cases-garage",
+            labelKey: "v2.nav.items.garageCases",
+            fallback: "Hoạt động garage",
+            icon: Car,
+            href: "/cases-garage",
+            isV2: true,
+            permission: {
+              collection: V2ErpResource.GARAGE,
+              action: V2ErpAction.READ,
+            },
+          },
+          {
+            id: "garage-customer-profiles",
+            labelKey: "v2.nav.items.garageCustomerProfiles",
+            fallback: "Khách hàng garage",
+            icon: Contact,
+            href: "/garage-customer-profiles",
+            isV2: true,
+            permission: {
+              collection: V2ErpResource.GARAGE_CUSTOMERS,
+              action: V2ErpAction.READ,
+            },
+          },
+          {
+            id: "garage-customer-care",
+            labelKey: "v2.nav.items.garageCustomerCare",
+            fallback: "Chăm sóc khách Zalo",
+            icon: MessageSquareText,
+            href: "/garage-customer-care",
+            adminOnly: true,
+            isV2: true,
+            permission: {
+              collection: V2ErpResource.GARAGE_CUSTOMER_CARE,
+              action: V2ErpAction.READ,
+            },
+          },
+          {
+            id: "garage-cases-legacy",
+            labelKey: "v2.nav.items.garageCasesLegacy",
+            fallback: "Hoạt động garage (legacy)",
+            icon: Car,
+            href: "/garage-cases-legacy",
+            adminOnly: true,
+            permission: {
+              collection: V2ErpResource.GARAGE,
+              action: V2ErpAction.READ,
+            },
+          },
+        ],
+      },
+      {
+        id: "sub-garage-supply",
+        labelKey: "v2.nav.items.navGroupSupply",
+        fallback: "Mua hàng & kho",
+        icon: Warehouse,
+        href: "/garage-procurement",
+        children: [
+          {
+            id: "garage-procurement",
+            labelKey: "v2.nav.items.garageProcurement",
+            fallback: "Mua hàng Garage",
+            icon: ClipboardList,
+            href: "/garage-procurement?tab=requests",
+            isV2: true,
+            permission: [
+              {
+                collection: V2ErpResource.GARAGE_PROCUREMENT_REQUESTS,
+                action: V2ErpAction.READ,
+              },
+              {
+                collection: V2ErpResource.GARAGE_PROCUREMENT_ORDERS,
+                action: V2ErpAction.READ,
+              },
+            ],
+          },
+          GARAGE_BRANCH_NAV.procurement,
+          {
+            id: "garage-stock-vouchers",
+            labelKey: "v2.nav.items.garageStockVouchers",
+            fallback: "Chứng từ kho Garage",
+            icon: Package,
+            href: "/garage-stock-vouchers",
+            isV2: true,
+            permission: {
+              collection: V2ErpResource.GARAGE_STOCK_VOUCHERS,
+              action: V2ErpAction.READ,
+            },
+          },
+          {
+            id: "garage-stock-balances",
+            labelKey: "v2.nav.items.garageStockBalances",
+            fallback: "Tồn kho Garage",
+            icon: Warehouse,
+            href: "/garage-stock-balances",
+            isV2: true,
+            permission: {
+              collection: V2ErpResource.GARAGE_STOCK_LEDGER,
+              action: V2ErpAction.READ,
+            },
+          },
+          {
+            id: "garage-items",
+            labelKey: "v2.nav.items.garageItems",
+            fallback: "Danh mục hàng Garage",
+            icon: Boxes,
+            href: "/garage-items",
+            isV2: true,
+            permission: {
+              collection: V2ErpResource.GARAGE_ITEMS,
+              action: V2ErpAction.READ,
+            },
+          },
+        ],
+      },
+      {
+        id: "sub-garage-money",
+        labelKey: "v2.nav.items.navGroupMoney",
+        fallback: "Tiền & công nợ",
+        icon: Wallet,
+        href: "/cashflow-garage",
+        children: [
+          {
+            id: "cashflow-garage",
+            labelKey: "v2.nav.items.garageCashflow",
+            fallback: "Kế toán Garage",
+            icon: Wallet,
+            href: "/cashflow-garage",
+            isV2: true,
+            permission: {
+              collection: V2ErpResource.GARAGE_CASHFLOW,
+              action: V2ErpAction.READ,
+            },
+          },
+          ...GARAGE_BRANCH_NAV.money,
+          {
+            id: "garage-opex",
+            labelKey: "v2.nav.items.garageOpex",
+            fallback: "Chi phí vận hành Garage",
+            icon: Receipt,
+            href: "/garage-opex",
+            isV2: true,
+            permission: {
+              collection: V2ErpResource.GARAGE,
+              action: V2ErpAction.READ,
+            },
+            // Đã là tab "Chi phí vận hành" của Kế toán Garage.
+            hiddenWhen: {
+              collection: V2ErpResource.GARAGE_CASHFLOW,
+              action: V2ErpAction.READ,
+            },
+          },
+          {
+            id: "garage-cashflow-legacy",
+            labelKey: "v2.nav.items.garageCashflowLegacy",
+            fallback: "Thu chi garage (legacy)",
+            icon: Wallet,
+            href: "/garage-cashflow-legacy",
+            adminOnly: true,
+            permission: {
+              collection: V2ErpResource.GARAGE_CASHFLOW,
+              action: V2ErpAction.READ,
+            },
+          },
+          {
+            id: "garage-opex-legacy",
+            labelKey: "v2.nav.items.garageOpexLegacy",
+            fallback: "Chi phí vận hành Garage (legacy)",
+            icon: Receipt,
+            href: "/garage-opex-legacy",
+            adminOnly: true,
+            permission: {
+              collection: V2ErpResource.GARAGE,
+              action: V2ErpAction.READ,
+            },
+          },
+          {
+            id: "garage-debts-legacy",
+            labelKey: "v2.nav.items.garageDebtsLegacy",
+            fallback: "Công nợ garage (legacy)",
+            icon: Users,
+            href: "/garage-debts-legacy",
+            adminOnly: true,
+            permission: {
+              collection: V2ErpResource.GARAGE_DEBTS,
+              action: V2ErpAction.READ,
+            },
+          },
+        ],
+      },
+      {
+        id: "sub-garage-books",
+        labelKey: "v2.nav.items.navGroupBooks",
+        fallback: "Sổ sách & báo cáo",
+        icon: Landmark,
+        href: `/journal-entries-finance?branch=${GARAGE_BRANCH}`,
+        children: [...GARAGE_BRANCH_NAV.books],
+      },
+      GARAGE_BRANCH_NAV.employees,
+    ],
+  },
+  {
+    id: "sec-vinfast",
+    labelKey: "v2.nav.sections.vinfast",
+    fallback: "ĐÀO TRÍ",
+    processGroup: "vinfast",
+    items: [
+      {
+        id: "sub-vinfast-supply",
+        labelKey: "v2.nav.items.navGroupSupply",
+        fallback: "Mua hàng & kho",
+        icon: Warehouse,
+        href: "/vinfast-parts-stock",
+        children: [
+          {
+            id: "vinfast-parts-stock",
+            labelKey: "v2.nav.items.vinfastPartsGroup",
+            fallback: "Phụ tùng Vinfast",
+            icon: Package,
+            href: "/vinfast-parts-stock",
+            permission: {
+              collection: V2ErpResource.VINFAST,
+              action: V2ErpAction.READ,
+            },
+          },
+          DAO_TRI_BRANCH_NAV.procurement,
+        ],
+      },
+      {
+        id: "sub-vinfast-money",
+        labelKey: "v2.nav.items.navGroupMoney",
+        fallback: "Tiền & công nợ",
+        icon: Wallet,
+        href: `/cashflow-management?branch=${DAO_TRI_BRANCH}`,
+        children: [...DAO_TRI_BRANCH_NAV.money],
+      },
+      {
+        id: "sub-vinfast-books",
+        labelKey: "v2.nav.items.navGroupBooks",
+        fallback: "Sổ sách & báo cáo",
+        icon: Landmark,
+        href: `/journal-entries-finance?branch=${DAO_TRI_BRANCH}`,
+        children: [...DAO_TRI_BRANCH_NAV.books],
+      },
+      DAO_TRI_BRANCH_NAV.employees,
     ],
   },
   {

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { OpexCostGroup } from "../types/operatingExpense.types";
 import {
   isAutoCommissionCategory,
+  isAutoDepreciation,
   OPEX_CATEGORY_PRESETS,
   resolveCostGroup,
   selectableCategoryKeys,
@@ -37,5 +38,11 @@ describe("costGroup.rule", () => {
       "HOA_HONG_KHAC",
       "HHBH",
     ]);
+  });
+
+  it("khấu hao thôi nhập tay từ 2027, các năm trước giữ nguyên", () => {
+    expect(isAutoDepreciation("KHAU_HAO", 2027)).toBe(true);
+    expect(isAutoDepreciation("KHAU_HAO", 2026)).toBe(false);
+    expect(isAutoDepreciation("NHAN_SU", 2027)).toBe(false);
   });
 });

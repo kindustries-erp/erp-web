@@ -1,7 +1,6 @@
 import * as React from "react";
 import { useCanUpdateMiniViewDoc } from "@/v2/shared/context/miniViewPermissions";
 import { LineItemSearchFieldProvider } from "@/v2/shared/context/LineItemSearchFieldContext";
-import { V2ErpResource } from "@/v2/shared/types";
 
 export const LazyGarageCaseGlobalDrawer = React.lazy(() =>
   Promise.all([
@@ -80,10 +79,9 @@ export const LazyCashflowGlobalDrawer = React.lazy(() =>
     }) {
       const canUpdate = useCanUpdateMiniViewDoc("cashflow_voucher");
       const [mode, setMode] = React.useState(m.GarageCashflowDrawerMode.VIEW);
-      const initialTab =
-        tabKey === "allocations"
-          ? m.GarageCashflowDrawerTab.ALLOCATIONS
-          : m.GarageCashflowDrawerTab.DETAIL;
+      const initialTab = Object.values(m.GarageCashflowDrawerTab).find(
+        (tab) => tab === tabKey,
+      );
       return (
         <m.GarageCashflowDrawer
           state={{ mode, recordId, initialTab }}
@@ -132,10 +130,7 @@ export const LazyProcurementRequestGlobalDrawer = React.lazy(() =>
 );
 
 export const LazyProcurementOrderGlobalDrawer = React.lazy(() =>
-  Promise.all([
-    import("@/v2/core/procurement"),
-    import("@/v2/modules/garage-procurement-orders"),
-  ]).then(([core, orderMod]) => ({
+  import("@/v2/modules/garage-procurement-orders").then((orderMod) => ({
     default: function GlobalProcurementOrderDrawer({
       recordId,
       onClose,
@@ -145,7 +140,7 @@ export const LazyProcurementOrderGlobalDrawer = React.lazy(() =>
     }) {
       const canUpdate = useCanUpdateMiniViewDoc("procurement_order");
       return (
-        <core.ProcurementOrderDrawer
+        <orderMod.GarageProcurementOrderDrawer
           open
           documentId={recordId}
           mode="view"
@@ -153,17 +148,13 @@ export const LazyProcurementOrderGlobalDrawer = React.lazy(() =>
           onClose={onClose}
           queryKey={orderMod.garageProcurementOrdersConfig.queryKey}
           api={orderMod.garageProcurementOrdersApi}
-          branchOptional
-          invoicePicker
-          itemCodeRequired
-          requestPickerCollection={V2ErpResource.GARAGE_PROCUREMENT_REQUESTS}
         />
       );
     },
   })),
 );
 
-/** Chứng từ kho garage, chỉ xem; `tabKey` là loại phiếu (`PURCHASE_RECEIPT`, `OTHER_RECEIPT`, `ISSUE`, `ADJUSTMENT`). */
+/** Chứng từ kho garage, chỉ xem; `tabKey` là loại phiếu (`PURCHASE_RECEIPT`, `OTHER_RECEIPT`, `ISSUE`, `ADJUSTMENT`, `TRANSFER`). */
 export const LazyGarageStockVoucherGlobalDrawer = React.lazy(() =>
   Promise.all([
     import("@/v2/core/goods-receipts"),
@@ -211,14 +202,10 @@ export const LazyCashflowManagementGlobalDrawer = React.lazy(() =>
       tabKey?: string;
       onClose: () => void;
     }) {
-      const initialTab =
-        tabKey === "netoff" || tabKey === "documents" || tabKey === "history"
-          ? tabKey
-          : "detail";
       return (
         <m.CashflowManagementDrawer
           recordId={recordId}
-          initialTab={initialTab}
+          initialTab={m.toCashflowDrawerTab(tabKey)}
           onClose={onClose}
         />
       );

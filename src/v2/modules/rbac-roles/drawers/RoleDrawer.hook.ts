@@ -4,7 +4,6 @@ import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
 import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
 import type { DrawerAuditItem } from "@/v2/shared/components/molecules/v2-drawer-history-tab";
-import { rolesV2Api } from "../api/rolesApi";
 import { rolesKeys } from "../api/queries/rolesKeys";
 import {
   emptyRoleForm,
@@ -26,6 +25,9 @@ import {
   type RolePermissionMeta,
 } from "./RoleDrawer.helper";
 import { fetchRoleDrawerData } from "./RoleDrawer.load";
+import { useRoleDrawerBranchScope } from "./RoleDrawer.branchScope.hook";
+import { saveRole } from "./RoleDrawer.save";
+import { useRoleTemplate } from "./RoleDrawer.template.hook";
 
 export interface RoleDrawerProps {
   open: boolean;
@@ -58,6 +60,15 @@ export function useRoleDrawer(props: RoleDrawerProps) {
   const [errorField, setErrorField] = React.useState<string | null>(null);
   const [showDiscardConfirm, setShowDiscardConfirm] = React.useState(false);
 
+  const branchScope = useRoleDrawerBranchScope(props.open);
+  const template = useRoleTemplate({
+    resources,
+    permMap,
+    setPermMap,
+    setForm,
+    setBranches: branchScope.setAll,
+    t,
+  });
   const creating = !props.recordId;
   const viewing = mode === "view" && !creating;
 
@@ -76,12 +87,13 @@ export function useRoleDrawer(props: RoleDrawerProps) {
       setPermMap(data.permMap);
       setInitialPermMap(data.permMap);
       setPermMeta(data.permMeta);
+      branchScope.load(data.permMeta.conditions);
       setSelectedUserIds(data.userIds);
       setInitialUserIds(data.userIds);
     } finally {
       setLoading(false);
     }
-  }, [props.open, props.recordId]);
+  }, [props.open, props.recordId, branchScope.load]);
 
   React.useEffect(() => {
     loadData();
@@ -106,22 +118,14 @@ export function useRoleDrawer(props: RoleDrawerProps) {
     setErrorField(null);
     setSaving(true);
     try {
-      let roleId = props.recordId;
-      if (roleId) {
-        await rolesV2Api.update(roleId, form);
-      } else {
-        const created = await rolesV2Api.create(form);
-        roleId = created.id;
-      }
-      if (roleId) {
-        await Promise.all([
-          rolesV2Api.savePermissions(
-            roleId,
-            serializePermissionsMap(permMap, permMeta),
-          ),
-          rolesV2Api.saveUsers(roleId, selectedUserIds),
-        ]);
-      }
+      await saveRole({
+        recordId: props.recordId,
+        form,
+        permissions: branchScope.apply(
+          serializePermissionsMap(permMap, permMeta),
+        ),
+        userIds: selectedUserIds,
+      });
       await queryClient.invalidateQueries({ queryKey: rolesKeys.all });
       useV2ToastStore.getState().showToast({
         variant: "success",
@@ -148,6 +152,7 @@ export function useRoleDrawer(props: RoleDrawerProps) {
     () =>
       isRoleFormDirty(form, initialForm) ||
       !arePermissionMapsEqual(permMap, initialPermMap) ||
+      branchScope.dirty ||
       !areUserIdListsEqual(selectedUserIds, initialUserIds),
     [
       form,
@@ -156,6 +161,7 @@ export function useRoleDrawer(props: RoleDrawerProps) {
       initialPermMap,
       selectedUserIds,
       initialUserIds,
+      branchScope.dirty,
     ],
   );
 
@@ -168,8 +174,9 @@ export function useRoleDrawer(props: RoleDrawerProps) {
     setForm(initialForm);
     setPermMap(initialPermMap);
     setSelectedUserIds(initialUserIds);
+    branchScope.reset();
     setErrorField(null);
-  }, [initialForm, initialPermMap, initialUserIds]);
+  }, [initialForm, initialPermMap, initialUserIds, branchScope.reset]);
 
   const cancelEdit = React.useCallback(() => {
     if (creating) {
@@ -205,6 +212,8 @@ export function useRoleDrawer(props: RoleDrawerProps) {
     permMap,
     setPermMap,
     isWildcard: permMeta.isWildcard,
+    branchScopeContext: branchScope.context,
+    template,
     resources,
     selectedUserIds,
     setSelectedUserIds,

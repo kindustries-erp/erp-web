@@ -27,6 +27,7 @@ const CashflowManagementListPageContent: React.FC<
   const {
     t,
     tabs,
+    defaultTab,
     drawer,
     actions,
     refreshStats,
@@ -38,7 +39,7 @@ const CashflowManagementListPageContent: React.FC<
   return (
     <V2ModulePage<CashflowManagementRow>
       className={className}
-      defaultTab={tabs[0]?.key}
+      defaultTab={defaultTab}
       title={t("v2.cashflowManagement.page.title")}
       description={t("v2.cashflowManagement.page.subtitle")}
       icon={<Landmark className="h-4 w-4" />}

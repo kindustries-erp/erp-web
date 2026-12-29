@@ -13,6 +13,11 @@ export interface V2HeaderFilters {
   ) => void;
   onOptionsSearchChange: (search: string) => void;
   optionsFor: (columnKey: string) => V2FilterOptionsState;
+  /** Nguồn tra nhãn cho giá trị đang lọc của cột chưa mở */
+  labelSource?: {
+    tableId: string;
+    fetchOptionsForKey: (columnKey: string) => V2FetchOptions | undefined;
+  };
 }
 
 interface UseV2HeaderFiltersParams {
@@ -61,5 +66,10 @@ export function useV2HeaderFilters({
     [openKey, optionsState],
   );
 
-  return { onOpenChange, onOptionsSearchChange: setOptionsSearch, optionsFor };
+  return {
+    onOpenChange,
+    onOptionsSearchChange: setOptionsSearch,
+    optionsFor,
+    labelSource: { tableId, fetchOptionsForKey },
+  };
 }

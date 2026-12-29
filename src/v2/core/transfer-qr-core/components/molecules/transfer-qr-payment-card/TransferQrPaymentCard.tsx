@@ -28,6 +28,8 @@ export interface TransferQrPaymentCardProps {
   cardRef?: React.Ref<HTMLDivElement>;
   className?: string;
   variant?: TransferQrCardVariant;
+  /** Thao tác ở chân thẻ, chỉ dùng với `QR_ONLY` (thẻ khác được chụp thành ảnh). */
+  footer?: React.ReactNode;
 }
 
 export function TransferQrPaymentCard({
@@ -40,6 +42,7 @@ export function TransferQrPaymentCard({
   cardRef,
   className,
   variant = TransferQrCardVariant.FULL,
+  footer,
 }: TransferQrPaymentCardProps) {
   const [imgFailed, setImgFailed] = React.useState(false);
   const [companyLogoFailed, setCompanyLogoFailed] = React.useState(false);
@@ -104,6 +107,23 @@ export function TransferQrPaymentCard({
       compact={isHorizontal}
     />
   );
+  if (variant === TransferQrCardVariant.QR_ONLY)
+    return (
+      <div
+        ref={cardRef}
+        className={
+          className ??
+          "w-fit overflow-hidden rounded-2xl border border-border bg-white text-foreground select-none"
+        }
+        data-testid="transfer-qr-only"
+      >
+        <div className="px-6">{qrBlock}</div>
+        {footer && (
+          <div className="border-t border-border bg-card">{footer}</div>
+        )}
+      </div>
+    );
+
   const detailsBlock = (
     <TransferQrPaymentCardDetails
       isReceive={isReceive}

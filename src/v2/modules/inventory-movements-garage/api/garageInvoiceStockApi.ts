@@ -17,6 +17,7 @@ export const toInvoiceItemLinkParams = (
 ) => {
   const statuses = query.columnFilters.status ?? [];
   const directions = query.columnFilters.direction ?? [];
+  const substitutes = query.columnFilters.substitute ?? [];
   return {
     page: query.page,
     pageSize: Math.min(query.pageSize, MAX_PAGE_SIZE),
@@ -24,6 +25,7 @@ export const toInvoiceItemLinkParams = (
     scope,
     status: statuses.length ? statuses.join(",") : undefined,
     direction: directions.length === 1 ? directions[0] : undefined,
+    substitute: substitutes.length === 1 ? substitutes[0] : undefined,
     dateFrom: query.dateRanges.invoiceDate?.from || undefined,
     dateTo: query.dateRanges.invoiceDate?.to || undefined,
   };
@@ -52,4 +54,20 @@ export const garageInvoiceItemLinkApi: InvoiceItemLinkApi = {
   },
   rescan: async (range) =>
     (await v2HttpClient.post(`${LEDGER}/links/rescan`, range)).data,
+  offsetCandidates: async (invoiceItemId, itemCode) =>
+    (
+      await v2HttpClient.get(
+        `${LEDGER}/links/${invoiceItemId}/offset-candidates`,
+        { params: { itemCode } },
+      )
+    ).data.items,
+  invoiceOnlyItems: async () =>
+    (
+      await v2HttpClient.get("/api/v2/items-garage", {
+        params: { invoiceOnly: "only", pageSize: MAX_PAGE_SIZE },
+      })
+    ).data.items,
+  receiptOffsets: async (receiptId) =>
+    (await v2HttpClient.get(`${LEDGER}/links/receipt-offsets/${receiptId}`))
+      .data.items,
 };

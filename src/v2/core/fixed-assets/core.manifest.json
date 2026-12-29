@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "layer": "web",
+  "family": "fixed-assets",
+  "entity": "FixedAsset",
+  "barrel": "src/v2/core/fixed-assets/index.ts",
+  "localeNamespace": "fixedAssets",
+  "exports": {
+    "recordType": "FixedAsset",
+    "formValueType": "AssetUseForm",
+    "keysFactory": "fixedAssetsKeys",
+    "query": "useAssetsQuery",
+    "drawer": "AssetDrawer",
+    "viewVisibility": "ASSET_VIEW_VISIBILITY",
+    "nextCode": false
+  }
+}

@@ -8,7 +8,7 @@ import {
   garageCaseQuoteDiscountAmount,
   type GarageCaseQuoteDraft,
 } from "./garageCaseEntryQuote.helper";
-import { computeGarageCaseEntrySummary } from "./garage-case-entry-lines/garageCaseEntrySummaryTable.helper";
+import { computeGarageCaseEntrySummary } from "./garageCaseEntrySummary.helper";
 
 export interface GarageCaseInvoicePartyTotals {
   preTax: number;

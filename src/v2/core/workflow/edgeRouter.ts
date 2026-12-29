@@ -4,6 +4,7 @@ import type {
   RouteRect,
   RouteInput,
   RouteResult,
+  RouteSide,
 } from "./edgeRouter.type";
 import {
   EXIT_OFFSET,
@@ -34,6 +35,7 @@ function routeOnGrid(
   grid: Grid,
   source: RouteRect,
   target: RouteRect,
+  sides: [RouteSide, RouteSide][] = candidateSides(source, target),
 ): { points: RoutePoint[]; cells: [number, number][] } | null {
   let best: {
     cost: number;
@@ -41,7 +43,7 @@ function routeOnGrid(
     cells: [number, number][];
   } | null = null;
 
-  for (const [sourceSide, targetSide] of candidateSides(source, target)) {
+  for (const [sourceSide, targetSide] of sides) {
     const exitStart = sidePoint(source, sourceSide, EXIT_OFFSET);
     const exitGoal = sidePoint(target, targetSide, EXIT_OFFSET);
     const startCell = toCell(grid, exitStart);
@@ -104,7 +106,12 @@ function routeOnGrid(
 export function routeEdges(
   obstacles: RouteRect[],
   bounds: RouteRect,
-  edges: { source: RouteRect; target: RouteRect }[],
+  edges: {
+    source: RouteRect;
+    target: RouteRect;
+    /** Các cặp cạnh được phép thử, thay cho cách chọn mặc định theo hướng nguồn → đích. */
+    sides?: [RouteSide, RouteSide][];
+  }[],
 ): RouteResult[] {
   const grid = buildGrid(bounds, obstacles);
   const center = (rect: RouteRect) => ({
@@ -123,8 +130,8 @@ export function routeEdges(
 
   const results: RouteResult[] = new Array(edges.length);
   for (const { index } of order) {
-    const { source, target } = edges[index];
-    const routed = routeOnGrid(grid, source, target);
+    const { source, target, sides } = edges[index];
+    const routed = routeOnGrid(grid, source, target, sides);
     if (!routed) {
       results[index] = fallbackRoute(source, target);
       continue;

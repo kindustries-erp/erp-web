@@ -9,6 +9,7 @@ import { V2DrawerLinesTable } from "@/v2/shared/components/organisms/v2-drawer-l
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { formatGarageMoney } from "../../../cases/garageCaseMoney.format";
 import {
+  garageCaseVoucherMoney,
   garageVoucherStatusBadge,
   isKnownGarageVoucherStatus,
   sortGarageCaseVouchers,
@@ -23,6 +24,10 @@ export interface GarageCaseVoucherListProps {
   outstanding?: number | null;
   /** Nút cạnh tiêu đề, ví dụ "Tạo phiếu thu/chi". */
   actions?: React.ReactNode;
+  /** Tên phần; bỏ trống thì là "Phiếu thu chi". */
+  title?: string;
+  /** Thu gọn sẵn, bấm mở mới xem. */
+  collapsed?: boolean;
   "data-testid"?: string;
 }
 
@@ -31,6 +36,8 @@ export function GarageCaseVoucherList({
   items,
   outstanding,
   actions,
+  title,
+  collapsed,
   "data-testid": testId,
 }: GarageCaseVoucherListProps) {
   const { t } = useV2Translation();
@@ -41,6 +48,8 @@ export function GarageCaseVoucherList({
   const summaryRows = [
     { key: "receiptPaid", value: totals.receiptPaid },
     { key: "paymentPaid", value: totals.paymentPaid },
+    { key: "receiptOther", value: totals.receiptOther, optional: true },
+    { key: "paymentOther", value: totals.paymentOther, optional: true },
     { key: "receiptPending", value: totals.receiptPending, optional: true },
     { key: "paymentPending", value: totals.paymentPending, optional: true },
   ]
@@ -86,6 +95,14 @@ export function GarageCaseVoucherList({
           <V2Text variant="caption" color="muted">
             {subtitle(row) || "—"}
           </V2Text>
+          {garageCaseVoucherMoney(row).other > 0 && (
+            <V2Text variant="caption" color="muted">
+              {t("v2.garageCaseVouchers.shareOther", {
+                amount: formatGarageMoney(garageCaseVoucherMoney(row).other),
+                note: row.caseShare?.otherNote ?? "—",
+              })}
+            </V2Text>
+          )}
         </V2Stack>
       ),
       status: (row) => (
@@ -95,11 +112,17 @@ export function GarageCaseVoucherList({
             : row.status}
         </V2Badge>
       ),
-      amount: (row) => formatGarageMoney(row.amount),
+      amount: (row) => formatGarageMoney(garageCaseVoucherMoney(row).total),
     };
 
   return (
-    <DrawerSection title={tr("title")} count={rows.length} titleExtra={actions}>
+    <DrawerSection
+      title={title ?? tr("title")}
+      count={rows.length}
+      titleExtra={actions}
+      collapsible={collapsed}
+      defaultCollapsed={collapsed}
+    >
       <V2Stack gap="xs" data-testid={testId}>
         <V2DrawerRowList rows={summaryRows} />
         <V2DrawerLinesTable<GarageCaseVoucherItem>

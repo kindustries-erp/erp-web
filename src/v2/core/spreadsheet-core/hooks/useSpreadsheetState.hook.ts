@@ -92,7 +92,7 @@ export function useSpreadsheetState(initial?: SpreadsheetDraftSnapshot | null) {
   const setFreeze = (mode: SpreadsheetFreezeMode) =>
     updateActiveSheet((s) => applyFreezeMode(s, mode, selection.start));
   const toggleAutoFilter = () =>
-    updateActiveSheet((s) => toggleFilterRow(s, selection.start.row));
+    updateActiveSheet((s) => toggleFilterRow(s, selection));
   const setColumnFilter = (col: number, allowedValues: string[] | null) =>
     updateActiveSheet((s) => setColumnFilterValues(s, col, allowedValues));
   const sortColumn = (col: number, dir: "asc" | "desc") =>

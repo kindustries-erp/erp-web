@@ -23,6 +23,8 @@ export interface V2AttachmentUploadSectionProps {
   maxFiles?: number;
   /** Số tệp owner đang có, để tính số tệp còn được tải. */
   currentCount?: number;
+  /** Ô tải lên thấp một hàng. */
+  compact?: boolean;
 }
 
 /** Khối chọn danh mục tài liệu + vùng kéo thả tải lên dùng chung cho cả 2 variant */
@@ -37,6 +39,7 @@ export const V2AttachmentUploadSection: React.FC<
   onFilesSelected,
   maxFiles,
   currentCount = 0,
+  compact,
 }) => {
   const { t } = useV2Translation();
   const uploadProps = React.useMemo(
@@ -94,6 +97,7 @@ export const V2AttachmentUploadSection: React.FC<
         </div>
       )}
       <V2FileUpload
+        compact={compact}
         multiple={allowed === undefined || allowed > 1}
         disabled={uploading || !policy}
         onFilesSelected={onFilesSelected}

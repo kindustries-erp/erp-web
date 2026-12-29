@@ -7,6 +7,7 @@ describe("getGarageStockVoucherDetailRequirement", () => {
     ["OTHER_RECEIPT", V2ErpResource.GARAGE_STOCK_RECEIPTS],
     ["ISSUE", V2ErpResource.GARAGE_STOCK_ISSUES],
     ["ADJUSTMENT", V2ErpResource.GARAGE_STOCK_ADJUSTMENTS],
+    ["TRANSFER", V2ErpResource.GARAGE_STOCK_TRANSFERS],
   ])("%s đòi quyền read của đúng resource", (type, collection) => {
     expect(getGarageStockVoucherDetailRequirement(type)).toEqual({
       collection,

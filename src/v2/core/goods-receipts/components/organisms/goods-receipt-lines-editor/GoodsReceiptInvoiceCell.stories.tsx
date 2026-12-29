@@ -16,19 +16,16 @@ const meta: Meta<typeof GoodsReceiptInvoiceCell> = {
   component: GoodsReceiptInvoiceCell,
   args: {
     line,
-    index: 0,
-    viewing: false,
-    t: (key: string, fallback?: string) => fallback ?? key,
-    onUpdate: () => {},
-    onPatch: () => {},
-    onRemove: () => {},
   },
 };
 export default meta;
 
 type Story = StoryObj<typeof GoodsReceiptInvoiceCell>;
 
-export const CoHoaDon: Story = {};
+export const ChoHoaDon: Story = {};
+export const DaCoHoaDon: Story = {
+  args: { line: { ...line, invoiceStatus: "INVOICED" } },
+};
 export const KhongHoaDon: Story = {
-  args: { line: { ...line, hasInvoice: false }, viewing: true },
+  args: { line: { ...line, hasInvoice: false } },
 };

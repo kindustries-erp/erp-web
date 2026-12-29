@@ -159,12 +159,19 @@ const typeNumber = async (label, value) => {
 };
 const button = (name) =>
   page.getByRole("button", { name, exact: true }).first();
-// "Chẩn đoán" nằm trong nhóm "Thông tin khác" (thu gọn mặc định): mở nhóm nếu đang đóng.
+// "Chẩn đoán", "Tên lái xe" nằm trong drawer "Thông tin khác" mở đè lên phiếu.
+const more = page.getByTestId("garage-case-entry-more");
 const openMoreInfo = async () => {
-  const toggle = page
-    .getByRole("button", { name: /^Thông tin khác/ })
-    .and(page.locator("[aria-expanded=false]"));
-  if (await toggle.count()) await toggle.first().click();
+  await page
+    .getByRole("button", { name: /^Thông tin khác(?!h)/ })
+    .locator("visible=true")
+    .first()
+    .click();
+  await more.waitFor();
+};
+const closeMoreInfo = async () => {
+  await page.getByRole("button", { name: "Xong", exact: true }).last().click();
+  await more.waitFor({ state: "hidden" });
 };
 
 try {
@@ -187,6 +194,7 @@ try {
       .click();
     await openMoreInfo();
     await field("Chẩn đoán").fill(`${TAG} chẩn đoán`);
+    await closeMoreInfo();
     await typeNumber("Số lượng 1", newQty);
     // "Thêm dòng" thêm dòng phụ tùng (PT); bấm nút Loại để đổi sang dịch vụ (DV).
     await page.getByRole("button", { name: "Thêm dòng" }).first().click();
@@ -242,7 +250,7 @@ try {
     };
     page.on("response", onResponse);
     await button("Lưu thay đổi").click();
-    await field("Chẩn đoán").waitFor({ state: "detached", timeout: 20000 });
+    await button("Lưu thay đổi").waitFor({ state: "hidden", timeout: 20000 });
     page.off("response", onResponse);
     check("B1 lưu xong về chế độ xem", true);
     check(
@@ -291,6 +299,7 @@ try {
       (h.diagnosis ?? null) === original.diagnosis,
       h.diagnosis,
     );
+    await closeMoreInfo();
     await button("Về giá trị KGara 1").click();
     const l = await poll(
       () => detailOf(caseId),
@@ -362,33 +371,30 @@ try {
       .getByRole("button", { name: "Chuyển sang chế độ chỉnh sửa" })
       .first()
       .click();
-    // "Thông tin báo giá" nằm bên phải "Xuất hóa đơn & bảo hiểm", cùng hàng (viewport 1600 ≥ xl).
+    // "Thông tin báo giá" nằm bên phải "Hạng mục", cùng hàng (viewport 1600 ≥ xl).
     const layout = await page.evaluate(() => {
-      const box = (id) => {
-        const el = document.querySelector(`[data-testid=${id}]`);
-        return (
-          el?.closest('.rounded-xl[class*="border-border/50"]') ?? el
-        )?.getBoundingClientRect();
-      };
-      const q = box("garage-case-entry-quote");
-      const inv = box("garage-case-entry-invoice");
-      return q && inv
+      const box = (key) =>
+        document
+          .querySelector(`[data-section-key=${key}]`)
+          ?.getBoundingClientRect();
+      const [q, lines] = [box("quote"), box("lines")];
+      return q && lines
         ? {
             qLeft: q.left,
-            invRight: inv.right,
-            dTop: Math.abs(q.top - inv.top),
+            linesRight: lines.right,
+            dTop: Math.abs(q.top - lines.top),
           }
         : null;
     });
     check(
-      "D1b Thông tin báo giá bên phải, cùng hàng Xuất hóa đơn & bảo hiểm",
-      layout && layout.qLeft >= layout.invRight - 1 && layout.dTop <= 4,
+      "D1b Thông tin báo giá bên phải, cùng hàng Hạng mục",
+      layout && layout.qLeft >= layout.linesRight - 1 && layout.dTop <= 4,
       JSON.stringify(layout),
     );
-    // Xe bảo hiểm nằm cuối Thông tin khách hàng (không còn trên header bảng tổng); bật thì bắt buộc Bên bảo hiểm.
-    const summary = page.getByTestId("garage-case-entry-summary-table");
+    // Công tắc Xe bảo hiểm nằm ở hàng đầu của phiếu; bật thì bắt buộc Bên bảo hiểm.
+    const summary = page.getByTestId("garage-case-entry-totals");
     check(
-      "D1c công tắc Xe bảo hiểm không còn trên header bảng tổng",
+      "D1c công tắc Xe bảo hiểm không nằm trong khối tổng",
       (await summary.getByRole("switch", { name: "Xe bảo hiểm" }).count()) ===
         0,
     );
@@ -397,13 +403,9 @@ try {
       const el = document.querySelector(
         '[data-testid="garage-case-entry-insurer"]',
       );
-      const section = el?.closest('.rounded-xl[class*="border-border/50"]');
-      return section?.textContent?.includes("Thông tin khách hàng") ?? false;
+      return Boolean(el?.closest('[data-testid="garage-case-entry-top-bar"]'));
     });
-    check(
-      "D1c2 nhóm Xe bảo hiểm nằm trong section Thông tin khách hàng",
-      customerBox,
-    );
+    check("D1c2 nhóm Xe bảo hiểm nằm ở hàng đầu của phiếu", customerBox);
     await insurerBox.getByRole("switch", { name: "Xe bảo hiểm" }).click();
     await field("Bên bảo hiểm").waitFor({ timeout: 10000 });
     check(
@@ -432,14 +434,17 @@ try {
         .count()) === 0,
     );
     await insurerOption.click();
-    // Chiết khấu và phần BH trả nằm trong bảng tổng dưới Hạng mục (ô "Chiết khấu (%)" phía trên là áp dụng cho từng dòng).
+    // Chiết khấu phiếu và phần BH trả nằm ở cột Thông tin báo giá.
     const typeIn = async (loc, value) => {
       await loc.click();
       await page.keyboard.press("ControlOrMeta+A");
       await page.keyboard.type(String(value));
     };
     await typeIn(
-      summary.locator('[aria-label="Chiết khấu (%)"]:visible').first(),
+      page
+        .getByTestId("garage-case-entry-quote")
+        .locator('[aria-label="Chiết khấu phiếu (%)"]:visible')
+        .first(),
       10,
     );
     await typeIn(
@@ -447,8 +452,10 @@ try {
       500000,
     );
     await typeNumber("Hoa hồng MG", 50000);
-    await field("Tên lái xe").fill(`${TAG} lái`);
     await shot(page, "D-quote-layout");
+    await openMoreInfo();
+    await field("Tên lái xe").fill(`${TAG} lái`);
+    await closeMoreInfo();
     const writes = [];
     const onResponse = (r) => {
       const m = r.request().method();
@@ -457,7 +464,7 @@ try {
     };
     page.on("response", onResponse);
     await button("Lưu thay đổi").click();
-    await field("Tên lái xe").waitFor({ state: "detached", timeout: 20000 });
+    await button("Lưu thay đổi").waitFor({ state: "hidden", timeout: 20000 });
     page.off("response", onResponse);
     check(
       "D2 Lưu gửi PATCH báo giá 2xx",

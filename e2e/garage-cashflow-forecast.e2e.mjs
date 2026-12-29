@@ -96,7 +96,10 @@ const tableRow = () =>
 
 async function openFromTable() {
   await tableRow().waitFor({ timeout: 30000 });
-  await tableRow().getByRole("button", { name: "Xem chi tiết" }).first().click();
+  await tableRow()
+    .getByRole("button", { name: "Xem chi tiết" })
+    .first()
+    .click();
   await drawer().waitFor({ timeout: 15000 });
 }
 
@@ -158,7 +161,11 @@ try {
     ),
     drawer().getByRole("button", { name: "Lưu", exact: true }).click(),
   ]);
-  check("B1 lưu: PUT 200", putRes.status() === 200, `status=${putRes.status()}`);
+  check(
+    "B1 lưu: PUT 200",
+    putRes.status() === 200,
+    `status=${putRes.status()}`,
+  );
 
   // C. Không tải lại trang: bảng dự thu chi phải tải lại sau khi lưu.
   const refetch = await page

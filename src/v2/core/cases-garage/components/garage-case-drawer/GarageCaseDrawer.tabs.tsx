@@ -10,12 +10,12 @@ type Translate = (key: string, fallback: string) => string;
 
 type TabInput = Pick<
   GarageCaseDrawerProps,
-  "badges" | "panels" | "rightPanel" | "financialsRightPanel"
+  "badges" | "panels" | "financialsRightPanel"
 >;
 
 export function buildGarageCaseDrawerTabs(
   t: Translate,
-  { badges, panels, rightPanel, financialsRightPanel }: TabInput,
+  { badges, panels, financialsRightPanel }: TabInput,
   detailAnchorRef?: React.RefObject<HTMLDivElement>,
 ): V2TabItemData[] {
   const detailContent = panels.entry;
@@ -28,6 +28,7 @@ export function buildGarageCaseDrawerTabs(
         detailContent && detailAnchorRef ? (
           <div
             ref={detailAnchorRef}
+            className="flex min-h-0 flex-1 flex-col"
             data-testid="garage-case-drawer-detail-body"
           >
             {detailContent}
@@ -35,7 +36,6 @@ export function buildGarageCaseDrawerTabs(
         ) : (
           detailContent
         ),
-      rightPanel,
     },
     {
       key: GarageCaseDrawerSection.FINANCIALS,
@@ -43,7 +43,7 @@ export function buildGarageCaseDrawerTabs(
       icon: Wallet,
       badgeCount: badges?.documents,
       content: panels.financials,
-      rightPanel: financialsRightPanel ?? rightPanel,
+      rightPanel: financialsRightPanel,
     },
     {
       key: GarageCaseDrawerSection.INVOICE_LINES,

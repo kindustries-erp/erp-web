@@ -7,6 +7,8 @@ import {
   invoiceDirectionLabel,
   invoiceItemLinkStatusLabel,
 } from "./invoiceItemLinkLabels";
+import { buildInvoiceReceiptColumn } from "./InvoiceItemLinkTable.receiptColumn";
+import { buildInvoiceSubstituteColumns } from "./InvoiceItemLinkTable.substituteColumns";
 
 type Translate = (key: string, fallback?: string) => string;
 const num = (value: number) => Number(value ?? 0).toLocaleString("vi-VN");
@@ -17,10 +19,11 @@ const text = (value: string | null | undefined) => (
   </V2Text>
 );
 
-/** Cột bảng dòng hóa đơn; bấm số hóa đơn hoặc mã hàng để mở ghép tay khi có `onMatch` */
+/** Cột bảng dòng hóa đơn; bấm số hóa đơn hoặc mã hàng để mở ghép tay khi có `onMatch`; cột phiếu nhập chỉ có khi truyền `receipt` */
 export const buildInvoiceItemLinkColumns = (
   t: Translate,
   onMatch?: (row: InvoiceItemLinkRow) => void,
+  receipt?: { onPick?: (row: InvoiceItemLinkRow) => void },
 ): V2Column<InvoiceItemLinkRow>[] => [
   {
     key: "invoiceDate",
@@ -149,8 +152,15 @@ export const buildInvoiceItemLinkColumns = (
     size: 220,
     enableResizing: true,
     mobileSlot: "hidden",
-    cell: (row) => text(row.itemName),
+    cell: (row) =>
+      text(
+        row.invoiceItemCode
+          ? `${row.itemName ?? ""} · ${t("v2.inventoryMovements.invoiceStock.substitute.onInvoice", "trên hóa đơn")}: ${row.invoiceItemCode}`
+          : row.itemName,
+      ),
   },
+  ...(receipt ? [buildInvoiceReceiptColumn(t, receipt.onPick)] : []),
+  ...buildInvoiceSubstituteColumns(t),
   {
     key: "note",
     label: t("v2.inventoryMovements.invoiceStock.link.note", "Ghi chú"),

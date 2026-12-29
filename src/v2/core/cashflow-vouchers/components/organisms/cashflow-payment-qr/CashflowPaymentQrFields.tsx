@@ -77,14 +77,16 @@ export function CashflowPaymentQrFields({ qr, section }: Props) {
           </DrawerField>
         </>
       )}
-      <DrawerField label={k("amount")} helperText={k("amountHint")}>
-        <V2NumberInput
-          aria-label={k("amount")}
-          value={section.amount}
-          onValueChange={() => undefined}
-          disabled
-        />
-      </DrawerField>
+      {!section.stacked && (
+        <DrawerField label={k("amount")} helperText={k("amountHint")}>
+          <V2NumberInput
+            aria-label={k("amount")}
+            value={section.amount}
+            onValueChange={() => undefined}
+            disabled
+          />
+        </DrawerField>
+      )}
       <DrawerField label={k("content")}>
         <V2Input
           size="sm"

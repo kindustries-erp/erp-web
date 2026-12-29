@@ -38,4 +38,25 @@ describe("SpreadsheetColumnFilterPopover", () => {
 
     expect(onApply).toHaveBeenCalledWith(0, ["Xăng"]);
   });
+
+  it("excludes values after filterRowEnd from filter options", () => {
+    const sheet = {
+      ...updateCellInSheet(buildSheet(), "A4", "Ngoài vùng"),
+      filterRowEnd: 2,
+    };
+    const evalMap = evaluateWorkbook([sheet])[sheet.id];
+    render(
+      <SpreadsheetColumnFilterPopover
+        col={0}
+        sheet={sheet}
+        evalMap={evalMap}
+        onApplyFilter={() => {}}
+        onSort={() => {}}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /lọc|filter/i }));
+    expect(screen.queryByText("Ngoài vùng")).toBeNull();
+    expect(screen.getAllByRole("checkbox")).toHaveLength(2);
+  });
 });

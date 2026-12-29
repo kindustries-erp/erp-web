@@ -23,19 +23,14 @@ export function GarageVoucherFormSection({
 export function GarageVoucherGatedSlot({
   locked,
   className,
-  testId,
   children,
 }: {
   locked: boolean;
   className: string;
-  testId?: string;
   children: React.ReactNode;
 }) {
   return (
-    <div
-      data-testid={testId}
-      className={`${className}${locked ? " opacity-60" : ""}`}
-    >
+    <div className={`${className}${locked ? " opacity-60" : ""}`}>
       <fieldset disabled={locked} className="contents">
         {children}
       </fieldset>
@@ -60,5 +55,22 @@ export function GarageVoucherAmountHint({
     >
       {text}
     </V2Text>
+  );
+}
+
+/** Lỗi API trả về khi lưu, hiện ở đầu form. */
+export function GarageVoucherSubmitError({
+  message,
+}: {
+  message?: string | null;
+}) {
+  if (!message) return null;
+  return (
+    <div
+      role="alert"
+      className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive"
+    >
+      {message}
+    </div>
   );
 }

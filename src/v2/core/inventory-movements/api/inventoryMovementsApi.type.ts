@@ -21,7 +21,8 @@ import type {
  */
 export interface InventoryMovementsApi {
   getVoucherStats: () => Promise<V2StatsResponse>;
-  getBalanceStats: () => Promise<V2StatsResponse>;
+  /** `warehouseId`: chỉ tính một kho; họ không theo dõi kho thì bỏ qua */
+  getBalanceStats: (warehouseId?: string) => Promise<V2StatsResponse>;
   listVouchers: (
     query: V2TableQuery,
     type?: StockVoucherTypeCode,
@@ -37,9 +38,11 @@ export interface InventoryMovementsApi {
   listBalances: (
     query: V2TableQuery,
     stockTab: StockTab,
+    warehouseId?: string,
   ) => Promise<StockBalanceListResult>;
   balanceOptions?: (
     params: V2FetchOptionsParams,
+    warehouseId?: string,
   ) => Promise<V2FetchOptionsResult>;
   listTransactions: (
     itemCode: string,
@@ -47,5 +50,6 @@ export interface InventoryMovementsApi {
     pageSize: number,
     costingMethod?: "WEIGHTED_AVG" | "FIFO",
     dateRange?: { dateFrom?: string; dateTo?: string },
+    warehouseId?: string,
   ) => Promise<StockTransactionListResult>;
 }

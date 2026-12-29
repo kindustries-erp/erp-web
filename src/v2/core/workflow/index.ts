@@ -2,10 +2,15 @@ import "./workflowCanvas.locale";
 
 export * from "./workflowTypes";
 export { WorkflowCanvas } from "./WorkflowCanvas";
-export { WorkflowCardAction as WorkflowCardOverlay } from "./WorkflowCardAction";
+export {
+  activateOnPlainClick,
+  WorkflowCardAction as WorkflowCardOverlay,
+} from "./WorkflowCardAction";
 export type {
   WorkflowCardAction,
   WorkflowCardActions,
+  WorkflowHeaderAction,
+  WorkflowHeaderActions,
 } from "./workflowCardAction.type";
 export {
   WorkflowCanvasVariant,

@@ -30,12 +30,12 @@ export function GarageCaseEntryBulkBar({
     >
       <V2Stack gap="xs" className="flex-row items-center">
         <V2Text variant="caption" className="text-muted-fg whitespace-nowrap">
-          {t("v2.garageCaseEntry.bulkDiscountLabel", "Chiết khấu (%)")}
+          {t("v2.garageCaseEntry.bulkDiscountLabel", "Chiết khấu mọi dòng (%)")}
         </V2Text>
         <V2NumberInput
           aria-label={t(
             "v2.garageCaseEntry.bulkDiscountLabel",
-            "Chiết khấu (%)",
+            "Chiết khấu mọi dòng (%)",
           )}
           sizeVariant="xs"
           className="w-16"
@@ -53,16 +53,19 @@ export function GarageCaseEntryBulkBar({
             if (discountPct !== null) onApplyDiscountPct(discountPct);
           }}
         >
-          {t("v2.garageCaseEntry.applyAll", "Áp dụng tất cả")}
+          {t("v2.garageCaseEntry.apply", "Áp dụng")}
         </V2Button>
       </V2Stack>
       {showTax && (
         <V2Stack gap="xs" className="flex-row items-center">
           <V2Text variant="caption" className="text-muted-fg whitespace-nowrap">
-            {t("v2.garageCaseEntry.bulkTaxLabel", "Thuế suất (%)")}
+            {t("v2.garageCaseEntry.bulkTaxLabel", "Thuế suất mọi dòng (%)")}
           </V2Text>
           <V2NumberInput
-            aria-label={t("v2.garageCaseEntry.bulkTaxLabel", "Thuế suất (%)")}
+            aria-label={t(
+              "v2.garageCaseEntry.bulkTaxLabel",
+              "Thuế suất mọi dòng (%)",
+            )}
             sizeVariant="xs"
             className="w-16"
             min={0}
@@ -79,7 +82,7 @@ export function GarageCaseEntryBulkBar({
               if (taxRate !== null) onApplyTax(taxRate);
             }}
           >
-            {t("v2.garageCaseEntry.applyAll", "Áp dụng tất cả")}
+            {t("v2.garageCaseEntry.apply", "Áp dụng")}
           </V2Button>
         </V2Stack>
       )}

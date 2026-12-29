@@ -39,7 +39,27 @@ export const debtsGarageEn: typeof debtsGarageVi = {
     received: "Collected",
     count: "Cases",
   },
+  excessDrawer: {
+    excess: "Excess",
+    count: "Cases",
+    dueBaseDate: "Debt date",
+    searchPlaceholder: "Search case no., plate, party…",
+    note: "Amounts only cover the case's overpaid items.",
+    supplierNote:
+      "These cases have a commission item. The excess is not applied to the commission, which may still show as owed.",
+    total: {
+      "over-collected": "Receivable",
+      "over-paid": "Payable",
+      "supplier-excess": "Supplier payable",
+    },
+    paid: {
+      "over-collected": "Collected",
+      "over-paid": "Paid",
+      "supplier-excess": "Paid to supplier",
+    },
+  },
   groupDrawer: {
+    unpaidCases: "Unpaid",
     createReceipt: "New receipt",
     related: "Related",
     receivableParties: "Customers, insurers (receivable)",

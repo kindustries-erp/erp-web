@@ -13,6 +13,7 @@ export const V2Sidebar: React.FC<V2SidebarProps> = ({
   items,
   activeId,
   onNavigate,
+  onSectionOpen,
   onItemContextMenu,
   user,
   collapsed,
@@ -73,6 +74,11 @@ export const V2Sidebar: React.FC<V2SidebarProps> = ({
             isCollapsed={isCollapsed}
             defaultOpen={openSections[section.id] !== false}
             onToggle={() => toggleSection(section.id)}
+            onLabelClick={
+              section.processGroup && onSectionOpen
+                ? () => onSectionOpen(section)
+                : undefined
+            }
           >
             {section.items.map((item) => {
               if (item.children && item.children.length > 0) {

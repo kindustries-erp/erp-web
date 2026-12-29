@@ -5,7 +5,7 @@
 // D. API: phiếu dịch vụ mới QUOTED, có workshopTrackedAt; board không còn phiếu tiếp nhận, có xe ở QUOTED.
 // E. UI: thẻ tiếp nhận biến mất, thẻ xe nằm ở cột Báo giá.
 // F. liên kết hai chiều: phiếu dịch vụ có dòng Phiếu tiếp nhận bấm mở phiếu tiếp nhận; phiếu tiếp nhận có dòng Phiếu dịch vụ bấm mở ngược lại.
-// G. Hạng mục: nhập thuế suất thì tự bật "Xuất hóa đơn"; Lưu thì API có quoteDetail.wantsInvoice; tắt tay thì lưu false dù còn thuế.
+// G. Tick "Xuất hóa đơn" và áp thuế suất chung; Lưu thì API có quoteDetail.wantsInvoice; tắt tay thì lưu false dù còn thuế.
 // H. xe thêm bằng "Thêm xe mới" (workshop/track-new, INTAKE) rồi tạo phiếu dịch vụ (POST cases-garage) cùng biển số
 //    gõ khác kiểu: API trả `promoted`, dùng lại phiếu đó (cùng id, giữ mã, sang QUOTED), bảng chỉ một xe cùng biển.
 // Dữ liệu mang biển số E2ETN-*; `finally` xóa mềm phiếu dịch vụ, hủy/xóa phiếu tiếp nhận.
@@ -262,6 +262,14 @@ try {
   await page.goto(`${WEB}/cases-garage?tab=cases&open=${CASE}`, {
     waitUntil: "domcontentloaded",
   });
+  // Dòng Phiếu tiếp nhận nằm trong "Thông tin khác" của phiếu dịch vụ.
+  const entryView = page.getByTestId("garage-case-entry-view").first();
+  await entryView.waitFor();
+  await page
+    .getByRole("button", { name: /^Thông tin khác(?!h)/ })
+    .locator("visible=true")
+    .first()
+    .click();
   const receptionLink = page.getByTestId("case-reception-link").first();
   await receptionLink.waitFor();
   await receptionLink.scrollIntoViewIfNeeded();
@@ -278,7 +286,7 @@ try {
   await caseLink.scrollIntoViewIfNeeded();
   await page.screenshot({ path: SHOTS + "link-reception-to-case.png" });
   await caseLink.getByRole("button").first().click();
-  await receptionLink.waitFor();
+  await entryView.waitFor();
   check(
     "F2 phiếu tiếp nhận → mở lại phiếu dịch vụ",
     [CASE, CASE_CODE].includes(param("open")) && !param("reception"),
@@ -304,10 +312,16 @@ try {
     const lines = page.getByTestId("garage-case-entry-lines");
     await lines.getByLabel("Tên SP-DV").last().fill("E2E thay má phanh");
     await lines.getByLabel("Đơn giá").last().fill("100000");
-    const tax = lines.locator("table").getByLabel("Thuế suất").last();
-    await tax.fill("8");
-    await tax.press("Tab");
-    check("G2 nhập thuế suất thì tự bật", await invoice.isChecked());
+    // Cột thuế chỉ hiện khi xuất hóa đơn: tick thì hỏi thuế suất chung.
+    await invoice.click();
+    const taxModal = page
+      .getByRole("dialog")
+      .filter({ has: page.getByTestId("garage-case-invoice-tax-modal") })
+      .last();
+    await taxModal.getByRole("button", { name: "8%", exact: true }).click();
+    await taxModal.getByRole("button", { name: "Áp dụng tất cả" }).click();
+    await lines.locator("table").getByLabel("Thuế suất").last().waitFor();
+    check("G2 tick và áp thuế suất thì bật", await invoice.isChecked());
     await invoice.scrollIntoViewIfNeeded();
     await page.screenshot({ path: SHOTS + "case-wants-invoice.png" });
     await save();

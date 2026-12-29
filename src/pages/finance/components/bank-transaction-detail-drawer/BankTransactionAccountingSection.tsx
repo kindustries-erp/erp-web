@@ -35,7 +35,7 @@ export const BankTransactionAccountingSection = React.memo(
             <p className="text-xs text-muted-foreground">
               {t("bankStatement.legacyPostingNotice", {
                 defaultValue:
-                  "Sổ cũ không nhận bút toán mới. Bút toán mới nằm ở Nhật ký chung (v2).",
+                  "Sổ cũ không nhận bút toán mới. Bút toán mới nằm ở Nhật ký chung.",
               })}
             </p>
             {editMode && isPosted && (

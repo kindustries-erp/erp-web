@@ -1,6 +1,6 @@
 import { registerV2ModuleLocale } from "@/v2/shared/locales";
 
-/** Khóa `v2.einvoiceDrafts.*`: tab Hóa đơn nháp và form nhập tay của invoices-v2 */
+/** Khóa `v2.einvoiceDrafts.*`: tab Hóa đơn nháp và form nhập tay của invoices-finance */
 export const einvoiceDraftsLocale = {
   vi: {
     tab: "Hóa đơn nháp",

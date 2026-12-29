@@ -31,7 +31,10 @@ import { useGarageCaseOpenParam } from "../hooks/useGarageCaseOpenParam";
 import { useGarageCaseOpenRecord } from "../hooks/useGarageCaseOpenRecord";
 import { useGarageCaseDrawerSlots } from "../hooks/useGarageCaseDrawerSlots";
 import type { CaseListParams } from "../domain/caseQuery.type";
-import { buildGarageCasesTabs } from "./GarageCasesPage.tabs";
+import {
+  buildGarageCasesTabs,
+  GARAGE_DEFAULT_TAB_KEY,
+} from "./GarageCasesPage.tabs";
 import { useV2InvalidateQueries } from "@/v2/shared/hooks/useV2InvalidateQueries";
 import { casesDashboardKeys } from "../api/queries/casesDashboardKeys";
 import { useGarageCasesTabStats } from "./useGarageCasesTabStats";
@@ -66,28 +69,20 @@ function GarageCasesContent({
 }: GarageCasesPageProps) {
   const { t } = useV2Translation();
   const searchParams = useV2SearchParams();
-  const activeTab = searchParams.get("tab") ?? "overview";
-  const showHeaderActions = activeTab === "overview";
+  const activeTab = searchParams.get("tab") ?? GARAGE_DEFAULT_TAB_KEY;
+  const showHeaderActions = activeTab === GARAGE_DEFAULT_TAB_KEY;
   const tableParamsRef = React.useRef<() => CaseListParams | undefined>(
     () => undefined,
   );
-  const {
-    openTab,
-    openEdit,
-    creating,
-    fromReception,
-    cloneFrom,
-    open,
-    openClone,
-    close,
-  } = useGarageCaseOpenParam();
+  const openParam = useGarageCaseOpenParam();
+  const { creating, open, openClone, close } = openParam;
   const canCreate = useV2HasPermission({
     collection: V2ErpResource.GARAGE,
     action: V2ErpAction.CREATE,
   });
   const openId = useGarageCaseOpenRecord();
   const { renderDetailDrawers, renderCreateDrawers } = useGarageCaseDrawerSlots(
-    { openId, openTab, openEdit, creating, fromReception, cloneFrom },
+    { ...openParam, openId },
   );
   const refreshOverview = useV2InvalidateQueries(casesDashboardKeys.all);
   const isOverviewReloading =
@@ -122,7 +117,6 @@ function GarageCasesContent({
     config: GARAGE_OJ_TAB_CONFIG,
     sync: ojSync.sync,
   });
-  // Xuất Excel theo bảng của tab danh sách đang mở; tab khác không có bộ lọc hiện tại.
   tableParamsRef.current = () =>
     activeTab === GARAGE_CASES_TAB_CONFIG.tabKey
       ? casesList.getTableParams()
@@ -171,6 +165,7 @@ function GarageCasesContent({
                 caseId={slotCase.caseId}
                 openTab={slotCase.openTab}
                 openEdit={slotCase.openEdit}
+                openProfit={slotCase.openProfit}
                 onClose={() => {
                   slot.close();
                   if (openId === slotCase.caseId) close();
@@ -212,9 +207,7 @@ function GarageCasesContent({
             caseIds={compareIds}
             onClose={closeCompare}
             onReopen={openCompare}
-            onOpenDetail={(id) => {
-              open(id);
-            }}
+            onOpenDetail={(id) => open(id)}
           />
           <GarageCashflowDrawer
             state={bulkVoucher.voucherState}
@@ -228,6 +221,7 @@ function GarageCasesContent({
         </>
       }
       tabs={tabs}
+      defaultTab={GARAGE_DEFAULT_TAB_KEY}
       onRefresh={refreshStats}
       tabVariant={V2ModulePageTabVariant.HEADER}
     />

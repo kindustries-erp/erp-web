@@ -190,7 +190,7 @@ export const spreadsheetEn: SpreadsheetLocaleDict = {
       "Ctrl+Arrow: Jump to data edge (+Shift to extend selection)",
       "Ctrl+A: Select data region (press again for full sheet)",
       "Home / Ctrl+Home / Ctrl+End: Row start / A1 / Last used cell",
-      "Ctrl+Space / Shift+Space: Select column / Select row",
+      "Ctrl+Space / Shift+Space: Select column / Select row • Ctrl+Shift++ / Ctrl+-: Insert / delete row, col",
       "Ctrl+B / I / U / 5: Bold / Italic / Underline / Strikethrough",
       "Ctrl+Shift+1 / 3 / 4 / 5: Number / Date / VND currency / Percent format",
       "Ctrl+Shift+V: Paste values • Ctrl+Enter: Fill the selection",

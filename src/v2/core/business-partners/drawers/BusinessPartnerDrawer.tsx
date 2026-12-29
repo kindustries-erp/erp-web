@@ -4,7 +4,9 @@ import {
 } from "@/v2/shared/components";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { BusinessPartnerStatusBadge } from "../components/molecules/business-partner-status-badge";
+import { BusinessPartnerScopeField } from "../components/molecules/business-partner-scopes";
 import { BusinessPartnerFormSections } from "../components/organisms/business-partner-form";
+import { BusinessPartnerLinksSection } from "../components/organisms/business-partner-links";
 import type { BusinessPartnerDrawerProps } from "./BusinessPartnerDrawer.type";
 import { useBusinessPartnerDrawer } from "./BusinessPartnerDrawer.hook";
 
@@ -90,6 +92,20 @@ export function BusinessPartnerDrawer(props: BusinessPartnerDrawerProps) {
           setField={state.setField}
           onRegenerateCode={state.regenerateCode}
         />
+        <div className="mt-3 space-y-3">
+          <BusinessPartnerScopeField
+            viewing={state.viewing}
+            value={state.form.scopeGroups}
+            scopes={state.scopes}
+            onChange={(value) => state.setField("scopeGroups", value)}
+          />
+          {partnerId && state.viewing && (
+            <BusinessPartnerLinksSection
+              partnerId={partnerId}
+              canUpdate={props.canUpdate}
+            />
+          )}
+        </div>
       </V2StandardDrawer>
       <DrawerConfirmCloseModal
         open={state.discardOpen}

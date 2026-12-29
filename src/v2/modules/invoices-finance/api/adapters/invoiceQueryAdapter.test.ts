@@ -54,6 +54,20 @@ describe("v2InvoiceQueryToParams", () => {
     });
   });
 
+  it("lọc theo PDF gốc, tải lỗi tính là chưa có; điều kiện ở cột thắng", () => {
+    const filters = (query: V2TableQuery) =>
+      JSON.parse(
+        v2InvoiceQueryToParams("IN", "pdf-missing", query).column_filters ??
+          "{}",
+      );
+    expect(
+      filters({ ...baseQuery, columnFilters: { vatRate: ["8"] } }),
+    ).toEqual({ vatRate: ["8"], pdfStatus: ["MISSING", "FAILED"] });
+    expect(
+      filters({ ...baseQuery, columnFilters: { pdfStatus: ["FAILED"] } }),
+    ).toEqual({ pdfStatus: ["FAILED"] });
+  });
+
   it("forwards column_operators and date_ranges to API v2", () => {
     const params = v2InvoiceQueryToParams("IN", "all", {
       ...baseQuery,

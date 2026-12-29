@@ -124,4 +124,26 @@ describe("resolveSpreadsheetShortcut", () => {
       }),
     ).toBe(SpreadsheetShortcut.EDIT_NOTE);
   });
+
+  it("Ctrl+- maps to DELETE_SELECTION", () => {
+    expect(resolveSpreadsheetShortcut(k("-", { ctrlKey: true }))).toBe(
+      SpreadsheetShortcut.DELETE_SELECTION,
+    );
+    expect(
+      resolveSpreadsheetShortcut(k("-", { metaKey: true, code: "Minus" })),
+    ).toBe(SpreadsheetShortcut.DELETE_SELECTION);
+  });
+
+  it("Ctrl+Shift++ maps to INSERT_SELECTION", () => {
+    expect(
+      resolveSpreadsheetShortcut(
+        k("+", { ctrlKey: true, shiftKey: true, code: "Equal" }),
+      ),
+    ).toBe(SpreadsheetShortcut.INSERT_SELECTION);
+    expect(
+      resolveSpreadsheetShortcut(
+        k("=", { metaKey: true, shiftKey: true, code: "Equal" }),
+      ),
+    ).toBe(SpreadsheetShortcut.INSERT_SELECTION);
+  });
 });

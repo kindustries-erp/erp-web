@@ -44,5 +44,22 @@ export function invoiceItemLinkFilterOptions(t: Translate, columnKey: string) {
       value,
       label: invoiceDirectionLabel(t, value),
     }));
+  if (columnKey === "substitute")
+    return [
+      {
+        value: "1",
+        label: t(
+          "v2.inventoryMovements.invoiceStock.substitute.yes",
+          "Thay cho hàng khác",
+        ),
+      },
+      {
+        value: "0",
+        label: t(
+          "v2.inventoryMovements.invoiceStock.substitute.no",
+          "Đúng hàng trên hóa đơn",
+        ),
+      },
+    ];
   return [];
 }

@@ -28,14 +28,18 @@ export const SpreadsheetColumnFilterPopover: React.FC<
 
   const uniqueValues = React.useMemo(() => {
     const startRow = (sheet.filterRow ?? 0) + 1;
+    const endRow =
+      sheet.filterRowEnd !== undefined && sheet.filterRowEnd !== null
+        ? Math.min(sheet.rowCount - 1, sheet.filterRowEnd)
+        : sheet.rowCount - 1;
     const vals = new Set<string>();
-    for (let r = startRow; r < sheet.rowCount; r += 1) {
+    for (let r = startRow; r <= endRow; r += 1) {
       const addr = formatCellAddress(r, col);
       const disp = evalMap[addr]?.display ?? "";
       if (disp !== "") vals.add(disp);
     }
     return Array.from(vals).sort((a, b) => a.localeCompare(b, "vi"));
-  }, [col, evalMap, sheet.filterRow, sheet.rowCount]);
+  }, [col, evalMap, sheet.filterRow, sheet.filterRowEnd, sheet.rowCount]);
 
   const activeList = sheet.columnFilters?.[String(col)];
   const [selected, setSelected] = React.useState<Set<string>>(

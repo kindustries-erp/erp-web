@@ -34,6 +34,27 @@ describe("applyRenamedPageKeys", () => {
     expect(out.currentPage).toBe("spreadsheet-personal");
   });
 
+  it("tab hóa đơn V2 đang nhớ chuyển sang invoices-finance, giữ bộ lọc trên URL", () => {
+    const out = applyRenamedPageKeys(
+      [
+        {
+          instanceId: "invoices-v2",
+          pageKey: "invoices-v2" as PageKey,
+          instanceIndex: 1,
+          url: "/invoices-v2?tab=in&in.status=pdf-missing",
+        },
+      ] as TabInstance[],
+      "invoices-v2",
+      "invoices-v2" as PageKey,
+    );
+    expect(out.tabs[0]).toMatchObject({
+      instanceId: "invoices-finance",
+      pageKey: "invoices-finance",
+      url: "/invoices-finance?tab=in&in.status=pdf-missing",
+    });
+    expect(out.currentPage).toBe("invoices-finance");
+  });
+
   it("giữ nguyên khi không có PageKey cũ", () => {
     const tabs = [
       { instanceId: "loans", pageKey: "loans", instanceIndex: 1 },

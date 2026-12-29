@@ -1,61 +1,29 @@
 import * as React from "react";
-import { Eye, Pencil, Trash2 } from "lucide-react";
-import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
-import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
-import type { V2RowActionGroup } from "@/v2/shared/types/v2-table";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
-import { useV2DockedDrawerSlots } from "@/v2/shared/hooks/useV2DockedDrawerSlots";
-import { useV2TablePreferencesStore } from "@/v2/shared/preferences/useV2TablePreferencesStore";
-import { applyV2SystemView } from "@/v2/shared/preferences/v2TablePreferenceStorages";
 import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
-import { useRemoveInvoiceDebtMutation } from "../api/mutations/useInvoiceDebtMutations";
-import { buildInvoiceDebtsColumns } from "../components/organisms/invoice-debt-table/InvoiceDebtTable.columns";
-import { invoiceDebtsViewVisibility } from "../components/organisms/invoice-debt-table/InvoiceDebtTable.views";
-import type { InvoiceDebt } from "../domain/entities/invoiceDebt";
+import { buildInvoiceDebtsColumns } from "../components/organisms/invoice-debt-table";
+import type {
+  InvoiceDebtDrawerTarget,
+  InvoiceDebtFlag,
+  InvoiceDebtPartnerType,
+} from "../domain/entities/invoiceDebt";
 
-const TABLE_ID = "erp-invoice-debts-table";
+export const INVOICE_DEBT_TABS: {
+  key: string;
+  partnerType: InvoiceDebtPartnerType;
+}[] = [
+  { key: "receivable", partnerType: "CUSTOMER" },
+  { key: "payable", partnerType: "SUPPLIER" },
+];
 
 export function useInvoiceDebtsPage() {
   const { t } = useV2Translation();
-  const canCreate = useV2HasPermission({
-    collection: V2ErpResource.INVOICE_DEBTS,
-    action: V2ErpAction.CREATE,
-  });
-  const canUpdate = useV2HasPermission({
-    collection: V2ErpResource.INVOICE_DEBTS,
-    action: V2ErpAction.UPDATE,
-  });
-  const canDelete = useV2HasPermission({
-    collection: V2ErpResource.INVOICE_DEBTS,
-    action: V2ErpAction.DELETE,
-  });
-  const {
-    drawer,
-    setDrawer,
-    renderSlots: renderDrawers,
-  } = useV2DockedDrawerSlots<{ id: string | null; mode: "view" | "edit" }>(
-    (target) => (target.id ? `${TABLE_ID}:${target.id}` : null),
-  );
-  const [deleteTarget, setDeleteTarget] = React.useState<InvoiceDebt | null>(
+  const [drawer, setDrawer] = React.useState<InvoiceDebtDrawerTarget | null>(
     null,
   );
-  const [view, setView] = React.useState(
-    () =>
-      useV2TablePreferencesStore.getState().tables[TABLE_ID]?.views
-        ?.activeKey ?? "overview",
-  );
-  const [tableKey, setTableKey] = React.useState(0);
-
-  React.useEffect(() => {
-    if (!useV2TablePreferencesStore.getState().tables[TABLE_ID]?.columns) {
-      applyV2SystemView(
-        TABLE_ID,
-        "overview",
-        invoiceDebtsViewVisibility.overview,
-      );
-    }
-  }, []);
+  const [invoiceFlag, setInvoiceFlag] = React.useState<InvoiceDebtFlag>("");
+  const [groupLinks, setGroupLinks] = React.useState(false);
 
   const onListError = React.useCallback(
     (error: unknown) => {
@@ -72,72 +40,31 @@ export function useInvoiceDebtsPage() {
     [t],
   );
 
-  const open = React.useCallback(
-    (id: string | null, mode: "view" | "edit") => setDrawer({ id, mode }),
-    [],
-  );
   const columns = React.useMemo(
-    () => buildInvoiceDebtsColumns(t, (id) => open(id, "view")),
-    [t, open],
+    () =>
+      Object.fromEntries(
+        INVOICE_DEBT_TABS.map(({ partnerType }) => [
+          partnerType,
+          buildInvoiceDebtsColumns(t, partnerType, (row) =>
+            setDrawer({ partnerType, row, invoiceFlag }),
+          ),
+        ]),
+      ) as Record<
+        InvoiceDebtPartnerType,
+        ReturnType<typeof buildInvoiceDebtsColumns>
+      >,
+    [t, invoiceFlag],
   );
-  const rowActions = React.useCallback(
-    (row: InvoiceDebt): V2RowActionGroup[] => {
-      const items: V2RowActionGroup["items"] = [
-        {
-          label: t("v2.invoiceDebts.actions.view", "Xem chi tiết"),
-          icon: <Eye className="h-3.5 w-3.5" />,
-          onClick: () => open(row.id, "view"),
-        },
-      ];
-      if (canUpdate)
-        items.push({
-          label: t("v2.invoiceDebts.actions.edit", "Chỉnh sửa"),
-          icon: <Pencil className="h-3.5 w-3.5" />,
-          onClick: () => open(row.id, "edit"),
-        });
-      if (canDelete)
-        items.push({
-          label: t("v2.invoiceDebts.actions.delete", "Xóa"),
-          icon: <Trash2 className="h-3.5 w-3.5" />,
-          variant: "danger",
-          onClick: () => setDeleteTarget(row),
-        });
-      return [{ items }];
-    },
-    [canDelete, canUpdate, open, t],
-  );
-
-  const remove = useRemoveInvoiceDebtMutation(t, () => setDeleteTarget(null));
-
-  const selectView = (key: string) => {
-    setView(key);
-    const visibility =
-      invoiceDebtsViewVisibility[
-        key as keyof typeof invoiceDebtsViewVisibility
-      ];
-    if (visibility) {
-      applyV2SystemView(TABLE_ID, key, visibility);
-      setTableKey((value) => value + 1);
-    }
-  };
 
   return {
+    invoiceFlag,
+    setInvoiceFlag,
+    groupLinks,
+    setGroupLinks,
     t,
-    tableId: TABLE_ID,
-    tableKey,
     columns,
-    rowActions,
-    canCreate,
-    canUpdate,
     drawer,
-    setDrawer,
-    renderDrawers,
-    open,
-    deleteTarget,
-    setDeleteTarget,
-    remove,
-    view,
-    selectView,
+    closeDrawer: React.useCallback(() => setDrawer(null), []),
     onListError,
   };
 }

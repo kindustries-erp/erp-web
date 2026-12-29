@@ -1,6 +1,8 @@
 /** Các bản in A4 và file Excel của phiếu dịch vụ, chọn ở menu In báo giá. */
 export enum GarageCasePrintKind {
   REPAIR_QUOTE = "repairQuote",
+  /** Lệnh sửa chữa giao xưởng: không có giá, để trống cột Đơn giá, KTV, Ghi chú để ghi tay. */
+  REPAIR_ORDER = "repairOrder",
   EXPECTED_PROFIT = "expectedProfit",
   /** Quyết toán lệnh: mọi phiếu Hoàn thành; xe thường thì phần bảo hiểm bằng 0. */
   INSURANCE_SETTLEMENT = "insuranceSettlement",

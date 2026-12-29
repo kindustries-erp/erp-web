@@ -176,4 +176,58 @@ describe("useSpreadsheetGridKeys", () => {
       end: { row: 3, col: 2 },
     });
   });
+
+  it("Ctrl+- deletes columns when whole columns are selected, otherwise deletes rows", () => {
+    const onDeleteRows = vi.fn();
+    const onDeleteCols = vi.fn();
+    const sheet = createDefaultSheet(1);
+    const colSel = setup({
+      sheet,
+      selection: {
+        start: { row: 0, col: 1 },
+        end: { row: sheet.rowCount - 1, col: 1 },
+      },
+      onDeleteRows,
+      onDeleteCols,
+    });
+    colSel.press(key("-", { ctrlKey: true, code: "Minus" }));
+    expect(onDeleteCols).toHaveBeenCalledTimes(1);
+    expect(onDeleteRows).not.toHaveBeenCalled();
+
+    const rowSel = setup({
+      sheet,
+      selection: { start: { row: 2, col: 1 }, end: { row: 2, col: 3 } },
+      onDeleteRows,
+      onDeleteCols,
+    });
+    rowSel.press(key("-", { ctrlKey: true, code: "Minus" }));
+    expect(onDeleteRows).toHaveBeenCalledTimes(1);
+  });
+
+  it("Ctrl+Shift++ inserts columns when whole columns are selected, otherwise inserts rows", () => {
+    const onInsertRows = vi.fn();
+    const onInsertCols = vi.fn();
+    const sheet = createDefaultSheet(1);
+    const colSel = setup({
+      sheet,
+      selection: {
+        start: { row: 0, col: 1 },
+        end: { row: sheet.rowCount - 1, col: 2 },
+      },
+      onInsertRows,
+      onInsertCols,
+    });
+    colSel.press(key("+", { ctrlKey: true, shiftKey: true, code: "Equal" }));
+    expect(onInsertCols).toHaveBeenCalledTimes(1);
+    expect(onInsertRows).not.toHaveBeenCalled();
+
+    const rowSel = setup({
+      sheet,
+      selection: { start: { row: 2, col: 0 }, end: { row: 3, col: 0 } },
+      onInsertRows,
+      onInsertCols,
+    });
+    rowSel.press(key("+", { ctrlKey: true, shiftKey: true, code: "Equal" }));
+    expect(onInsertRows).toHaveBeenCalledTimes(1);
+  });
 });

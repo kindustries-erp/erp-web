@@ -1,7 +1,8 @@
-/** Biển số đã từng làm (`GET /cases-garage/plate-suggest`), kèm phiếu gần nhất của biển đó. */
+/** Xe đã từng làm (`plate-suggest` theo biển số, `customer-suggest` theo tên khách), kèm phiếu gần nhất. */
 export interface GarageCasePlateSuggestion {
   caseId: string;
   caseCode: string | null;
+  /** Rỗng khi phiếu cũ không có biển số (chỉ ở `customer-suggest`). */
   licensePlate: string;
   customerName: string | null;
   customerPhone: string | null;
@@ -21,10 +22,17 @@ export interface GarageCasePlateCompletionNote {
   completedAt: string | null;
 }
 
-/** Tra biển số đã làm ở form tạo phiếu; tầng module cấp (gọi API, tải phiếu cũ rồi điền bản nháp). */
+/** Tra xe và khách đã làm ở form tạo phiếu; tầng module cấp (gọi API, tải phiếu cũ rồi điền bản nháp). */
 export interface GarageCasePlateLookup {
   suggest: (q: string) => Promise<GarageCasePlateSuggestion[]>;
   pick: (suggestion: GarageCasePlateSuggestion) => void;
+  /** Khách đã từng sửa chữa theo tên, phiếu mới nhất trước; mỗi xe của khách một dòng. */
+  suggestByCustomer: (name: string) => Promise<GarageCasePlateSuggestion[]>;
+  /** Điền khách và xe từ phiếu cũ; đang nhập biển số của xe khác thì chỉ điền khách. */
+  pickCustomer: (
+    suggestion: GarageCasePlateSuggestion,
+    currentPlate: string,
+  ) => void;
   /** Ghi chú sửa chữa lần trước của biển vừa chọn; hiện dưới Yêu cầu của khách. */
   previousNote?: GarageCasePlateCompletionNote | null;
   /** Gõ lại biển số: bỏ ghi chú lần trước. */

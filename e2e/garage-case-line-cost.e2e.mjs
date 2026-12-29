@@ -1,7 +1,7 @@
-// E2E giá mua/giá bán của mã hàng garage và cột "Giá vốn" của bảng Hạng mục trong drawer phiếu dịch vụ (/cases-garage).
+// E2E giá mua/giá bán của mã hàng garage và ô "Giá vốn" của modal Nội bộ trong drawer phiếu dịch vụ (/cases-garage).
 // A. Tạo qua API: phiếu NATIVE có 1 dòng phụ tùng (SL 2, đơn giá 150.000, chưa có giá vốn) và mã hàng `<TAG>-A`
 //    giá bán 200.000, giá mua 120.000.
-// B. Mở phiếu, bật sửa: bảng có cột "Giá vốn". Ô Mã SP dòng 1 gõ `<TAG>-A` rồi chọn gợi ý: Giá vốn = 120.000 (giá mua),
+// B. Mở phiếu: giá vốn chỉ có ở modal Nội bộ. Bật sửa. Ô Mã SP dòng 1 gõ `<TAG>-A` rồi chọn gợi ý: Giá vốn = 120.000 (giá mua),
 //    Đơn giá = 200.000 (giá bán).
 // C. "Thêm dòng", ô Mã SP dòng 2 gõ `<TAG>-B` (chưa có), chọn "Thêm mã hàng mới": drawer tạo mã không có
 //    ô mã (hệ thống tự đặt khi lưu); chọn loại PT, nhập tên, giá mua 80.000, giá bán 110.000, Lưu: dòng 2 điền mã mới, Giá vốn 80.000, Đơn giá 110.000. Nhập SL 3.
@@ -125,6 +125,26 @@ const field = (label) =>
   page.locator(`[aria-label="${label}"]:visible`).first();
 const caseDrawer = () =>
   page.getByRole("dialog").filter({ hasText: caseCode }).first();
+// Giá vốn và GCN nằm trong modal "Nội bộ", không có trên bảng hạng mục.
+const internal = page.getByTestId("garage-case-internal-modal");
+const openInternal = async () => {
+  await page
+    .getByRole("button", { name: "Nội bộ", exact: true })
+    .locator("visible=true")
+    .last()
+    .click();
+  await internal.waitFor();
+};
+const closeInternal = async () => {
+  await page.getByRole("button", { name: "Xong", exact: true }).last().click();
+  await internal.waitFor({ state: "hidden" });
+};
+const unitCostOf = async (n) => {
+  await openInternal();
+  const cost = digits(await field(`Giá vốn ${n}`).inputValue());
+  await closeInternal();
+  return cost;
+};
 // Loại hàng bắt buộc khi tạo mã mới.
 const pickItemType = async (itemDrawer, code) => {
   await itemDrawer.locator('[aria-label="Loại"]').first().click();
@@ -180,10 +200,15 @@ try {
       .first()
       .waitFor({ timeout: 40000 });
     const lines = page.getByTestId("garage-case-entry-lines").first();
+    const costHeader = (root) =>
+      root.getByRole("columnheader", { name: "Giá vốn" }).count();
+    const onTable = await costHeader(lines);
+    await openInternal();
     check(
-      "B0 chế độ xem có cột Giá vốn",
-      (await lines.getByRole("columnheader", { name: "Giá vốn" }).count()) > 0,
+      "B0 cột Giá vốn chỉ có trong modal Nội bộ",
+      onTable === 0 && (await costHeader(internal)) === 1,
     );
+    await closeInternal();
     await caseDrawer()
       .getByRole("button", { name: "Chuyển sang chế độ chỉnh sửa" })
       .first()
@@ -198,7 +223,7 @@ try {
       .first()
       .click({ timeout: 10000 });
     await page.waitForTimeout(300);
-    const cost = digits(await field("Giá vốn 1").inputValue());
+    const cost = await unitCostOf(1);
     const price = digits(await field("Đơn giá 1").inputValue());
     check(
       "B1 Giá vốn dòng 1 = giá mua danh mục 120.000",
@@ -268,7 +293,7 @@ try {
       (await field("Mã SP 2").inputValue()) === codeB,
       await field("Mã SP 2").inputValue(),
     );
-    const cost2 = digits(await field("Giá vốn 2").inputValue());
+    const cost2 = await unitCostOf(2);
     check("C4 Giá vốn dòng 2 = giá mua 80.000", cost2 === 80000, cost2);
     const price2 = digits(await field("Đơn giá 2").inputValue());
     check("C5 Đơn giá dòng 2 = giá bán 110.000", price2 === 110000, price2);
@@ -308,14 +333,15 @@ try {
     await caseDrawer()
       .getByRole("button", { name: "Lưu thay đổi" })
       .waitFor({ state: "hidden", timeout: 15000 });
-    const view = page.getByTestId("garage-case-entry-lines").first();
     await page.waitForTimeout(800);
-    const text = await view.innerText();
+    await openInternal();
+    const text = await internal.innerText();
     check(
       "D3 chế độ xem hiện giá vốn theo đơn vị",
       text.includes("120.000") && text.includes("80.000"),
     );
     await shot(page, "D-saved");
+    await closeInternal();
   });
 
   // ---------- E. Danh mục: giá mua và giá bán ----------
@@ -385,7 +411,7 @@ try {
       (await field("Mã SP 1").inputValue()) === codeC,
       await field("Mã SP 1").inputValue(),
     );
-    const cost = digits(await field("Giá vốn 1").inputValue());
+    const cost = await unitCostOf(1);
     const price = digits(await field("Đơn giá 1").inputValue());
     check(
       "F2 Giá vốn 50.000, Đơn giá 90.000",

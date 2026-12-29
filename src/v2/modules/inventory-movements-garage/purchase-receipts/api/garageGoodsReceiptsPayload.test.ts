@@ -33,3 +33,26 @@ describe("toGarageGoodsReceiptPayload - chi nhánh tùy chọn", () => {
     expect(payload.branchName).toBe("CN1 — Chi nhánh 1");
   });
 });
+
+describe("toGarageGoodsReceiptPayload - sửa phiếu đã lưu", () => {
+  it("không gửi id dòng: API lưu lại toàn bộ dòng và từ chối trường lạ", () => {
+    const line = toGarageGoodsReceiptPayload({
+      ...baseForm,
+      lines: [
+        {
+          id: "line-1",
+          itemCode: "LD",
+          itemName: "Lọc dầu",
+          unit: "Cái",
+          qtyReceived: "5",
+          unitCost: "100000",
+          amount: "500000",
+          notes: "",
+          sourceLineId: "po-line-1",
+        },
+      ],
+    }).lines?.[0];
+    expect(line).not.toHaveProperty("id");
+    expect(line).toMatchObject({ procurementOrderLineId: "po-line-1" });
+  });
+});

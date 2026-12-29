@@ -14,6 +14,8 @@ export interface GoodsReceiptActionsInput {
   canCancel: boolean;
   /** Họ phiếu có hỗ trợ lưu và nhập kho trong một bước */
   canSaveAndPost: boolean;
+  /** Lý do chưa nhập kho được (ví dụ chưa chọn nhà cung cấp) */
+  postBlockedReason?: string;
   reverseBlocked: boolean;
   reverseBlockedReason: string;
   onClose: () => void;
@@ -50,7 +52,8 @@ function viewingActions(i: GoodsReceiptActionsInput): DrawerAction[] {
       onClick: i.post,
       primary: true,
       loading: i.posting,
-      disabled: i.posting || i.cancelling,
+      disabled: i.posting || i.cancelling || Boolean(i.postBlockedReason),
+      disabledReason: i.postBlockedReason,
     });
   }
   return actions;
@@ -83,7 +86,8 @@ function editingActions(i: GoodsReceiptActionsInput): DrawerAction[] {
       onClick: i.submitAndPost,
       primary: true,
       loading: i.posting,
-      disabled: busy,
+      disabled: busy || Boolean(i.postBlockedReason),
+      disabledReason: i.postBlockedReason,
     });
   }
   return actions;

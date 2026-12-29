@@ -2,7 +2,10 @@ import * as React from "react";
 import { V2Combobox } from "@/v2/shared/components/molecules/v2-combobox";
 import { V2Text } from "@/v2/shared/components/atoms/v2-text";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
-import { garageVoucherCaseDebtDetail } from "@/v2/core/cases-garage";
+import {
+  GarageCaseStatusBadge,
+  garageVoucherCaseDebtDetail,
+} from "@/v2/core/cases-garage";
 import type { GarageCashflowCaseOption } from "../../api";
 import { useGarageCashflowCasePicker } from "./GarageCashflowCasePicker.hook";
 
@@ -44,6 +47,9 @@ export const GarageCashflowCasePicker: React.FC<
           .map((c) => ({
             value: c.id,
             label: c.caseCode,
+            badge: c.statusName ? (
+              <GarageCaseStatusBadge status={c.statusName} compact />
+            ) : undefined,
             description: [c.licensePlate, c.customerCode, c.customerName]
               .filter(Boolean)
               .join(" · "),

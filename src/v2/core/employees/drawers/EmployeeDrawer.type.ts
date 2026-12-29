@@ -7,4 +7,6 @@ export interface EmployeeDrawerProps {
   canUpdate: boolean;
   onClose: () => void;
   config: EmployeeModuleConfig;
+  /** Chi nhánh điền sẵn khi tạo mới (mở từ trang nhân sự của một chi nhánh) */
+  defaultBranchIds?: string[];
 }

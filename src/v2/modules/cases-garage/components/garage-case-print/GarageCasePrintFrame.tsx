@@ -5,6 +5,7 @@ import {
   GarageCasePrintKind,
   GarageExpectedProfitPrintSheet,
   GarageInsuranceSettlementPrintSheet,
+  GarageRepairOrderPrintSheet,
   GarageRepairQuotePrintSheet,
   isGarageCasePrintExcel,
 } from "@/v2/core/cases-garage";
@@ -48,6 +49,11 @@ export function GarageCasePrintFrame({
               ref={printer.printRef}
               record={record}
               header={header}
+            />
+          ) : printer.kind === GarageCasePrintKind.REPAIR_ORDER ? (
+            <GarageRepairOrderPrintSheet
+              ref={printer.printRef}
+              record={record}
             />
           ) : printer.kind === GarageCasePrintKind.INSURANCE_SETTLEMENT ? (
             <GarageInsuranceSettlementPrintSheet

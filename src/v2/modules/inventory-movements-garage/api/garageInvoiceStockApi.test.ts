@@ -52,6 +52,29 @@ describe("garageInvoiceStockApi", () => {
     });
   });
 
+  it("lọc thay thế: chọn một giá trị thì gửi, chọn cả hai thì bỏ", () => {
+    const of = (substitute: string[]) =>
+      toInvoiceItemLinkParams(query({ columnFilters: { substitute } }), "all")
+        .substitute;
+    expect(of(["1"])).toBe("1");
+    expect(of(["1", "0"])).toBeUndefined();
+  });
+
+  it("gợi ý phiếu nhập và hóa đơn bù của phiếu nhập gọi đúng đường dẫn", async () => {
+    get.mockResolvedValue({ data: { items: [{ id: "rl-1" }] } });
+    expect(
+      await garageInvoiceItemLinkApi.offsetCandidates!("line-1", "PT-1"),
+    ).toEqual([{ id: "rl-1" }]);
+    expect(get).toHaveBeenLastCalledWith(
+      `${LEDGER}/links/line-1/offset-candidates`,
+      { params: { itemCode: "PT-1" } },
+    );
+    await garageInvoiceItemLinkApi.receiptOffsets!("receipt-1");
+    expect(get).toHaveBeenLastCalledWith(
+      `${LEDGER}/links/receipt-offsets/receipt-1`,
+    );
+  });
+
   it("chọn cả hai loại hóa đơn thì không gửi direction", () => {
     const params = toInvoiceItemLinkParams(
       query({ columnFilters: { direction: ["IN", "OUT"] } }),

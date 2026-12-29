@@ -1,6 +1,5 @@
 import { V2Badge } from "@/v2/shared/components";
 import type { InvoiceRow } from "@/v2/core/invoices";
-import { PDF_SOURCE_OPTIONS } from "./invoiceColumns.constants";
 import type { InvoiceTranslateFn } from "./invoiceShape.columns";
 
 export const defaultInvoiceT: InvoiceTranslateFn = (_key, fallback) =>
@@ -32,19 +31,6 @@ export const getPostingOptions = (t: InvoiceTranslateFn) => [
     label: t("v2.invoices.status.unposted", "Chưa hạch toán"),
   },
 ];
-
-export const getPdfSourceOptions = (t: InvoiceTranslateFn) =>
-  PDF_SOURCE_OPTIONS.map((opt) => ({
-    value: opt.value,
-    label:
-      opt.value === "provider_original"
-        ? t("v2.invoices.pdfSource.providerOriginal", opt.label)
-        : opt.value === "manual_upload"
-          ? t("v2.invoices.pdfSource.manualUpload", opt.label)
-          : opt.value === "failed"
-            ? t("v2.invoices.pdfSource.failed", opt.label)
-            : opt.label,
-  }));
 
 export const formatInvoiceVatRate = (
   value: number | null | undefined,

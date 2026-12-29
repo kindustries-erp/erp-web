@@ -5,10 +5,7 @@ import { flexRender } from "@tanstack/react-table";
 import type { Header } from "@tanstack/react-table";
 import { GripVertical } from "lucide-react";
 import { V2Text } from "@/v2/shared/components/atoms/v2-text";
-import {
-  AppTooltip,
-  useEllipsisTooltip,
-} from "@/v2/shared/components/atoms/v2-tooltip";
+import { AppTooltip } from "@/v2/shared/components/atoms/v2-tooltip";
 import { V2ColumnHeaderFilter } from "@/v2/shared/components/molecules/v2-column-header-filter";
 import { TableHead } from "@/v2/shared/ui";
 import { cn } from "@/v2/shared/utils/cn";
@@ -19,6 +16,10 @@ import type { V2HeaderFilters } from "../hooks/V2StandardTable.filter.hook";
 import type { V2TableState } from "../hooks/V2StandardTable.state.hook";
 import type { V2Column } from "../V2StandardTable.type";
 import { linkedFilterKeys, linkedFilterProps } from "../utils/v2LinkedFilter";
+import {
+  useHeaderCellTooltip,
+  useHeaderDragListeners,
+} from "./V2StandardTable.header-cell.hook";
 
 const UTILITY_COLUMN_IDS = new Set(["__expand", "__selection", "__index"]);
 
@@ -61,6 +62,8 @@ function V2TableHeaderCellInner<T>({
     transition,
     isDragging,
   } = sortable;
+  const dragListeners = useHeaderDragListeners(listeners);
+  const [isFilterOpen, setIsFilterOpen] = React.useState(false);
   // Giữ nguyên role="columnheader" của <th> thay vì ghi đè bằng role="button" từ useSortable
   const sortableAttributes = { ...attributes, role: undefined };
 
@@ -101,9 +104,10 @@ function V2TableHeaderCellInner<T>({
         onClear={() => state.clearColumn(key, ...linkedFilterKeys(column))}
         onHideColumn={onHideColumn}
         optionsState={filters.optionsFor(key)}
-        onOpenChange={(open) =>
-          filters.onOpenChange(key, open, query.columnSearch[key] ?? "")
-        }
+        onOpenChange={(open) => {
+          setIsFilterOpen(open);
+          filters.onOpenChange(key, open, query.columnSearch[key] ?? "");
+        }}
         onOptionsSearchChange={filters.onOptionsSearchChange}
         formatOptionLabel={formatOptionLabel}
         quickPresets={spec.quickPresets}
@@ -125,10 +129,10 @@ function V2TableHeaderCellInner<T>({
   const headerTooltip = !isCompactUtility
     ? (column?.tooltip ?? column?.label)
     : undefined;
-  const ellipsis = useEllipsisTooltip<HTMLDivElement>();
+  const tooltip = useHeaderCellTooltip(hasCustomTooltip, isFilterOpen);
 
   const innerContent = canReorder ? (
-    <div ref={ellipsis.targetRef} className="flex min-w-0 items-center gap-0.5">
+    <div ref={tooltip.targetRef} className="flex min-w-0 items-center gap-0.5">
       <GripVertical
         aria-hidden
         className="h-3 w-3 shrink-0 text-muted-fg/50 opacity-0 transition-opacity group-hover/th:opacity-100"
@@ -136,7 +140,7 @@ function V2TableHeaderCellInner<T>({
       <div className="min-w-0 flex-1">{content}</div>
     </div>
   ) : (
-    <div ref={ellipsis.targetRef} className="min-w-0">
+    <div ref={tooltip.targetRef} className="min-w-0">
       {content}
     </div>
   );
@@ -162,7 +166,7 @@ function V2TableHeaderCellInner<T>({
         justDraggedRef.current = false;
       }}
       {...(canReorder ? sortableAttributes : {})}
-      {...(canReorder ? listeners : {})}
+      {...(canReorder ? dragListeners : {})}
       className={cn(
         "group/th sticky top-0 z-20 h-auto border-r border-border bg-transparent py-1 text-[11px] font-semibold uppercase tracking-[0.05em] text-muted-fg",
         isCompactUtility ? "px-1 text-center" : "truncate px-2",
@@ -175,8 +179,8 @@ function V2TableHeaderCellInner<T>({
         <AppTooltip
           content={headerTooltip}
           side={V2PopoverSide.TOP}
-          open={hasCustomTooltip ? undefined : ellipsis.open}
-          onOpenChange={hasCustomTooltip ? undefined : ellipsis.onOpenChange}
+          open={tooltip.open}
+          onOpenChange={tooltip.onOpenChange}
         >
           {innerContent}
         </AppTooltip>

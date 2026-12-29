@@ -20,6 +20,7 @@ describe("invalidateCaseData", () => {
       caseProgressKeys.all,
       caseWorkshopKeys.all,
       v2TraceabilityKeys.all,
+      ["v2-garage-stock"],
     ]);
   });
 });

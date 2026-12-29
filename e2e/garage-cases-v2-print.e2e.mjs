@@ -1,7 +1,7 @@
 // E2E menu In báo giá theo trạng thái phiếu dịch vụ Garage V2 (/cases-garage). Chỉ đọc, không ghi DB.
 // Tự chọn 4 phiếu qua API: chưa hoàn thành và Hoàn thành, mỗi loại một xe bảo hiểm và một xe không bảo hiểm.
-// A. Menu: chưa hoàn thành có Báo giá sửa chữa, Xuất Excel báo giá, Lợi nhuận dự kiến; Hoàn thành (xe
-//    bảo hiểm và xe thường) có Quyết toán lệnh, Xuất Excel quyết toán, Lợi nhuận dự kiến.
+// A. Menu: chưa hoàn thành có Báo giá sửa chữa, Xuất Excel báo giá, Lệnh sửa chữa, Lợi nhuận dự kiến; Hoàn thành (xe
+//    bảo hiểm và xe thường) có thêm Quyết toán lệnh, Xuất Excel quyết toán.
 // B. Báo giá xe không bảo hiểm: mẫu hai nhóm hạng mục, số tiền bằng chữ.
 // C. Báo giá xe bảo hiểm: có KHTT/BHTT, dịch vụ trên phụ tùng dưới, tổng BH trả khớp API; Excel cùng mẫu.
 // D. Quyết toán lệnh, Lợi nhuận dự kiến dựng được; Excel quyết toán tải từ menu cùng số với bản in.
@@ -70,6 +70,36 @@ const pick = async (completed, insurance) => {
   }
   return null;
 };
+/** Đã đủ giá vốn: còn thiếu thì Lợi nhuận dự kiến mở modal nhập chứ không in. */
+const isCosted = (c) =>
+  c.services
+    .filter((line) => !line.externalDeletedAt)
+    .every((line) =>
+      line.productTypeCode === "DV"
+        ? !line.isOutsourced || line.outsourceCost !== null
+        : line.partsCost !== null,
+    );
+const pickCosted = async () => {
+  for (const c of listed.filter((c) => c.status === "COMPLETED").slice(0, 40)) {
+    const detail = await get(`/api/v2/cases-garage/${c.id}`);
+    if (detail.services?.length && isCosted(detail)) return detail;
+  }
+  return null;
+};
+/** Phiếu Hoàn thành đủ giá vốn có nhiều dòng nhất, để kiểm bản in nhiều trang. */
+const pickLongest = async () => {
+  const done = listed.filter((c) => c.status === "COMPLETED");
+  let longest = null;
+  for (let i = 0; i < done.length; i += 10) {
+    const details = await Promise.all(
+      done.slice(i, i + 10).map((c) => get(`/api/v2/cases-garage/${c.id}`)),
+    );
+    for (const d of details)
+      if (d.services?.length > (longest?.services.length ?? 0) && isCosted(d))
+        longest = d;
+  }
+  return longest;
+};
 const [openPlain, openInsured, donePlain, doneInsured] = await Promise.all([
   pick(false, false),
   pick(false, true),
@@ -118,6 +148,8 @@ try {
                 if (n.contentWindow)
                   n.contentWindow.print = () => {
                     window.__printCalls += 1;
+                    // Giữ doctype như tài liệu thật, thiếu thì bảng sai cỡ chữ và đếm trang sai.
+                    window.__printedHtml = `<!DOCTYPE html>${n.contentDocument.documentElement.outerHTML}`;
                   };
               });
       }).observe(document.body, { childList: true, subtree: true });
@@ -128,6 +160,7 @@ try {
   const LABELS = [
     "Báo giá sửa chữa",
     "Xuất Excel báo giá",
+    "Lệnh sửa chữa",
     "Quyết toán lệnh",
     "Xuất Excel quyết toán",
     "Lợi nhuận dự kiến",
@@ -185,11 +218,19 @@ try {
   };
 
   const DONE = [
+    "Báo giá sửa chữa",
+    "Xuất Excel báo giá",
+    "Lệnh sửa chữa",
     "Quyết toán lệnh",
     "Xuất Excel quyết toán",
     "Lợi nhuận dự kiến",
   ];
-  const OPEN = ["Báo giá sửa chữa", "Xuất Excel báo giá", "Lợi nhuận dự kiến"];
+  const OPEN = [
+    "Báo giá sửa chữa",
+    "Xuất Excel báo giá",
+    "Lệnh sửa chữa",
+    "Lợi nhuận dự kiến",
+  ];
 
   await checkMenu("A1 chưa hoàn thành, xe thường", openPlain, OPEN);
   if (openPlain) {
@@ -205,6 +246,20 @@ try {
         /VẬT TƯ PHỤ TÙNG/i.test(text) &&
         /bằng chữ/i.test(text) &&
         !text.includes("BHTT"),
+    );
+  }
+
+  if (openPlain) {
+    const text = await printKind(
+      "Lệnh sửa chữa",
+      "garage-repair-order-print-sheet",
+      "repair-order",
+    );
+    check(
+      "B2 Lệnh sửa chữa: có KTV, Ghi chú, không có tổng tiền",
+      ["Lệnh sửa chữa", openPlain.caseCode, "KTV", "Ghi chú"].every((v) =>
+        text.includes(v),
+      ) && !/bằng chữ/i.test(text),
     );
   }
 
@@ -322,6 +377,16 @@ try {
       ) && res.ok,
       `${donePlain.totalAmountWithTax} / ${res.status}`,
     );
+  }
+
+  const costed = await pickCosted();
+  check(
+    "D0 có phiếu đủ giá vốn để in lợi nhuận",
+    Boolean(costed),
+    costed?.caseCode,
+  );
+  if (costed) {
+    await openCase(costed);
     const text = await printKind(
       "Lợi nhuận dự kiến",
       "garage-expected-profit-print-sheet",
@@ -333,6 +398,34 @@ try {
     );
     const calls = await page.evaluate(() => window.__printCalls);
     check("D3 đã gọi in", calls >= 1, calls);
+
+    // In đúng tài liệu gửi ra máy in: CSS khung app từng cắt mất phần sau trang đầu.
+    const longest = await pickLongest();
+    await openCase(longest);
+    await printKind(
+      "Lợi nhuận dự kiến",
+      "garage-expected-profit-print-sheet",
+      "profit-long",
+    );
+    await page.waitForFunction(() => window.__printedHtml);
+    const tab = await page.context().newPage();
+    await tab.setContent(await page.evaluate(() => window.__printedHtml), {
+      waitUntil: "load",
+    });
+    const pdf = await tab.pdf({ preferCSSPageSize: true, format: "A4" });
+    await tab.close();
+    const file = `${SHOTS}gcv2p-profit-long.pdf`;
+    writeFileSync(file, pdf);
+    const pages = (pdf.toString("latin1").match(/\/Type\s*\/Page\b/g) ?? [])
+      .length;
+    const last = execFileSync("pdftotext", ["-f", String(pages), file, "-"], {
+      encoding: "utf8",
+    });
+    check(
+      "D4 phiếu dài in đủ trang, trang cuối có lãi tạm tính và chữ ký",
+      pages > 1 && /Lãi tạm tính/.test(last) && /Kế Toán Dịch Vụ/.test(last),
+      `${longest.caseCode}: ${longest.services.length} dòng, ${pages} trang`,
+    );
   }
 } catch (err) {
   await page.screenshot({ path: `${SHOTS}gcv2p-error.png` }).catch(() => {});

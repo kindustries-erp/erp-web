@@ -60,6 +60,20 @@
 
 ---
 
+## 2.0. Bố cục phiếu chứng từ: thông tin hai hàng đầu, cột phải là khối phụ
+
+Áp dụng cho phiếu kho và mua hàng (KINDU-6302), dùng lại khi làm phiếu chứng từ mới. Mọi phiếu mở từ bên phải, không có kiểu giữa màn hình.
+
+1. **Cột trái, từ trên xuống:** thông tin chung, dòng hàng, rồi khối cần bề ngang (tệp đính kèm, lịch sử nhập). Không đặt thông tin chung ở cột phải, vì phiếu ít dòng sẽ trống cột trái.
+2. **Khi xem:** thông tin chung dùng `V2DrawerInfoGrid` (nhận `DrawerRowConfig[]`): nhãn trên giá trị, bốn ô một hàng, màn hẹp hai ô. Giữ trong hai hàng, trừ khi ghi chú dài. Ô rộng gấp đôi đặt `className: "col-span-2"`.
+3. **Khi sửa:** `V2DrawerFieldGrid columns={4}`, thứ tự ô giống lúc xem.
+4. **Cột phải:** tổng quan, thanh toán, hóa đơn, nhật ký. Chỉ truyền `rightPanel` khi có nội dung; component có thể trả `null` thì phải kiểm trước ở drawer, nếu không sẽ còn một cột trống.
+5. **Khung:** có cột phải thì `2-columns` + `xl`; không có thì `1-column` + `lg`.
+6. **Không lộ mã nội bộ:** chưa có số chứng từ thì hiện `—`, không hiện UUID. Ngày qua `formatIsoDateForDisplay`.
+7. **Khối đặt ở cột phải** rộng khoảng 320px: nút nằm trong thân khối, không nhồi vào `titleExtra`; tên dài cho xuống dòng.
+
+---
+
 ## 2.1. Quy Chuẩn Xếp Tầng Multi-Drawer (Cascading Stack)
 
 1. **Desktop ($\ge 1024px$)**:
@@ -366,7 +380,7 @@ Mỗi thanh điều hướng trong drawer chỉ dùng cho một việc:
 - Khoảng cách và viền (KINDU-3256): khung cuộn ngang có `px-px` để viền `ring-1` của pill ở mục đầu/cuối không bị `overflow` cắt. Nav dùng `-mt-1 sm:-mt-2 md:-mt-[10px]` kèm mốc dính `-top-*` bằng đúng lề đó (sticky `top-0` giữ nav ở mép padding nên lề âm mất tác dụng) và `-mb-1`: nút mục cách mép trên khung cuộn và cách nhóm đầu đều 12px, bằng `gap-3` của form. Các con số này bù padding `V2StandardDrawer` (12/16/18px); dùng nav ở khung có padding khác thì chỉnh lại.
 - Cuộn từ code: `revealV2Section(key, scope)` (helper của `v2-section-nav`) phát sự kiện mở nhóm rồi `scrollIntoView` ở frame sau; trả `false` khi không tìm thấy nhóm. Lưu bị chặn: tính nhóm lỗi đầu tiên, gọi reveal **sau** lần render có lỗi (mẫu `useGarageCashflowSectionNav.requestReveal`).
 - Ô nhập của mọi nhóm luôn nằm trong DOM nên `dirty`, close-confirm và payload không cần xử lý riêng theo tab.
-- Mẫu: `GarageCashflowDrawer` (tạo/sửa: một form + mục lục; xem: tab Chi tiết | Trừ công nợ, Chi tiết có mục lục). Drawer tiếp nhận xe (`ReceptionOnePage`) chưa chuyển sang `V2SectionNav` (để Story sau).
+- Mẫu: `GarageCashflowDrawer`, `CashflowManagementDrawer` (KINDU-6519): tạo/sửa là một form hai cột có mục lục, không chia tab để ô báo lỗi không bị giấu; xem là lưới thông tin + tab con, không có mục lục. Hai bên dùng chung `CashflowVoucherFormLayout`, `CashflowVoucherDetailPane` của `core/cashflow-vouchers`. Drawer tiếp nhận xe (`ReceptionOnePage`) chưa chuyển sang `V2SectionNav` (để Story sau).
 
 ## Bổ sung: nhúng bảng, xem trước tệp, xếp tầng
 
@@ -399,7 +413,7 @@ Drawer V2 ở `mode="view"` hiển thị **nhãn - giá trị** (từng dòng, k
 - **View mode**: dùng `V2DrawerRowList` + `DrawerRowConfig` (`@/v2/shared/components`). `value` là `ReactNode` (badge trạng thái, link, text). `copyable` cho mã/email/SĐT, `multiline` cho văn bản dài, `hidden` để ẩn dòng theo điều kiện. Giá trị rỗng hiển thị `—`.
 - **Edit/create mode**: dùng `V2DrawerFieldGrid` hoặc `DrawerField` + control nhập (`V2TextField`, `V2Combobox`, `V2DatePicker`...).
 - **Tách file**: `<Section>View.tsx` (chỉ `V2DrawerRowList`) riêng với `<Section>.tsx` (edit). `<Section>.tsx` trả `<Section>View />` khi `viewing`. Mẫu: `src/v2/core/procurement/components/organisms/procurement-request-drawer/sections/ProcurementRequestHeaderView.tsx` và `ProcurementRequestHeaderSection.tsx`.
-- **Cấm ở view mode**: `V2TextField viewing`, `V2ReadValue`, `V2Input` hay `V2Textarea` `disabled`/`readOnly`, `V2Combobox`/`V2DatePicker` chỉ để hiển thị. `V2ReadValue` có hình ô nhập (viền, nền, `min-h-10`) nên chỉ dùng cho trường bị khóa **trong edit mode** (ví dụ mã tự sinh) khi cần giữ bố cục ô.
+- **Cấm ở view mode**: `V2TextField viewing`, `V2ReadValue`, `V2Input` hay `V2Textarea` `disabled`/`readOnly`, `V2Combobox`/`V2DatePicker` chỉ để hiển thị. `V2ReadValue` có hình ô nhập (viền, nền, cao 32px trên máy tính, 40px trên điện thoại như ô nhập) nên chỉ dùng cho trường bị khóa **trong edit mode** (ví dụ mã tự sinh) khi cần giữ bố cục ô.
 - **Section chỉ đọc cả hai mode** (ví dụ tài khoản liên kết): dùng `V2DrawerRowList`, không dùng `V2ReadValue`.
 - **Test bắt buộc**: render view mode và khẳng định không có `role` `textbox`, `combobox`, `spinbutton`; render edit mode vẫn có control. Mẫu: `UserFormView.test.tsx`, `EmployeeProfileView.test.tsx`.
 - **Audit bằng grep**: `/usr/bin/grep -rnE "V2ReadValue|V2TextField[^>]*viewing" src/v2/core src/v2/modules` (chỉ file `*View.tsx` và code edit mode có chủ đích mới được còn).
@@ -417,6 +431,7 @@ Drawer V2 ở `mode="view"` hiển thị **nhãn - giá trị** (từng dòng, k
 - Ô `SWITCH` của `V2FormField` chỉ có nhãn cạnh công tắc (không in nhãn `DrawerField` phía trên). Không truyền thêm nhãn trùng.
 - Radio ít lựa chọn (Thu/Chi, KH/BH): `optionsLayout: V2RadioCardLayout.INLINE` (field config hoặc `V2FormGrid`) thay cho thẻ dọc; mặc định vẫn `STACK`.
 - Drawer rộng (MD trở lên) có nhiều ô ngắn (số tiền, ngày): lưới `grid-cols-1 sm:grid-cols-2 xl:grid-cols-4`, ô dài dùng `sm:col-span-2` hoặc `col-span-full`; nhóm ô con trong cùng lưới dùng `V2FormGrid gridClassName="contents"`. Mẫu: `GarageCaseVoucherForm.layout.ts`.
+- Form cần vừa một màn hình: ô tải tệp dùng `compact` (`V2FileUpload`, `V2PendingFilesField`; `V2AttachmentsPanel` là `compactUpload`), ô có nhãn trùng tiêu đề nhóm dùng `hideLabel` của `V2FormGrid` (nhãn vẫn đọc được bằng trình đọc màn hình).
 - Mô tả phụ của một ô (công tắc, lựa chọn) không in thành helper dài: dùng `V2InfoHint` (shared molecule, icon chấm than; desktop hover/focus hiện tooltip, mobile chạm hiện popover). Công tắc đi kèm radio ít lựa chọn thì đặt cùng hàng, đóng khung giống thẻ radio inline (mẫu `GarageCaseVoucherForm.typeRow.tsx`, KINDU-3159).
 - Báo lỗi trên tab: dùng `dot`/`dotColor` của `V2TabItemData`, không truyền `label` là `V2Text` (base `text-foreground` đè màu chữ tab đang chọn, lệch theme).
 - Nhóm phụ dài (QR, chuyển khoản) đưa sang tab riêng của drawer thay vì kéo dài form; khi tạo/sửa giữ cả hai tab mount (`hidden`) để không mất dữ liệu, lưu lỗi thì quay về tab chứa ô lỗi.
@@ -448,3 +463,9 @@ Drawer V2 ở `mode="view"` hiển thị **nhãn - giá trị** (từng dòng, k
   - **Adapter nhẹ theo `docType` (`V2MiniViewRegistryContext` / `v2MiniViewRegistry` / `fullMiniViewRegistry`)**: Chỉ gọi 1 query chi tiết cơ bản (`useCaseDetailQuery`, `useInvoiceDetailQuery`, `useGarageCashflowDetailQuery`, `procurement.get`, V1 PO/SO `get`), **tuyệt đối không gọi API tài chính, cấn trừ, traceability hay đính kèm**. Các drawer khác tự fallback về `generic` từ `snapshot`.
 - **Nền tảng Multi-slot & Resize của Full Drawer**:
   - `useV2DockedDrawerSlots<T>` (`src/v2/shared/hooks/useV2DockedDrawerSlots.ts`) + `V2DrawerSlotProvider` vẫn hỗ trợ mở nhiều slot song song trên cùng trang, đồng thời **Resize handle** ở mép trái của `V2StandardDrawer` / `DrawerModal` vẫn giữ nguyên (được tối ưu `requestAnimationFrame`).
+
+## Ô ghi chú và chiều cao ô (2026-12-25, KINDU-6337)
+
+- Ghi chú trong form drawer dùng `V2DrawerNoteField`, không dùng `V2Textarea` nhiều dòng cố định. Đặt cuối lưới, cho chiếm phần còn lại của hàng.
+- Mọi ô và nút trong cùng hàng lấy cỡ từ `shared/utils/v2FieldSize.ts` (`V2_FIELD_SIZE_CLASS`, `V2_FIELD_ICON_BUTTON_CLASS`), không tự đặt `h-*`.
+- Bảng dòng trong drawer cần tô nổi dòng: `V2DrawerLinesTable` có `isRowHighlighted`.

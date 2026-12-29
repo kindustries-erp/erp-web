@@ -199,4 +199,27 @@ describe("V2ModulePage", () => {
       "font-semibold",
     );
   });
+
+  it("tab gộp (groupWith) không có chip riêng; mở nó thì chip của tab chính sáng", () => {
+    window.history.replaceState(null, "", "/?tab=variant");
+    renderPage({
+      tabs: [
+        dashboardTab,
+        makeListTab(),
+        {
+          ...makeListTab(),
+          key: "variant",
+          label: "Biến thể",
+          groupWith: "list",
+        },
+      ],
+    });
+    expect(screen.queryByRole("tab", { name: "Biến thể" })).toBeNull();
+    expect(screen.getByRole("tab", { name: "Danh sách" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    expect(screen.getByTestId("standard-table")).toBeInTheDocument();
+    window.history.replaceState(null, "", "/");
+  });
 });

@@ -75,8 +75,14 @@ const REPORTS = /Không tính vào báo cáo|Excluded from reports/;
 const NOTES = /^(Ghi chú|Notes)$/;
 
 const button = (name: RegExp) => screen.getByRole("button", { name });
+const MORE = /^(Thông tin khác(?!h)|More details)/;
+/** Cờ, ghi chú và thuộc tính nằm trong drawer "Thông tin khác". */
+const openMore = async () =>
+  fireEvent.click(await screen.findByRole("button", { name: MORE }));
+const closeMore = () => fireEvent.click(button(/^(Xong|Done)$/));
 const startEdit = async () => {
   fireEvent.click(await screen.findByRole("button", { name: EDIT }));
+  await openMore();
   await screen.findByRole("checkbox", { name: REPORTS });
 };
 const toggleReports = () =>
@@ -133,9 +139,10 @@ describe("GarageCaseDetailDrawer: chế độ sửa", () => {
     fireEvent.change(screen.getByRole("textbox", { name: NOTES }), {
       target: { value: "Hẹn thứ sáu" },
     });
+    closeMore();
     fireEvent.click(button(SAVE));
     await waitFor(() =>
-      expect(screen.queryByRole("checkbox", { name: REPORTS })).toBeNull(),
+      expect(screen.queryByRole("button", { name: SAVE })).toBeNull(),
     );
     expect(casesApi.updateConfig).toHaveBeenCalledTimes(1);
     expect(casesApi.updateConfig).toHaveBeenCalledWith("case-1", {
@@ -149,8 +156,11 @@ describe("GarageCaseDetailDrawer: chế độ sửa", () => {
     renderDrawer();
     await startEdit();
     toggleReports();
+    closeMore();
     fireEvent.click(button(SAVE));
+    await waitFor(() => expect(casesApi.updateConfig).toHaveBeenCalled());
     await waitFor(() => expect(button(SAVE)).toBeEnabled());
+    await openMore();
     expect(screen.getByRole("checkbox", { name: REPORTS })).toBeChecked();
   });
 
@@ -158,8 +168,9 @@ describe("GarageCaseDetailDrawer: chế độ sửa", () => {
     renderDrawer();
     await startEdit();
     toggleReports();
+    closeMore();
     fireEvent.click(button(CANCEL));
-    expect(screen.queryByRole("checkbox")).toBeNull();
+    expect(screen.queryByRole("button", { name: SAVE })).toBeNull();
     await startEdit();
     expect(screen.getByRole("checkbox", { name: REPORTS })).not.toBeChecked();
     expect(casesApi.updateConfig).not.toHaveBeenCalled();
@@ -169,6 +180,7 @@ describe("GarageCaseDetailDrawer: chế độ sửa", () => {
     renderDrawer();
     await startEdit();
     toggleReports();
+    closeMore();
     fireEvent.click(button(CLOSE));
     expect(onClose).not.toHaveBeenCalled();
     fireEvent.click(button(/Đóng không lưu|Close without saving/));
@@ -178,7 +190,7 @@ describe("GarageCaseDetailDrawer: chế độ sửa", () => {
   it("openMode=edit mở thẳng form và bỏ tham số khỏi URL", async () => {
     window.history.replaceState(null, "", "/x?open=case-1&openMode=edit");
     renderDrawer(true);
-    await screen.findByRole("checkbox", { name: REPORTS });
+    await screen.findByRole("button", { name: SAVE });
     expect(window.location.search).toBe("?open=case-1");
   });
 
@@ -186,6 +198,7 @@ describe("GarageCaseDetailDrawer: chế độ sửa", () => {
     renderDrawer();
     await startEdit();
     toggleReports();
+    closeMore();
     fireEvent.click(
       screen.getAllByText(/Chi tiết theo khách hàng|Customer details/)[0],
     );

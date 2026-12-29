@@ -26,6 +26,20 @@ export const adminGuideEn = {
       "Deleted files are kept for the time set in the retention settings, then removed for good.",
     ],
   },
+  approvals: {
+    purpose:
+      "One place for every document waiting for your approval: Garage purchase requests and orders, journal entries and Garage cash vouchers.",
+    steps: [
+      "Check the numbers on the tabs to see how many documents of each type are waiting.",
+      "Click a row to open the document on its own page.",
+      "Review the content and attachments, then click Approve or Reject there.",
+      "Come back to the inbox: the row you handled is gone.",
+    ],
+    notes: [
+      "You only see document types you are allowed to approve, and never documents you submitted yourself.",
+      "Garage purchase orders only show up here when the company turns on approval for them.",
+    ],
+  },
   "admin-dashboard-v2": {
     purpose: "Key figures of the whole company on one page. Admins only.",
     steps: [

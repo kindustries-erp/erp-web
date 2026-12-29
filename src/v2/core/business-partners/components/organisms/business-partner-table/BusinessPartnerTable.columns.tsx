@@ -3,6 +3,10 @@ import { V2Tooltip, V2TableText, type V2Column } from "@/v2/shared/components";
 import { ColumnValueType, TableColumnAlign } from "@/v2/shared/types/v2-table";
 import type { BusinessPartner } from "../../../domain/entities/businessPartner";
 import { isBusinessPartnerInactive } from "../../../domain/rules/businessPartnerRules";
+import {
+  BusinessPartnerScopeBadges,
+  partnerScopeOptions,
+} from "../../molecules/business-partner-scopes";
 import { BusinessPartnerStatusBadge } from "../../molecules/business-partner-status-badge";
 
 type Translate = (key: string, fallback?: string) => string;
@@ -131,6 +135,17 @@ export const buildBusinessPartnerColumns = (
         {value(row.address)}
       </span>
     ),
+  },
+  {
+    key: "scopes",
+    label: t("v2.partners.columns.scopes", "Phân hệ"),
+    size: 150,
+    mobileSlot: "meta",
+    filter: {
+      valueType: ColumnValueType.STATUS,
+      filterOptions: partnerScopeOptions(t),
+    },
+    cell: (row) => <BusinessPartnerScopeBadges scopes={row.scopes} />,
   },
   {
     key: "status",

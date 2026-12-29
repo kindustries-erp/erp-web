@@ -40,6 +40,8 @@ export const toGarageItemsListParams = (query: V2TableQuery) => ({
     ? JSON.stringify(query.dateRanges)
     : undefined,
   summary_keys: toSummaryKeysParam(query),
+  // Trang danh mục quản lý cả món chỉ có trên hóa đơn (ô chọn hàng thì API mặc định ẩn)
+  invoiceOnly: "include" as const,
 });
 
 /** Form sang payload. Trống nhóm hoặc đơn giá thì gửi `null` để xóa giá trị đang lưu. */

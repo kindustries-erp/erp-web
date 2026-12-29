@@ -1,5 +1,5 @@
 import * as React from "react";
-import { ShieldCheck, Users, Wrench } from "lucide-react";
+import { Calculator, Users, Wrench } from "lucide-react";
 import {
   findV2ScrollParent,
   V2SectionStatus,
@@ -78,18 +78,11 @@ export function useGarageCaseSectionNav(
         status: linesStatus,
         progress: editing ? (progress.linesCount > 0 ? 1 : 0) : undefined,
       },
-      // Xuất hóa đơn, bảo hiểm và báo giá nằm cùng một hàng nên gộp thành một bước, cuộn tới section hóa đơn & bảo hiểm.
       {
-        key: "insurance",
-        label: t(
-          "v2.garageCaseEntry.insuranceQuoteTitle",
-          "Hóa đơn, BH & báo giá",
-        ),
-        shortLabel: t(
-          "v2.garageCaseEntry.insuranceQuoteShort",
-          "Hóa đơn, BH & báo giá",
-        ),
-        icon: ShieldCheck,
+        key: "quote",
+        label: t("v2.garageCaseEntry.quoteTitle", "Thông tin báo giá"),
+        shortLabel: t("v2.garageCaseEntry.quoteShort", "Báo giá"),
+        icon: Calculator,
         status: quoteStatus,
         progress: editing
           ? quoteStatus === V2SectionStatus.COMPLETE

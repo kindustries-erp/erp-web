@@ -16,6 +16,18 @@ export const garageCaseInvoiceLinesLocale: V2ModuleLocale = {
       "Phiếu đang có {{count}} dòng dịch vụ xuất hóa đơn. Tắt chế độ thì các dòng này được giữ nguyên nhưng không dùng khi in, xuất và hoàn thành phiếu. Chỉ áp dụng khi bấm Lưu.",
     disableConfirm: "Tắt chế độ",
     copyFromActual: "Sao chép từ dịch vụ thực làm",
+    pickFromInvoiceStock: "Chọn từ kho hóa đơn",
+    stockPick: {
+      title: "Chọn món từ kho hóa đơn",
+      description:
+        "Các món còn tồn theo hóa đơn mua vào. Chọn món để thêm vào dòng xuất hóa đơn; hàng xuất kho thật vẫn theo dịch vụ thực làm.",
+      search: "Tìm theo mã hoặc tên",
+      loading: "Đang tải kho hóa đơn",
+      empty: "Kho hóa đơn không còn món nào để xuất",
+      onHand: "còn",
+      cost: "giá mua",
+      pick: "Chọn",
+    },
     copyTitle: "Ghi đè dịch vụ xuất hóa đơn?",
     copyMessage:
       "Bảng đang có dòng. Sao chép sẽ thay toàn bộ bằng dịch vụ thực làm; chỉ lưu khi bấm Lưu.",
@@ -74,6 +86,18 @@ export const garageCaseInvoiceLinesLocale: V2ModuleLocale = {
       "This case has {{count}} invoice service lines. Turning off keeps them but they are not used for printing, export and completion. Applied only when you press Save.",
     disableConfirm: "Turn off",
     copyFromActual: "Copy from actual services",
+    pickFromInvoiceStock: "Pick from invoice stock",
+    stockPick: {
+      title: "Pick an item from invoice stock",
+      description:
+        "Items still on hand by purchase invoices. Pick one to add an invoice line; physical stock still follows the actual services.",
+      search: "Search by code or name",
+      loading: "Loading invoice stock",
+      empty: "Invoice stock has nothing left to invoice",
+      onHand: "left",
+      cost: "cost",
+      pick: "Pick",
+    },
     copyTitle: "Overwrite invoice services?",
     copyMessage:
       "The table already has lines. Copying replaces them all with the actual services; nothing is saved until you press Save.",

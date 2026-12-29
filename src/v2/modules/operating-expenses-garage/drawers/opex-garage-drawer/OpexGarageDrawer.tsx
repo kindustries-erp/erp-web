@@ -4,6 +4,7 @@ import {
   OpexRecurringConfirmModal,
   OpexSource,
   OpexSourceNotice,
+  isAutoDepreciation,
 } from "@/v2/core/operating-expenses";
 import {
   V2DrawerLayout,
@@ -93,6 +94,11 @@ export const OpexGarageDrawer: React.FC<OpexGarageDrawerProps> = (props) => {
                 {k("v1Notice")}
               </OpexSourceNotice>
             )}
+          {isAutoDepreciation(ctl.form.categoryKey, ctl.form.periodYear) && (
+            <OpexSourceNotice tone={OpexNoticeTone.INFO}>
+              {k("depreciationNotice")}
+            </OpexSourceNotice>
+          )}
           <OpexGarageFormFields ctl={ctl} viewing={viewing} />
         </div>
       </V2StandardDrawer>

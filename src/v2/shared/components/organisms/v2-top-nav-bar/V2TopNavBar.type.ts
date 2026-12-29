@@ -20,6 +20,8 @@ export interface V2TopNavBarProps extends V2BaseProps<HTMLElement> {
   items?: V2NavItem[];
   activeId?: string;
   onNavigate?: (item: V2NavItem) => void;
+  /** Bấm tên nhóm có `processGroup`: mở trang quy trình của nhóm. */
+  onSectionOpen?: (section: V2NavSectionData) => void;
   onItemContextMenu?: (item: V2NavItem, event: React.MouseEvent) => void;
   appName?: string;
   logoUrl?: string;

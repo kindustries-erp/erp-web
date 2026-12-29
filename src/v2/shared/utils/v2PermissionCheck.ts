@@ -41,3 +41,12 @@ export const hasV2Permission = (
   }
   return matchesSinglePermission(permissions, requirement);
 };
+
+/**
+ * Tài nguyên quyết định phạm vi chi nhánh khi trang mở được bằng nhiều quyền: cái đầu tiên người
+ * dùng đọc được. Không đọc được cái nào thì trả cái đầu danh sách (trang tự chặn quyền).
+ */
+export const pickReadableResource = <T extends V2ErpResource>(
+  resources: readonly T[],
+  can: (requirement: V2SinglePermissionRequirement) => boolean,
+): T => resources.find((collection) => can({ collection })) ?? resources[0];

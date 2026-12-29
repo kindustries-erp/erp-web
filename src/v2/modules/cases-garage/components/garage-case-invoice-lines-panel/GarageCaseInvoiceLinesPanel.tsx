@@ -1,6 +1,14 @@
-import { GarageCaseInvoiceLinesSection } from "@/v2/core/cases-garage";
+import * as React from "react";
+import { useQuery } from "@tanstack/react-query";
+import {
+  GarageCaseInvoiceLinesSection,
+  GarageCaseInvoiceStockPickModal,
+  createGarageInvoiceLineDraftFromStock,
+  type GarageInvoiceStockPick,
+} from "@/v2/core/cases-garage";
 import { V2ConfirmModal } from "@/v2/shared/components/molecules/v2-confirm-modal";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import { listInvoiceStockPicks } from "../../api/caseInvoiceLinesApi";
 import type {
   GarageCaseInvoiceLinesState,
   GarageInvoiceLinesConfirm,
@@ -51,12 +59,33 @@ export function GarageCaseInvoiceLinesPanel({
     t(`v2.garageCaseInvoiceLines.${key}`, fallback);
   const { section, confirm, confirmAction, cancelConfirm } = lines;
   const text = confirm ? confirmText(confirm, k) : null;
+  const [picking, setPicking] = React.useState(false);
+  const stock = useQuery({
+    queryKey: ["garage-case-invoice-stock-picks"],
+    queryFn: listInvoiceStockPicks,
+    enabled: picking,
+    staleTime: 10_000,
+  });
+  // Dòng mới mang mã và tên món trên hóa đơn; số lượng và đơn giá bán do người dùng nhập cho khớp tổng phiếu
+  const addPick = (item: GarageInvoiceStockPick) =>
+    section.onChange([
+      ...section.drafts,
+      createGarageInvoiceLineDraftFromStock(Date.now(), item),
+    ]);
   return (
     <>
       <GarageCaseInvoiceLinesSection
         {...section}
         onSave={undefined}
         onReset={undefined}
+        onPickFromInvoiceStock={() => setPicking(true)}
+      />
+      <GarageCaseInvoiceStockPickModal
+        open={picking}
+        items={stock.data ?? []}
+        loading={stock.isFetching}
+        onPick={addPick}
+        onCancel={() => setPicking(false)}
       />
       <V2ConfirmModal
         open={Boolean(confirm)}

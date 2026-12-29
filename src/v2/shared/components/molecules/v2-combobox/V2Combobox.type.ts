@@ -10,6 +10,8 @@ export interface V2ComboboxOption {
   detail?: string;
   /** Biểu tượng hoặc ảnh logo hiển thị bên cạnh nhãn */
   icon?: ReactNode;
+  /** Badge nhỏ ngay sau nhãn, hiện ở cả danh sách và ô đã chọn (ví dụ trạng thái) */
+  badge?: ReactNode;
   /** Nhãn nhóm hiển thị phía trên khi các option được phân nhóm */
   group?: string;
   /**

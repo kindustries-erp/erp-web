@@ -117,6 +117,10 @@ export const buildStockVoucherColumns = (
           label: t("v2.inventoryMovements.status.draft", "Nháp"),
         },
         {
+          value: "SENT",
+          label: t("v2.inventoryMovements.status.sent", "Đang chuyển"),
+        },
+        {
           value: "POSTED",
           label: t("v2.inventoryMovements.status.posted", "Đã ghi sổ"),
         },

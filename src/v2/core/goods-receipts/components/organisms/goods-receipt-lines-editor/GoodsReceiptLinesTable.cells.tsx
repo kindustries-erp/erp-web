@@ -125,7 +125,7 @@ export const renderAmountCell = (ctx: LineColumnRenderContext) => (
 );
 
 export const renderInvoiceCell = (ctx: LineColumnRenderContext) => (
-  <GoodsReceiptInvoiceCell {...ctx} />
+  <GoodsReceiptInvoiceCell line={ctx.line} />
 );
 
 export const renderRemoveCell = (ctx: LineColumnRenderContext) => (

@@ -202,6 +202,16 @@ describe("URL nhân viên (employees-management)", () => {
     );
   });
 
+  it("URL cũ của hóa đơn V2 mở /invoices-finance, giữ tab và tham số", () => {
+    for (const slug of ["/invoices-v2", "/erp-invoices-v2"]) {
+      const out = pathToPage(slug, "?tab=out&out.status=new&branch=PQ01");
+      expect(out?.page).toBe("invoices-finance");
+      expect(out?.tab).toBe("out");
+      expect(out?.searchParams.get("branch")).toBe("PQ01");
+    }
+    expect(pageToPath("invoices-finance")).toBe("/invoices-finance");
+  });
+
   it("URL cũ /erp-users của trang V1 vẫn mở trang users V2", () => {
     expect(pathToPage("/erp-users", "")?.page).toBe("users-management");
     expect(pathToPage("/users-management", "")?.page).toBe("users-management");
@@ -310,6 +320,16 @@ describe("URL bảng tính cá nhân (spreadsheet-personal)", () => {
 });
 
 describe("URL trang chủ", () => {
+  it("trang quy trình phân hệ giữ group và intent trên URL", () => {
+    expect(pageToPath("workflow", undefined, { group: "accounting" })).toBe(
+      "/workflow?group=accounting",
+    );
+    const parsed = pathToPage("/workflow", "?group=accounting&intent=accrual");
+    expect(parsed?.page).toBe("workflow");
+    expect(parsed?.searchParams.get("group")).toBe("accounting");
+    expect(parsed?.searchParams.get("intent")).toBe("accrual");
+  });
+
   it("home mặc định là / và /home cũ cũng về home", () => {
     expect(pageToPath("home")).toBe("/");
     expect(pathToPage("/", "")?.page).toBe("home");

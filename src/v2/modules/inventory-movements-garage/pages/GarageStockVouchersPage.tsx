@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Boxes, PackageMinus, Plus } from "lucide-react";
+import { ArrowLeftRight, Boxes, PackageMinus, Plus } from "lucide-react";
 import {
   V2ConfirmModal,
   V2Dropdown,
@@ -13,20 +13,13 @@ import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { LineItemCodeFieldProvider } from "@/v2/shared/context/LineItemCodeFieldContext";
 import { GarageItemCodeField } from "@/v2/modules/items-garage";
 import { GoodsReceiptDrawer } from "@/v2/core/goods-receipts";
-import {
-  StockIssueDrawer,
-  StockVoucherDetailDrawer,
-  useStockVoucherStatsQuery,
-} from "@/v2/core/inventory-movements";
+import { useStockVoucherStatsQuery } from "@/v2/core/inventory-movements";
 import type { StockVoucherRow } from "@/v2/core/inventory-movements";
 import { useProcurementWorkflowMenu } from "@/v2/core/procurement";
 import { useV2InvalidateQueries } from "@/v2/shared/hooks/useV2InvalidateQueries";
 import { garageGoodsReceiptsConfig } from "../purchase-receipts/garageGoodsReceipts.config";
-import {
-  GARAGE_ISSUE_TYPE,
-  garageStockIssueConfig,
-  inventoryMovementsGarageConfig as config,
-} from "../inventoryMovementsGarage.config";
+import { inventoryMovementsGarageConfig as config } from "../inventoryMovementsGarage.config";
+import { GarageStockVoucherDrawer } from "./GarageStockVouchersPage.detail";
 import { useGarageStockVouchersPage } from "./GarageStockVouchersPage.hook";
 import { buildGarageVoucherTabs } from "./GarageStockVouchersPage.tabs";
 import "../inventoryMovementsGarage.locale";
@@ -86,6 +79,18 @@ function GarageStockVouchersContent() {
                           },
                         ]
                       : []),
+                    ...(state.canCreateTransfer
+                      ? [
+                          {
+                            label: t(
+                              "v2.stockTransfers.create",
+                              "Điều chuyển kho",
+                            ),
+                            icon: <ArrowLeftRight className="h-3.5 w-3.5" />,
+                            onClick: state.createTransfer,
+                          },
+                        ]
+                      : []),
                     workflow.item,
                   ],
                 },
@@ -110,23 +115,13 @@ function GarageStockVouchersContent() {
               onClose={slot.close}
             />
           ))}
-          {state.renderDetailDrawers((slotDetail, slot) =>
-            slotDetail.type === GARAGE_ISSUE_TYPE || !slotDetail.id ? (
-              <StockIssueDrawer
-                config={garageStockIssueConfig}
-                id={slotDetail.id}
-                onClose={slot.close}
-                onCreated={(id) => slot.update({ type: GARAGE_ISSUE_TYPE, id })}
-              />
-            ) : (
-              <StockVoucherDetailDrawer
-                config={config}
-                type={slotDetail.type}
-                id={slotDetail.id}
-                onClose={slot.close}
-              />
-            ),
-          )}
+          {state.renderDetailDrawers((slotDetail, slot) => (
+            <GarageStockVoucherDrawer
+              target={slotDetail}
+              onClose={slot.close}
+              onCreated={slot.update}
+            />
+          ))}
           <V2ConfirmModal
             open={Boolean(receipt.deleteTarget)}
             title={t("v2.goodsReceipts.delete.title", "Xác nhận xóa")}

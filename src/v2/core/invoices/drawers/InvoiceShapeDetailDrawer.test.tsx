@@ -179,16 +179,17 @@ describe("InvoiceShapeDetailDrawer", () => {
     expect(screen.queryByText("Đóng")).toBeNull();
   });
 
-  it("tab con Chi tiết hóa đơn có bảng kê, số dòng và nút đổi sang tài liệu", () => {
+  it("tab con Dòng hàng có bảng kê, số dòng; Tài liệu & PDF là tab con riêng", () => {
     const onTabChange = vi.fn();
     renderDrawer({
       initialTab: "items",
       invoice: { ...sampleInvoice, items: [mockLine(), mockNoteLine] },
       onTabChange,
     });
-    expect(
-      screen.getByRole("tab", { name: /Chi tiết hóa đơn.*2/ }),
-    ).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tab", { name: /Dòng hàng.*2/ })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
     expect(screen.getByText("Bìa nhựa 12 ngăn")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("tab", { name: /Tài liệu & PDF/ }));
@@ -274,11 +275,69 @@ describe("InvoiceShapeDetailDrawer", () => {
     expect(screen.getByText("ds hóa đơn")).toBeInTheDocument();
   });
 
-  it("tab cấn trừ bị ẩn thì mở Chi tiết hóa đơn thay vì để trống", () => {
+  it("tab cấn trừ bị ẩn thì mở Dòng hàng thay vì để trống", () => {
     renderDrawer({ initialTab: "netoff" });
     expect(screen.getByText("Phổ Quang")).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /Dòng hàng/ })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+  });
+
+  it("đầu drawer ghi chiều hóa đơn, tab Chi tiết hiện bên bán và bên mua", () => {
+    const { unmount } = renderDrawer({});
+    expect(screen.getByText("Hóa đơn mua vào: 0001234")).toBeInTheDocument();
+    expect(screen.getByText("Nhà cung cấp: Công ty A")).toBeInTheDocument();
+    expect(screen.getByText("Công ty Bán")).toBeInTheDocument();
+    expect(screen.getByText("Công ty Mua")).toBeInTheDocument();
+    unmount();
+
+    renderDrawer({ invoice: { ...sampleInvoice, direction: "OUT" } });
+    expect(screen.getByText("Hóa đơn bán ra: 0001234")).toBeInTheDocument();
+    expect(screen.getByText("Khách hàng: Công ty A")).toBeInTheDocument();
+  });
+
+  it("dòng PDF gốc ở cột phải mở tab tài liệu; tab này có thanh PDF gốc, cột phải thu gọn sẵn và mở lại được", () => {
+    renderDrawer({
+      originalPdfSection: <p>thanh pdf</p>,
+      invoice: { ...sampleInvoice, pdfStatus: "AVAILABLE" },
+    });
+    expect(screen.queryByText("thanh pdf")).toBeNull();
+    expect(screen.queryByText("LOOK123")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Đã có PDF" }));
+    expect(screen.getByText("thanh pdf")).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /Tài liệu & PDF/ })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    const side = () => screen.getByTestId("drawer-desktop-right-panel");
+    expect(side()).toHaveAttribute("aria-hidden", "true");
+    fireEvent.click(screen.getByRole("button", { name: /cột thông tin phải/ }));
+    expect(side()).toHaveAttribute("aria-hidden", "false");
+
+    // Tab khác giữ trạng thái riêng, quay lại vẫn nhớ
+    fireEvent.click(screen.getByRole("tab", { name: /Dòng hàng/ }));
+    fireEvent.click(screen.getByRole("button", { name: /cột thông tin phải/ }));
+    expect(side()).toHaveAttribute("aria-hidden", "true");
+    fireEvent.click(screen.getByRole("tab", { name: /Tài liệu & PDF/ }));
+    expect(side()).toHaveAttribute("aria-hidden", "false");
+  });
+
+  it("phân loại nằm trong Thông tin chung, không còn tài khoản ở cột phải", () => {
+    renderDrawer({ invoice: { ...sampleInvoice, categoryName: "Phụ tùng" } });
+    expect(screen.getByText("Phụ tùng")).toBeInTheDocument();
+    expect(screen.queryByText("Thuộc tính mặc định")).toBeNull();
+    expect(screen.queryByTestId("classification-accounts")).toBeNull();
+  });
+
+  it("đang sửa mà mở tài liệu thì form vẫn còn ở cột phải", () => {
+    renderDrawer({ mode: "edit", initialTab: "documents", onSave: vi.fn() });
     expect(
-      screen.getByRole("tab", { name: /Chi tiết hóa đơn/ }),
-    ).toHaveAttribute("aria-selected", "true");
+      screen.getByPlaceholderText("Nhập ghi chú nội bộ..."),
+    ).toBeInTheDocument();
+    expect(screen.getByTestId("drawer-desktop-right-panel")).toHaveAttribute(
+      "aria-hidden",
+      "false",
+    );
   });
 });

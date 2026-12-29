@@ -69,4 +69,18 @@ describe("computeFocus", () => {
 
     expect(result.litNodes!.has("d")).toBe(false);
   });
+
+  it("thẻ khai báo của luồng luôn sáng, kể cả khi không có mũi tên nào chạm tới", () => {
+    const result = computeFocus(edges, { kind: "flow", id: "y" }, ["z"]);
+
+    expect(result.litNodes).toEqual(new Set(["z", "b", "c", "e", "f"]));
+    expect(isNodeDimmed(result, "z")).toBe(false);
+    expect(isNodeDimmed(result, "a")).toBe(true);
+  });
+
+  it("chọn thẻ thì bỏ qua thẻ khai báo của luồng", () => {
+    const result = computeFocus(edges, { kind: "node", id: "a" }, ["z"]);
+
+    expect(result.litNodes).toEqual(new Set(["a", "b"]));
+  });
 });

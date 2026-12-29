@@ -31,6 +31,8 @@ const subjectOf = (row: DeepLinkRow): ApprovalSubject => {
  * - Yêu cầu duyệt nhưng phiếu đã không còn chờ duyệt: hiện modal "đã xử lý" (không mở drawer im lặng).
  * - Còn lại: mở drawer xem phiếu. Backend vẫn kiểm quyền khi duyệt thật.
  * Sau khi xử lý, xóa `open` và `action` khỏi URL để tải lại không mở lại.
+ * Trang có nhiều danh sách (đề nghị, đơn mua) truyền `enabled` theo tab trên URL để
+ * chỉ danh sách đúng tab xử lý; danh sách kia bỏ qua, không gọi API và không xóa tham số.
  */
 export function useProcurementDeepLink<T extends DeepLinkRow>(
   config: ProcurementListConfig<T>,
@@ -38,10 +40,11 @@ export function useProcurementDeepLink<T extends DeepLinkRow>(
     ProcurementListState<T>,
     "start" | "openView" | "approval" | "showAlreadyDecided"
   >,
+  enabled = true,
 ): void {
   const { t } = useV2Translation();
   const params = useV2SearchParams();
-  const openId = params.get(DEEP_LINK_OPEN_PARAM);
+  const openId = enabled ? params.get(DEEP_LINK_OPEN_PARAM) : null;
   const action = params.get(DEEP_LINK_ACTION_PARAM);
   const handledRef = React.useRef<string | null>(null);
 

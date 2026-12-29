@@ -24,7 +24,7 @@ export const GOODS_RECEIPT_LINES_COLUMNS: GoodsReceiptLineColumn[] = [
     id: "itemCode",
     headerKey: "v2.goodsReceipts.lines.partCode",
     defaultHeader: "Mã PT",
-    layout: { width: 96, align: "left" },
+    layout: { width: 128, align: "left" },
     renderCell: renderItemCodeCell,
   },
   {
@@ -66,7 +66,7 @@ export const GOODS_RECEIPT_LINES_COLUMNS: GoodsReceiptLineColumn[] = [
     id: "hasInvoice",
     headerKey: "v2.goodsReceipts.lines.hasInvoice",
     defaultHeader: "Hóa đơn",
-    layout: { width: 104, align: "center" },
+    layout: { width: 136, align: "center" },
     invoiceOnly: true,
     renderCell: renderInvoiceCell,
   },

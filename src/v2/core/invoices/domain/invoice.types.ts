@@ -4,6 +4,12 @@ import type { V2SummaryMetric } from "@/v2/shared/types/v2-table";
 
 export type InvoiceDirection = "IN" | "OUT";
 export type TaxTab = "all" | "new" | "replacement" | "adjustment";
+
+/** Mục trong popover "Bộ lọc" của danh sách: loại hóa đơn thuế hoặc tình trạng PDF gốc */
+export type InvoiceListFilter = TaxTab | "pdf-available" | "pdf-missing";
+
+/** Trạng thái PDF theo file thật, API tính (`pdfStatus` của `GET /api/v2/invoices`) */
+export type InvoicePdfStatus = "AVAILABLE" | "FAILED" | "MISSING";
 export type PostingStatus = "POSTED" | "PENDING" | "UNPOSTED";
 export type InvoiceView = "overview" | "audit" | "tax";
 export type InvoiceDetailMode = "view" | "edit";
@@ -166,6 +172,7 @@ export interface InvoiceRow {
   originalPdfStatus?: string | null;
   /** Nguồn PDF gốc: provider_original, manual_upload, failed; rỗng = chưa có */
   pdfSource?: string | null;
+  pdfStatus?: InvoicePdfStatus | null;
   pdfError?: string | null;
   providerCode?: string | null;
   lookupUrl?: string | null;
@@ -251,6 +258,7 @@ export interface InvoiceDto {
   settlementOrder?: string | null;
   licensePlate?: string | null;
   pdfSource?: string | null;
+  pdfStatus?: InvoicePdfStatus | null;
   pdfError?: string | null;
   providerCode?: string | null;
   lookupUrl?: string | null;
@@ -302,35 +310,42 @@ export interface InvoiceColumnOptionsResponseDto {
   pagination: V2PaginationMeta;
 }
 
-export interface InvoiceStatsDto {
-  monthTotal: number;
-  monthPreVat: number;
-}
-
-export interface InvoiceCashTrendDto {
-  label: string;
-  cashIn: number;
-  cashOut: number;
-  vatIn?: number;
-  vatOut?: number;
-}
-
-export interface InvoiceDashboardStatsDto {
-  cashTrend: InvoiceCashTrendDto[];
-}
-
-export interface InvoiceDashboardPartnerDto {
-  taxCode: string;
-  partnerName: string;
-  totalInAmount: number;
-  totalOutAmount: number;
-  payableAmount: number;
-  receivableAmount: number;
-}
-
-export interface InvoiceDashboardPartnersDto {
-  items: InvoiceDashboardPartnerDto[];
+export interface InvoiceOverviewFlow {
+  count: number;
+  /** Tiền trước thuế */
+  preVat: number;
+  vat: number;
   total: number;
+}
+
+export interface InvoiceOverviewTotals {
+  /** Bán ra */
+  out: InvoiceOverviewFlow;
+  /** Mua vào */
+  in: InvoiceOverviewFlow;
+}
+
+export interface InvoiceOverviewPartner {
+  taxCode: string | null;
+  name: string | null;
+  count: number;
+  amount: number;
+}
+
+export interface InvoiceOverviewPartners {
+  items: InvoiceOverviewPartner[];
+  /** Phần của các đối tác ngoài danh sách */
+  others: number;
+}
+
+/** `GET /api/v2/invoices/overview` */
+export interface InvoiceOverviewDto {
+  totals: InvoiceOverviewTotals;
+  compare: InvoiceOverviewTotals | null;
+  /** 12 tháng gần nhất, cũ trước mới sau */
+  months: (InvoiceOverviewTotals & { month: string })[];
+  customers: InvoiceOverviewPartners;
+  suppliers: InvoiceOverviewPartners;
 }
 
 export interface UpdateInvoicePayload {

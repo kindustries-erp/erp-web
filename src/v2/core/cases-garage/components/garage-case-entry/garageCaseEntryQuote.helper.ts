@@ -42,20 +42,21 @@ const PRIMARY = { primary: true };
 const WITH_RATE = { withRate: true };
 
 /**
- * Field báo giá theo thứ tự hiển thị. Luôn hiện: phần xe bảo hiểm, hoa hồng, chiết khấu cả phiếu, phụ tùng
- * ngoài phiếu. Thu gọn: thông tin khách, xe, người môi giới và gia công thuê ngoài (ít nhập).
+ * Field báo giá theo thứ tự hiển thị. Hoa hồng (kể cả hoa hồng GĐV), người môi giới và giám định viên áp dụng cho
+ * mọi xe; chỉ bên bảo hiểm, BH trả, miễn thường và chế tài là riêng của xe bảo hiểm.
  */
 export const GARAGE_CASE_QUOTE_FIELDS: readonly GarageCaseQuoteField[] = [
   field("insurerName", TEXT, INSURANCE),
   field("insurerReceivableAmount", MONEY, INSURANCE),
   field("deductibleAmount", MONEY, INSURANCE),
   field("penaltyAmount", MONEY, INSURANCE),
-  field("insurerCommissionAmount", MONEY, { ...INSURANCE, ...WITH_RATE }),
-  field("assessorName", TEXT, INSURANCE),
-  field("brokerCommissionAmount", MONEY, { ...PRIMARY, ...WITH_RATE }),
-  field("generalCommissionAmount", MONEY, { ...PRIMARY, ...WITH_RATE }),
   field("discountRate", PERCENT, PRIMARY),
   field("discountAmount", MONEY, PRIMARY),
+  field("generalCommissionAmount", MONEY, { ...PRIMARY, ...WITH_RATE }),
+  field("brokerCommissionAmount", MONEY, { ...PRIMARY, ...WITH_RATE }),
+  field("insurerCommissionAmount", MONEY, { ...PRIMARY, ...WITH_RATE }),
+  field("brokerName", TEXT, PRIMARY),
+  field("assessorName", TEXT, PRIMARY),
   field("externalPartsCost", MONEY, PRIMARY),
   field("customerAddress", TEXT),
   field("taxCode", TEXT),
@@ -63,7 +64,6 @@ export const GARAGE_CASE_QUOTE_FIELDS: readonly GarageCaseQuoteField[] = [
   field("engineNumber", TEXT),
   field("odometerKm", INTEGER),
   field("previousOdometerKm", INTEGER),
-  field("brokerName", TEXT),
   field("outsourceLaborCost", MONEY),
 ];
 

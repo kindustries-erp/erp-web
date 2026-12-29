@@ -18,6 +18,7 @@ export const V2LineChart: React.FC<V2LineChartProps> = ({
   labels,
   series,
   area = false,
+  colors,
   formatValue = defaultFormat,
   ariaLabel,
   loading,
@@ -26,10 +27,13 @@ export const V2LineChart: React.FC<V2LineChartProps> = ({
 }) => {
   const theme = useV2ChartTheme();
   const { t } = useV2Translation();
-  const prepared = React.useMemo(
-    () => prepareSeries(series, t("v2.chart.other", "Khác"), theme),
-    [series, theme, t],
-  );
+  const prepared = React.useMemo(() => {
+    const base = prepareSeries(series, t("v2.chart.other", "Khác"), theme);
+    return {
+      ...base,
+      colors: base.colors.map((color, i) => colors?.[i] ?? color),
+    };
+  }, [series, theme, t, colors]);
 
   return (
     <V2ChartFrame

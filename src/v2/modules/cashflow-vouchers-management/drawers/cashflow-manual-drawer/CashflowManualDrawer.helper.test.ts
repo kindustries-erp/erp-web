@@ -92,6 +92,34 @@ describe("toCashflowManualPayload", () => {
   });
 });
 
+describe("tài khoản nhận của tiền ra", () => {
+  const receiver = {
+    correspondentBank: "VCB",
+    correspondentAccount: "0011001234",
+  };
+  it("chỉ gửi khi là tiền ra của ngân hàng", () => {
+    const form = { ...valid(), ...receiver };
+    expect(
+      toCashflowManualPayload({ ...form, direction: "OUT" }, "BANK"),
+    ).toMatchObject(receiver);
+    for (const payload of [
+      toCashflowManualPayload(form, "BANK"),
+      toCashflowManualPayload({ ...form, direction: "OUT" }, "CASH"),
+    ])
+      expect(payload).not.toHaveProperty("correspondentAccount");
+  });
+
+  it("số tài khoản sai định dạng thì chặn lưu", () => {
+    expect(
+      validateCashflowManualForm({
+        ...valid(),
+        direction: "OUT",
+        correspondentAccount: "00/1?",
+      }),
+    ).toBe("correspondentAccount");
+  });
+});
+
 describe("isCashflowManualFormDirty", () => {
   it("so với bản đầu", () => {
     const initial = valid();

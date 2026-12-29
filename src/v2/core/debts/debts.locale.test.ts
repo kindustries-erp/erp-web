@@ -6,6 +6,7 @@ import { debtsVi } from "./locales/debts.vi";
 import { DEBT_GROUP_BY } from "./domain/types/debtGroup.types";
 import {
   DEBT_AGING_HORIZONS,
+  DEBT_EXCESS_KINDS,
   DEBT_FORECAST_HORIZONS,
 } from "./domain/types/debtAnalytics.types";
 import { DEBT_AGING_BUCKETS } from "./domain/rules/debtAging.rule";
@@ -27,6 +28,13 @@ describe("debts locale", () => {
     for (const path of leafPaths(debtsVi)) {
       expect(walkV2Dictionary(debtsEn, path)).toBeTruthy();
     }
+  });
+
+  it("có nhãn và dòng giải thích cho mọi loại thu, chi vượt", () => {
+    DEBT_EXCESS_KINDS.forEach((k) => {
+      expect(debtsVi.excess.kinds[k]).toBeTruthy();
+      expect(debtsVi.excess.hints[k]).toBeTruthy();
+    });
   });
 
   it("có nhãn cho mọi cách gộp, nhóm tuổi nợ và mốc", () => {

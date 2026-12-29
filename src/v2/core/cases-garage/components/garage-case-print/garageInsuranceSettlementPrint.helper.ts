@@ -1,11 +1,12 @@
 import type { GarageCaseDetail, GarageCaseInvoiceLine } from "../../cases";
-import { computeGarageCaseEntrySummary } from "../garage-case-entry/garage-case-entry-lines/garageCaseEntrySummaryTable.helper";
+import { computeGarageCaseEntrySummary } from "../garage-case-entry/garageCaseEntrySummary.helper";
 import { createGarageCaseQuoteDraft } from "../garage-case-entry/garageCaseEntryQuote.helper";
 import { buildGarageInvoiceQuotePrint } from "./garageCaseInvoicePrint.helper";
 import {
   buildGarageRepairQuotePrint,
   type GaragePrintLineRow,
 } from "./garageCasePrint.helper";
+import { buildGaragePrintPayments } from "./garageCasePrintPayment.helper";
 
 const r2 = (value: number) => Math.round((value + Number.EPSILON) * 100) / 100;
 const sumBy = <T>(items: readonly T[], pick: (item: T) => number) =>
@@ -154,6 +155,17 @@ export function buildGarageInsuranceSettlementPrint(
       internalPromotion: 0,
     },
     split,
+    /** Đã TT, Còn phải TT, Thu dư in dưới dòng Tổng cộng của bảng chia. */
+    payments: buildGaragePrintPayments({
+      insured: isGarageInsurancePrint(record),
+      due: {
+        customer: split.customer.afterTax,
+        insurer: split.insurer.afterTax,
+        total: split.total.afterTax,
+      },
+      paid: record.paidAmount ?? 0,
+      payerCollection: record.payerCollection,
+    }),
   };
 }
 

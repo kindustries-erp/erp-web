@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   buildOriginalPdfLookupRows,
+  invoicePdfStatusOf,
   originalPdfStatus,
 } from "./invoiceOriginalPdf.rows";
 
@@ -21,6 +22,17 @@ describe("originalPdfStatus", () => {
       "failed",
     );
     expect(originalPdfStatus({})).toBe("none");
+  });
+});
+
+describe("invoicePdfStatusOf", () => {
+  it("API báo có file thì không ghi là chưa có hay tải lỗi", () => {
+    expect(invoicePdfStatusOf({ pdfStatus: "AVAILABLE" })).toBe("attached");
+    expect(
+      invoicePdfStatusOf({ pdfSource: "failed", pdfStatus: "AVAILABLE" }),
+    ).toBe("attached");
+    expect(invoicePdfStatusOf({ pdfSource: "failed" })).toBe("failed");
+    expect(invoicePdfStatusOf({})).toBe("none");
   });
 });
 

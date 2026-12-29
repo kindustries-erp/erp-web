@@ -13,7 +13,7 @@ export const FX570_MINI_VIEW_INSTANCE_ID = `calculator:${FX570_RECORD_ID}`;
 export const FX570_COMPACT_WIDTH = 360;
 export const FX570_EXPANDED_WIDTH = 660;
 export const FX570_DEFAULT_WIDTH = FX570_COMPACT_WIDTH;
-export const FX570_DEFAULT_HEIGHT = 515;
+export const FX570_DEFAULT_HEIGHT = 590;
 
 export interface OpenFx570Options {
   title?: string;

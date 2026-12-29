@@ -28,6 +28,7 @@ function setup(opts: {
   search: string;
   row?: Record<string, unknown>;
   fail?: boolean;
+  enabled?: boolean;
 }) {
   currentSearch = opts.search;
   const get = vi.fn(async () => {
@@ -53,10 +54,12 @@ function setup(opts: {
   const wrapper = ({ children }: { children: React.ReactNode }) => (
     <QueryClientProvider client={client}>{children}</QueryClientProvider>
   );
-  const hook = renderHook(() => useProcurementDeepLink(config, state), {
-    wrapper,
-  });
+  const hook = renderHook(
+    () => useProcurementDeepLink(config, state, opts.enabled),
+    { wrapper },
+  );
   return {
+    get,
     state: state as unknown as Record<string, ReturnType<typeof vi.fn>>,
     hook,
   };
@@ -121,6 +124,31 @@ describe("useProcurementDeepLink", () => {
     );
     expect(state.openView).not.toHaveBeenCalled();
     expect(state.start).not.toHaveBeenCalled();
+  });
+
+  it("enabled = false (link của tab khác): không gọi API, không mở gì, giữ nguyên URL", async () => {
+    const { state, get } = setup({
+      search: "tab=orders&open=po-1",
+      row: pending(ME),
+      enabled: false,
+    });
+
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(get).not.toHaveBeenCalled();
+    expect(state.openView).not.toHaveBeenCalled();
+    expect(updateParams).not.toHaveBeenCalled();
+  });
+
+  it("enabled = true trên tab đơn mua: mở drawer đơn mua rồi xóa tham số", async () => {
+    const { state, get } = setup({
+      search: "tab=orders&open=po-1",
+      row: { id: "po-1", status: "PENDING_APPROVAL", createdBy: OTHER },
+      enabled: true,
+    });
+
+    await waitFor(() => expect(state.openView).toHaveBeenCalledWith("po-1"));
+    expect(get).toHaveBeenCalledWith("po-1");
+    expect(updateParams).toHaveBeenCalled();
   });
 
   it("không có action (thông báo duyệt/từ chối): mở drawer xem", async () => {

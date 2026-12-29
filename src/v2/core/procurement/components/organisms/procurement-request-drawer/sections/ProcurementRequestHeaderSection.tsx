@@ -1,12 +1,11 @@
 import {
   DrawerSection,
   V2DrawerFieldGrid,
-  V2Textarea,
+  V2DrawerNoteField,
   V2TextField,
   type V2DrawerFieldItem,
 } from "@/v2/shared/components";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
-import { cn } from "@/v2/shared/utils/cn";
 import { V2_DRAWER_FOCUS_RING_CLASS } from "@/v2/shared/utils/v2FocusRing";
 import { placeBranchAfter } from "../../../../procurement.branch";
 import { ProcurementBranchLinkedField } from "../../../molecules/procurement-pickers/ProcurementBranchLinkedField";
@@ -40,7 +39,7 @@ export interface ProcurementRequestHeaderSectionProps {
 }
 
 /**
- * Section đầu đề đề nghị mua (cột phải). Sửa: chi nhánh một hàng, hai ngày cùng hàng
+ * Section đầu đề đề nghị mua, nằm đầu cột trái. Sửa: lưới bốn cột, hai ngày cùng hàng
  * (ngày cần theo ngày đề nghị khi chưa sửa lệch), rồi nội dung và ghi chú.
  */
 export function ProcurementRequestHeaderSection({
@@ -165,11 +164,9 @@ export function ProcurementRequestHeaderSection({
         label: t("v2.procurement.fields.remarks", "Ghi chú"),
         className: "sm:col-span-2",
         render: () => (
-          <V2Textarea
-            className={cn("min-h-20", V2_DRAWER_FOCUS_RING_CLASS)}
+          <V2DrawerNoteField
             value={form.remarks}
-            rows={2}
-            onChange={(e) => setField("remarks", e.target.value)}
+            onChange={(value) => setField("remarks", value)}
           />
         ),
       },
@@ -182,6 +179,7 @@ export function ProcurementRequestHeaderSection({
   return (
     <DrawerSection title={title} sectionKey="info">
       <V2DrawerFieldGrid
+        columns={4}
         fields={fields.filter(
           (field) => !(hideBranch && field.key === "branchId"),
         )}

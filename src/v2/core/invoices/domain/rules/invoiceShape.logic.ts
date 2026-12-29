@@ -7,7 +7,12 @@ import { ColumnValueType } from "@/v2/shared/types/v2-table";
 import type { V2SummaryMetric, V2TableQuery } from "@/v2/shared/types/v2-table";
 import { toV2OffsetPage } from "@/v2/shared/utils/v2TableQueryParams";
 import { makeInvoices } from "@/v2/core/invoices";
-import type { FakeInvoice, InvoiceDirection, TaxTab } from "@/v2/core/invoices";
+import type {
+  FakeInvoice,
+  InvoiceDirection,
+  InvoiceListFilter,
+} from "@/v2/core/invoices";
+import { resolveInvoicePdfStatus } from "../invoiceLookup.rule";
 
 /** Mỗi cột có header filter/sort đều khai báo ở đây, khớp `key` của cột trong `invoiceShape.columns.tsx` */
 export const INVOICE_FILTER_COLUMNS: V2ClientFilterColumn<FakeInvoice>[] = [
@@ -86,6 +91,16 @@ const toSampleSummaries = (
     }),
   );
 
+const matchesListFilter = (row: FakeInvoice, filter: InvoiceListFilter) => {
+  if (filter === "all") return true;
+  if (filter === "pdf-available" || filter === "pdf-missing")
+    return (
+      (resolveInvoicePdfStatus(row) === "AVAILABLE") ===
+      (filter === "pdf-available")
+    );
+  return row.taxTab === filter;
+};
+
 /**
  * Logic nghiệp vụ giả: nhận query của V2 và trả đúng một trang kèm tổng theo `summaryKeys`.
  * Lọc và sắp xếp theo từng cột dùng cùng helper với chế độ client của V2 table.
@@ -94,9 +109,9 @@ const toSampleSummaries = (
 export const queryInvoices = (
   rows: FakeInvoice[],
   query: V2TableQuery,
-  taxTab: TaxTab,
+  listFilter: InvoiceListFilter,
 ) => {
-  const inTab = rows.filter((row) => taxTab === "all" || row.taxTab === taxTab);
+  const inTab = rows.filter((row) => matchesListFilter(row, listFilter));
   const filtered = sortClientItems(
     filterClientItems(inTab, INVOICE_FILTER_COLUMNS, query),
     INVOICE_FILTER_COLUMNS,

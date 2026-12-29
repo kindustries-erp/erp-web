@@ -1,8 +1,13 @@
 import { V2Button } from "@/v2/shared/components/atoms/v2-button";
+import { V2Text } from "@/v2/shared/components/atoms/v2-text";
 import { V2Textarea } from "@/v2/shared/components/atoms/v2-textarea";
 import { V2ConfirmModal } from "@/v2/shared/components/molecules/v2-confirm-modal";
 import { V2FlowIssues } from "@/v2/shared/components/molecules/v2-flow-issues";
 import { V2Modal } from "@/v2/shared/components/molecules/v2-modal";
+import {
+  journalApproveMessage,
+  journalPairMessage,
+} from "./journalPairMessage";
 import type { useJournalFlow } from "./useJournalFlow";
 
 const TITLES = {
@@ -16,7 +21,10 @@ export function JournalFlowDialogs({
 }: {
   flow: ReturnType<typeof useJournalFlow>;
 }) {
-  const { t, target, approveIds, failures, staleIds } = flow;
+  const { t, target, approveIds, failures, staleIds, lookup } = flow;
+  const pairText = target
+    ? journalPairMessage(t, target.action, lookup.entries[0])
+    : "";
   const cancelLabel = t("v2.common.cancel", "Hủy");
 
   return (
@@ -24,10 +32,16 @@ export function JournalFlowDialogs({
       <V2ConfirmModal
         open={Boolean(approveIds)}
         title={t("v2.journalEntries.approve.title", "Duyệt bút toán")}
-        message={`${t("v2.journalEntries.approve.message", "Ghi sổ số bút toán đã chọn:")} ${approveIds?.length ?? 0}`}
+        message={journalApproveMessage(
+          t,
+          approveIds ?? [],
+          lookup.entries,
+          lookup.skipped,
+        )}
         confirmLabel={t("v2.journalEntries.actions.approve", "Duyệt")}
         cancelLabel={cancelLabel}
         isLoading={flow.approving}
+        confirmDisabled={lookup.loading}
         onConfirm={() => {
           if (approveIds) flow.runApprove(approveIds);
         }}
@@ -46,24 +60,29 @@ export function JournalFlowDialogs({
         }
         message={
           target?.action === "remove" ? (
+            pairText ||
             t(
               "v2.journalEntries.confirm.removeMessage",
               "Bút toán có thể được tạo lại từ chứng từ nguồn.",
             )
           ) : (
-            <V2Textarea
-              rows={3}
-              maxLength={500}
-              value={flow.reason}
-              placeholder={t("v2.journalEntries.confirm.reason", "Lý do")}
-              onChange={(event) => flow.setReason(event.target.value)}
-            />
+            <div className="space-y-2">
+              {pairText && <V2Text variant="body-sm">{pairText}</V2Text>}
+              <V2Textarea
+                rows={3}
+                maxLength={500}
+                value={flow.reason}
+                placeholder={t("v2.journalEntries.confirm.reason", "Lý do")}
+                onChange={(event) => flow.setReason(event.target.value)}
+              />
+            </div>
           )
         }
         confirmLabel={t("v2.common.confirm", "Xác nhận")}
         cancelLabel={cancelLabel}
         variant="danger"
         isLoading={flow.acting}
+        confirmDisabled={lookup.loading}
         onConfirm={flow.runAction}
         onCancel={flow.closeTarget}
         onOpenChange={(open) => !open && flow.closeTarget()}

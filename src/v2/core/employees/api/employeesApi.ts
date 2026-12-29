@@ -117,9 +117,12 @@ export const toEmployeePayload = (
 const unwrap = (data: EmployeeEnvelopeDto): EmployeeRecord => data.data;
 
 export const employeesV2Api = {
-  list: async (query: V2TableQuery) => {
+  list: async (query: V2TableQuery, scope?: { branchId?: string }) => {
     const { data } = await v2HttpClient.get<EmployeeListResultDto>(BASE, {
-      params: toEmployeeListParams(query),
+      params: {
+        ...toEmployeeListParams(query),
+        branchId: scope?.branchId || undefined,
+      },
     });
     return data;
   },

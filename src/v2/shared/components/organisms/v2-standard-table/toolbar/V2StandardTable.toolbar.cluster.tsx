@@ -107,22 +107,22 @@ export const V2TableToolbarCluster: React.FC<V2TableToolbarClusterProps> = ({
         onClear={onClearSelection}
         renderMenu={menuOf(config.bulkActions, "start")}
       />
-      {viewPresets
-        ? (viewPresets.viewModes || viewPresets.filterGroup) && (
-            <V2TableViewModes
-              presets={viewPresets}
-              columns={columnToggle?.columns ?? []}
-            />
-          )
-        : (viewModes || filterGroup) && (
-            <V2ViewModeCombobox
-              viewModesTitle={viewModes?.title}
-              items={viewModes?.items}
-              activeKey={viewModes?.activeKey}
-              onSelect={viewModes?.onSelect}
-              filterGroup={filterGroup}
-            />
-          )}
+      {viewPresets ? (
+        <V2TableViewModes
+          presets={viewPresets}
+          columns={columnToggle?.columns ?? []}
+        />
+      ) : (
+        (viewModes || filterGroup) && (
+          <V2ViewModeCombobox
+            viewModesTitle={viewModes?.title}
+            items={viewModes?.items}
+            activeKey={viewModes?.activeKey}
+            onSelect={viewModes?.onSelect}
+            filterGroup={filterGroup}
+          />
+        )
+      )}
       {activeFilterCount > 0 && onClearAllFilters ? (
         <V2TableFilterChip
           count={activeFilterCount}

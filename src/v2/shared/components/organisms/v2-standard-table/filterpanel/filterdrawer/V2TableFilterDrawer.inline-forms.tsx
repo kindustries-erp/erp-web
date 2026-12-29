@@ -128,7 +128,7 @@ export const V2InlineCreateFilterForm: React.FC<
             {t("v2.common.cancel", "Hủy")}
           </V2Button>
           <V2Button type="submit" size="xs" variant="primary">
-            {t("v2.table.saveCurrentFilter", "Lưu bộ lọc")}
+            {t("v2.common.save", "Lưu")}
           </V2Button>
         </div>
       </V2Stack>

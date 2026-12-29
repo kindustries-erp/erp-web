@@ -14,7 +14,6 @@ import {
   sumGoodsReceiptLineQuantities,
 } from "@/v2/core/goods-receipts";
 import type { GoodsReceiptFormLine } from "@/v2/core/goods-receipts";
-import { GoodsReceiptInvoiceBulk } from "./GoodsReceiptInvoiceBulk";
 import { GOODS_RECEIPT_LINES_COLUMNS } from "./GoodsReceiptLinesTable.columns";
 import type { GoodsReceiptTranslate } from "./GoodsReceiptLinesTable.type";
 import "../../../goodsReceipts.locale";
@@ -23,7 +22,7 @@ export interface GoodsReceiptLinesTableProps {
   lines: GoodsReceiptFormLine[];
   viewing: boolean;
   t: GoodsReceiptTranslate;
-  /** Hiện cột Hóa đơn (Có/Không) và nút áp cho tất cả dòng */
+  /** Hiện cột trạng thái hóa đơn, chỉ đọc */
   lineInvoice?: boolean;
   onChangeLines: (lines: GoodsReceiptFormLine[]) => void;
 }
@@ -125,13 +124,6 @@ export function GoodsReceiptLinesTable({
       titleExtra={
         !viewing && (
           <div className="flex flex-wrap items-center gap-2">
-            {lineInvoice && lines.length > 1 && (
-              <GoodsReceiptInvoiceBulk
-                lines={lines}
-                t={t}
-                onChangeLines={onChangeLines}
-              />
-            )}
             <V2Button variant="outline" size="sm" onClick={handleAddLine}>
               <Plus className="w-3.5 h-3.5 mr-1" />
               {t("v2.goodsReceipts.lines.addPart", "Thêm phụ tùng")}

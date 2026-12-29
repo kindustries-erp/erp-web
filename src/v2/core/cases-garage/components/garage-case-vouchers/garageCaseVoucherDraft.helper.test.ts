@@ -66,6 +66,11 @@ describe("garageCaseVoucherDraft.helper", () => {
       payerType: "BH",
       paymentContent: "3. BH thanh toán",
     });
+    // Phiếu cũ lưu lệch bên trả vẫn theo bên trả vừa chọn.
+    const skewed = { ...base, payerType: "BH" as const };
+    expect(switchGarageVoucherPayer(skewed, "BH").paymentContent).toBe(
+      "3. BH thanh toán",
+    );
     const picked = { ...base, paymentContent: "2. Tất toán" };
     expect(switchGarageVoucherPayer(picked, "BH").paymentContent).toBe(
       "2. Tất toán",

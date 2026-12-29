@@ -8,6 +8,14 @@ import type {
   CashflowVoucherType,
 } from "../../../domain/types/cashflowVoucher.types";
 
+export enum CashflowQrDetails {
+  /** Ngân hàng, số tài khoản, chủ tài khoản, nội dung. */
+  FULL = "full",
+  /** Như trên, bỏ nội dung. */
+  ACCOUNT = "account",
+  NONE = "none",
+}
+
 export interface CashflowQrChangeMeta {
   auto?: boolean;
 }
@@ -43,4 +51,8 @@ export interface CashflowPaymentQrSectionProps {
   companyAccounts: readonly TransferQrAccountOption[];
   companyInfo?: TransferQrCompanyInfo;
   banks: CashflowQrBankCatalog;
+  /** Cột hẹp của drawer: thông tin tài khoản trên, mã QR dưới (chỉ mã và logo), không lặp lại số tiền phiếu. */
+  stacked?: boolean;
+  /** Cột hẹp, chỉ xem: dòng nào chưa hiện ở chỗ khác thì ghi phía trên mã. Mặc định đủ các dòng. */
+  details?: CashflowQrDetails;
 }

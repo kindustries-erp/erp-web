@@ -1,4 +1,6 @@
 import { registerV2ModuleLocale } from "@/v2/shared/locales";
+import { homeCompanyEn, homeCompanyVi } from "./home.company.locale";
+import { homeProcessEn, homeProcessVi } from "./home.process.locale";
 
 export const homeLocale = {
   vi: {
@@ -17,7 +19,8 @@ export const homeLocale = {
       "sec-purchasing": "Nhà cung cấp, đơn mua & báo cáo mua",
       "sec-manufacturing": "Định mức BOM, lệnh sản xuất & thành phẩm",
       "sec-garage": "Phiếu dịch vụ, thu chi, công nợ & kho garage",
-      "sec-vinfast": "Theo dõi tồn & chứng từ phụ tùng VinFast",
+      "sec-vinfast":
+        "Nhân sự, hóa đơn, sao kê và phụ tùng VinFast của CN Đào Trí",
       "sec-inventory": "Phiếu nhập xuất, tồn kho & theo dõi lô",
       "sec-accounting": "Hóa đơn, dòng tiền, công nợ & bút toán",
       "sec-admin": "Nhân sự, tệp đính kèm & tổng quan quản trị",
@@ -59,10 +62,7 @@ export const homeLocale = {
     },
     search: "Tìm trang",
     empty: "Không tìm thấy trang nào",
-    viewMode: {
-      canvas: "Sơ đồ Canvas",
-      hub: "Dạng bản đồ",
-    },
+    openWorkflow: "Xem quy trình",
     openLabel: "Mở trang {{title}}",
     guide: {
       view: "Xem hướng dẫn",
@@ -84,6 +84,8 @@ export const homeLocale = {
       toc: "Mục lục",
       page: "Trang",
     },
+    process: homeProcessVi,
+    company: homeCompanyVi,
   },
   en: {
     title: "Home",
@@ -101,7 +103,8 @@ export const homeLocale = {
       "sec-purchasing": "Suppliers, purchase orders & reports",
       "sec-manufacturing": "BOM, production orders & finished goods",
       "sec-garage": "Service cases, cashflow, debts & garage stock",
-      "sec-vinfast": "VinFast parts stock & invoice tracking",
+      "sec-vinfast":
+        "Staff, invoices, statements and VinFast parts of the Dao Tri branch",
       "sec-inventory": "Stock vouchers, balances & lot tracking",
       "sec-accounting": "Invoices, cashflow, debts & journal entries",
       "sec-admin": "Employees, file attachments & admin overview",
@@ -143,10 +146,7 @@ export const homeLocale = {
     },
     search: "Find a page",
     empty: "No pages found",
-    viewMode: {
-      canvas: "Workflow Canvas",
-      hub: "Overview map",
-    },
+    openWorkflow: "View workflow",
     openLabel: "Open {{title}}",
     guide: {
       view: "View guide",
@@ -169,6 +169,8 @@ export const homeLocale = {
       toc: "Contents",
       page: "Page",
     },
+    process: homeProcessEn,
+    company: homeCompanyEn,
   },
 };
 

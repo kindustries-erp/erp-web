@@ -45,8 +45,8 @@ export const V2Fx570Keypad: React.FC<V2Fx570KeypadProps> = ({
         data-testid={`fx570-key-${keyDef.id}`}
         onClick={() => onPressKey(keyDef)}
         className={cn(
-          "relative flex flex-col items-center justify-center gap-0 px-1 rounded-md transition-colors select-none",
-          compact ? "h-8 text-[11px]" : "h-9 text-xs",
+          "relative flex flex-col items-center justify-center gap-0 rounded-md transition-colors select-none",
+          compact ? "h-10 px-0.5 text-sm" : "h-11 px-1 text-base",
           TONE_CLASS_MAP[keyDef.tone],
           isShiftKey &&
             shiftActive &&
@@ -58,7 +58,7 @@ export const V2Fx570Keypad: React.FC<V2Fx570KeypadProps> = ({
             as="span"
             variant="caption"
             className={cn(
-              "text-[8px] leading-none font-mono",
+              "text-[11px] leading-none font-mono",
               activeShift ? "text-warn-fg font-bold" : "text-warn-fg/75",
             )}
           >
@@ -70,7 +70,7 @@ export const V2Fx570Keypad: React.FC<V2Fx570KeypadProps> = ({
           variant="caption"
           className={cn(
             "leading-tight font-mono text-inherit",
-            compact ? "text-[10px]" : "text-xs",
+            compact ? "text-sm" : "text-base",
             activeShift && "opacity-75",
           )}
         >

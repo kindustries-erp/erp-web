@@ -9,6 +9,8 @@ interface CanvasBoundsOptions {
   withHeading?: boolean;
   /** Tính cả các cột của lớp chỉ đọc (khi đang bật luồng đọc). */
   showRead?: boolean;
+  /** Bỏ lề hai bên: mép sơ đồ trùng mép khung chứa (bản hòa vào trang). */
+  flush?: boolean;
 }
 
 /** Khung bao toàn bộ canvas đang hiển thị. */
@@ -22,7 +24,11 @@ export function canvasBounds(
   const lanes = canvas.lanes.filter(
     (lane) => lane.layer !== "read" || options.showRead,
   );
-  const base = unionBounds([...lanes, ...columns]);
+  const padded = unionBounds([...lanes, ...columns]);
+  const tight = unionBounds([...lanes, ...columns], 0);
+  const base = options.flush
+    ? { ...padded, x: tight.x, width: tight.width }
+    : padded;
   if (!options.withHeading) return base;
   return {
     x: base.x,

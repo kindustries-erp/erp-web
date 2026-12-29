@@ -51,6 +51,9 @@ const renderDrawer = (onCreated = vi.fn(), onClose = vi.fn()) => {
   };
 };
 
+const openMore = () =>
+  fireEvent.click(screen.getByRole("button", { name: /^Thông tin khác(?!h)/ }));
+
 stubV2HttpOffline();
 
 describe("CasesGarageCreateDrawer", () => {
@@ -63,26 +66,23 @@ describe("CasesGarageCreateDrawer", () => {
     });
   });
 
-  it("dùng chung cột phải với drawer chi tiết: Thông tin chung & Thuộc tính nằm ở rightPanel, không trùng ở Thông tin xe", async () => {
+  it("cùng bố cục với drawer chi tiết: không cột phải, Phân loại và Cố vấn ở báo giá, phần quản lý ở Thông tin khác", async () => {
     renderDrawer();
     const body = await screen.findByTestId("case-garage-create-body");
-    const rightPanel = await screen.findByTestId("drawer-desktop-right-panel");
     expect(screen.getByTestId("case-garage-create-drawer")).toBeInTheDocument();
-
+    expect(screen.queryByTestId("drawer-desktop-right-panel")).toBeNull();
+    const owner = within(within(body).getByTestId("garage-case-entry-owner"));
     expect(
-      await within(rightPanel).findByText("Thông tin chung"),
+      await owner.findByRole("combobox", { name: "Phân loại" }),
     ).toBeInTheDocument();
-    expect(
-      await within(rightPanel).findByText("Thuộc tính mặc định"),
-    ).toBeInTheDocument();
-    expect(screen.getByText("Không tính vào báo cáo")).toBeInTheDocument();
-    expect(screen.getByText("Không theo dõi công nợ")).toBeInTheDocument();
+    expect(owner.getByLabelText("Cố vấn dịch vụ")).toBeInTheDocument();
 
-    // Cố vấn dịch vụ chỉ có một ô (ở Thông tin chung bên cột phải), không lặp ở Thông tin xe.
-    expect(within(body).queryByLabelText("Cố vấn dịch vụ")).toBeNull();
-    expect(within(rightPanel).getAllByLabelText("Cố vấn dịch vụ")).toHaveLength(
-      1,
-    );
+    openMore();
+    const more = within(screen.getByTestId("garage-case-entry-more"));
+    expect(more.getByText("Thông tin chung")).toBeInTheDocument();
+    expect(more.getByText("Không tính vào báo cáo")).toBeInTheDocument();
+    expect(more.getByText("Không theo dõi công nợ")).toBeInTheDocument();
+    expect(more.queryByLabelText("Cố vấn dịch vụ")).toBeNull();
   });
 
   it("nhập thông tin tối thiểu + ghi chú nội bộ và bấm Lưu gọi create + updateConfig", async () => {
@@ -94,11 +94,6 @@ describe("CasesGarageCreateDrawer", () => {
 
     const { onCreated } = renderDrawer();
     await screen.findByTestId("case-garage-create-drawer");
-    await screen.findByText("Thuộc tính mặc định");
-
-    fireEvent.change(screen.getByLabelText("Số chứng từ"), {
-      target: { value: "VV-CUSTOM-01" },
-    });
     fireEvent.change(screen.getByLabelText("Biển số xe"), {
       target: { value: "51A-999.99" },
     });
@@ -109,8 +104,13 @@ describe("CasesGarageCreateDrawer", () => {
       target: { value: "Chị Bình" },
     });
 
+    openMore();
+    fireEvent.change(screen.getByLabelText("Số chứng từ"), {
+      target: { value: "VV-CUSTOM-01" },
+    });
     const notesInput = screen.getByPlaceholderText(/ghi chú/i);
     fireEvent.change(notesInput, { target: { value: "Khách hẹn 14h" } });
+    fireEvent.click(screen.getByRole("button", { name: "Xong" }));
 
     fireEvent.click(screen.getByRole("button", { name: "Lưu" }));
 

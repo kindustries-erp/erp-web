@@ -1,5 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
-import { DrawerSection, V2Button, V2Text } from "@/v2/shared/components";
+import {
+  DrawerSection,
+  formatIsoDateForDisplay,
+  V2Button,
+  V2Text,
+} from "@/v2/shared/components";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import type { ProcurementReceiptHistory } from "../../../procurement.drawer.type";
 
@@ -80,7 +85,7 @@ export function ProcurementReceiptsSection({
                   className="text-[11px] text-muted-fg"
                 >
                   {[
-                    row.receiptDate?.slice(0, 10),
+                    formatIsoDateForDisplay(row.receiptDate?.slice(0, 10)),
                     t(
                       `v2.procurement.receipts.status.${row.status}`,
                       STATUS_FALLBACK[row.status] ?? row.status,

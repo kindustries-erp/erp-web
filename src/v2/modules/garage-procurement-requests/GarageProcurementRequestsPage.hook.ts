@@ -31,8 +31,10 @@ export function resolveDrawerTarget<T>(
   return target as T | null;
 }
 
-const isTabKey = (value: string | null): value is "requests" | "orders" =>
-  value === "orders" || value === "requests";
+const isTabKey = (
+  value: string | null,
+): value is "overview" | "requests" | "orders" =>
+  value === "orders" || value === "requests" || value === "overview";
 
 /**
  * Tab đang mở: lấy từ `?tab=`, thiếu thì đặt về "requests" trên URL.
@@ -111,8 +113,18 @@ export function useGarageProcurementListStates(
     openLinked: ordersState.openView,
   });
 
-  // Bấm thông báo mở đúng phiếu (?open=&action=) trên tab đề nghị
-  useProcurementDeepLink(garageProcurementRequestsConfig, requestsState);
+  // Bấm thông báo hoặc hộp duyệt mở đúng phiếu (?tab=&open=&action=): tab nào thì danh sách đó xử lý
+  const isOrdersLink = useV2SearchParams().get("tab") === "orders";
+  useProcurementDeepLink(
+    garageProcurementRequestsConfig,
+    requestsState,
+    !isOrdersLink,
+  );
+  useProcurementDeepLink(
+    garageProcurementOrdersConfig,
+    ordersState,
+    isOrdersLink,
+  );
 
   const orders = useProcurementListTabState<ProcurementOrderRow>({
     t,

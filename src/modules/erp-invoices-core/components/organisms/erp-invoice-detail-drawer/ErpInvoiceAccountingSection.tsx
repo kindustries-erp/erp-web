@@ -19,7 +19,7 @@ export interface ErpInvoiceAccountingSectionProps {
   className?: string;
 }
 
-/** Bút toán sổ cũ của hóa đơn: chỉ xem và gỡ. Bút toán mới nằm ở Nhật ký chung (v2). */
+/** Bút toán sổ cũ của hóa đơn: chỉ xem và gỡ. Bút toán mới nằm ở Nhật ký chung. */
 export function ErpInvoiceAccountingSection({
   detailInvoice,
   form,
@@ -63,7 +63,7 @@ export function ErpInvoiceAccountingSection({
         <p className="text-xs text-muted-foreground">
           {t(
             "legacyPostingNotice",
-            "Sổ cũ không nhận bút toán mới. Bút toán mới nằm ở Nhật ký chung (v2).",
+            "Sổ cũ không nhận bút toán mới. Bút toán mới nằm ở Nhật ký chung.",
           )}
         </p>
         {editMode && isPosted && (

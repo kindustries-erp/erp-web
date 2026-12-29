@@ -94,9 +94,9 @@ export function V2ModulePage<T>({
                   badgeCount: pt.badgeCount,
                   disabled: pt.disabled,
                 }))
-              : tabs
+              : page.barTabs
           }
-          activeTabKey={pageTabs ? activePageTab : page.activeKey}
+          activeTabKey={pageTabs ? activePageTab : page.barActiveKey}
           onTabChange={pageTabs ? onPageTabSelect : page.handleTabChange}
           transparent={appearance.barTabVariant === V2TabBarVariant.HEADER}
           className={cn(
@@ -105,7 +105,7 @@ export function V2ModulePage<T>({
               "px-0 sm:px-0 md:px-0",
             tabBarClassName,
             pageTabs && pageTabs.length > 1 && "hidden sm:flex",
-            !pageTabs && tabs.length <= 1 && "hidden",
+            !pageTabs && page.barTabs.length <= 1 && "hidden",
           )}
         />
         <V2Stack grow>

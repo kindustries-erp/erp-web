@@ -1,4 +1,6 @@
 import type {
+  DebtExcessCaseRow,
+  DebtExcessSummary,
   DebtGroupCaseRow,
   DebtGroupCasesExtra,
   DebtGroupRow,
@@ -30,4 +32,11 @@ export interface DebtHorizonCasesDto {
   items: DebtHorizonCaseRow[];
   pagination: V2PaginationMeta;
   extraData: { summary: DebtHorizonSummary };
+}
+
+/** `GET api/v2/cashflow-garage/debts/overview/excess/:kind/cases` */
+export interface DebtExcessCasesDto {
+  items: DebtExcessCaseRow[];
+  pagination: V2PaginationMeta;
+  extraData: { summary: DebtExcessSummary };
 }

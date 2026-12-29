@@ -53,9 +53,25 @@ export function useV2ModulePage<T>({
   );
 
   const context = React.useMemo<V2PageTabsContextValue>(
-    () => ({ activeTab: activeKey, slots }),
-    [activeKey, slots],
+    () => ({ activeTab: activeKey, slots, selectTab: handleTabChange }),
+    [activeKey, slots, handleTabChange],
   );
 
-  return { activeKey, tabKeys, register, handleTabChange, context };
+  // Tab gộp (`groupWith`) không có chip riêng; chip của tab chính sáng thay.
+  const barTabs = React.useMemo(
+    () => tabs.filter((tab) => !tab.groupWith),
+    [tabs],
+  );
+  const barActiveKey =
+    tabs.find((tab) => tab.key === activeKey)?.groupWith ?? activeKey;
+
+  return {
+    activeKey,
+    barTabs,
+    barActiveKey,
+    tabKeys,
+    register,
+    handleTabChange,
+    context,
+  };
 }

@@ -1,5 +1,6 @@
-// E2E cột "PDF gốc" ở bảng hóa đơn V2 (/v2/invoices): cột hiện ra, chọn lọc gửi column_filters.pdfSource,
-// tổng dòng khớp API. Chỉ staging/dev. Chạy: bun run e2e:invoice-pdf-source
+// E2E bảng hóa đơn V2 (/invoices-finance): nút copy, cột "PDF gốc"
+// (pdfStatus), popover "Bộ lọc" lưu ở ?in.status= / ?out.status=. Chỉ đọc. Chỉ demo/dev, KHÔNG production.
+// Chạy: E2E_API_URL=... E2E_WEB_URL=... bun run e2e:invoice-pdf-source
 import {
   SHOTS,
   WEB,
@@ -10,79 +11,142 @@ import {
 
 requireEnv();
 const { state, check } = makeChecker();
-const { browser, page } = await openBrowser();
-const calls = [];
-page.on("request", (r) => {
-  if (r.method() === "GET" && /\/api\/v2\/invoices\?/.test(r.url()))
-    calls.push(r.url());
+const { browser, page } = await openBrowser({
+  email: process.env.E2E_ADMIN_EMAIL ?? "ai-test-admin@example.com",
 });
+await page
+  .context()
+  .grantPermissions(["clipboard-read", "clipboard-write"], { origin: WEB });
+const lists = [];
+page.on("response", async (r) => {
+  if (r.request().method() !== "GET" || !/\/api\/v2\/invoices\?/.test(r.url()))
+    return;
+  const body = await r.json().catch(() => null);
+  lists.push({ url: decodeURIComponent(r.url()), status: r.status(), body });
+});
+const param = (key) => new URL(page.url()).searchParams.get(key);
+const rows = () => page.locator("table tbody tr").filter({ hasText: /\d/ });
+const settle = async () => {
+  // Trang có SSE nên không dùng networkidle: chờ danh sách ngừng nhận phản hồi mới
+  let seen = -1;
+  while (seen !== lists.length) {
+    seen = lists.length;
+    await page.waitForTimeout(1200);
+  }
+};
+const trigger = () =>
+  page
+    .locator('button[aria-haspopup="dialog"][aria-label*="hế độ xem"]')
+    .first();
+const pick = async (label) => {
+  await trigger().click();
+  await page
+    .getByRole("listbox", { name: "Bộ lọc" })
+    .getByText(label, { exact: true })
+    .click();
+  await settle();
+};
+const itemsOf = (entry) => entry?.body?.items ?? entry?.body?.data?.items ?? [];
+
 try {
-  await page.goto(`${WEB}/v2/invoices`, { waitUntil: "domcontentloaded" });
+  await page.goto(`${WEB}/invoices-finance?tab=in&in.size=50`, {
+    waitUntil: "domcontentloaded",
+  });
+  await rows().first().waitFor({ timeout: 40000 });
+  await settle();
+
+  const row = rows()
+    .filter({ has: page.getByLabel("Copy MST") })
+    .first();
+  const first = itemsOf(lists.at(-1));
+  await row.hover();
+  await page.screenshot({ path: SHOTS + "invoices-table.png" });
+  for (const [label, key] of [
+    ["Copy tên đối tác", "sellerName"],
+    ["Copy MST", "sellerTaxCode"],
+  ]) {
+    await page.evaluate(() => navigator.clipboard.writeText(""));
+    await row.getByLabel(label).click();
+    let text = "";
+    for (let i = 0; i < 20 && !text; i++) {
+      await page.waitForTimeout(100);
+      text = await page.evaluate(() => navigator.clipboard.readText());
+    }
+    check(
+      `C3 ${label}`,
+      Boolean(text) && first.some((i) => i[key]?.trim() === text),
+      text,
+    );
+  }
+  check("C4 bấm copy không mở hóa đơn", !param("overlay"));
+  check(
+    "C5 chế độ Tổng quan có cột PDF gốc",
+    (await page.getByText("PDF gốc", { exact: true }).count()) > 0,
+  );
+
+  for (const [label, key, allowed] of [
+    ["Chưa có PDF gốc", "pdf-missing", ["MISSING", "FAILED"]],
+    ["Đã có PDF gốc", "pdf-available", ["AVAILABLE"]],
+  ]) {
+    await pick(label);
+    const items = itemsOf(lists.at(-1));
+    check(`C6 URL giữ mục ${key}`, param("in.status") === key, page.url());
+    check(`C6 ${key} giữ cỡ trang`, param("in.size") === "50");
+    check(
+      `C6 ${key} trả đúng trạng thái`,
+      items.length > 0 && items.every((i) => allowed.includes(i.pdfStatus)),
+      `${items.length} dòng`,
+    );
+  }
+  await trigger().click();
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: SHOTS + "invoices-filter-popover.png" });
+  await page.keyboard.press("Escape");
+
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await rows().first().waitFor({ timeout: 40000 });
+  await settle();
+  check(
+    "C7 tải lại vẫn lọc",
+    param("in.status") === "pdf-available" &&
+      lists.at(-1).url.includes('"pdfStatus":["AVAILABLE"]'),
+  );
+
+  await page.getByText("Hóa đơn bán ra", { exact: true }).first().click();
+  await settle();
+  check(
+    "C8 bán ra không dính bộ lọc mua vào",
+    param("tab") === "out" && !param("out.status") && !param("in.status"),
+    page.url(),
+  );
   await page.getByText("Hóa đơn mua vào", { exact: true }).first().click();
-  await page.locator("table tbody tr").first().waitFor({ timeout: 30000 });
+  await settle();
+  check("C9 quay lại mua vào vẫn giữ", param("in.status") === "pdf-available");
+  await pick("Tất cả");
+  check("C10 Tất cả thì URL gọn", !param("in.status"), page.url());
 
-  // Cột PDF gốc nằm ở chế độ xem "Kiểm toán / Đối soát"
-  const viewBtns = page.locator("button", { hasText: "Tổng quan" });
-  const boxes = await viewBtns.evaluateAll((els) =>
-    els.map((e) => {
-      const r = e.getBoundingClientRect();
-      return { x: r.x, y: r.y };
-    }),
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.reload({ waitUntil: "domcontentloaded" });
+  const card = page.getByLabel("Copy MST").first();
+  await card.waitFor({ timeout: 40000 });
+  await settle();
+  await page.screenshot({ path: SHOTS + "invoices-mobile.png" });
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
   );
-  const idx = boxes.findIndex((b) => b.x > 900 && b.y < 150);
-  if (idx < 0) throw new Error("không thấy nút chọn chế độ xem");
-  await viewBtns.nth(idx).click();
-  await page.getByText("Kiểm toán / Đối soát", { exact: true }).first().click();
-  await page.waitForTimeout(1000);
-
-  const header = page.getByText("PDF gốc", { exact: true }).first();
-  check("C1 bảng V2 có cột PDF gốc", (await header.count()) > 0);
-  await page.screenshot({ path: SHOTS + "v2-pdf-column.png" });
-  if ((await header.count()) === 0) throw new Error("không thấy cột PDF gốc");
-
-  const before = calls.length;
-  await page
-    .getByRole("button", { name: /Bộ lọc/ })
-    .first()
-    .click();
-  // Bộ lọc mở ở drawer "Bộ lọc": chọn dòng PDF gốc rồi tick "PDF nhà cung cấp"
-  await page.getByText("PDF gốc", { exact: true }).last().click();
-  await page.getByText("PDF nhà cung cấp", { exact: true }).first().click();
-  await page
-    .getByRole("button", { name: /^Áp dụng$/ })
-    .first()
-    .click();
-  await page.waitForTimeout(500);
-  await page
-    .getByRole("button", { name: /^Đóng$/ })
-    .last()
-    .click()
-    .catch(() => {});
-  await page.waitForTimeout(2000);
-
-  const filtered = calls
-    .slice(before)
-    .find((u) => decodeURIComponent(u).includes('"pdfSource"'));
   check(
-    "C2 chọn lọc gửi column_filters.pdfSource=provider_original",
-    Boolean(filtered) &&
-      decodeURIComponent(filtered).includes("provider_original"),
-    filtered && decodeURIComponent(filtered).slice(-120),
+    "C11 mobile hiện thẻ hóa đơn, không tràn ngang",
+    overflow <= 0,
+    overflow,
   );
-  const rows = await page.locator("table tbody tr").count();
-  const badges = await page
-    .locator("table tbody tr", { hasText: "PDF nhà cung cấp" })
-    .count();
   check(
-    "C3 mọi dòng sau lọc đều là PDF nhà cung cấp",
-    rows > 0 && badges === rows,
-    `${badges}/${rows}`,
+    "C12 API không lỗi",
+    lists.every((l) => l.status === 200),
   );
-  await page.screenshot({ path: SHOTS + "v2-pdf-filtered.png" });
 } catch (e) {
   state.failed++;
   console.log("FAIL  lỗi kịch bản —", e.message);
-  await page.screenshot({ path: SHOTS + "v2-pdf-error.png" }).catch(() => {});
+  await page.screenshot({ path: SHOTS + "invoices-error.png" }).catch(() => {});
 } finally {
   await browser.close();
 }

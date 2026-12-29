@@ -1,12 +1,15 @@
 import {
-  DrawerRow,
   DrawerSection,
+  V2DrawerInfoGrid,
   V2DrawerLayout,
   V2DrawerLinesTable,
   V2DrawerSize,
   V2StandardDrawer,
 } from "@/v2/shared/components";
-import type { V2DrawerLinesColumn } from "@/v2/shared/components";
+import type {
+  DrawerRowConfig,
+  V2DrawerLinesColumn,
+} from "@/v2/shared/components";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useStockVoucherQuery } from "../../../api/queries/useStockVoucherQuery";
 import type { StockVoucherLine } from "../../../domain/stockVoucher";
@@ -87,6 +90,46 @@ export function StockVoucherDetailDrawer({
     return String(row[col.id as "itemCode" | "itemName" | "unit"] ?? "");
   };
   const lines = data?.lines ?? [];
+  // Phiếu điều chuyển không có đối tác; API trả tuyến chuyển ở trường này
+  const isTransfer = config.voucherTypes.some(
+    (row) => row.code === type && row.direction === "TRANSFER",
+  );
+
+  const generalRows: DrawerRowConfig[] = data
+    ? [
+        {
+          key: "type",
+          label: t("v2.inventoryMovements.columns.type", "Loại phiếu"),
+          value: (
+            <StockVoucherTypeBadge type={type} types={config.voucherTypes} />
+          ),
+        },
+        {
+          key: "voucherDate",
+          label: t("v2.inventoryMovements.columns.voucherDate", "Ngày phiếu"),
+          value: new Intl.DateTimeFormat("vi-VN").format(
+            new Date(data.voucherDate),
+          ),
+        },
+        {
+          key: "partnerName",
+          label: isTransfer
+            ? t("v2.stockTransfers.route", "Tuyến chuyển")
+            : t("v2.inventoryMovements.columns.partnerName", "Đối tác"),
+          value: data.partnerName || "—",
+          className: isTransfer ? "col-span-2" : undefined,
+        },
+        {
+          key: "remarks",
+          label: t("v2.inventoryMovements.columns.remarks", "Ghi chú"),
+          value: data.remarks || "—",
+          className:
+            isTransfer || (data.remarks?.length ?? 0) > 40
+              ? "col-span-full"
+              : undefined,
+        },
+      ]
+    : [];
 
   return (
     <V2StandardDrawer
@@ -101,63 +144,38 @@ export function StockVoucherDetailDrawer({
       titleExtra={
         data ? <StockVoucherStatusBadge status={data.status} /> : null
       }
-      layout={V2DrawerLayout.TWO_COLUMNS}
-      size={V2DrawerSize.XL}
+      layout={V2DrawerLayout.ONE_COLUMN}
+      enableFullscreen
+      size={V2DrawerSize.LG}
       loading={isLoading}
-      rightPanel={
-        data ? (
+    >
+      <div className="space-y-3">
+        {data && (
           <DrawerSection
             title={t("v2.inventoryMovements.detail.general", "Thông tin chung")}
           >
-            <DrawerRow
-              label={t("v2.inventoryMovements.columns.type", "Loại phiếu")}
-              value={
-                <StockVoucherTypeBadge
-                  type={type}
-                  types={config.voucherTypes}
-                />
-              }
-            />
-            <DrawerRow
-              label={t(
-                "v2.inventoryMovements.columns.voucherDate",
-                "Ngày phiếu",
-              )}
-              value={new Intl.DateTimeFormat("vi-VN").format(
-                new Date(data.voucherDate),
-              )}
-            />
-            <DrawerRow
-              label={t("v2.inventoryMovements.columns.partnerName", "Đối tác")}
-              value={data.partnerName || "—"}
-            />
-            <DrawerRow
-              label={t("v2.inventoryMovements.columns.remarks", "Ghi chú")}
-              value={data.remarks || "—"}
-              multiline
-            />
+            <V2DrawerInfoGrid rows={generalRows} />
           </DrawerSection>
-        ) : null
-      }
-    >
-      <DrawerSection
-        title={t("v2.inventoryMovements.detail.lines", "Dòng hàng")}
-        count={lines.length}
-      >
-        <V2DrawerLinesTable<StockVoucherLine>
-          ariaLabel={t("v2.inventoryMovements.detail.lines", "Dòng hàng")}
-          columns={columns}
-          rows={lines}
-          getRowKey={(row) => row.id}
-          renderCell={cell}
-          footerLabel={t("v2.inventoryMovements.detail.total", "Tổng cộng")}
-          footerCells={{ amount: fmt(sumStockVoucherLines(lines)) }}
-          emptyLabel={t(
-            "v2.inventoryMovements.detail.noLines",
-            "Phiếu chưa có dòng hàng",
-          )}
-        />
-      </DrawerSection>
+        )}
+        <DrawerSection
+          title={t("v2.inventoryMovements.detail.lines", "Dòng hàng")}
+          count={lines.length}
+        >
+          <V2DrawerLinesTable<StockVoucherLine>
+            ariaLabel={t("v2.inventoryMovements.detail.lines", "Dòng hàng")}
+            columns={columns}
+            rows={lines}
+            getRowKey={(row) => row.id}
+            renderCell={cell}
+            footerLabel={t("v2.inventoryMovements.detail.total", "Tổng cộng")}
+            footerCells={{ amount: fmt(sumStockVoucherLines(lines)) }}
+            emptyLabel={t(
+              "v2.inventoryMovements.detail.noLines",
+              "Phiếu chưa có dòng hàng",
+            )}
+          />
+        </DrawerSection>
+      </div>
     </V2StandardDrawer>
   );
 }

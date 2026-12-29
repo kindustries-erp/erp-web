@@ -11,6 +11,8 @@ export interface UseStockTransactionsQueryParams {
   costingMethod?: "WEIGHTED_AVG" | "FIFO";
   dateFrom?: string;
   dateTo?: string;
+  /** Thẻ của riêng một kho, gồm cả hàng chuyển đến và chuyển đi */
+  warehouseId?: string;
 }
 
 /** Thẻ kho của một mã hàng; chỉ gọi khi đã chọn mã */
@@ -23,6 +25,7 @@ export function useStockTransactionsQuery({
   costingMethod = "WEIGHTED_AVG",
   dateFrom,
   dateTo,
+  warehouseId,
 }: UseStockTransactionsQueryParams) {
   return useQuery({
     queryKey: keys.transactions(
@@ -31,6 +34,7 @@ export function useStockTransactionsQuery({
       costingMethod,
       dateFrom,
       dateTo,
+      warehouseId,
     ),
     queryFn: () =>
       api.listTransactions(
@@ -39,6 +43,7 @@ export function useStockTransactionsQuery({
         pageSize,
         costingMethod,
         dateFrom || dateTo ? { dateFrom, dateTo } : undefined,
+        warehouseId,
       ),
     enabled: Boolean(itemCode),
     placeholderData: keepPreviousData,

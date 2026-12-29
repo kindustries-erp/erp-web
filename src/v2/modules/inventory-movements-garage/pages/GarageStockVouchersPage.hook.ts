@@ -15,19 +15,20 @@ import { getVoucherDetailRequirement } from "../garageStockVoucherDetailPermissi
 import {
   GARAGE_ISSUE_TYPE,
   GARAGE_PURCHASE_RECEIPT_TYPE,
+  GARAGE_TRANSFER_TYPE,
   inventoryMovementsGarageConfig,
 } from "../inventoryMovementsGarage.config";
 
 export interface StockVoucherDetailTarget {
   type: string;
-  /** `null` chỉ dùng cho phiếu xuất kho đang tạo mới */
+  /** `null` chỉ dùng cho phiếu xuất và phiếu điều chuyển đang tạo mới */
   id: string | null;
 }
 
 /**
  * Trạng thái trang Chứng từ kho Garage. Phiếu nhập mua hàng dùng bộ điều khiển đầy đủ của core
  * goods-receipts (drawer sửa, ghi sổ, hủy, xóa, `?fromOrder=`, `?receipt=`); phiếu xuất kho mở drawer
- * tạo, sửa, ghi sổ, hủy của core inventory-movements; hai loại còn lại chỉ xem.
+ * tạo, sửa, ghi sổ, hủy của core inventory-movements; phiếu điều chuyển có drawer gửi và nhận riêng; hai loại còn lại chỉ xem.
  */
 export function useGarageStockVouchersPage() {
   const receipt = useGoodsReceiptListController(garageGoodsReceiptsConfig);
@@ -40,6 +41,10 @@ export function useGarageStockVouchersPage() {
   );
   const canCreateIssue = useV2HasPermission({
     collection: V2ErpResource.GARAGE_STOCK_ISSUES,
+    action: V2ErpAction.CREATE,
+  });
+  const canCreateTransfer = useV2HasPermission({
+    collection: V2ErpResource.GARAGE_STOCK_TRANSFERS,
     action: V2ErpAction.CREATE,
   });
   const { open: openReceipt } = receipt;
@@ -107,6 +112,8 @@ export function useGarageStockVouchersPage() {
     closeDetail: () => setDetail(null),
     canCreateIssue,
     createIssue: () => setDetail({ type: GARAGE_ISSUE_TYPE, id: null }),
+    canCreateTransfer,
+    createTransfer: () => setDetail({ type: GARAGE_TRANSFER_TYPE, id: null }),
   };
 }
 

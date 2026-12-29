@@ -1,6 +1,6 @@
 import { registerV2ModuleLocale } from "@/v2/shared/locales";
 
-/** Khóa `v2.invoicesSync.*`: nút hành động, drawer đồng bộ / nhập XML / Cổng Thuế / xuất file của invoices-v2 */
+/** Khóa `v2.invoicesSync.*`: nút hành động, drawer đồng bộ / nhập XML / Cổng Thuế / xuất file của invoices-finance */
 export const invoicesSyncLocale = {
   vi: {
     header: {

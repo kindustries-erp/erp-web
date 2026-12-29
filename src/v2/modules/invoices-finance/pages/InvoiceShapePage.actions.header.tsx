@@ -8,7 +8,7 @@ import {
   Link2,
   RefreshCw,
 } from "lucide-react";
-import { V2Button, V2Dropdown, V2SplitButton } from "@/v2/shared/components";
+import { V2Dropdown, V2SplitButton } from "@/v2/shared/components";
 import type { V2DropdownGroup } from "@/v2/shared/components";
 
 type Translate = (key: string, fallback?: string) => string;
@@ -24,9 +24,6 @@ export type InvoiceHeaderOverlay =
 export interface InvoiceHeaderActionsProps {
   t: Translate;
   canUpdate: boolean;
-  /** Số dòng đang chọn; > 0 và có quyền sửa thì hiện nút "Phân loại (n)" */
-  selectedCount: number;
-  onBulkCategory: () => void;
   onOpen: (overlay: InvoiceHeaderOverlay) => void;
   /** Có lượt đồng bộ đang chạy (kể cả chạy nền, cron): icon xoay kèm chấm báo */
   syncRunning?: boolean;
@@ -54,8 +51,6 @@ const RunningSyncIcon: React.FC<{ label: string }> = ({ label }) => (
 export const InvoiceHeaderActions: React.FC<InvoiceHeaderActionsProps> = ({
   t,
   canUpdate,
-  selectedCount,
-  onBulkCategory,
   onOpen,
   syncRunning = false,
 }) => {
@@ -106,34 +101,27 @@ export const InvoiceHeaderActions: React.FC<InvoiceHeaderActionsProps> = ({
   ];
 
   return (
-    <div className="flex items-center gap-2">
-      {canUpdate && selectedCount > 0 ? (
-        <V2Button size="sm" variant="outline" onClick={onBulkCategory}>
-          {t("v2.invoices.bulkCategory.action", "Phân loại")} ({selectedCount})
-        </V2Button>
-      ) : null}
-      <V2SplitButton
-        testId={canUpdate ? "invoices-sync" : "invoices-actions"}
-        label={canUpdate ? k("sync", "Đồng bộ") : k("more", "Thêm thao tác")}
-        icon={
-          !canUpdate ? undefined : syncRunning ? (
-            <RunningSyncIcon
-              label={t(
-                "v2.invoicesSync.runs.indicator",
-                "Đang có lượt đồng bộ chạy",
-              )}
-            />
-          ) : (
-            <RefreshCw className={icon} />
-          )
-        }
-        onClick={canUpdate ? () => onOpen("sync") : undefined}
-        className="min-h-[44px] sm:min-h-0"
-        renderMenu={(trigger) => (
-          <V2Dropdown groups={groups} trigger={trigger} align="end" />
-        )}
-      />
-    </div>
+    <V2SplitButton
+      testId={canUpdate ? "invoices-sync" : "invoices-actions"}
+      label={canUpdate ? k("sync", "Đồng bộ") : k("more", "Thêm thao tác")}
+      icon={
+        !canUpdate ? undefined : syncRunning ? (
+          <RunningSyncIcon
+            label={t(
+              "v2.invoicesSync.runs.indicator",
+              "Đang có lượt đồng bộ chạy",
+            )}
+          />
+        ) : (
+          <RefreshCw className={icon} />
+        )
+      }
+      onClick={canUpdate ? () => onOpen("sync") : undefined}
+      className="min-h-[44px] sm:min-h-0"
+      renderMenu={(trigger) => (
+        <V2Dropdown groups={groups} trigger={trigger} align="end" />
+      )}
+    />
   );
 };
 InvoiceHeaderActions.displayName = "InvoiceHeaderActions";

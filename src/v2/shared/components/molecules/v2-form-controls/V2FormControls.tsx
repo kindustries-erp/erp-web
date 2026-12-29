@@ -13,11 +13,16 @@ export interface V2ReadValueProps {
 }
 
 /**
- * Giá trị chỉ đọc theo kiểu ô nhập. Dùng cho trường bị khóa trong edit mode.
+ * Giá trị chỉ đọc theo kiểu ô nhập, cao bằng ô nhập đứng cạnh. Dùng cho trường bị khóa trong edit mode.
  * Drawer V2 ở view mode KHÔNG dùng component này: render `V2DrawerRowList` (xem `standardize-drawer/references/v2-drawer.md`).
  */
 export const V2ReadValue = ({ value, copy = false }: V2ReadValueProps) => (
-  <div className="flex min-h-10 items-center justify-between rounded-lg border border-border/60 bg-surface-muted/50 px-3 py-2 text-sm">
+  <div
+    className={cn(
+      "flex items-center justify-between gap-2 rounded-lg border border-border/60 bg-surface-muted/50 px-3",
+      V2_FIELD_SIZE_CLASS,
+    )}
+  >
     <span className="min-w-0 truncate">{value || "—"}</span>
     {copy && value && <V2CopyButton value={value} />}
   </div>

@@ -1,4 +1,4 @@
-// E2E tab Hóa đơn nháp trên /invoices-v2. Không tạo nháp thật: POST tạo nháp bị chặn ở trình duyệt, chỉ gọi
+// E2E tab Hóa đơn nháp trên /invoices-finance. Không tạo nháp thật: POST tạo nháp bị chặn ở trình duyệt, chỉ gọi
 // xem danh sách và mở hộp. Chạy: bun run e2e:invoice-drafts
 import { mkdirSync } from "node:fs";
 import {
@@ -33,7 +33,7 @@ try {
     (r) => r.url().includes("/api/v2/einvoice-drafts-finance?"),
     { timeout: 40000 },
   );
-  await page.goto(`${WEB}/invoices-v2?tab=drafts`, {
+  await page.goto(`${WEB}/invoices-finance?tab=drafts`, {
     waitUntil: "domcontentloaded",
   });
   const list = await listed;
@@ -106,7 +106,7 @@ try {
   await page.getByTestId("einvoice-draft-create").click();
   await page.getByText("Từ phiếu garage", { exact: true }).click();
   await page.getByTestId("einvoice-case-picker").waitFor({ timeout: 10000 });
-  await page.getByLabel("Chọn phiếu dịch vụ đã kết thúc").click();
+  await page.getByLabel("Chọn phiếu dịch vụ").click();
   const option = page.getByRole("option").first();
   await option.waitFor({ timeout: 20000 });
   await option.click();

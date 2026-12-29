@@ -2,16 +2,21 @@ import type { ReactNode } from "react";
 import { RotateCw } from "lucide-react";
 import {
   V2Button,
-  V2Textarea,
+  V2DrawerNoteField,
   V2ReadValue,
   V2TextField,
 } from "@/v2/shared/components";
 import type { GoodsReceiptFormValue } from "@/v2/core/goods-receipts";
-import { ProcurementBranchPicker } from "@/v2/core/procurement";
+import {
+  ProcurementBranchPicker,
+  ProcurementDateField,
+  ProcurementSupplierPicker,
+} from "@/v2/core/procurement";
 import { GoodsReceiptOrderPicker } from "../../molecules/goods-receipt-order-picker/GoodsReceiptOrderPicker";
 import { cn } from "@/v2/shared/utils/cn";
 import { V2_DRAWER_FOCUS_RING_CLASS } from "@/v2/shared/utils/v2FocusRing";
 import type { FormSectionsProps } from "./GoodsReceiptFormSections.type";
+import { V2_FIELD_ICON_BUTTON_CLASS } from "@/v2/shared/utils/v2FieldSize";
 
 type FieldRenderer = (props: FormSectionsProps) => ReactNode;
 
@@ -36,7 +41,8 @@ const renderReceiptNo: FieldRenderer = ({
     {!viewing && codeEditable && (
       <V2Button
         variant="outline"
-        size="icon-sm"
+        size="icon"
+        className={V2_FIELD_ICON_BUTTON_CLASS}
         aria-label={t("v2.goodsReceipts.form.generateCode", "Sinh mã")}
         onClick={onRegenerateCode}
       >
@@ -47,10 +53,9 @@ const renderReceiptNo: FieldRenderer = ({
 );
 
 const renderReceiptDate: FieldRenderer = ({ form, viewing, setField }) => (
-  <V2TextField
-    viewing={viewing}
+  <ProcurementDateField
     value={form.receiptDate}
-    className={V2_DRAWER_FOCUS_RING_CLASS}
+    viewing={viewing}
     onChange={(v) => setField("receiptDate", v)}
   />
 );
@@ -74,39 +79,55 @@ const renderSourceOrderId: FieldRenderer = ({
     />
   ) : null;
 
-const renderSourceOrderTotal: FieldRenderer = ({ form }) => (
-  <V2ReadValue
-    value={
-      form.sourceOrderTotal
-        ? `${Number(form.sourceOrderTotal).toLocaleString("vi-VN")} ₫`
-        : "—"
-    }
-  />
-);
-
-/** Phiếu gắn đơn mua: NCC lấy theo đơn (chỉ đọc); phiếu không gắn đơn nhập tay như cũ. */
+/**
+ * Phiếu gắn đơn mua: NCC lấy theo đơn (chỉ đọc); đơn chỉ gõ tên thì chọn trong danh mục.
+ * Phiếu không gắn đơn nhập tay.
+ */
 const renderSupplierName: FieldRenderer = ({
   form,
   viewing,
   sourceOrder,
   t,
   setField,
-}) =>
-  sourceOrder ? (
+}) => {
+  if (!sourceOrder) {
+    return (
+      <V2TextField
+        viewing={viewing}
+        value={form.supplierName}
+        className={V2_DRAWER_FOCUS_RING_CLASS}
+        onChange={(v) => setField("supplierName", v)}
+      />
+    );
+  }
+  if (form.sourceOrderId && !form.supplierFromOrder) {
+    return (
+      <ProcurementSupplierPicker
+        value={form.supplierId || null}
+        label={form.supplierId ? form.supplierName : ""}
+        placeholder={t(
+          "v2.goodsReceipts.form.supplierPlaceholder",
+          "Chọn từ danh mục",
+        )}
+        viewing={viewing}
+        clearable={false}
+        onChange={(id, name) => {
+          if (!id) return;
+          setField("supplierId", id);
+          setField("supplierName", name);
+        }}
+      />
+    );
+  }
+  return (
     <V2ReadValue
       value={
         form.supplierName ||
         t("v2.goodsReceipts.form.supplierFromOrder", "Tự điền theo đơn mua")
       }
     />
-  ) : (
-    <V2TextField
-      viewing={viewing}
-      value={form.supplierName}
-      className={V2_DRAWER_FOCUS_RING_CLASS}
-      onChange={(v) => setField("supplierName", v)}
-    />
   );
+};
 
 /** Phiếu nhập chọn tối đa một chi nhánh; để trống thì tồn kho vào nhóm không chi nhánh. */
 const renderBranchName: FieldRenderer = ({
@@ -126,9 +147,25 @@ const renderBranchName: FieldRenderer = ({
       onChange={(id, name) => {
         setField("branchId", id);
         setField("branchName", name);
+        setField("warehouseId", "");
       }}
     />
   );
+
+const renderWarehouse: FieldRenderer = ({
+  form,
+  viewing,
+  setField,
+  WarehouseField,
+}) =>
+  WarehouseField ? (
+    <WarehouseField
+      value={form.warehouseId}
+      branchId={form.branchId}
+      viewing={viewing}
+      onChange={(id) => setField("warehouseId", id)}
+    />
+  ) : null;
 
 const renderTotalAmount: FieldRenderer = ({ form, viewing, setField }) => (
   <V2TextField
@@ -141,14 +178,14 @@ const renderTotalAmount: FieldRenderer = ({ form, viewing, setField }) => (
   />
 );
 
-const renderRemarks: FieldRenderer = ({ form, viewing, setField }) =>
+const renderRemarks: FieldRenderer = ({ form, viewing, setField, t }) =>
   viewing ? (
     <V2ReadValue value={form.remarks} />
   ) : (
-    <V2Textarea
-      className={cn("min-h-20", V2_DRAWER_FOCUS_RING_CLASS)}
+    <V2DrawerNoteField
+      aria-label={t("v2.goodsReceipts.columns.remarks", "Ghi chú")}
       value={form.remarks}
-      onChange={(e) => setField("remarks", e.target.value)}
+      onChange={(value) => setField("remarks", value)}
     />
   );
 
@@ -160,8 +197,8 @@ export const GOODS_RECEIPT_FIELD_RENDERERS: Partial<
   receiptDate: renderReceiptDate,
   supplierName: renderSupplierName,
   branchName: renderBranchName,
+  warehouseId: renderWarehouse,
   totalAmount: renderTotalAmount,
   sourceOrderId: renderSourceOrderId,
-  sourceOrderTotal: renderSourceOrderTotal,
   remarks: renderRemarks,
 };

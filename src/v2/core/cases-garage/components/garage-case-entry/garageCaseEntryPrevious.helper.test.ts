@@ -4,7 +4,10 @@ import {
   quoteDetail,
 } from "../garage-case-quote/mocks/garageQuote.fixture";
 import { createNewGarageCaseEntryDraft } from "./garageCaseEntryDraft.helper";
-import { applyGarageCasePreviousCase } from "./garageCaseEntryPrevious.helper";
+import {
+  applyGarageCasePreviousCase,
+  applyGarageCasePreviousCustomer,
+} from "./garageCaseEntryPrevious.helper";
 
 const previous = caseDetail({
   origin: "NATIVE",
@@ -25,6 +28,39 @@ const previous = caseDetail({
     engineNumber: "ENG1",
     odometerKm: 45000,
   }),
+});
+
+describe("applyGarageCasePreviousCustomer", () => {
+  it.each(["", "51l90683"])(
+    "biển đang nhập %j: điền cả khách và xe",
+    (licensePlate) => {
+      const next = applyGarageCasePreviousCustomer(
+        createNewGarageCaseEntryDraft({ licensePlate }),
+        previous,
+      );
+      expect(next.header).toMatchObject({
+        customerId: "g1",
+        licensePlate: "51L-906.83",
+        chassisNumber: "VIN123",
+      });
+    },
+  );
+
+  it("đang nhập biển số xe khác: chỉ điền khách, giữ xe đang nhập", () => {
+    const next = applyGarageCasePreviousCustomer(
+      createNewGarageCaseEntryDraft({ licensePlate: "60A-111.22" }),
+      previous,
+    );
+    expect(next.header).toMatchObject({
+      customerId: "g1",
+      customerPhone: "912345678",
+      licensePlate: "60A-111.22",
+      chassisNumber: "",
+      vehicleBrandName: "",
+    });
+    expect(next.quote).toMatchObject({ customerAddress: "12 Lê Lợi" });
+    expect(next.quote.engineNumber).toBeFalsy();
+  });
 });
 
 describe("applyGarageCasePreviousCase", () => {

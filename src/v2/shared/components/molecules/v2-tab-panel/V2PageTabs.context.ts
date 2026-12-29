@@ -3,6 +3,8 @@ import * as React from "react";
 export interface V2PageTabsContextValue {
   activeTab: string;
   slots: Record<string, HTMLElement | null>;
+  /** Chuyển tab từ bên trong nội dung tab (ví dụ bộ chọn nguồn đổi giữa hai tab gộp chung một chip). */
+  selectTab?: (key: string) => void;
 }
 
 export const V2PageTabsContext =

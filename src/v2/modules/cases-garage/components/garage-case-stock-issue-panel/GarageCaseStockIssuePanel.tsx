@@ -23,6 +23,8 @@ export interface GarageCaseStockIssuePanelProps {
 const PENDING_FALLBACK: Record<string, string> = {
   INSUFFICIENT_STOCK: "Chưa ghi sổ được vì thiếu tồn kho",
   ITEM_NOT_IN_CATALOG: "Chưa ghi sổ được vì mã hàng chưa có trong danh mục",
+  STOCK_IN_OTHER_WAREHOUSE:
+    "Kho lấy hàng không đủ nhưng kho khác còn. Đổi kho xuất hoặc điều chuyển hàng về",
 };
 
 /** Phiếu xuất kho sinh từ phiếu dịch vụ: số phiếu, trạng thái, lý do chờ; bấm số phiếu để mở drawer phiếu xuất */

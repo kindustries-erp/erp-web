@@ -2,10 +2,11 @@ import { ArrowDownLeft, ArrowUpRight } from "lucide-react";
 import {
   DebtBreakdownList,
   DebtPartyAmounts,
+  buildDebtScopeFilterGroup,
   type DebtGroupCaseRow,
 } from "@/v2/core/debts";
 import type * as React from "react";
-import type { V2TabItemData } from "@/v2/shared/components";
+import type { V2FilterGroup, V2TabItemData } from "@/v2/shared/components";
 import { DebtGroupCasesTable } from "./DebtGroupCasesTable";
 import type { DebtGroupDrawerState } from "./DebtGroupDrawer.hook";
 import {
@@ -43,8 +44,22 @@ const caseActions =
     ];
   };
 
+/** "Chưa thanh toán | Tất cả" cho bảng phiếu của tháng. */
+const monthScopeFilter = (s: DebtGroupDrawerState): V2FilterGroup => {
+  const group = buildDebtScopeFilterGroup(s.t, s.scope, s.setScope);
+  return {
+    ...group,
+    items: group.items.map((item) =>
+      item.key === "outstanding"
+        ? { ...item, label: s.t("v2.debtsGarage.groupDrawer.unpaidCases") }
+        : item,
+    ),
+  };
+};
+
 /**
  * Tab Phải thu, Phải trả (bảng phiếu + phần theo bên) và Liên quan (khách hàng, NCC của nhóm).
+ * Nhóm theo tháng chỉ có tab Phải thu.
  * `header` (ba thẻ tổng) đứng đầu mọi tab vì nội dung tab thay cho `children` của drawer.
  */
 export function buildDebtGroupDrawerTabs(
@@ -58,7 +73,8 @@ export function buildDebtGroupDrawerTabs(
     return {
       key: direction,
       label: t(`v2.debts.direction.${direction}`),
-      badgeCount: group?.caseCount ?? 0,
+      // Theo tháng: đếm đúng số phiếu đang hiện (mặc định chỉ phiếu chưa thanh toán).
+      badgeCount: (s.isMonth ? q.data?.total : group?.caseCount) ?? 0,
       content: (
         <div
           className="flex flex-col gap-3"
@@ -67,6 +83,8 @@ export function buildDebtGroupDrawerTabs(
           {header}
           {group && <DebtPartyAmounts direction={direction} amounts={group} />}
           <DebtGroupCasesTable
+            key={s.isMonth ? s.scope : undefined}
+            filterGroup={s.isMonth ? monthScopeFilter(s) : undefined}
             direction={direction}
             data={q.data}
             loading={q.isFetching}
@@ -81,6 +99,7 @@ export function buildDebtGroupDrawerTabs(
       ),
     };
   };
+  if (s.isMonth) return [directionTab("RECEIVABLE")];
   return [
     directionTab("RECEIVABLE"),
     directionTab("PAYABLE"),

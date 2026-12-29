@@ -22,6 +22,7 @@ const SOURCE_TARGETS: Partial<Record<JournalSourceType, Target>> = {
   STOCK_RECEIPT: { docType: "garage_stock_voucher", tabKey: "OTHER_RECEIPT" },
   STOCK_ISSUE: { docType: "garage_stock_voucher", tabKey: "ISSUE" },
   STOCK_ADJUSTMENT: { docType: "garage_stock_voucher", tabKey: "ADJUSTMENT" },
+  STOCK_TRANSFER: { docType: "garage_stock_voucher", tabKey: "TRANSFER" },
 };
 
 /** Loại và số chứng từ nguồn của bút toán; bấm để mở chứng từ. */

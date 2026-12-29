@@ -116,11 +116,12 @@ export const V2Combobox: React.FC<V2ComboboxProps> = ({
           as="span"
           truncate
           color={isPlaceholder ? "muted" : "default"}
-          className="min-w-0 flex-1 text-left"
+          className={cn("min-w-0 text-left", !c.selected?.badge && "flex-1")}
         >
           {displayLabel}
         </V2Text>
       </AppTooltip>
+      {c.selected?.badge}
     </V2Button>
   );
 

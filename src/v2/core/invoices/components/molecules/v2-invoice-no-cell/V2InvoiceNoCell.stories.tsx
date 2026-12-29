@@ -22,6 +22,10 @@ export const Default: Story = {
   },
 };
 
+export const WithoutSerial: Story = {
+  args: { ...Default.args, showSerial: false },
+};
+
 export const AdjustedInvoice: Story = {
   args: {
     invoice: {

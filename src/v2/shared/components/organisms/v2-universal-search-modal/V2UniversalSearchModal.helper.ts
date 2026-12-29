@@ -78,3 +78,28 @@ export function mergeOpenTabsFirst(
 
   return [...tabEntries, ...menuEntries];
 }
+
+/** Câu "Tôi muốn…" xếp sau menu; chọn thì mở trang quy trình và bung đúng câu. */
+export function appendIntentSearchItems(
+  items: V2SearchItem[],
+  intents: Array<{
+    group: string;
+    intentId: string;
+    question: string;
+    keywords: string[];
+    category?: string;
+  }>,
+  icon?: React.ReactNode,
+): V2SearchItem[] {
+  const intentEntries: V2SearchItem[] = intents.map((intent) => ({
+    id: `intent:${intent.group}:${intent.intentId}`,
+    title: intent.question,
+    category: intent.category,
+    keywords: intent.keywords,
+    icon,
+    section: "intent",
+    processGroup: intent.group,
+    intentId: intent.intentId,
+  }));
+  return [...items, ...intentEntries];
+}

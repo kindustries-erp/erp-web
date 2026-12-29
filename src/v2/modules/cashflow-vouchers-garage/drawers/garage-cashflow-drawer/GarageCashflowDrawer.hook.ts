@@ -7,10 +7,9 @@ import {
 } from "@/v2/core/cashflow-vouchers";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
+import type { FlowIssue } from "@/v2/shared/api/flowResult";
 import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
 import {
-  garageCashflowApi,
-  garageCashflowKeys,
   useGarageCashflowAllocationsQuery,
   useGarageCashflowDetailQuery,
   useGarageCashflowMutations,
@@ -20,6 +19,9 @@ import {
   changedVoucherBalances,
   type GarageVoucherBalancesResult,
 } from "../../components/garage-voucher-balances";
+import { voucherSavedToast } from "../../components/garage-voucher-impact";
+import { useGarageCashflowStatementField } from "../../components/garage-cashflow-statement-field";
+import { findGarageCashflowDuplicates } from "./GarageCashflowDrawer.duplicates";
 import { useGarageCashflowForm } from "./GarageCashflowDrawer.form.hook";
 import { useGarageCashflowSectionNav } from "./GarageCashflowDrawer.nav.hook";
 import {
@@ -53,9 +55,20 @@ export function useGarageCashflowDrawer({
     state?.preset,
   );
   const [tab, setTab] = React.useState(
-    state?.initialTab ?? GarageCashflowDrawerTab.DETAIL,
+    state?.initialTab ?? GarageCashflowDrawerTab.ALLOCATIONS,
   );
-  const { create, update } = useGarageCashflowMutations();
+  const statement = state?.preset?.statement;
+  const statementField = useGarageCashflowStatementField({
+    draft: form.draft,
+    items: form.splits.items,
+    onDraftChange: form.setDraft,
+    qr: form.qr,
+    qrUntouched: !form.qrDirty,
+    onQrChange: form.setQr,
+    voucherId: mode === Mode.EDIT ? (id ?? undefined) : undefined,
+    enabled: mode !== Mode.VIEW && !statement,
+  });
+  const { create, update } = useGarageCashflowMutations(statement?.create);
   const qc = useQueryClient();
   const [duplicates, setDuplicates] =
     React.useState<CashflowDuplicateResult | null>(null);
@@ -73,37 +86,49 @@ export function useGarageCashflowDrawer({
   // Tệp chọn khi tạo phiếu: tải lên sau khi phiếu đã có id.
   const [pendingFiles, setPendingFiles] = React.useState<File[]>([]);
   const nav = useGarageCashflowSectionNav(t, form, id, pendingFiles.length);
-  const dirty = mode !== Mode.VIEW && (form.dirty || pendingFiles.length > 0);
+  const dirty =
+    mode !== Mode.VIEW &&
+    (form.dirty || statementField.dirty || pendingFiles.length > 0);
 
   React.useEffect(() => {
-    setTab(GarageCashflowDrawerTab.DETAIL);
+    setTab(state?.initialTab ?? GarageCashflowDrawerTab.ALLOCATIONS);
     setPendingFiles([]);
-  }, [id, mode]);
+  }, [id, mode, state?.initialTab]);
 
-  const toast = (key: string, code?: string, warn = false) =>
-    showToast({
-      title: t(`v2.garageCashflow.toast.${key}`, { code }),
-      variant: warn ? "warning" : "success",
-    });
+  const toast = (key: string, code: string, issues: FlowIssue[]) =>
+    showToast(
+      voucherSavedToast(
+        t(`v2.garageCashflow.toast.${key}`, { code }),
+        issues,
+        key === "uploadFailed",
+      ),
+    );
 
   /** Lưu thật (sau kiểm lỗi, sau cảnh báo trùng). */
   const persist = async () => {
     try {
       const editing = mode === Mode.EDIT && record;
-      const { data: saved, balances } = editing
+      const {
+        data: saved,
+        balances,
+        issues,
+      } = editing
         ? await update.mutateAsync({
             id: record.id,
-            payload: form.updatePayload(),
+            payload: { ...form.updatePayload(), ...statementField.payload },
           })
-        : await create.mutateAsync(form.createPayload());
+        : await create.mutateAsync({
+            ...form.createPayload(),
+            ...statementField.payload,
+          });
       if (editing) {
-        toast("updated", saved.voucherCode);
+        toast("updated", saved.voucherCode, issues);
       } else {
         const ok = await uploadGarageCashflowPendingFiles(
           saved.id,
           pendingFiles,
         );
-        toast(ok ? "created" : "uploadFailed", saved.voucherCode, !ok);
+        toast(ok ? "created" : "uploadFailed", saved.voucherCode, issues);
       }
       const changed = changedVoucherBalances(balances);
       if (changed.length)
@@ -115,35 +140,19 @@ export function useGarageCashflowDrawer({
         t("v2.garageCashflow.toast.saveError"),
       );
       setSubmitError(message);
+      form.splits.reload();
       showToast({ title: message, variant: "destructive" });
-    }
-  };
-
-  /** Hỏi API có phiếu trùng không; lỗi kiểm tra thì bỏ qua cảnh báo, không chặn lưu. */
-  const findDuplicates = async () => {
-    const body = form.createPayload();
-    const query = {
-      amount: body.amount,
-      transDate: body.transDate,
-      licensePlate: body.licensePlate,
-      caseId: body.caseSplits?.[0]?.caseId ?? body.caseId,
-      excludeId: record?.id,
-    };
-    try {
-      return await qc.fetchQuery({
-        queryKey: [...garageCashflowKeys.all, "duplicate-check", query],
-        queryFn: () => garageCashflowApi.duplicateCheck(query),
-        staleTime: 0,
-      });
-    } catch {
-      return null;
     }
   };
 
   const proceedSave = async () => {
     setSubmitError(null);
     setChecking(true);
-    const found = await findDuplicates();
+    const found = await findGarageCashflowDuplicates(
+      qc,
+      form.createPayload(),
+      record?.id,
+    );
     setChecking(false);
     if (found && hasCashflowDuplicates(found)) {
       setDuplicates(found);
@@ -153,14 +162,14 @@ export function useGarageCashflowDrawer({
   };
 
   const save = async () => {
-    if (!form.validate()) {
+    if (!form.validate() || statementField.over) {
       nav.requestReveal(); // cuộn tới nhóm lỗi đầu tiên
       return;
     }
-    const splits = form.splits.payload();
+    // Phiếu lập từ sao kê không có ô Khác: phần chưa chia phải xác nhận.
     const totalAmount = Math.round(form.draft.amount ?? 0);
-    const allocated = sumCaseSplits(splits);
-    if (splits.length > 0 && totalAmount > 0 && allocated < totalAmount) {
+    const allocated = sumCaseSplits(form.splits.items);
+    if (statement && allocated < totalAmount) {
       setUnderAllocConfirm({
         total: totalAmount,
         allocated,
@@ -189,6 +198,9 @@ export function useGarageCashflowDrawer({
     tab,
     setTab,
     form,
+    /** Có khi phiếu thu được lập từ dòng sao kê. */
+    statement,
+    statementField,
     pendingFiles,
     addPendingFiles: (files: File[]) =>
       setPendingFiles((prev) => [...prev, ...files]),

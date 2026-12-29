@@ -84,6 +84,7 @@ describe("buildGarageInvoiceQuotePrint", () => {
       total: 252_000,
       paid: 100_000,
       remaining: 152_000,
+      over: 0,
     });
   });
 });

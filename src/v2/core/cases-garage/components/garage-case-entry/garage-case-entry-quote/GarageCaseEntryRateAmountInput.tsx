@@ -33,6 +33,7 @@ export function GarageCaseEntryRateAmountInput({
         max={100}
       />
       <V2MoneyInput
+        hideWords
         wrapperClassName="flex-1"
         aria-label={label}
         aria-invalid={error || undefined}

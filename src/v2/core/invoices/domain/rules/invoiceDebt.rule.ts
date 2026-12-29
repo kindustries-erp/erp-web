@@ -1,10 +1,15 @@
 import type { InvoiceRelation, InvoiceRow } from "../invoice.types";
+import { isCountedInvoice } from "./invoiceAmount.rule";
 
 /** Hóa đơn gốc mà hóa đơn điều chỉnh này đã ghép vào; `undefined` = chưa ghép. */
 export const matchedOriginalOf = (
   row: Pick<InvoiceRow, "relations">,
 ): InvoiceRelation | undefined =>
   row.relations?.find((item) => item.role === "ADJUSTS" && item.matchId);
+
+/** Hóa đơn theo dõi công nợ riêng: còn hiệu lực và không phải bản điều chỉnh đã ghép. */
+export const hasOwnDebt = (invoice: InvoiceRow): boolean =>
+  isCountedInvoice(invoice) && !matchedOriginalOf(invoice);
 
 /** Hóa đơn bị hóa đơn này thay thế, kèm phần chênh so với giá trị cũ (không rõ giá trị cũ thì `null`). */
 export function replacedInvoiceOf(

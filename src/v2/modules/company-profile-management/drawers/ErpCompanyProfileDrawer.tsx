@@ -1,3 +1,8 @@
+import * as React from "react";
+import {
+  chartAccountLabel,
+  useChartAccountOptionsQuery,
+} from "@/v2/core/chart-of-accounts";
 import { V2CompanyProfileDrawer } from "@/v2/core/company-profile";
 import { V2_API_BASE_URL } from "@/v2/shared/api/v2HttpClient";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
@@ -25,6 +30,18 @@ export function ErpCompanyProfileDrawer({
     collection: V2ErpResource.COMPANY_PROFILE,
     action: V2ErpAction.UPDATE,
   });
+  const accounts = useChartAccountOptionsQuery(open);
+  // Chỉ chọn tài khoản gốc: tài khoản con theo chi nhánh và sổ do luồng hạch toán chọn
+  const accountOptions = React.useMemo(
+    () =>
+      (accounts.data ?? [])
+        .filter((a) => a.isActive && !a.baseAccountId)
+        .map((a) => ({
+          value: a.id,
+          label: chartAccountLabel(a.accountCode, a.accountName),
+        })),
+    [accounts.data],
+  );
 
   return (
     <V2CompanyProfileDrawer
@@ -36,6 +53,7 @@ export function ErpCompanyProfileDrawer({
       uploadingLogo={isUploadingLogo}
       canEdit={canEdit}
       apiBaseUrl={V2_API_BASE_URL}
+      accountOptions={accountOptions}
       onSave={updateProfile}
       onUploadLogo={uploadLogo}
     />

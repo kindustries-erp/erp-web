@@ -2,6 +2,9 @@ import * as React from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   applyGarageCasePreviousCase,
+  applyGarageCasePreviousCustomer,
+  isOtherGarageVehicle,
+  type GarageCaseDetail,
   type GarageCaseEntryDraft,
   type GarageCasePlateCompletionNote,
   type GarageCasePlateLookup,
@@ -18,8 +21,13 @@ interface DraftSession {
   dirty: boolean;
 }
 
+type ApplyPrevious = (
+  draft: GarageCaseEntryDraft,
+  previous: GarageCaseDetail,
+) => GarageCaseEntryDraft;
+
 /**
- * Gợi ý biển số đã từng làm cho form tạo phiếu. Chọn thì tải phiếu cũ và điền khách, xe
+ * Gợi ý biển số và khách đã từng làm cho form tạo phiếu. Chọn thì tải phiếu cũ và điền khách, xe
  * vào bản nháp mới nhất (cập nhật theo hàm để không ghi đè thay đổi lúc đang tải), và giữ ghi chú
  * sửa chữa lần trước của biển để nhắc; bấm mã phiếu cũ mở drawer chi tiết chồng lên form.
  * `sessionKey` đổi (mở form mới) thì bỏ ghi chú cũ.
@@ -34,45 +42,52 @@ export function useGarageCasePlateLookup<S extends DraftSession>(
     React.useState<GarageCasePlateCompletionNote | null>(null);
   React.useEffect(() => setPreviousNote(null), [sessionKey]);
 
-  return React.useMemo<GarageCasePlateLookup>(
-    () => ({
+  return React.useMemo<GarageCasePlateLookup>(() => {
+    const fill = async (caseId: string, apply: ApplyPrevious) => {
+      try {
+        const previous = await qc.fetchQuery({
+          queryKey: casesKeys.detailResource(caseId, "record"),
+          queryFn: () => casesApi.detail(caseId),
+          staleTime: 30_000,
+        });
+        setSession(
+          (s) => s && { ...s, draft: apply(s.draft, previous), dirty: true },
+        );
+      } catch (error) {
+        useV2ToastStore.getState().showToast({
+          title: extractV2ApiError(
+            error,
+            t(
+              "v2.garageCasesPage.create.previousFailed",
+              "Không tải được phiếu cũ",
+            ),
+          ),
+          variant: "destructive",
+        });
+      }
+    };
+    return {
       suggest: (q) => casesApi.plateSuggest(q),
+      suggestByCustomer: (name) => casesApi.customerSuggest(name),
       previousNote,
       clearPreviousNote: () => setPreviousNote(null),
       onOpenCase: (caseId) =>
         useV2GlobalDocumentDrawerStore
           .getState()
           .openGlobalDocument({ docType: "garage_case", recordId: caseId }),
-      pick: async ({ caseId, lastCompletionNote }) => {
+      pick: ({ caseId, lastCompletionNote }) => {
         setPreviousNote(lastCompletionNote ?? null);
-        try {
-          const previous = await qc.fetchQuery({
-            queryKey: casesKeys.detailResource(caseId, "record"),
-            queryFn: () => casesApi.detail(caseId),
-            staleTime: 30_000,
-          });
-          setSession(
-            (s) =>
-              s && {
-                ...s,
-                draft: applyGarageCasePreviousCase(s.draft, previous),
-                dirty: true,
-              },
-          );
-        } catch (error) {
-          useV2ToastStore.getState().showToast({
-            title: extractV2ApiError(
-              error,
-              t(
-                "v2.garageCasesPage.create.previousFailed",
-                "Không tải được phiếu cũ của biển số này",
-              ),
-            ),
-            variant: "destructive",
-          });
-        }
+        return fill(caseId, applyGarageCasePreviousCase);
       },
-    }),
-    [qc, t, setSession, previousNote],
-  );
+      pickCustomer: (
+        { caseId, licensePlate, lastCompletionNote },
+        currentPlate,
+      ) => {
+        // Ghi chú lần trước là của xe cũ: đang nhập xe khác thì không nhắc.
+        if (!isOtherGarageVehicle(currentPlate, licensePlate))
+          setPreviousNote(lastCompletionNote ?? null);
+        return fill(caseId, applyGarageCasePreviousCustomer);
+      },
+    };
+  }, [qc, t, setSession, previousNote]);
 }

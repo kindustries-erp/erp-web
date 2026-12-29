@@ -1,4 +1,4 @@
-// E2E drawer hóa đơn V2 (/invoices-v2), chỉ đọc: bảng kê HHDV theo mặt hàng, xuất Excel, phân tích
+// E2E drawer hóa đơn V2 (/invoices-finance), chỉ đọc: bảng kê HHDV theo mặt hàng, xuất Excel, phân tích
 // công nợ theo đối tác, và tải ZIP file gốc qua route V2 (đếm trước, khóa khi quá 500 hóa đơn).
 // Đối tác mẫu: đối tác bán ra có nhiều dòng hàng nhất trong 100 HĐ mới nhất; đặt E2E_INVOICE_PARTNER_ID
 // để chỉ định HĐ khác. Chạy: bun run e2e:invoice-partner-insights
@@ -79,7 +79,7 @@ const shot = (name) =>
 const tab = (name) => drawer().getByRole("tab", { name });
 const open = async () => {
   await page.goto(
-    `${WEB}/invoices-v2?overlay=${encodeURIComponent(`invoice:${invoice.id}`)}`,
+    `${WEB}/invoices-finance?overlay=${encodeURIComponent(`invoice:${invoice.id}`)}`,
     { waitUntil: "domcontentloaded" },
   );
   const main = tab(/Chi tiết theo|By supplier|By customer/).first();
@@ -237,7 +237,7 @@ await section("C", async () => {
 });
 
 await section("D", async () => {
-  await page.goto(`${WEB}/invoices-v2`, { waitUntil: "domcontentloaded" });
+  await page.goto(`${WEB}/invoices-finance`, { waitUntil: "domcontentloaded" });
   await page.getByTestId("invoices-sync-menu").click({ timeout: 60000 });
   const isPreview = (r) => r.url().endsWith("/files/zip/preview");
   const [first] = await Promise.all([
