@@ -20,6 +20,7 @@ const INFO = [
   Key.VEHICLE_BRAND,
   Key.VEHICLE_MODEL,
   Key.COMPLETED_AT,
+  Key.PERIOD_DATE,
   Key.CUSTOMER,
   Key.VOUCHER_CUSTOMER,
   Key.STATUS_NAME,
@@ -153,9 +154,11 @@ export function garageCaseViewColumns(
           Key.DATA_WARNINGS,
         ]
       : all;
-  const hidden = new Set<string>(
-    view === GarageCaseViewKey.AUDIT ? AUDIT_HIDDEN : [],
-  );
+  // Kỳ chủ yếu để lọc, trùng Ngày tiếp nhận hoặc Ngày kết thúc: ẩn ở mọi view, tự bật khi cần.
+  const hidden = new Set<string>([
+    Key.PERIOD_DATE,
+    ...(view === GarageCaseViewKey.AUDIT ? AUDIT_HIDDEN : []),
+  ]);
   return {
     order,
     visibility: Object.fromEntries(order.map((k) => [k, !hidden.has(k)])),

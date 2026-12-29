@@ -1,4 +1,7 @@
-import { garageCaseStatusGroupItems } from "@/v2/core/cases-garage";
+import {
+  GarageCaseColumnKey,
+  garageCaseStatusGroupItems,
+} from "@/v2/core/cases-garage";
 import type { V2TableToolbarConfig } from "@/v2/shared/components/organisms/v2-standard-table";
 import {
   buildGarageCasesBulkActions,
@@ -6,6 +9,12 @@ import {
   MAX_COMPARE_CASES,
   type GarageCasesToolbarSync,
 } from "./garageCasesTab.actions";
+
+/** Bộ lọc ghim sẵn cạnh nút Garage/OJ khi người dùng chưa tự chọn. */
+const DEFAULT_PINNED_FILTERS: string[] = [
+  GarageCaseColumnKey.PERIOD_DATE,
+  GarageCaseColumnKey.STATUS_NAME,
+];
 
 type Translate = (key: string, fallback?: string) => string;
 
@@ -51,7 +60,10 @@ export function buildGarageCasesListToolbar({
         "Tìm số chứng từ, biển số, số khung, khách hàng, SĐT, số tiền…",
       ),
     },
-    filterPanel: {},
+    filterPanel: {
+      pinnable: true,
+      defaultPinnedKeys: DEFAULT_PINNED_FILTERS,
+    },
     enableFullscreen: true,
     tableSettings: true,
     viewModes,

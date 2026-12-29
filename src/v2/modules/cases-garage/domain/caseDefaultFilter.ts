@@ -12,7 +12,7 @@ import type {
   V2TableQuery,
 } from "@/v2/shared/types/v2-table";
 
-/** Điều kiện "mọi trạng thái trừ Phiếu hủy" của cột Trạng thái. */
+/** Điều kiện "mọi trạng thái trừ Phiếu hủy" (mặc định cũ), còn gặp ở URL và bộ lọc đã lưu. */
 export const isExcludeCancelledFilter = (filter?: V2OperatorFilter): boolean =>
   filter?.operator === TextFilterOperator.NOT_EQUALS &&
   filter.value === GARAGE_CASE_CANCELLED_STATUS_NAME;
@@ -31,18 +31,18 @@ export const caseMonthRange = (month: string): Required<V2DateRange> => {
   return { from: `${month}-01`, to: format(last, "yyyy-MM-dd") };
 };
 
-/** Khoảng Ngày tiếp nhận của query có đúng trọn tháng `month` không. */
+/** Khoảng Kỳ của query có đúng trọn tháng `month` không. */
 export const isCaseMonthRange = (
   query: Partial<V2TableQuery>,
   month: string | null,
 ): boolean => {
-  const range = query.dateRanges?.[GarageCaseColumnKey.CASE_DATE];
+  const range = query.dateRanges?.[GarageCaseColumnKey.PERIOD_DATE];
   if (!month || !range) return false;
   const { from, to } = caseMonthRange(month);
   return range.from === from && range.to === to;
 };
 
-/** Đổi khoảng Ngày tiếp nhận của query sang trọn tháng `month`, giữ điều kiện khác. */
+/** Đổi khoảng Kỳ của query sang trọn tháng `month`, giữ điều kiện khác. */
 export const withCaseMonth = (
   query: Partial<V2TableQuery>,
   month: string,
@@ -50,22 +50,11 @@ export const withCaseMonth = (
   ...query,
   dateRanges: {
     ...query.dateRanges,
-    [GarageCaseColumnKey.CASE_DATE]: caseMonthRange(month),
+    [GarageCaseColumnKey.PERIOD_DATE]: caseMonthRange(month),
   },
 });
 
-/** Bộ lọc mặc định của tab Phiếu dịch vụ: tiếp nhận trong tháng `month`, trừ phiếu hủy. */
+/** Bộ lọc mặc định của tab Phiếu dịch vụ: Kỳ là trọn tháng `month`, mọi trạng thái (phiếu hủy xếp cuối). */
 export const buildCaseDefaultFilter = (
   month: string = currentCaseMonth(),
-): Partial<V2TableQuery> =>
-  withCaseMonth(
-    {
-      columnOperators: {
-        [GarageCaseColumnKey.STATUS_NAME]: {
-          operator: TextFilterOperator.NOT_EQUALS,
-          value: GARAGE_CASE_CANCELLED_STATUS_NAME,
-        },
-      },
-    },
-    month,
-  );
+): Partial<V2TableQuery> => withCaseMonth({}, month);

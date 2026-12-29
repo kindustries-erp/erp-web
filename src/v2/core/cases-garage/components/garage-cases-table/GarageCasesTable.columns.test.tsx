@@ -4,6 +4,7 @@ import { ColumnValueType } from "@/v2/shared/types/v2-table";
 import { garageCasesLocale } from "../../garageCases.locale";
 import { GarageCaseColumnKey as Key } from "./GarageCaseColumns.type";
 import { buildGarageCaseColumns } from "./GarageCasesTable.columns";
+import { garageCasePeriodDate } from "./GarageCasesTable.info-columns";
 import { caseItem, columnContext } from "./mocks/garageCaseColumns.fixture";
 
 const all = (ctx = columnContext()) => buildGarageCaseColumns(ctx);
@@ -14,7 +15,7 @@ describe("cột của danh sách phiếu dịch vụ", () => {
     expect(all().map((c) => c.key)).toEqual(Object.values(Key));
   });
 
-  it("mọi cột có bộ lọc; 4 cột ngày lọc khoảng ngày", () => {
+  it("mọi cột có bộ lọc; 5 cột ngày lọc khoảng ngày", () => {
     expect(all().every((c) => c.filter)).toBe(true);
     expect(
       all()
@@ -23,6 +24,7 @@ describe("cột của danh sách phiếu dịch vụ", () => {
     ).toEqual([
       Key.CASE_DATE,
       Key.COMPLETED_AT,
+      Key.PERIOD_DATE,
       Key.CREATED_AT,
       Key.UPDATED_AT,
     ]);
@@ -35,6 +37,24 @@ describe("cột của danh sách phiếu dịch vụ", () => {
       <>{column(Key.COMPLETED_AT).cell(caseItem(), 0)}</>,
     );
     expect(container).toHaveTextContent("—");
+  });
+
+  it("Kỳ ẩn sẵn; phiếu Kết thúc theo ngày kết thúc, mở lại thì về ngày tiếp nhận", () => {
+    expect(column(Key.PERIOD_DATE).defaultHidden).toBe(true);
+    const dates = {
+      receivedAt: "2026-11-23T02:00:00Z",
+      issuedAt: "2026-11-20T02:00:00Z",
+      completedAt: "2026-12-05T02:00:00Z",
+    };
+    const period = (
+      over: Partial<Parameters<typeof garageCasePeriodDate>[0]>,
+    ) => garageCasePeriodDate({ status: "COMPLETED", ...dates, ...over });
+    expect(period({})).toBe(dates.completedAt);
+    expect(period({ status: "IN_PROGRESS" })).toBe(dates.receivedAt);
+    expect(period({ completedAt: null })).toBe(dates.receivedAt);
+    expect(period({ completedAt: null, receivedAt: null })).toBe(
+      dates.issuedAt,
+    );
   });
 
   it("lọc khách trống; ô lọc phân loại hiện tên thay cho mã", () => {

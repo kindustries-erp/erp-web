@@ -18,7 +18,7 @@ const DECEMBER = buildCaseDefaultFilter("2026-12");
 const JANUARY = buildCaseDefaultFilter("2027-01");
 const DEC = caseMonthRange("2026-12");
 const JAN = caseMonthRange("2027-01");
-const DEC_URL = `&cases.page=3&cases.dr=caseDate:${DEC.from},${DEC.to}`;
+const DEC_URL = `&cases.page=3&cases.dr=periodDate:${DEC.from},${DEC.to}`;
 
 const setup = (search = "", enabled = true) => {
   window.history.replaceState(null, "", `/cases-garage?tab=cases${search}`);
@@ -29,12 +29,13 @@ const setup = (search = "", enabled = true) => {
 };
 const urlParams = () => new URLSearchParams(window.location.search);
 const urlRange = () =>
-  parseV2TableQuery(urlParams(), "cases").dateRanges?.caseDate;
-const query = (caseDate?: V2DateRange, page = 1) =>
+  parseV2TableQuery(urlParams(), "cases").dateRanges?.periodDate;
+const query = (periodDate?: V2DateRange, page = 1) =>
   createInitialQuery({
     ...DECEMBER,
     page,
-    dateRanges: caseDate ? { caseDate } : {},
+    columnFilters: { branchName: ["Phổ Quang"] },
+    dateRanges: periodDate ? { periodDate } : {},
   });
 /** Người dùng đổi bộ lọc: bảng ghi URL rồi báo query mới. */
 const change = (
@@ -106,7 +107,7 @@ describe("useGarageCaseDefaultFilter: 31/12 sang 01/01", () => {
     expect(urlRange()).toEqual(JAN);
     expect(urlParams().get("cases.month")).toBe("2027-01");
     expect(urlParams().get("cases.page")).toBeNull();
-    expect(urlParams().get("cases.co")).toContain("Phiếu hủy");
+    expect(urlParams().get("cases.cf")).toContain("Phổ Quang");
   });
 
   it("mở lại URL lưu từ tháng 12: có dấu tháng thì đổi, không có thì giữ", () => {
@@ -116,6 +117,16 @@ describe("useGarageCaseDefaultFilter: 31/12 sang 01/01", () => {
     marked.unmount();
     setup(DEC_URL);
     expect(urlRange()).toEqual(DEC);
+  });
+
+  it("URL cũ lọc theo Ngày tiếp nhận thì giữ nguyên", () => {
+    vi.setSystemTime(new Date("2027-01-01T08:00:00+07:00"));
+    const old = `cases.dr=caseDate:${DEC.from},${DEC.to}`;
+    const { result } = setup(`&${old}&cases.month=2026-12`);
+    expect(result.current.initialQuery).toBeUndefined();
+    expect(
+      parseV2TableQuery(urlParams(), "cases").dateRanges?.caseDate,
+    ).toEqual(DEC);
   });
 
   it("khoảng tự chọn hoặc đã gỡ thì không bị đổi", () => {

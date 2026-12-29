@@ -254,15 +254,22 @@ describe("trang phiếu dịch vụ garage V2", () => {
     });
   });
 
-  it("?tab=cases mặc định lọc tháng này và trừ phiếu hủy; đổi nhóm trạng thái vẫn giữ", async () => {
+  it("?tab=cases mặc định lọc Kỳ là tháng này, ghim sẵn Kỳ và Trạng thái; đổi nhóm trạng thái vẫn giữ", async () => {
     renderAt("/cases-garage?tab=cases");
     await waitFor(() => expect(casesApi.list).toHaveBeenCalled());
-    const { dateRanges, columnOperators } = buildCaseDefaultFilter();
+    const { dateRanges } = buildCaseDefaultFilter();
     const defaults = {
       date_ranges: JSON.stringify(dateRanges),
-      column_operators: JSON.stringify(columnOperators),
+      column_operators: undefined,
     };
     expect(vi.mocked(casesApi.list).mock.calls[0][0]).toMatchObject(defaults);
+    expect(screen.getByTestId("pinned-filter-periodDate")).toHaveTextContent(
+      /Tháng \d{2}\/\d{4}/,
+    );
+    expect(screen.getByTestId("pinned-filter-statusName")).toHaveAttribute(
+      "data-active",
+      "false",
+    );
 
     act(() =>
       updateV2SearchParams((search) => search.set("cases.status", "completed")),
