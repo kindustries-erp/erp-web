@@ -414,6 +414,10 @@ try {
       .getByRole("tab", { name: "Chứng từ liên kết", exact: true })
       .first()
       .click();
+    await drawer()
+      .getByRole("tab", { name: /^Cấn trừ/ })
+      .first()
+      .click();
     await button(`Chuyển tiền sang HĐ ${replacement.no}`).click();
     const submit = page.getByRole("button", {
       name: "Chuyển tiền",

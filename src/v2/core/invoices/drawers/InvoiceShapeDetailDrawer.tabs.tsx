@@ -6,6 +6,7 @@ import { useViewport } from "@/v2/shared/hooks/useViewport";
 import type { InvoiceDetailTabKey, InvoiceRow } from "../domain/invoice.types";
 import { InvoiceDetailPane } from "./InvoiceDetailPane";
 import { InvoiceDrawerSidePanel } from "./InvoiceDrawerSidePanel";
+import { InvoiceLinkedPane } from "./InvoiceLinkedPane";
 import { InvoicePartnerPane } from "./InvoicePartnerPane";
 import type { InvoiceDrawerState } from "./InvoiceShapeDetailDrawer.hook";
 import type { InvoiceShapeDetailDrawerProps } from "./InvoiceShapeDetailDrawer.type";
@@ -66,10 +67,12 @@ export function useInvoiceDrawerTabs({
           originalPdf={originalPdfSection}
           linked={
             hasLinked ? (
-              <div className="flex flex-col gap-4">
-                {panels.traceability}
-                {netoffTab?.content}
-              </div>
+              <InvoiceLinkedPane
+                view={state.linkedView}
+                onViewChange={state.setLinkedView}
+                diagram={panels.traceability}
+                netoffTab={netoffTab}
+              />
             ) : undefined
           }
         />

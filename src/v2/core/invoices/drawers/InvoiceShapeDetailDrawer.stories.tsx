@@ -64,7 +64,13 @@ export const EditMode: Story = {
 export const NetoffTab: Story = {
   args: {
     initialTab: "netoff",
-    netoffTab: { content: <p>Nội dung cấn trừ do module cấp</p> },
+    netoffTab: {
+      content: <p>Nội dung cấn trừ do module cấp</p>,
+      count: 2,
+      links: <p>Liên kết tra cứu do module cấp</p>,
+      linksCount: 1,
+    },
+    panels: { traceability: <p>Sơ đồ chứng từ do module cấp</p> },
   },
 };
 

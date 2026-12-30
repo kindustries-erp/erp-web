@@ -7,7 +7,7 @@ import type {
   InvoiceRow,
   UpdateInvoicePayload,
 } from "../domain/invoice.types";
-import { mainTabOf } from "./invoiceDrawerTabs.rule";
+import { initialLinkedView, mainTabOf } from "./invoiceDrawerTabs.rule";
 
 const branchIdsOf = (invoice: InvoiceRow) =>
   invoice.branchIds ?? (invoice.branchId ? [invoice.branchId] : []);
@@ -30,9 +30,9 @@ export function useInvoiceShapeDetailDrawer(
   /** Vị trí gần nhất trong tab Chi tiết, để quay lại đúng tab con. */
   const [detailTab, setDetailTab] = React.useState<InvoiceDetailTabKey>("info");
   const [sideCollapsed, setSideCollapsed] = React.useState(false);
-  /** Tab Tài liệu & PDF nhớ riêng: thu gọn sẵn cho PDF rộng, trừ khi đang sửa. */
-  const [documentsSideCollapsed, setDocumentsSideCollapsed] = React.useState(
-    mode !== "edit",
+  /** Phần đang xem trong tab con Chứng từ liên kết. */
+  const [linkedView, setLinkedView] = React.useState(() =>
+    initialLinkedView(initialTab),
   );
   const [branchIds, setBranchIds] = React.useState(() => branchIdsOf(invoice));
   const [notes, setNotes] = React.useState(() => notesOf(invoice));
@@ -42,11 +42,11 @@ export function useInvoiceShapeDetailDrawer(
 
   React.useEffect(() => {
     setDrawerMode(mode);
-    if (mode === "edit") setDocumentsSideCollapsed(false);
   }, [mode, invoice.id]);
 
   React.useEffect(() => {
     setTab(initialTab);
+    setLinkedView(initialLinkedView(initialTab));
     if (mainTabOf(initialTab) === "detail") setDetailTab(initialTab);
   }, [initialTab, invoice.id]);
 
@@ -95,14 +95,14 @@ export function useInvoiceShapeDetailDrawer(
     tab,
     detailTab,
     setTab: changeTab,
-    sideCollapsed: tab === "documents" ? documentsSideCollapsed : sideCollapsed,
-    setSideCollapsed:
-      tab === "documents" ? setDocumentsSideCollapsed : setSideCollapsed,
+    linkedView,
+    setLinkedView,
+    sideCollapsed,
+    setSideCollapsed,
     startEdit: () => {
       // Form sửa nằm ở cột phải của tab Chi tiết: mở lại cột nếu đang thu gọn.
       changeTab("info");
       setSideCollapsed(false);
-      setDocumentsSideCollapsed(false);
       setDrawerMode("edit");
     },
     cancelEdit: () => {
