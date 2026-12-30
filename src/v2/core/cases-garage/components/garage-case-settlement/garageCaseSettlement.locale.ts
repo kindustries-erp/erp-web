@@ -10,29 +10,50 @@ export const garageCaseSettlementLocale: V2ModuleLocale = {
     reconcile: {
       title: "Đối soát thu chi",
       column: {
-        voucher: "Phiếu thu chi",
+        item: "Hạng mục",
+        voucher: { RECEIVABLE: "Phiếu thu", PAYABLE: "Phiếu chi" },
         statement: "Sao kê",
         invoice: "Hóa đơn",
         amount: "Số tiền",
         status: "Tình trạng",
+        actions: "Thao tác",
       },
-      group: {
+      section: {
+        RECEIVABLE: "Phải thu",
+        PAYABLE: "Phải trả",
+        OTHER_RECEIPT: "Thu khác",
+        OTHER_PAYMENT: "Chi khác",
+      },
+      hint: {
+        RECEIVABLE: "Khách và bảo hiểm trả cho garage",
+        PAYABLE: "Garage trả cho nhà cung cấp, thợ ngoài",
+        OTHER_RECEIPT:
+          "Đã thu của phiếu này, không nằm trong {{amount}} phải thu ở trên",
+        OTHER_PAYMENT:
+          "Đã chi cho phiếu này, không nằm trong {{amount}} phải trả ở trên",
+      },
+      hintAlone: {
+        OTHER_RECEIPT: "Đã thu của phiếu này, không tính vào phải thu",
+        OTHER_PAYMENT: "Đã chi cho phiếu này, không tính vào phải trả",
+      },
+      item: {
         CUSTOMER: "Khách hàng",
         INSURER: "Bảo hiểm",
         INVOICE: "Hóa đơn chưa nối với tiền",
-        OTHER_RECEIPT: "Thu khác, không trừ công nợ",
-        OTHER_PAYMENT: "Chi khác, không trừ công nợ",
+        STOCK: "Phụ tùng xuất kho",
+        OTHER_RECEIPT: "Thu khác",
+        OTHER_PAYMENT: "Chi khác",
       },
       settled: { RECEIVABLE: "Đã thu", PAYABLE: "Đã chi" },
-      remaining: { RECEIVABLE: "Còn thu", PAYABLE: "Còn chi" },
-      invoiced: "Có hóa đơn",
-      missingInvoice: "Thiếu hóa đơn",
+      settledAll: { RECEIVABLE: "Đã thu đủ", PAYABLE: "Đã chi đủ" },
+      remaining: "Còn {{amount}}",
       referenceNote:
         "Phiếu này không theo dõi công nợ, số phải thu chỉ để đối chiếu.",
       status: {
         MATCHED: "Khớp",
         NO_STATEMENT: "Thiếu sao kê",
         NO_INVOICE: "Thiếu hóa đơn",
+        NO_STATEMENT_INVOICE: "Thiếu sao kê, hóa đơn",
         NOT_NETTED: "Chưa cấn",
         UNPAID: { RECEIVABLE: "Chưa thu", PAYABLE: "Chưa chi" },
         REVIEW: "Cần xem lại",
@@ -44,7 +65,6 @@ export const garageCaseSettlementLocale: V2ModuleLocale = {
       cash: "Tiền mặt",
       direct: "Đã trừ nợ, không qua phiếu thu chi hiển thị ở đây",
       none: "Chưa có",
-      notApplicable: "—",
       statementHidden: "Đã gắn, bạn không có quyền xem",
       outsideCase: "Không thuộc phiếu này",
       expected: "{{count}} phiếu dự thu, dự chi",
@@ -54,10 +74,13 @@ export const garageCaseSettlementLocale: V2ModuleLocale = {
     needsOutInvoice:
       "Phiếu xe ngoài chưa vào công nợ. Gắn hóa đơn đầu ra trước, sau đó thu tiền ở đây.",
     linkOutInvoice: "Gắn hóa đơn đầu ra",
-    due: { RECEIVABLE: "Phải thu", PAYABLE: "Phải trả" },
     action: {
       PAY: { RECEIVABLE: "Thu tiền", PAYABLE: "Chi tiền" },
       COMPLETE: "Bổ sung",
+      more: "Thao tác khác",
+      releaseStatement: "Gỡ sao kê {{code}}",
+      releaseInvoice: "Gỡ hóa đơn {{code}}",
+      cancelVoucherCode: "Hủy phiếu {{code}}",
       release: "Gỡ",
       cancelVoucher: "Hủy phiếu",
       cancel: "Hủy",
@@ -65,7 +88,7 @@ export const garageCaseSettlementLocale: V2ModuleLocale = {
       keep: "Giữ lại",
       open: "Xem {{code}}",
     },
-    money: { ofVoucher: "trong phiếu {{amount}}" },
+    money: { ofVoucher: "chung phiếu {{amount}}" },
     modal: {
       titlePay: { RECEIVABLE: "Thu tiền", PAYABLE: "Chi tiền" },
       titleComplete: "Bổ sung",
@@ -157,29 +180,50 @@ export const garageCaseSettlementLocale: V2ModuleLocale = {
     reconcile: {
       title: "Reconciliation",
       column: {
-        voucher: "Voucher",
+        item: "Item",
+        voucher: { RECEIVABLE: "Receipt", PAYABLE: "Payment" },
         statement: "Statement",
         invoice: "Invoice",
         amount: "Amount",
         status: "Status",
+        actions: "Actions",
       },
-      group: {
+      section: {
+        RECEIVABLE: "Receivable",
+        PAYABLE: "Payable",
+        OTHER_RECEIPT: "Other receipts",
+        OTHER_PAYMENT: "Other payments",
+      },
+      hint: {
+        RECEIVABLE: "Paid to the garage by the customer and insurer",
+        PAYABLE: "Paid by the garage to suppliers and outside workers",
+        OTHER_RECEIPT:
+          "Collected for this case, not part of the {{amount}} receivable above",
+        OTHER_PAYMENT:
+          "Paid for this case, not part of the {{amount}} payable above",
+      },
+      hintAlone: {
+        OTHER_RECEIPT: "Collected for this case, not counted as receivable",
+        OTHER_PAYMENT: "Paid for this case, not counted as payable",
+      },
+      item: {
         CUSTOMER: "Customer",
         INSURER: "Insurer",
         INVOICE: "Invoices not linked to money",
-        OTHER_RECEIPT: "Other receipts, not deducted from debt",
-        OTHER_PAYMENT: "Other payments, not deducted from debt",
+        STOCK: "Parts from stock",
+        OTHER_RECEIPT: "Other receipt",
+        OTHER_PAYMENT: "Other payment",
       },
       settled: { RECEIVABLE: "Collected", PAYABLE: "Paid" },
-      remaining: { RECEIVABLE: "To collect", PAYABLE: "To pay" },
-      invoiced: "Invoiced",
-      missingInvoice: "Missing invoice",
+      settledAll: { RECEIVABLE: "Fully collected", PAYABLE: "Fully paid" },
+      remaining: "{{amount}} left",
       referenceNote:
         "This case is not in the debt ledger; the receivable is for comparison only.",
       status: {
         MATCHED: "Matched",
         NO_STATEMENT: "No statement",
         NO_INVOICE: "No invoice",
+        NO_STATEMENT_INVOICE: "No statement, invoice",
         NOT_NETTED: "Not netted",
         UNPAID: { RECEIVABLE: "Not collected", PAYABLE: "Not paid" },
         REVIEW: "Needs review",
@@ -191,7 +235,6 @@ export const garageCaseSettlementLocale: V2ModuleLocale = {
       cash: "Cash",
       direct: "Deducted from debt without a voucher shown here",
       none: "None",
-      notApplicable: "—",
       statementHidden: "Linked, you cannot view it",
       outsideCase: "Not in this case",
       expected: "{{count}} expected voucher(s)",
@@ -201,10 +244,13 @@ export const garageCaseSettlementLocale: V2ModuleLocale = {
     needsOutInvoice:
       "This outside-vehicle case is not in the debt ledger yet. Link a sales invoice first, then collect here.",
     linkOutInvoice: "Link sales invoice",
-    due: { RECEIVABLE: "Receivable", PAYABLE: "Payable" },
     action: {
       PAY: { RECEIVABLE: "Collect", PAYABLE: "Pay" },
       COMPLETE: "Complete",
+      more: "More actions",
+      releaseStatement: "Remove statement {{code}}",
+      releaseInvoice: "Remove invoice {{code}}",
+      cancelVoucherCode: "Cancel voucher {{code}}",
       release: "Remove",
       cancelVoucher: "Cancel voucher",
       cancel: "Cancel",
@@ -212,7 +258,7 @@ export const garageCaseSettlementLocale: V2ModuleLocale = {
       keep: "Keep",
       open: "View {{code}}",
     },
-    money: { ofVoucher: "of voucher {{amount}}" },
+    money: { ofVoucher: "shared voucher {{amount}}" },
     modal: {
       titlePay: { RECEIVABLE: "Collect", PAYABLE: "Pay" },
       titleComplete: "Complete",

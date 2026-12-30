@@ -173,6 +173,7 @@ export const caseSettlement = (
       partyName: null,
       invoiceStatus: "STOCK",
       originalAmount: 1_200_000,
+      outstanding: 1_200_000,
       waitingInvoices: [],
       todo: [],
     }),

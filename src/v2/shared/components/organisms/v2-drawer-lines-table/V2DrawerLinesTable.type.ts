@@ -47,6 +47,8 @@ export interface V2DrawerLinesTableProps<R> {
   maxHeight?: string;
   /** Giãn hết chiều cao của khung cha flex-col (bỏ qua `maxHeight`); chỉ bảng cuộn, header và chân bảng dính */
   fillHeight?: boolean;
+  /** Bảng nằm trong khung có viền sẵn: bỏ viền và bo góc của bảng, chỉ kẻ vạch trên */
+  borderless?: boolean;
 }
 
 /** Kích thước và căn lề của một cột, dùng trong cấu hình cột của từng bảng dòng */

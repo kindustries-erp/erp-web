@@ -10,6 +10,7 @@ import {
   garageCaseNewLineTaxRate,
   isGarageCaseEntryPlanEmpty,
   isGarageCaseEntryPlanPriced,
+  refreshStaleKgaraQuote,
   validateGarageCaseEntryDraft,
   type GarageCaseDetail,
   type GarageCaseEntryDraft,
@@ -197,7 +198,10 @@ export function useGarageCaseEntryEdit(input: EntryEditInput) {
           draft,
           errors: active?.errors ?? null,
           onHeaderChange: (header: GarageCaseHeaderDraft) => update({ header }),
-          onQuoteChange: (quote: GarageCaseQuoteDraft) => update({ quote }),
+          onQuoteChange: (quote: GarageCaseQuoteDraft) =>
+            update({
+              quote: refreshStaleKgaraQuote(record, draft.quote, quote),
+            }),
           onLinesChange: (lines: GarageCaseEntryLineDraft[]) => {
             const next = applyGarageCaseLinesChange(draft, lines);
             update({ lines: next.lines, quote: next.quote });
@@ -205,7 +209,11 @@ export function useGarageCaseEntryEdit(input: EntryEditInput) {
           onQuoteAndLinesChange: (
             quote: GarageCaseQuoteDraft,
             lines: GarageCaseEntryLineDraft[],
-          ) => update({ quote, lines }),
+          ) =>
+            update({
+              quote: refreshStaleKgaraQuote(record, draft.quote, quote),
+              lines,
+            }),
           onAddLine: (productTypeCode?: string) => {
             seq.current += 1;
             update({

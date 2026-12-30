@@ -75,6 +75,7 @@ describe("GarageCaseFinancialsPanel", () => {
     vi.mocked(useV2HasPermission).mockReturnValue(true);
     settlement.mockReturnValue({ data: undefined, isPending: true } as never);
     const { unmount } = show();
+    expect(screen.queryByTestId("garage-case-financials")).toBeNull();
     expect(screen.queryByText("danh sách phiếu thu chi")).toBeNull();
     unmount();
     settlement.mockReturnValue({

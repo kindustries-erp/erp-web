@@ -1,9 +1,10 @@
-import type * as React from "react";
+import * as React from "react";
 import {
   GarageCaseFinancialsView,
   GarageQuoteCostStructure,
   GarageQuoteSummary,
   garageOtherVoucherScope,
+  reconcileGarageCase,
   type GarageCaseDetail,
   type GarageCaseDocumentRef,
   type GarageCasePerformanceProps,
@@ -52,6 +53,12 @@ export function GarageCaseFinancialsPanel({
   });
   const settlement = useCaseSettlementQuery(caseId, canSeeDebts);
 
+  const shownTotals = React.useMemo(() => {
+    if (!settlement.data) return undefined;
+    const [receivable, payable] = reconcileGarageCase(settlement.data).sections;
+    return { receivable, payable };
+  }, [settlement.data]);
+
   // Không tải được bảng đối soát thì vẫn liệt kê phiếu thu chi.
   const showsReconciliation =
     canSeeDebts && !(settlement.error && !settlement.data);
@@ -67,7 +74,9 @@ export function GarageCaseFinancialsPanel({
     <>
       <GarageCaseFinancialsView
         summary={summary.data}
-        loading={summary.isPending}
+        // Chờ cả bảng đối soát, để dòng tổng không hiện rồi mất.
+        loading={summary.isPending || (canSeeDebts && settlement.isPending)}
+        shownTotals={shownTotals}
         failed={Boolean(summary.error && !summary.data)}
         actions={
           settlement.data && (

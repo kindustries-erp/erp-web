@@ -128,3 +128,42 @@ export function computeGarageCaseUninsuredTotal(
     ? r2((withTax * afterDiscount) / preTaxAmount)
     : withTax;
 }
+
+/**
+ * Phiếu KGara sửa báo giá trên V2 trước khi server biết tính lại: tổng đang lưu không khớp phần BH trả + khách trả.
+ * Phiếu chưa sửa trên V2 thì không xét, số KGara giữ nguyên.
+ */
+export function hasStaleKgaraSplit(record: GarageCaseDetail): boolean {
+  if (record.origin !== "KGARA_SYNC") return false;
+  const source = record.sourceValues ?? {};
+  if (!("totalAmountWithTax" in source) && !("quoteDetail" in source))
+    return false;
+  const { totalAmountWithTax: total, customerReceivableAmount: customer } =
+    record;
+  if (total == null || customer == null) return false;
+  const split =
+    num(customer) +
+    num(record.insurerReceivableAmount) +
+    garageCaseUnassignedAmount(record);
+  return Math.abs(num(total) - split) > 1;
+}
+
+/**
+ * Người dùng vừa chạm vào tiền của phiếu còn số cũ lệch: ghi rõ lựa chọn tính thuế phần chia (mặc định vốn là có).
+ * Nhờ vậy tắt rồi bật lại bảo hiểm, giá trị về như bản đang lưu, form vẫn tính lại và lần lưu vẫn gửi `quote`
+ * để server tính lại. Chỉ sửa tên, ghi chú... thì không đụng tới tiền.
+ */
+export function refreshStaleKgaraQuote(
+  record: GarageCaseDetail | null | undefined,
+  previous: GarageCaseQuoteDraft,
+  next: GarageCaseQuoteDraft,
+): GarageCaseQuoteDraft {
+  if (!record || next.insuranceSplitWithTax !== null) return next;
+  const touched =
+    next.isInsuranceVehicle !== previous.isInsuranceVehicle ||
+    next.wantsInvoice !== previous.wantsInvoice ||
+    MONEY_KEYS.some((key) => num(next[key]) !== num(previous[key]));
+  return touched && hasStaleKgaraSplit(record)
+    ? { ...next, insuranceSplitWithTax: true }
+    : next;
+}

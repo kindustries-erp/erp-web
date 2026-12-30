@@ -68,10 +68,10 @@ const reference = (
 describe("reconcileGarageCase: khoản nợ", () => {
   it("chưa thu, thiếu sao kê, chưa có hóa đơn, theo dõi ở đơn mua", () => {
     expect(read({})).toEqual([
-      "d-cus | - | - | C26T-101 3.5 | - | UNPAID+NOT_NETTED",
+      "d-cus | - | - | C26T-101 3.5 | 3.5 | UNPAID+NOT_NETTED",
       "d-ins | PT-0012 | - | C26T-102 10 | 10 | NO_STATEMENT",
-      "d-sup | - | - | - | - | UNPAID+NO_INVOICE",
-      "d-stock | - | - | - | - | STOCK",
+      "d-sup | - | - | - | 2 | UNPAID+NO_INVOICE",
+      "d-stock | - | - | - | 1.2 | STOCK",
     ]);
   });
 
@@ -96,7 +96,7 @@ describe("reconcileGarageCase: khoản nợ", () => {
     });
     expect(read({ lines: [line] })).toEqual([
       "d-cus | PT-0012 | BNK-1 | HD-101 3 | 3 | MATCHED",
-      "d-cus | - | - | HD-101 2 | - | UNPAID",
+      "d-cus | - | - | HD-101 2 | 2 | UNPAID",
     ]);
     const [group] = reconcileGarageCase(
       caseSettlement({ lines: [line] }),
@@ -186,6 +186,51 @@ describe("reconcileGarageCase: khoản nợ", () => {
   });
 });
 
+describe("reconcileGarageCase: các thẻ", () => {
+  it("tổng thẻ bằng tổng cột số tiền; thu chi ngoài công nợ ở thẻ riêng", () => {
+    const { sections } = reconcileGarageCase(
+      caseSettlement({ otherVouchers: [otherVoucher()] }),
+    );
+    expect(
+      sections.map((s) => [
+        s.kind,
+        s.due / M,
+        s.settled / M,
+        s.remaining / M,
+        s.rows.reduce((sum, r) => sum + (r.amount ?? 0), 0) / M,
+      ]),
+    ).toEqual([
+      ["RECEIVABLE", 13.5, 10, 3.5, 13.5],
+      ["PAYABLE", 3.2, 0, 3.2, 3.2],
+      ["OTHER_RECEIPT", 0, 0, 0, 0],
+      ["OTHER_PAYMENT", 0, 0.5, 0, 0.5],
+    ]);
+  });
+
+  it("một phiếu trả hai hạng mục: mỗi hạng mục một dòng đúng phần của nó", () => {
+    const part = (debtId: string, amount: number) =>
+      settlementLine({
+        debtId,
+        direction: "PAYABLE",
+        partyType: "SUPPLIER",
+        originalAmount: amount,
+        settledAmount: amount,
+        outstanding: 0,
+        missingInvoice: amount,
+        waitingInvoices: [],
+        vouchers: [
+          settlementVoucher({ amount, voucherAmount: 0.55 * M, otherDebts: 1 }),
+        ],
+      });
+    expect(
+      read({ lines: [part("son", 0.3 * M), part("mua", 0.25 * M)] }),
+    ).toEqual([
+      "son | PT-0012 | - | - | 0.3 | NO_STATEMENT+NO_INVOICE",
+      "mua | PT-0012 | - | - | 0.25 | NO_STATEMENT+NO_INVOICE",
+    ]);
+  });
+});
+
 describe("reconcileGarageCase: phiếu ngoài khoản", () => {
   it("dự thu và đã hủy tách riêng; chờ duyệt vẫn hiện nhưng không cộng", () => {
     const result = reconcileGarageCase(
@@ -247,6 +292,7 @@ describe("reconcileGarageCase: phiếu ngoài khoản", () => {
       read({ lines: [], otherVouchers, reference: reference({ invoices }) }),
     ).toEqual([
       "CUSTOMER | PT-1 | BNK-1 | - | 0.5 | NO_INVOICE",
+      "INSURER | - | - | - | 2 | UNPAID+NO_INVOICE",
       "INVOICE | - | - | HD-1 0.3 | - | NOT_NETTED",
     ]);
     expect(

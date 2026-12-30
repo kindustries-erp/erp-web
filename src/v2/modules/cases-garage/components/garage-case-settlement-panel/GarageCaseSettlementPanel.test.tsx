@@ -131,7 +131,13 @@ describe("GarageCaseSettlementPanel", () => {
 
   it("hủy phiếu và gỡ hóa đơn gửi đúng lệnh gỡ", async () => {
     setup();
-    fireEvent.click(screen.getByRole("button", { name: "Hủy phiếu PT-0012" }));
+    const choose = (name: string) => {
+      fireEvent.click(
+        screen.getByRole("button", { name: /^Thao tác khác: Bảo hiểm/ }),
+      );
+      fireEvent.click(screen.getByRole("button", { name }));
+    };
+    choose("Hủy phiếu PT-0012");
     const dialog = within(await screen.findByRole("dialog"));
     const confirm = dialog.getByRole("button", { name: "Hủy phiếu" });
     await waitFor(() => expect(confirm).toBeEnabled());
@@ -143,7 +149,7 @@ describe("GarageCaseSettlementPanel", () => {
       ),
     );
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-    fireEvent.click(screen.getByRole("button", { name: "Gỡ C26T-102" }));
+    choose("Gỡ hóa đơn C26T-102");
     await waitFor(() =>
       expect(api.release).toHaveBeenLastCalledWith(
         { debtId: "d-ins", allocationIds: ["a-102"] },

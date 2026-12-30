@@ -6,10 +6,15 @@ import {
   quoteDetail,
 } from "../garage-case-quote/mocks/garageQuote.fixture";
 import {
+  buildGarageCaseQuotePayload,
   createGarageCaseQuoteDraft,
   type GarageCaseQuoteDraft,
 } from "./garageCaseEntryQuote.helper";
 import { computeGarageCaseEntrySummary } from "./garageCaseEntrySummary.helper";
+import {
+  hasStaleKgaraSplit,
+  refreshStaleKgaraQuote,
+} from "./garageCaseKgaraPricing.helper";
 
 /** Phiếu KGara xe thường: dòng 0%, thuế 8% ghi ở đầu phiếu. */
 const kgara = (patch: Partial<GarageCaseDetail> = {}) =>
@@ -81,5 +86,90 @@ describe("tiền phiếu KGara trên form (khớp recomputeSyncedCaseTotals củ
       insurerAfterTax: 4_914_000,
       customerAfterTax: 580_000,
     });
+  });
+});
+
+describe("phiếu KGara còn số cũ lệch (sửa báo giá trước khi server biết tính lại)", () => {
+  /** Như GR-PDV2612-0032: đã bật bảo hiểm, chiết khấu 10%, chế tài 1 triệu nhưng BH trả đang lưu là 0. */
+  const stale = (patch: Partial<GarageCaseDetail> = {}) =>
+    kgara({
+      services: [caseLineOf(3_250_000, 8)],
+      quoteDetail: quoteDetail({
+        isInsuranceVehicle: true,
+        wantsInvoice: true,
+        discountRate: 10,
+        discountAmount: null,
+        penaltyAmount: 1_000_000,
+      }),
+      totalAmountWithTax: 3_510_000,
+      sourceValues: { totalAmountWithTax: "5994000.00", quoteDetail: {} },
+      ...patch,
+    });
+  const lines: [number, number] = [3_250_000, 3_510_000];
+  const toggled = (record: GarageCaseDetail) => {
+    const saved = createGarageCaseQuoteDraft(record);
+    const off = refreshStaleKgaraQuote(record, saved, {
+      ...saved,
+      isInsuranceVehicle: false,
+    });
+    return refreshStaleKgaraQuote(record, off, {
+      ...off,
+      isInsuranceVehicle: true,
+    });
+  };
+
+  it("tắt rồi bật lại bảo hiểm: tính lại BH trả và có `quote` để gửi khi lưu", () => {
+    const record = stale();
+    const draft = toggled(record);
+    expect(
+      computeGarageCaseEntrySummary(record, draft, ...lines),
+    ).toMatchObject({
+      totalWithTax: 3_159_000,
+      totalTax: 234_000,
+      insurerAfterTax: 2_079_000,
+      customerAfterTax: 1_080_000,
+    });
+    expect(buildGarageCaseQuotePayload(record, draft)).toEqual({
+      insuranceSplitWithTax: true,
+    });
+  });
+
+  it("chưa chạm vào tiền: giữ số đang lưu, không gửi gì thêm", () => {
+    const record = stale();
+    const saved = createGarageCaseQuoteDraft(record);
+    const next = { ...saved, brokerName: "Bình" };
+    expect(refreshStaleKgaraQuote(record, saved, next)).toBe(next);
+    expect(summary(record, {}, lines).insurerAfterTax).toBe(0);
+  });
+
+  it.each([
+    [
+      "số đã khớp",
+      {
+        customerReceivableAmount: 3_510_000,
+        sourceValues: {
+          totalAmountWithTax: "5994000.00",
+          customerReceivableAmount: "5994000.00",
+          quoteDetail: {},
+        },
+      },
+    ],
+    ["chưa sửa trên V2", { sourceValues: {} }],
+    ["phiếu ERP", { origin: "NATIVE" as const }],
+  ])("%s: không coi là lệch, tắt bật không đổi gì", (_name, patch) => {
+    const record = stale(patch);
+    expect(hasStaleKgaraSplit(record)).toBe(false);
+    expect(
+      buildGarageCaseQuotePayload(record, toggled(record)),
+    ).toBeUndefined();
+  });
+
+  it("khoản lệch là hoa hồng chung của KGara: không coi là lệch", () => {
+    const record = stale({
+      totalAmountWithTax: 5_994_000,
+      customerReceivableAmount: 5_494_000,
+      sourceValues: { quoteDetail: {} },
+    });
+    expect(hasStaleKgaraSplit(record)).toBe(false);
   });
 });

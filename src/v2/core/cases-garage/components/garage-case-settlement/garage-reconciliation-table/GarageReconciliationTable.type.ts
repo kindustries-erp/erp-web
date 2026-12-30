@@ -20,12 +20,17 @@ export interface GarageSettlementDocumentRef {
   source?: "BANK" | "CASH";
 }
 
-export interface GarageReconciliationActions {
+export interface GarageReconciliationRowActionsHandlers {
   permissions: GarageSettlementPermissions;
+  /** Bấm Thu tiền, Chi tiền hoặc Bổ sung của khoản. */
+  onAction: (line: GarageSettlementLine) => void;
   onRelease: (
     line: GarageSettlementLine,
     target: GarageSettlementReleaseTarget,
   ) => void;
+}
+
+export interface GarageReconciliationActions extends GarageReconciliationRowActionsHandlers {
   /** Trả hàm mở chứng từ; `undefined` là không có bản xem. */
   openDocument: (ref: GarageSettlementDocumentRef) => (() => void) | undefined;
 }
@@ -35,13 +40,13 @@ export interface GarageReconciliationTableProps extends Omit<
   "permissions"
 > {
   data: GarageCaseSettlementState;
-  /** Bấm Thu tiền, Chi tiền hoặc Bổ sung của khoản. */
-  onAction: (line: GarageSettlementLine) => void;
 }
 
 export type GarageReconciliationColumnId =
+  | "item"
+  | "amount"
   | "voucher"
   | "statement"
   | "invoice"
-  | "amount"
-  | "status";
+  | "status"
+  | "actions";
