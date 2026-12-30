@@ -46,8 +46,9 @@ const insured = {
       col: 3,
       lane: "adv",
       title: "Xem Báo giá sửa chữa",
-      result: "Cùng số với Quyết toán lệnh",
-      detail: "Báo giá xe bảo hiểm dùng chung bảng chia theo bên trả.",
+      result: "Bảng cuối dừng ở Tổng cộng",
+      detail:
+        "Báo giá xe bảo hiểm không in Đã TT, Còn phải TT, Thu dư. Xem số đã trả ở Quyết toán lệnh.",
     },
     {
       id: "excel",
@@ -55,7 +56,7 @@ const insured = {
       lane: "sys",
       kind: "auto",
       title: "Xuất Excel",
-      result: "File cùng số với bản in",
+      result: "File có đủ ba dòng đã trả",
       detail:
         "Áp dụng cho cả Xuất Excel báo giá và Xuất Excel quyết toán trong cùng menu.",
     },
@@ -68,7 +69,7 @@ const insured = {
   ],
   tables: [
     {
-      title: "Bảng cuối trang trong ví dụ",
+      title: "Bảng cuối trang Quyết toán lệnh trong ví dụ",
       head: ["Dòng", "Khách hàng", "Bảo hiểm", "Tổng thành"],
       rows: [
         ["Tổng cộng", "2.160.000", "2.160.000", "4.320.000"],
