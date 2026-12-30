@@ -4,6 +4,7 @@ import {
   garageCaseQuoteDiscountAmount,
   type GarageCaseQuoteDraft,
 } from "./garageCaseEntryQuote.helper";
+import { computeGarageCaseUninsuredTotal } from "./garageCaseKgaraPricing.helper";
 
 const r2 = (v: number) => Math.round((v + Number.EPSILON) * 100) / 100;
 
@@ -47,15 +48,15 @@ export function computeGarageCaseEntrySummary(
     linesWithTax,
   );
   const afterDiscount = figures.afterDiscount;
-  const nonInsWithTax =
-    preTaxAmount > 0
-      ? r2((linesWithTax * afterDiscount) / preTaxAmount)
-      : linesWithTax;
   const totalWithTax = values.isInsuranceVehicle
     ? figures.totalWithTax
-    : preTaxAmount === 0 && linesWithTax === 0
-      ? (record.totalAmountWithTax ?? 0)
-      : nonInsWithTax;
+    : computeGarageCaseUninsuredTotal(
+        record,
+        values,
+        preTaxAmount,
+        linesWithTax,
+        afterDiscount,
+      );
   const totalTax = Math.max(r2(totalWithTax - afterDiscount), 0);
 
   const insurerRate = figures.withTax ? figures.ratePercent : 0;

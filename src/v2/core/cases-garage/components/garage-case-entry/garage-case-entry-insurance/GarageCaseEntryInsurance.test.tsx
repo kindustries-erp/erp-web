@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import {
   caseDetail,
+  caseLineOf,
   quoteDetail,
 } from "../../garage-case-quote/mocks/garageQuote.fixture";
 import { createGarageCaseQuoteDraft } from "../garageCaseEntryQuote.helper";
@@ -96,6 +97,7 @@ describe("GarageCaseEntryInsurance", () => {
   it("phiếu KGara: không có công tắc thuế, bảng tính theo số KGara", () => {
     const record = caseDetail({
       origin: "KGARA_SYNC",
+      services: [caseLineOf(24_920_000)],
       totalAmountWithTax: 26_913_600,
       insurerReceivableAmount: 26_913_600,
       customerReceivableAmount: 0,

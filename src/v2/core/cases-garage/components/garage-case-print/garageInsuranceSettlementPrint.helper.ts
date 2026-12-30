@@ -1,5 +1,6 @@
 import type { GarageCaseDetail, GarageCaseInvoiceLine } from "../../cases";
 import { computeGarageCaseEntrySummary } from "../garage-case-entry/garageCaseEntrySummary.helper";
+import { sumGarageEntryLinesTotals } from "../garage-case-entry/garageCaseEntryLines.helper";
 import { createGarageCaseQuoteDraft } from "../garage-case-entry/garageCaseEntryQuote.helper";
 import { buildGarageInvoiceQuotePrint } from "./garageCaseInvoicePrint.helper";
 import {
@@ -46,11 +47,22 @@ function buildSettlementSplit(record: GarageCaseDetail) {
   const { services, parts } = buildGarageRepairQuotePrint(record);
   const lines = [...services.rows, ...parts.rows];
   const lineTotal = sumBy(lines, (row) => row.afterDiscount);
+  // Phiếu KGara in số đã lưu nên đối chiếu bằng đúng tổng các dòng đang lưu, không bằng số đã làm tròn để in.
+  const amounts =
+    record.origin === "KGARA_SYNC"
+      ? sumGarageEntryLinesTotals(record.services)
+      : {
+          beforeTax: lineTotal,
+          withTax: sumBy(
+            lines,
+            (row) => row.afterDiscount * (1 + (row.taxRate ?? 0) / 100),
+          ),
+        };
   const s = computeGarageCaseEntrySummary(
     record,
     createGarageCaseQuoteDraft(record),
-    lineTotal,
-    sumBy(lines, (row) => row.afterDiscount * (1 + (row.taxRate ?? 0) / 100)),
+    amounts.beforeTax,
+    amounts.withTax,
   );
   // KGara lưu tỷ lệ 0 khi giảm giá bằng số tiền: suy tỷ lệ từ số tiền để không in 0%.
   const base = record.quoteDetail?.preTaxAmount || lineTotal;
