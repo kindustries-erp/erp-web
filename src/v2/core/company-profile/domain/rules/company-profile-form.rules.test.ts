@@ -15,8 +15,6 @@ describe("company-profile-form.rules", () => {
       logo: "",
       documentLogo: "",
       accountingRegime: "TT200" as const,
-      purchaseAccrualAccountId: "",
-      saleAccrualAccountId: "",
     });
     expect(errors[CompanyProfileFieldKey.COMPANY_NAME]).toBe(
       "v2.companyProfile.validation.companyNameRequired",
@@ -24,31 +22,6 @@ describe("company-profile-form.rules", () => {
     expect(errors[CompanyProfileFieldKey.EMAIL]).toBe(
       "v2.companyProfile.validation.emailInvalid",
     );
-  });
-
-  it("hai tài khoản chờ hóa đơn không được trùng nhau", () => {
-    const form = {
-      companyName: "Greenway Auto",
-      shortName: "",
-      taxCode: "",
-      address: "",
-      mobiPhone: "",
-      email: "",
-      note: "",
-      logo: "",
-      documentLogo: "",
-      accountingRegime: "TT133" as const,
-      purchaseAccrualAccountId: "a1",
-      saleAccrualAccountId: "a1",
-    };
-    expect(
-      validateCompanyProfileForm(form)[
-        CompanyProfileFieldKey.SALE_ACCRUAL_ACCOUNT
-      ],
-    ).toBe("v2.companyProfile.validation.accrualAccountsSame");
-    expect(
-      validateCompanyProfileForm({ ...form, saleAccrualAccountId: "a2" }),
-    ).toEqual({});
   });
 
   it("chấp nhận dữ liệu hợp lệ", () => {
@@ -63,8 +36,6 @@ describe("company-profile-form.rules", () => {
       logo: "",
       documentLogo: "",
       accountingRegime: "TT200" as const,
-      purchaseAccrualAccountId: "",
-      saleAccrualAccountId: "",
     });
     expect(errors).toEqual({});
   });
