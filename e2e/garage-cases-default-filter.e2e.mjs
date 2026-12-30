@@ -1,5 +1,5 @@
-// E2E: tab Phiếu dịch vụ (/cases-garage?tab=cases) mở ra lọc sẵn Ngày tiếp nhận trong tháng này và
-// Trạng thái khác Phiếu hủy; đổi nhóm trạng thái vẫn giữ; gỡ bộ lọc rồi đổi nhóm thì không tự bật lại;
+// E2E: tab Phiếu dịch vụ (/cases-garage?tab=cases) mở ra lọc sẵn Kỳ là tháng này, mọi trạng thái
+// (phiếu hủy xếp cuối, KINDU-6578); đổi nhóm trạng thái vẫn giữ; gỡ bộ lọc rồi đổi nhóm thì không tự bật lại;
 // URL đã có query của bảng và tab OJ thì không áp. Sang tháng mới (giả lập đồng hồ trình duyệt từ
 // 23:59 ngày cuối tháng trước) thì khoảng ngày tự đổi sang tháng mới, cả khi URL đã lưu. Chỉ đọc.
 // Cấu hình: E2E_WEB_URL, E2E_API_URL, E2E_PASSWORD (bắt buộc), E2E_ADMIN_EMAIL.
@@ -49,7 +49,8 @@ const nextList = async (action, accept = () => true) => {
   const parse = (key) => JSON.parse(params.get(key) ?? "{}");
   const body = await response.json();
   return {
-    range: parse("date_ranges").caseDate,
+    range: parse("date_ranges").periodDate,
+    received: parse("date_ranges").caseDate,
     status: parse("column_operators").statusName,
     group: parse("column_filters").statusTab,
     items: (body.data ?? body).items ?? [],
@@ -63,10 +64,7 @@ const open = (search, accept) =>
       }),
     accept,
   );
-const isDefault = ({ range, status }) =>
-  sameRange(range, RANGE) &&
-  status?.operator === "not_equals" &&
-  status?.value === "Phiếu hủy";
+const isDefault = ({ range, status }) => sameRange(range, RANGE) && !status;
 const isEmpty = ({ range, status }) => !range && !status;
 const pickGroup = async (label) => {
   await page.locator('button[aria-label="Chế độ xem"]:visible').first().click();
@@ -75,10 +73,12 @@ const pickGroup = async (label) => {
 
 try {
   const first = await open("tab=cases");
-  check("A1 mặc định: tháng này, khác Phiếu hủy", isDefault(first));
+  check("A1 mặc định: Kỳ là tháng này, không lọc trạng thái", isDefault(first));
   check(
-    "A2 kết quả không có phiếu hủy",
-    first.items.every((item) => item.status !== "CANCELLED"),
+    "A2 phiếu hủy (nếu có) nằm sau mọi phiếu khác",
+    first.items.findLastIndex((item) => item.status !== "CANCELLED") <
+      (first.items.findIndex((item) => item.status === "CANCELLED") + 1 ||
+        Infinity),
     `${first.items.length} phiếu`,
   );
   await page.waitForTimeout(800);
@@ -102,7 +102,7 @@ try {
 
   check("D1 tab OJ không áp mặc định", isEmpty(await open("tab=oj")));
 
-  const saved = `tab=cases&cases.q=PDV&cases.dr=caseDate:${PREVIOUS.from},${PREVIOUS.to}`;
+  const saved = `tab=cases&cases.q=PDV&cases.dr=periodDate:${PREVIOUS.from},${PREVIOUS.to}`;
   const reopened = await open(`${saved}&cases.month=${PREVIOUS.key}`, (dates) =>
     dates.includes(RANGE.from),
   );
@@ -114,6 +114,12 @@ try {
   check(
     "E2 khoảng tự chọn của tháng trước thì giữ",
     sameRange((await open(saved)).range, PREVIOUS),
+  );
+
+  const legacy = await open(saved.replace("periodDate", "caseDate"));
+  check(
+    "E3 URL cũ lọc theo Ngày tiếp nhận vẫn chạy như cũ",
+    sameRange(legacy.received, PREVIOUS) && !legacy.range,
   );
 
   await page.clock.install({

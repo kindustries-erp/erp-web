@@ -25,6 +25,10 @@ export interface V2FilterRowProps extends Omit<
   onClear?: () => void;
   /** Nút phụ rộng 28px nằm trên dòng, trước mũi tên mở (ví dụ sắp xếp) */
   action?: React.ReactNode;
+  /** Bộ lọc đang được ghim ra ngoài bảng */
+  pinned?: boolean;
+  /** Có handler thì hiện nút ghim trên dòng */
+  onTogglePin?: () => void;
   /** Dòng cao 44px cho màn hình cảm ứng */
   touch?: boolean;
 }

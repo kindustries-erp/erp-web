@@ -9,12 +9,9 @@ import {
 } from "./caseDefaultFilter";
 
 describe("bộ lọc mặc định của tab Phiếu dịch vụ", () => {
-  it("trọn tháng này, mọi trạng thái trừ Phiếu hủy", () => {
+  it("Kỳ là trọn tháng này, không trừ phiếu hủy", () => {
     expect(buildCaseDefaultFilter("2026-12")).toEqual({
-      dateRanges: { caseDate: { from: "2026-12-01", to: "2026-12-31" } },
-      columnOperators: {
-        statusName: { operator: "not_equals", value: "Phiếu hủy" },
-      },
+      dateRanges: { periodDate: { from: "2026-12-01", to: "2026-12-31" } },
     });
     expect(caseMonthRange("2028-02").to).toBe("2028-02-29");
   });

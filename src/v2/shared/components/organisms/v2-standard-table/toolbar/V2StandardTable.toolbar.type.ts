@@ -40,6 +40,8 @@ export interface V2ViewPresetState {
   customViews: V2ViewPreset[];
   /** Bộ lọc tùy chỉnh; dữ liệu cũ không có trường này thì coi là rỗng */
   customFilters?: V2FilterPreset[];
+  /** Khóa cột có bộ lọc ghim ra ngoài bảng; undefined = chưa chọn (theo mặc định của trang) */
+  pinnedFilters?: string[];
   /** Chế độ xem đang chọn (hệ thống hoặc tùy chỉnh) */
   activeKey?: string;
   /** Key của filter group đang chọn */
@@ -91,4 +93,8 @@ export interface V2TableFilterPanelConfig {
   onOpenChange?: (open: boolean) => void;
   /** Bộ lọc tùy biến theo trang (kỳ, tag...) đặt trên danh sách cột */
   extraContent?: ReactNode;
+  /** Cho ghim bộ lọc cột ra hàng công cụ của bảng; lưu theo người dùng */
+  pinnable?: boolean;
+  /** Bộ lọc ghim sẵn khi người dùng chưa chọn lần nào */
+  defaultPinnedKeys?: string[];
 }

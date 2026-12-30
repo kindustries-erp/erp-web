@@ -39,6 +39,10 @@ export function applyV2SystemView(
   const current = useV2TablePreferencesStore.getState().tables[tableId];
   patchTable(tableId, {
     columns: { ...(current?.columns ?? EMPTY_COLUMNS), visibility },
-    views: { customViews: current?.views?.customViews ?? [], activeKey: key },
+    views: {
+      customViews: current?.views?.customViews ?? [],
+      pinnedFilters: current?.views?.pinnedFilters,
+      activeKey: key,
+    },
   });
 }

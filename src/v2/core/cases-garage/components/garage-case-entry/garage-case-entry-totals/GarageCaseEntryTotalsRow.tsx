@@ -6,6 +6,8 @@ export interface GarageCaseEntryTotalsRowProps {
   label: string;
   /** Giải thích ngắn, hiện khi rê chuột lên nhãn. */
   hint?: string;
+  /** Số thứ tự hoặc công thức, ví dụ "(1) + (2)". Dòng `strong` thì nằm dưới nhãn. */
+  note?: string;
   value: React.ReactNode;
   strong?: boolean;
 }
@@ -14,6 +16,7 @@ export interface GarageCaseEntryTotalsRowProps {
 export function GarageCaseEntryTotalsRow({
   label,
   hint,
+  note,
   value,
   strong = false,
 }: GarageCaseEntryTotalsRowProps) {
@@ -32,6 +35,17 @@ export function GarageCaseEntryTotalsRow({
         title={hint}
       >
         {label}
+        {note && (
+          <V2Text
+            as="span"
+            variant="caption"
+            weight="normal"
+            color="muted"
+            className={cn("tabular-nums", strong ? "block" : "ml-1")}
+          >
+            {note}
+          </V2Text>
+        )}
       </V2Text>
       <V2Text
         as="span"
@@ -50,6 +64,8 @@ export interface GarageCaseEntryTotalsInputProps {
   value: number | null;
   error?: boolean;
   onChange: (value: number | null) => void;
+  onFocus?: () => void;
+  onBlur?: () => void;
 }
 
 /** Ô nhập tiền trong khối tổng. */
@@ -58,6 +74,8 @@ export function GarageCaseEntryTotalsInput({
   value,
   error = false,
   onChange,
+  onFocus,
+  onBlur,
 }: GarageCaseEntryTotalsInputProps) {
   return (
     <V2NumberInput
@@ -69,6 +87,8 @@ export function GarageCaseEntryTotalsInput({
       decimals={0}
       value={value}
       onValueChange={onChange}
+      onFocus={onFocus}
+      onBlur={onBlur}
     />
   );
 }

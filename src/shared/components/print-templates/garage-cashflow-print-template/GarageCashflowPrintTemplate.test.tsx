@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
+import { V2_API_BASE_URL } from "@/v2/shared/api/v2HttpClient";
 import { GarageCashflowPrintTemplate } from "./GarageCashflowPrintTemplate";
 import { GARAGE_CASHFLOW_PRINT_DEFAULT_LOGO } from "./GarageCashflowPrintTemplate.data";
 import type { GarageCashflowPrintData } from "./GarageCashflowPrintTemplate.type";
@@ -66,6 +67,26 @@ describe("GarageCashflowPrintTemplate", () => {
     expect(container.querySelector("img")).toHaveAttribute(
       "src",
       "https://cdn.test/logo.png",
+    );
+  });
+
+  it("ưu tiên logo chứng từ và ghép địa chỉ API vào đường dẫn file", () => {
+    const { container } = render(
+      <GarageCashflowPrintTemplate
+        data={receiptData}
+        companyProfile={
+          {
+            logo: "/api/v1/files/web",
+            documentLogo: "/api/v1/files/doc",
+            companyName: "CÔNG TY ABC",
+          } as any
+        }
+      />,
+    );
+
+    expect(container.querySelector("img")).toHaveAttribute(
+      "src",
+      `${V2_API_BASE_URL.replace(/\/$/, "")}/api/v1/files/doc`,
     );
   });
 

@@ -60,7 +60,8 @@ export const DrawerSection: React.FC<DrawerSectionProps> = ({
           !isCollapsed &&
           "flex flex-col max-h-none lg:max-h-[calc(100vh-210px)]",
         fillHeight && !isCollapsed && "flex flex-col min-h-0 flex-1",
-        isCollapsed && "!h-auto !flex-none !min-h-0 !flex-initial",
+        // min-height auto: bỏ min-h của nơi gọi nhưng không cho flex cột ép thẻ thấp hơn header.
+        isCollapsed && "!h-auto !min-h-[auto] !flex-initial",
         className,
       )}
     >

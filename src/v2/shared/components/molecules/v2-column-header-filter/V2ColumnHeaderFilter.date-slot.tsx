@@ -11,6 +11,8 @@ import type { V2DateRange } from "@/v2/shared/types/v2-table";
 import { cn } from "@/v2/shared/utils/cn";
 import {
   V2_DATE_PRESETS,
+  V2_FILTER_CHOICE_ACTIVE_CLASS,
+  V2_FILTER_CHOICE_INACTIVE_CLASS,
   getDatePreset,
   getMatchingDatePreset,
 } from "./V2ColumnHeaderFilter.date";
@@ -19,11 +21,6 @@ interface Props {
   value?: V2DateRange;
   onChange: (range: V2DateRange | null) => void;
 }
-
-const PRESET_ACTIVE_CLASS =
-  "border-[color:color-mix(in_srgb,var(--primary)_45%,transparent)] bg-[color:color-mix(in_srgb,var(--primary)_12%,var(--surface))] font-medium text-primary hover:bg-[color:color-mix(in_srgb,var(--primary)_16%,var(--surface))] hover:text-primary";
-const PRESET_INACTIVE_CLASS =
-  "border-border bg-surface/60 font-normal text-foreground/85 hover:bg-surface-hover hover:text-foreground";
 
 export const V2DateRangeSlot: React.FC<Props> = ({ value, onChange }) => {
   const { t } = useV2Translation();
@@ -70,7 +67,9 @@ export const V2DateRangeSlot: React.FC<Props> = ({ value, onChange }) => {
                 data-active={isActive ? "true" : "false"}
                 className={cn(
                   "h-7 w-full justify-center rounded-md border px-2 text-xs transition-colors",
-                  isActive ? PRESET_ACTIVE_CLASS : PRESET_INACTIVE_CLASS,
+                  isActive
+                    ? V2_FILTER_CHOICE_ACTIVE_CLASS
+                    : V2_FILTER_CHOICE_INACTIVE_CLASS,
                 )}
                 onClick={() => onChange(getDatePreset(preset))}
               >

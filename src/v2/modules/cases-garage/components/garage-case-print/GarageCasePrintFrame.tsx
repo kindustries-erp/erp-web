@@ -71,7 +71,10 @@ export function GarageCasePrintFrame({
             />
           )}
         </div>
-      ) : null}
+      ) : (
+        // Chưa in: mount sẵn đầu bản in để logo tải xong trước lần in đầu.
+        <div style={{ display: "none" }}>{header}</div>
+      )}
     </>
   );
 }

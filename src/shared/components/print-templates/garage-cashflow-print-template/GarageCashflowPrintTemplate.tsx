@@ -1,5 +1,10 @@
 import React from "react";
 import { format } from "date-fns";
+import {
+  resolveCompanyLogoUrl,
+  resolveDocumentLogoUrl,
+} from "@/v2/modules/company-profile-management";
+import { V2_API_BASE_URL } from "@/v2/shared/api/v2HttpClient";
 import { V2Divider } from "@/v2/shared/components/atoms";
 import {
   TransferQrCardVariant,
@@ -56,7 +61,10 @@ export const GarageCashflowPrintTemplate = React.forwardRef<
       <div className="flex justify-between items-start gap-3 mb-6">
         <div className="flex items-start gap-3">
           <img
-            src={companyProfile?.logo || GARAGE_CASHFLOW_PRINT_DEFAULT_LOGO}
+            src={
+              resolveDocumentLogoUrl(companyProfile, V2_API_BASE_URL) ??
+              GARAGE_CASHFLOW_PRINT_DEFAULT_LOGO
+            }
             alt=""
             className="h-16 w-auto object-contain"
           />
@@ -133,7 +141,11 @@ export const GarageCashflowPrintTemplate = React.forwardRef<
                     ? {
                         companyName: companyProfile.companyName || undefined,
                         taxCode: companyProfile.taxCode ?? undefined,
-                        logo: companyProfile.logo ?? undefined,
+                        // Ô vuông nhỏ giữa mã QR: dùng logo web, không dùng logo chứng từ.
+                        logo: resolveCompanyLogoUrl(
+                          companyProfile.logo,
+                          V2_API_BASE_URL,
+                        ),
                       }
                     : undefined
                 }

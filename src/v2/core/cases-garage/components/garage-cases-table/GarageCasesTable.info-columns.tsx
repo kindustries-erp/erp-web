@@ -15,6 +15,17 @@ import { GarageCaseCustomerCell } from "./garage-case-customer-cell";
 import { GarageCaseExclusionCell } from "./garage-case-exclusion-cell";
 import { GarageCaseLicensePlateCell } from "./garage-case-license-plate-cell";
 
+/** Cùng cách tính với khóa `periodDate` của API; phiếu mở lại vẫn còn `completedAt` nên xét theo trạng thái. */
+export const garageCasePeriodDate = (
+  row: Pick<
+    GarageCaseListItem,
+    "status" | "completedAt" | "receivedAt" | "issuedAt"
+  >,
+): string | null => {
+  const received = row.receivedAt ?? row.issuedAt;
+  return row.status === "COMPLETED" ? (row.completedAt ?? received) : received;
+};
+
 /** Cột thông tin chung. STT do `V2StandardTable` tự render. */
 export function buildGarageCaseInfoColumns(
   ctx: GarageCaseColumnContext,
@@ -41,6 +52,17 @@ export function buildGarageCaseInfoColumns(
       align: TableColumnAlign.RIGHT,
       mobileSlot: "meta",
       cell: (row) => <V2TableDateCell date={row.completedAt} inline />,
+    },
+    {
+      key: Key.PERIOD_DATE,
+      ...headerFilter.month(label(Key.PERIOD_DATE, "Kỳ")),
+      size: 160,
+      align: TableColumnAlign.RIGHT,
+      mobileSlot: "hidden",
+      defaultHidden: true,
+      cell: (row) => (
+        <V2TableDateCell date={garageCasePeriodDate(row)} inline />
+      ),
     },
     {
       key: Key.CASE_CODE,

@@ -291,3 +291,13 @@ const columns = useMemo<V2Column<Order>[]>(() => [
 - Dòng đã chọn qua nhiều trang (chế độ `server`) được giữ trong cache theo `getRowKey` (hook `useV2SelectedRows`). Dòng chưa từng hiện trên trang nào thì không cộng được.
 - Cột không có `summary` (ví dụ số phiếu, tuổi nợ tối đa) không xuất hiện trong popover. Muốn cột đó có mặt thì API phải trả tổng cho nó trong `summaries`; chỉ thêm `summary` ở web sẽ làm footer mất số.
 - Thành phần: `summary/V2StandardTable.selectedSummary.ts` (tính tổng), `hooks/V2StandardTable.selectionSummary.ts` (cache dòng + model dùng chung), `hooks/V2StandardTable.selectionSummaryPublish.ts` (đẩy lên footer, desktop), molecule `v2-selection-summary/` (chip, popover, `V2SelectionSummaryFooter`), store `shared/stores/useV2SelectionSummaryStore.ts`.
+
+## 16. Ghim bộ lọc ra ngoài bảng
+
+- **Bật**: `toolbar.filterPanel = { pinnable: true, defaultPinnedKeys: ["periodDate", "statusName"] }`. Không khai `pinnable` thì bảng giữ nguyên như trước.
+- **Dùng**: mỗi dòng trong ngăn Bộ lọc có nút ghim (`V2FilterRow`: `pinned`, `onTogglePin`). Cột đang ghim hiện thành nút trên hàng `toolbarExtra`, theo thứ tự ghim; bấm mở đúng popover lọc của cột. Cột ẩn vẫn ghim và lọc được.
+- **Lưu**: `V2ViewPresetState.pinnedFilters` (server: `views.pinnedFilters`, tối đa 50). `undefined` là chưa chọn lần nào nên theo `defaultPinnedKeys`; mảng rỗng là người dùng đã bỏ ghim hết nên giữ rỗng. Khóa không còn trong bảng thì bỏ qua.
+- **Code** (`filterpanel/`): `useV2PinnedFilters` (`V2StandardTable.pinnedfilters.hook.ts`), `V2TablePinnedFilters` (`V2StandardTable.pinnedfilters.tsx`, testid `pinned-filter-<key>`), `buildColumnPanelProps` (`V2StandardTable.columnpanel.ts`, dùng chung với thẻ và dòng lọc).
+- **Khoảng ngày trọn một tháng** hiện "Tháng MM/yyyy" (`v2ActiveFilterChips.ts`, option `monthLabel`).
+- **Cột chỉ lọc theo tháng**: khai `headerFilter.month("Kỳ")` thay cho `headerFilter.date`. Popup có lưới 12 tháng, nút đổi năm, Tháng này, Tháng trước (`V2MonthSlot`); khoảng gửi đi luôn là trọn tháng, bấm tháng là áp dụng và đóng popup. Trong ngăn Bộ lọc cũng là lưới tháng, chờ bấm Áp dụng.
+- i18n: `v2.table.pinFilter`, `unpinFilter`, `pinnedFilterAll`, `monthLabel` (vi + en). Mẫu: `garageCasesTab.toolbar.ts`.

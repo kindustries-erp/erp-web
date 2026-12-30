@@ -143,10 +143,13 @@ describe("chế độ xem của bảng phiếu dịch vụ", () => {
     expect(visible(GarageCaseViewKey.AUDIT)).toContain("dataWarnings");
   });
 
-  it("tất cả cột: không ẩn cột nào", () => {
+  it("tất cả cột: chỉ ẩn Kỳ; mọi view đều ẩn Kỳ", () => {
     expect(visible(GarageCaseViewKey.ALL_COLUMNS)).toHaveLength(
-      Object.values(Key).length,
+      Object.values(Key).length - 1,
     );
+    for (const view of Object.values(GarageCaseViewKey)) {
+      expect(visible(view)).not.toContain(Key.PERIOD_DATE);
+    }
   });
 });
 
