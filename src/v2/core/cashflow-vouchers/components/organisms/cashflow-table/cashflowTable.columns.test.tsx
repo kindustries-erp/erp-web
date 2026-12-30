@@ -75,7 +75,8 @@ describe("buildCashflowColumns", () => {
       ["cashflowKind", 90],
     ]);
     expect(cols[2].align).toBe("right");
-    const { container } = render(<>{cellOf("transDate")}</>);
+    const created = { ...row, createdAt: "2026-11-30T08:45:00Z" };
+    const { container } = render(<>{cellOf("transDate", created)}</>);
     expect(container.textContent).toMatch(/^30\/11\/2026 \d{2}:\d{2}$/);
   });
 
