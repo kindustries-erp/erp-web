@@ -9,6 +9,7 @@ import {
 import {
   GARAGE_CASE_VIEW_KEYS,
   GarageCaseViewKey,
+  PREVIOUS_AUDIT_ORDER,
   garageCaseViewColumns,
   isGarageCaseViewKey,
 } from "./garageCaseViews.config";
@@ -39,12 +40,29 @@ const isCurrentSchema = (saved: {
   saved.order.includes(GARAGE_CASE_COLUMNS_SCHEMA_KEY) ||
   GARAGE_CASE_COLUMNS_SCHEMA_KEY in saved.visibility;
 
-/** Chưa lưu hoặc lưu theo bố cục cũ thì dùng cột của view đang chọn thay vì hiện tất cả. */
+/**
+ * Đang ở Đối soát (không phải view tùy chỉnh) và chưa tự kéo cột: thứ tự đã lưu đúng bằng mặc định cũ. Bảng
+ * chỉ lưu cột nó có, nên bỏ qua cột vắng mặt.
+ */
+function isUntouchedPreviousAudit(tableId: string, savedOrder: string[]) {
+  const { activeKey } = readV2ViewState(tableId, v2ViewPresetStorage);
+  if (activeKey !== GarageCaseViewKey.AUDIT) return false;
+  const known = new Set(savedOrder);
+  const previous = PREVIOUS_AUDIT_ORDER.filter((key) => known.has(key));
+  return savedOrder.join() === previous.join();
+}
+
+/** Chưa lưu hoặc lưu theo bố cục cũ thì dùng cột của view đang chọn thay vì hiện tất cả.
+ * Bảng đang ở Đối soát với thứ tự mặc định cũ thì chỉ đổi thứ tự, giữ cột ẩn hiện và độ rộng. */
 export const garageCaseColumnStorage: V2ColumnPreferencesStorage = {
   ...v2ColumnPreferencesStorage,
   load: (tableId) => {
     const saved = v2ColumnPreferencesStorage.load(tableId);
-    if (saved && isCurrentSchema(saved)) return saved;
+    if (saved && isCurrentSchema(saved)) {
+      if (!isUntouchedPreviousAudit(tableId, saved.order)) return saved;
+      const { order } = garageCaseViewColumns(GarageCaseViewKey.AUDIT);
+      return { ...saved, order };
+    }
     return {
       sizing: saved?.sizing ?? {},
       ...garageCaseViewColumns(readGarageCaseBaseView(tableId)),

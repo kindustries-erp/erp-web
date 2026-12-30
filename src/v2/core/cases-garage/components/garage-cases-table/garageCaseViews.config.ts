@@ -67,7 +67,8 @@ const PROGRESS = [
 ];
 
 /**
- * Cột nhận diện phiếu, đứng đầu Tổng quan và Hiệu quả kinh doanh (bố cục KGara). Hãng xe không nằm ở đây:
+ * Cột nhận diện phiếu, đứng đầu Tổng quan, Hiệu quả kinh doanh và Đối soát (bố cục KGara). Đối soát chèn Thuế
+ * GTGT, Số hóa đơn ngay sau Trạng thái. Hãng xe không nằm ở đây:
  * các view đặt Hãng xe ngay trước cột Cảnh báo.
  */
 const IDENTITY = [
@@ -123,12 +124,32 @@ const AUDIT_HIDDEN = [
   ...AMOUNT,
 ];
 
+/** Trạng thái, Thuế GTGT, Số hóa đơn, rồi các cột nhận diện còn lại; sau đó tới thu chi. */
+const AUDIT_LEAD = [
+  Key.STATUS_NAME,
+  Key.VAT,
+  Key.INVOICE_NUMBERS,
+  ...IDENTITY.filter((k) => k !== Key.STATUS_NAME),
+  ...PROGRESS,
+];
+const AUDIT_TAIL = [Key.EINVOICES, Key.VEHICLE_BRAND, Key.DATA_WARNINGS];
+
+/** Thứ tự mặc định của Đối soát trước 2026-12-30, để nhận ra bảng đã lưu mà người dùng chưa tự kéo cột. */
+export const PREVIOUS_AUDIT_ORDER: readonly string[] = [
+  ...INFO.filter((k) => k !== Key.VEHICLE_BRAND),
+  ...PROGRESS,
+  ...PROFIT,
+  ...AMOUNT,
+  Key.VEHICLE_BRAND,
+  Key.DATA_WARNINGS,
+];
+
 export interface GarageCaseViewColumns {
   visibility: Record<string, boolean>;
   order: string[];
 }
 
-/** Tổng quan, Hiệu quả kinh doanh theo danh sách cố định; Đối soát đưa cột thu chi lên trước. */
+/** Tổng quan, Hiệu quả kinh doanh theo danh sách cố định; Đối soát xếp cột nhận diện, thu chi, rồi cột ẩn ở cuối. */
 export function garageCaseViewColumns(
   view: GarageCaseViewKey,
 ): GarageCaseViewColumns {
@@ -142,17 +163,10 @@ export function garageCaseViewColumns(
       visibility: Object.fromEntries(order.map((k) => [k, shown.has(k)])),
     };
   }
-  // Đối soát: Ngày kết thúc sau Dòng xe (theo INFO), Hãng xe ngay trước Cảnh báo như Tổng quan.
+  const placed = new Set<string>([...AUDIT_LEAD, ...AUDIT_TAIL]);
   const order =
     view === GarageCaseViewKey.AUDIT
-      ? [
-          ...INFO.filter((k) => k !== Key.VEHICLE_BRAND),
-          ...PROGRESS,
-          ...PROFIT,
-          ...AMOUNT,
-          Key.VEHICLE_BRAND,
-          Key.DATA_WARNINGS,
-        ]
+      ? [...AUDIT_LEAD, ...AUDIT_TAIL, ...all.filter((k) => !placed.has(k))]
       : all;
   // Kỳ chủ yếu để lọc, trùng Ngày tiếp nhận hoặc Ngày kết thúc: ẩn ở mọi view, tự bật khi cần.
   const hidden = new Set<string>([
