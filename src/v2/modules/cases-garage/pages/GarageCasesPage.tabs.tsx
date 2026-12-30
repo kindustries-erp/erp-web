@@ -23,14 +23,14 @@ import {
 import type { GarageCasesTabsInput } from "./GarageCasesPage.tabs.type";
 
 export const GARAGE_WORKSHOP_TAB_KEY = "workshop";
-/** Tab mở khi URL chưa có `tab`: vẫn là Tổng quan dù chip nằm cuối thanh tab. */
+/** Tab mở khi URL chưa có `tab`: Tổng quan, cũng là chip đầu tiên. */
 export const GARAGE_DEFAULT_TAB_KEY = "overview";
 
 export type { GarageCasesTabsInput };
 
 /**
- * Các tab trang Hoạt động garage theo đường đi của xe: Tiếp nhận xe, Phiếu dịch vụ, Tiến độ xưởng,
- * rồi Tổng quan. Phiếu OJ (đồng bộ từ TK2) vẫn là một tab riêng (`?tab=oj`) nhưng gộp chung chip
+ * Các tab trang Hoạt động garage: Tổng quan đứng đầu, rồi theo đường đi của xe: Tiếp nhận xe,
+ * Phiếu dịch vụ, Tiến độ xưởng. Phiếu OJ (đồng bộ từ TK2) vẫn là một tab riêng (`?tab=oj`) nhưng gộp chung chip
  * với Phiếu dịch vụ; người dùng đổi qua lại bằng bộ chọn nguồn trên thanh công cụ của bảng.
  */
 export function buildGarageCasesTabs({
@@ -99,6 +99,7 @@ export function buildGarageCasesTabs({
   };
 
   return [
+    overviewTab,
     ...(receptionsTab
       ? [
           withChipStats(
@@ -167,6 +168,5 @@ export function buildGarageCasesTabs({
           ),
         ]
       : []),
-    overviewTab,
   ];
 }

@@ -1,4 +1,5 @@
 export * from "./cashflow-kpi-grid";
+export * from "./cashflow-month-chart";
 export * from "./cashflow-table";
 export * from "./cashflow-payment-qr";
 export * from "./cashflow-invoice-links";

@@ -42,4 +42,20 @@ describe("DebtTopList", () => {
     render(<DebtTopList title="Top" items={[]} />);
     expect(screen.getByText("Không có công nợ")).toBeInTheDocument();
   });
+
+  it("thanh so với dòng nợ nhiều nhất", () => {
+    render(
+      <DebtTopList
+        title="Top"
+        items={[
+          top({ balanceAmount: 8_000_000 }),
+          top({ groupKey: "B", balanceAmount: 2_000_000 }),
+        ]}
+      />,
+    );
+    const values = screen
+      .getAllByRole("progressbar")
+      .map((bar) => bar.getAttribute("aria-valuenow"));
+    expect(values).toEqual(["100", "25"]);
+  });
 });

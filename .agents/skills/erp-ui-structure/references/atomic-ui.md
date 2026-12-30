@@ -131,6 +131,8 @@ graph TD
 4. Task tạo atom đi **trước** task dùng atom đó (thứ tự UI: atom → molecule → organism → page). Ghi vào plan: `Reuse-check: không có atom, lý do tạo mới`.
 5. Ưu tiên mở rộng atom có sẵn (thêm variant hoặc prop) khi không đổi hành vi hiện có. Không fork atom song song.
 
+**Card trang tổng quan V2** (2026-12-30, KINDU-6748): khung card (nền, viền, bo góc, bóng) lấy từ `V2_ELEVATED_SURFACE_CLASS` (`src/v2/shared/constants/v2Surface.ts`). `V2OverviewCard` luôn dùng khung này; `V2StatCard`, `V2Panel` bật bằng prop `elevated`, chỉ ở trang tổng quan. Trong drawer, hoặc card nằm trong một card khác, để phẳng. Không chép lại chuỗi class.
+
 **M3. Ngoại lệ hợp lệ** (ghi lý do trong task hoặc báo cáo audit):
 
 - (a) Chính file atom và `shared/ui` đang bọc primitive.

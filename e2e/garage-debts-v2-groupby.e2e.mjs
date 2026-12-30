@@ -209,7 +209,13 @@ try {
       "/customers/cases",
       (q) => q.get("groupBy") === "customer" && Boolean(q.get("groupKey")),
     );
-    await page.locator("tbody tr").first().getByRole("button").first().click();
+    await page
+      .locator("tbody tr")
+      .locator("visible=true")
+      .first()
+      .getByRole("button")
+      .first()
+      .click();
     const res = await detail;
     await page.getByTestId("debt-group-drawer").waitFor();
     check(
@@ -273,8 +279,12 @@ try {
     await selectTab(page, "Phải trả");
     const data = await body(await listed);
     const keys = (data?.items ?? []).map((r) => r.groupKey);
-    await page.locator("tbody tr").first().waitFor();
-    const table = await page.locator("tbody").innerText();
+    await page.locator("tbody tr").locator("visible=true").first().waitFor();
+    const table = await page
+      .locator("tbody")
+      .locator("visible=true")
+      .first()
+      .innerText();
     await shot(page, "G7-suppliers-party");
     check(
       "G7 bảng có dòng Vật tư kho, không hiện mã giữ chỗ",

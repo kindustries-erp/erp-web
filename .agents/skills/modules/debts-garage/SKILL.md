@@ -6,6 +6,7 @@ description: Module tri thức Công nợ Garage V2 trong erp-web gồm lõi src
 # Công nợ Garage V2 - Frontend (`erp-web`)
 
 ## 1. Phạm vi
+- Cập nhật 2026-12-30 (KINDU-6725): khối công nợ ở Tổng quan dựng lại, mỗi phần có `V2OverviewSectionHeader`. `DebtKpiGrid` có thanh tỷ lệ; `DebtAgingChart` (cột Phải trả chỉ để xem) bọc `DebtHorizonGrid` gọn, đơn vị triệu; `DebtAttentionList` gom nợ thu trên 90 ngày (`debt-attention-overdue90`) với chi vượt NCC, chi dư, thu dư (giữ testid `debt-excess-<kind>`); `DebtMonthTable` theo tháng phát sinh nợ, đọc `sections.months` của `debts/overview`, cột Phải thu, Còn thu KH, Còn thu BH, Phải trả, Còn trả phụ tùng, Còn trả gia công ngoài, Còn trả BH/MG (`remainingBy`), các cột Còn ở dòng tổng cộng lại bằng thẻ, chú thích khi có `unclassified`, tiền làm tròn đồng bằng `formatDebtMonthAmount`, bấm tháng mở drawer nhóm `groupBy=month` (chỉ phải thu), mobile dạng thẻ, API cũ thiếu `months` thì ẩn. `DebtExcessGrid` không còn nơi dùng.
 - Cập nhật 2026-12-29 (KINDU-6679): trang chứa đổi tên "Thu chi & công nợ" (EN "Cash & debts"), URL và quyền giữ nguyên; các ghi chú "Kế toán Garage" bên dưới là tên cũ. Có cột và bộ lọc Hóa đơn, xem mục "Tình trạng hóa đơn". Công nợ sổ cái 131/331 là tab `ledger`, xem mục "Tab Đối chiếu sổ cái".
 - Cập nhật 2026-12-27 (KINDU-4960): Tổng quan có hàng thẻ `DebtExcessGrid` (Thu dư, Chi dư, Chi vượt phần NCC) giữa ba thẻ tổng và Tuổi nợ. Số lấy từ `summary.overCollected/overPaid/supplierExcess` và `…Count`; API chưa trả thì ẩn cả hàng, bằng 0 thì thẻ hiện nhưng không bấm được. Bấm thẻ mở `DebtExcessDrawer`, gọi `overview/excess/:kind/cases`. Drawer chỉ để xem, không chuyển phần chi vượt sang hoa hồng.
 - Cập nhật 2026-12-23 (KINDU-6044): trang chứa đổi tên "Kế toán Garage"; chip hai tab hiện "Công nợ phải thu", "Công nợ phải trả" (ghi đè ở composition `GarageCashflowDebtsPage`, khóa `receivable`/`payable` và nhãn trong module không đổi). Test và E2E tìm chip theo tên mới.
@@ -29,7 +30,7 @@ src/v2/core/debts/                         # lõi họ công nợ, không chứa
 └── components/
     ├── debtTone.styles.ts                 # tone → token up/warn/down/muted; debtNetToneText
     ├── molecules/                         # DebtAgingBadge, DebtAgingBuckets, DebtPartyAmounts, DebtTopList, DebtBreakdownList, DebtGroupBySelect
-    └── organisms/                         # DebtKpiGrid, DebtHorizonGrid, DebtExcessGrid, debt-table (cột nhóm, cột phiếu, buildDebtScopeFilterGroup)
+    └── organisms/                         # DebtKpiGrid, DebtAgingChart, DebtHorizonGrid, DebtAttentionList, DebtMonthTable, debt-table (cột nhóm, cột phiếu, buildDebtScopeFilterGroup)
 
 src/v2/modules/debts-garage/               # module mỏng
 ├── debtsGarage.locale.ts                  # v2.debtsGarage.* (import "@/v2/core/debts" để chắc locale lõi đã nạp)

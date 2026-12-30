@@ -30,6 +30,7 @@ export const garageCashflowEn: typeof garageCashflowVi = {
   },
   overview: {
     cashflowTitle: "Cash flow",
+    monthsTitle: "Last 12 months",
   },
   views: {
     overview: "Overview",
