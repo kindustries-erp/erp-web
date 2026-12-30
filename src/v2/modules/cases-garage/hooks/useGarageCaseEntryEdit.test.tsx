@@ -137,6 +137,42 @@ describe("useGarageCaseEntryEdit", () => {
     );
   });
 
+  it("phiếu KGara còn số cũ lệch: tắt bật bảo hiểm rồi Lưu thì gửi để server tính lại", async () => {
+    const stale = caseDetail({
+      origin: "KGARA_SYNC",
+      services: [caseLine({ id: "a" })],
+      quoteDetail: quoteDetail({
+        isInsuranceVehicle: true,
+        insurerName: "Bảo hiểm A",
+        wantsInvoice: true,
+      }),
+      totalAmountWithTax: 3_510_000,
+      insurerReceivableAmount: 0,
+      customerReceivableAmount: 5_994_000,
+      sourceValues: { totalAmountWithTax: "5994000.00", quoteDetail: {} },
+    });
+    const { result } = renderHook(() =>
+      useGarageCaseEntryEdit({
+        caseId: "case-1",
+        record: stale,
+        onStart: vi.fn(),
+      }),
+    );
+    expect(result.current.dirty).toBe(false);
+    for (const isInsuranceVehicle of [false, true])
+      act(() =>
+        result.current.entry?.onQuoteChange({
+          ...result.current.entry.draft.quote,
+          isInsuranceVehicle,
+        }),
+      );
+    expect(result.current.dirty).toBe(true);
+    await act(async () => result.current.onSave());
+    expect(mocks.saveEntry).toHaveBeenCalledWith(
+      expect.objectContaining({ quote: { insuranceSplitWithTax: true } }),
+    );
+  });
+
   it("bản nháp sai thì không gửi, báo lỗi theo ô", async () => {
     const { result } = setup();
     act(() =>
