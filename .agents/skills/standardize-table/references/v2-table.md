@@ -204,6 +204,7 @@ const columns = useMemo<V2Column<Order>[]>(() => [
 ## 7. Hàng tổng (summary row) của V2StandardTable
 
 - Khai báo trên cột: `V2Column.summary = { variant: "qty" | "amount" | "count" | "label", label?, accessor?, total?, metricTitle?, unit? }`. Cột có `variant: "label"` hiển thị ô `Tổng cộng: ⓘ` mở popover số dòng; các cột có `variant` số hiển thị giá trị tương ứng; cột không có `summary` để ô trống.
+- Cần hai số trong một ô tổng (ví dụ tổng phải thu và còn phải thu): khai `summary.secondary = { apiKey, label, accessor? }`. Khung tự gửi `apiKey` trong `summary_keys` và gắn số API trả về; khác 0 thì tô `text-warning`. `label` đã dịch ở nơi gọi.
 - Desktop only: hàng tổng là `<tfoot>` cuối bảng (`summary/V2StandardTable.summary.row.tsx`), dùng `V2SubtotalSummaryCell`. Mobile không render.
 - Ô của hàng tổng `sticky bottom-0` với nền kính `V2_GLASS_SURFACE_CLASS` (cùng nền và `backdrop-blur-[16px]` với header, hằng số định nghĩa trong `V2StandardTable.header.tsx`): bảng ngắn thì hàng tổng nằm sát dòng cuối, bảng phải cuộn thì dính đáy vùng cuộn và dòng bên dưới mờ qua nền kính.
 - Popover của ô tổng (`V2SubtotalSummaryCell`) rộng 320px, giữ glass/blur; nhãn `truncate`, giá trị `shrink-0 whitespace-nowrap` để không tràn.

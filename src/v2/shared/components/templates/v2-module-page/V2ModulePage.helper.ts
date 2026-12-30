@@ -62,7 +62,10 @@ const summaryKeyOf = <T>(column: V2Column<T>) =>
 export const getV2SummaryKeys = <T>(columns: V2Column<T>[]): string[] =>
   columns
     .filter((column) => column.summary && column.summary.variant !== "label")
-    .map(summaryKeyOf);
+    .flatMap((column) => [
+      summaryKeyOf(column),
+      ...(column.summary?.secondary ? [column.summary.secondary.apiKey] : []),
+    ]);
 
 /** Gắn số tổng của API (chế độ `server`) vào cột; `null` là API không tính được. */
 export function applyV2ColumnSummaries<T>(
@@ -73,6 +76,8 @@ export function applyV2ColumnSummaries<T>(
   return columns.map((column) => {
     const metric = summaries[summaryKeyOf(column)];
     if (!column.summary || metric === undefined) return column;
+    const { secondary } = column.summary;
+    const second = secondary && summaries[secondary.apiKey];
     return {
       ...column,
       summary: {
@@ -81,6 +86,11 @@ export function applyV2ColumnSummaries<T>(
         total: metric?.total ?? null,
         pageSubtotal: metric?.pageSubtotal,
         cumulative: metric ? metric.cumulative : null,
+        secondary: secondary && {
+          ...secondary,
+          total: second?.total ?? null,
+          pageSubtotal: second?.pageSubtotal,
+        },
       },
     };
   });

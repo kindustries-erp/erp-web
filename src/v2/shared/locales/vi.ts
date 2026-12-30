@@ -443,6 +443,8 @@ export const v2Vi = {
       paidOut: "Đã trả",
       total: "Tổng",
       settled: "Đã đủ",
+      remaining: "Còn",
+      open: "Chưa chốt",
       details: "Phiếu thu chi",
       close: "Đóng",
       empty: "Chưa có phiếu nào",

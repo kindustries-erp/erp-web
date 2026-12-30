@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildSummarySignature,
   computeClientSummary,
+  computeSecondarySummary,
   createServerSummaryState,
   cumulativeFromPages,
   readSummaryNumber,
@@ -103,5 +104,45 @@ describe("server accumulator", () => {
   it("ghi lại cùng giá trị thì trả về cùng object", () => {
     const state = recordPageSum(createServerSummaryState(), sig, 1, 40);
     expect(recordPageSum(state, sig, 1, 40)).toBe(state);
+  });
+});
+
+describe("computeSecondarySummary", () => {
+  const rows = [{ due: 1 }, { due: 2 }, { due: null }];
+  const column = (over = {}) => ({
+    key: "total",
+    label: "Tổng",
+    cell: () => null,
+    summary: {
+      variant: "amount" as const,
+      secondary: { apiKey: "due", label: "Còn", ...over },
+    },
+  });
+
+  it("client tự cộng; cột không khai báo thì bỏ qua", () => {
+    expect(
+      computeSecondarySummary(column(), "client", rows, rows.slice(0, 1)),
+    ).toEqual({ label: "Còn", pageValue: 1, totalValue: 3 });
+    expect(
+      computeSecondarySummary(
+        { ...column(), summary: { variant: "amount" } },
+        "client",
+        rows,
+        rows,
+      ),
+    ).toBeUndefined();
+  });
+
+  it("server ưu tiên số của API; null là không tính được", () => {
+    const get = (over: object) =>
+      computeSecondarySummary(column(over), "server", rows, rows);
+    expect(get({ total: 90, pageSubtotal: 9 })).toMatchObject({
+      pageValue: 9,
+      totalValue: 90,
+    });
+    expect(get({ total: null })).toMatchObject({
+      pageValue: 3,
+      totalValue: null,
+    });
   });
 });

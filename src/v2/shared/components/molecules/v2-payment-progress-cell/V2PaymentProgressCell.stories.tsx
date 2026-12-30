@@ -52,6 +52,14 @@ export const WithDetails: Story = {
   },
 };
 
-export const TotalOnly: Story = {
-  args: { total: 3992000, paid: 2000000, balance: 1992000, totalOnly: true },
+export const TotalFirst: Story = {
+  args: { total: 3992000, paid: 2000000, balance: 1992000, totalFirst: true },
+};
+
+export const TotalFirstSettled: Story = {
+  args: { total: 3992000, paid: 3992000, balance: 0, totalFirst: true },
+};
+
+export const TotalFirstNotClosed: Story = {
+  args: { total: 3992000, paid: 0, balance: null, totalFirst: true },
 };

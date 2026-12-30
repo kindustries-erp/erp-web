@@ -84,22 +84,45 @@ describe("cột tài chính", () => {
     expect(container).toHaveTextContent(money(0));
   });
 
-  it("tổng phải thu: chỉ hiện số tổng, không còn lại, đã thu hay %", () => {
-    const { container } = render(
-      <>{column(Key.RECEIVABLE_PROGRESS).cell(caseItem(), 0)}</>,
+  it("phải thu, phải trả: tổng ở trên, còn lại hoặc đã đủ ở dưới, không có %", () => {
+    const text = (key: Key, item = caseItem()) =>
+      render(<>{column(key).cell(item, 0)}</>).container.textContent?.replace(
+        /\s/g,
+        " ",
+      );
+    expect(text(Key.RECEIVABLE_PROGRESS)).toBe(
+      `${money(1_000_000)}Còn ${money(600_000)}`,
     );
-    expect(container).toHaveTextContent(new RegExp(`^${money(1_000_000)}$`));
-    expect(container).not.toHaveTextContent("Đã thu");
-    expect(container).not.toHaveTextContent("%");
+    expect(text(Key.PAYABLE_PROGRESS)).toBe(`${money(450_000)}Đã trả đủ`);
+    expect(
+      text(Key.RECEIVABLE_PROGRESS, caseItem({ outstandingAmount: 0 })),
+    ).toBe(`${money(1_000_000)}Đã thu đủ`);
+    expect(text(Key.RECEIVABLE_PROGRESS, unfinished)).toBe(
+      `${money(1_000_000)}Chưa hoàn thành`,
+    );
   });
 
-  it("tổng phải trả: chỉ hiện số tổng, không còn lại, đã trả hay %", () => {
-    const { container } = render(
-      <>{column(Key.PAYABLE_PROGRESS).cell(caseItem(), 0)}</>,
+  it("chi vượt NCC ghi chú ở ô Tổng phải trả", () => {
+    const item = caseItem({ supplierExcessAmount: 5_000 });
+    const show = (key: Key) =>
+      render(<>{column(key).cell(item, 0)}</>).container;
+    expect(show(Key.PAYABLE_PROGRESS)).toHaveTextContent("Chi vượt NCC");
+    expect(show(Key.REMAINING_PAYABLE)).not.toHaveTextContent("Chi vượt NCC");
+  });
+
+  it("dòng tổng của bốn cột có thêm số còn lại do API cộng", () => {
+    const second = (key: Key) => column(key).summary?.secondary;
+    expect(second(Key.CUSTOMER_RECEIVABLE)?.apiKey).toBe(
+      "customerOutstandingAmount",
     );
-    expect(container).toHaveTextContent(new RegExp(`^${money(450_000)}$`));
-    expect(container).not.toHaveTextContent("Đã trả");
-    expect(container).not.toHaveTextContent("%");
+    expect(second(Key.INSURER_RECEIVABLE)?.apiKey).toBe(
+      "insurerOutstandingAmount",
+    );
+    expect(second(Key.RECEIVABLE_PROGRESS)?.apiKey).toBe("outstandingAmount");
+    expect(second(Key.PAYABLE_PROGRESS)).toEqual({
+      apiKey: "remainingPayable",
+      label: "Còn",
+    });
   });
 
   it("4 cột tách phải trả đứng ngay trước Tổng phải trả; hiện số API trả, null thì gạch ngang", () => {
@@ -131,7 +154,7 @@ describe("cột tài chính", () => {
     expect(column(Key.PAYABLE_PARTS).summary).toBeUndefined();
   });
 
-  it("phải thu KH theo bên: chỉ số phải thu, lọc theo số phải thu; có popup khi đã thu", () => {
+  it("phải thu KH theo bên: số phải thu và còn lại, lọc theo số phải thu; có popup khi đã thu", () => {
     const renderPaymentDetails = vi.fn(() => <span>phiếu</span>);
     const cols = buildGarageCaseColumns(
       columnContext({ renderPaymentDetails }),
@@ -144,29 +167,36 @@ describe("cột tài chính", () => {
     );
     expect(
       screen.getByRole("button", { name: "Phiếu thu chi" }),
-    ).toHaveTextContent(new RegExp(`^${money(1_000_000)}$`));
+    ).toHaveTextContent(money(1_000_000));
     expect(kh.key).toBe("customerReceivableAmount");
   });
 
-  it("Tổng phải thu, Tổng phải trả có ô chọn tình trạng thu/chi ghi vào khóa phụ của API", () => {
-    const receivable = column(Key.RECEIVABLE_PROGRESS).filter!.linkedSelect!;
-    expect(receivable.filterKey).toBe("receivableStatus");
-    expect(receivable.options.map((o) => [o.value, o.label])).toEqual([
-      ["UNPAID", "Chưa thu"],
-      ["PARTIAL", "Thu 1 phần"],
-      ["PAID", "Đã thu hết"],
-      ["OVER", "Thu dư"],
-    ]);
-    expect(receivable.multiple).toBe(true);
-    const payable = column(Key.PAYABLE_PROGRESS).filter!.linkedSelect!;
-    expect(payable.multiple).toBe(true);
-    expect(payable.filterKey).toBe("payableStatus");
-    expect(payable.options.map((o) => o.label)).toEqual([
-      "Chưa trả",
-      "Trả 1 phần",
-      "Đã trả hết",
-      "Trả dư",
-    ]);
+  it.each([
+    [
+      Key.RECEIVABLE_PROGRESS,
+      "receivableStatus",
+      ["Chưa thu", "Thu một phần", "Đã thu đủ", "Thu dư", "Chưa hoàn thành"],
+    ],
+    [
+      Key.CUSTOMER_RECEIVABLE,
+      "customerReceivableStatus",
+      ["Chưa thu", "Thu một phần", "Đã thu đủ", "Chưa hoàn thành"],
+    ],
+    [
+      Key.INSURER_RECEIVABLE,
+      "insurerReceivableStatus",
+      ["Chưa thu", "Thu một phần", "Đã thu đủ", "Chưa hoàn thành"],
+    ],
+    [
+      Key.PAYABLE_PROGRESS,
+      "payableStatus",
+      ["Chưa trả", "Trả một phần", "Đã trả đủ", "Trả dư"],
+    ],
+  ])("%s lọc tình trạng qua khóa %s, chọn nhiều", (key, filterKey, labels) => {
+    const filter = column(key).filter!.linkedSelect!;
+    expect(filter.filterKey).toBe(filterKey);
+    expect(filter.multiple).toBe(true);
+    expect(filter.options.map((o) => o.label)).toEqual(labels);
     expect(column(Key.OUTSTANDING).filter!.linkedSelect).toBeUndefined();
   });
 

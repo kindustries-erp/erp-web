@@ -98,6 +98,7 @@ export function V2TableSummary<T>({
                   totalPages={totalPages}
                   metricTitle={summary.metricTitle}
                   unit={summary.unit}
+                  secondary={value.secondary}
                   className={justifyClass}
                 />
               ) : null}

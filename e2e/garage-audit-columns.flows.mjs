@@ -5,75 +5,82 @@ const ACC = {
   title: "Kế toán garage",
   sub: "người đối soát phiếu",
 };
-const MASKED = "Biển số, tên khách và số tiền trong ảnh đã được làm mờ.";
 
 const columns = {
-  title: "Cột chế độ xem Đối soát",
-  lead: "Thuế GTGT và Số hóa đơn đứng ngay sau Trạng thái, nên nhìn đầu dòng là biết phiếu có thuế và đã có hóa đơn chưa. Các cột còn lại xếp như Tổng quan và Hiệu quả kinh doanh.",
+  title: "Đối soát: tổng, còn lại và lọc tình trạng",
+  lead: "Mỗi ô phải thu, phải trả hiện số tổng ở trên và số còn lại ở dưới. Thuế GTGT, Số hóa đơn đứng ngay trước Phải thu KH. Số liệu trong ảnh là ví dụ, không phải của khách thật.",
   lanes: [ACC],
   phases: [
-    { title: "Trước", col: 0, tools: ["Phiếu dịch vụ"] },
-    { title: "Sau", col: 1, span: 2, tools: ["Phiếu dịch vụ"] },
+    { title: "Bảng cũ", col: 0, tools: ["Phiếu dịch vụ"] },
+    { title: "Đối soát mới", col: 1, span: 3, tools: ["Phiếu dịch vụ"] },
   ],
   nodes: [
     {
       id: "old",
       col: 0,
       lane: "acc",
-      title: "Thứ tự cũ",
-      result: "Trạng thái ở cột thứ 7, thuế và hóa đơn ở cuối bảng",
-      detail: `Bảng đã tự kéo cột thì vẫn giữ như ảnh này cho tới khi chọn lại Đối soát. ${MASKED}`,
+      title: "Bảng đã tự kéo cột",
+      result: "Vẫn còn cột Còn phải thu, Còn phải trả",
+      detail:
+        "Ai đã tự kéo cột thì giữ bố cục của mình cho tới khi chọn lại Đối soát. Ô phải thu, phải trả vẫn hiện hai số.",
     },
     {
       id: "pick",
       col: 1,
       lane: "acc",
       title: "Chọn Đối soát",
-      result: "Trạng thái, Thuế GTGT, Số hóa đơn ở đầu bảng",
-      detail: `Bảng chưa tự kéo cột thì tự nhận thứ tự mới, không cần chọn lại. ${MASKED}`,
+      result: "Bảng về bố cục mới",
+      detail: "Ai chưa tự kéo cột thì tự nhận bố cục mới, không cần chọn lại.",
+    },
+    {
+      id: "read",
+      col: 2,
+      lane: "acc",
+      title: "Đọc tổng và còn lại",
+      result: "Biết ngay ai còn nợ, còn bao nhiêu",
+      detail:
+        "Màu vàng là còn nợ, màu xanh là đã đủ. Chưa hoàn thành nghĩa là phiếu chưa kết thúc nên chưa tính số còn lại. Dòng tổng cuối bảng cũng có hai số.",
     },
     {
       id: "filter",
-      col: 2,
+      col: 3,
       lane: "acc",
-      title: "Lọc theo Thuế GTGT",
-      result: "Danh sách chỉ còn phiếu có thuế",
-      detail: `Bộ lọc và sắp xếp của từng cột giữ như cũ. ${MASKED}`,
+      title: "Lọc theo tình trạng",
+      result: "Chỉ còn phiếu đúng tình trạng đã chọn",
+      detail:
+        "Khách và bảo hiểm lọc riêng. Tổng phải thu có thêm mục Thu dư, Tổng phải trả có thêm mục Trả dư.",
     },
   ],
   edges: [
     { from: "old", to: "pick" },
-    { from: "pick", to: "filter" },
+    { from: "pick", to: "read" },
+    { from: "read", to: "filter" },
   ],
   tables: [
     {
-      title: "Thứ tự các cột đầu",
-      head: [
-        "Vị trí",
-        "Đối soát trước đây",
-        "Đối soát bây giờ",
-        "Tổng quan, Hiệu quả kinh doanh",
-      ],
+      title: "Lọc và chữ trong ô",
+      head: ["Mục lọc", "Dòng dưới của ô", "Có ở cột"],
       rows: [
-        ["1", "Ngày tiếp nhận", "Trạng thái", "Trạng thái"],
-        ["2", "Số chứng từ", "Thuế GTGT", "Không có"],
-        ["3", "Biển số xe", "Số hóa đơn", "Không có"],
-        ["4", "Dòng xe", "Số chứng từ", "Số chứng từ"],
-        ["5", "Ngày kết thúc", "Ngày tiếp nhận", "Ngày tiếp nhận"],
-        ["6", "Khách hàng", "Biển số xe", "Biển số xe"],
-        ["7", "Trạng thái", "Dòng xe", "Dòng xe"],
-        ["8", "Các cột thu chi", "Ngày kết thúc", "Ngày kết thúc"],
-        ["9", "", "Khách hàng", "Khách hàng"],
+        ["Chưa thu, Chưa trả", "Còn, bằng số tổng", "Cả bốn cột"],
+        ["Thu một phần, Trả một phần", "Còn, ít hơn số tổng", "Cả bốn cột"],
+        ["Đã thu đủ, Đã trả đủ", "Đã thu đủ, Đã trả đủ", "Cả bốn cột"],
+        ["Chưa hoàn thành", "Chưa hoàn thành", "Ba cột phải thu"],
+        [
+          "Thu dư, Trả dư",
+          "Đã thu đủ, Đã trả đủ, hoặc Còn khi bên kia còn nợ; số dư ở cột Thu dư, Chi dư",
+          "Tổng phải thu, Tổng phải trả",
+        ],
       ],
     },
   ],
   lists: [
     {
-      title: "Giữ nguyên",
+      title: "Cần biết",
       items: [
-        "Không thêm, bớt hay ẩn cột nào. Các cột thu chi giữ thứ tự cũ, đứng sau Khách hàng.",
-        "HĐ Viettel, Hãng xe, Cảnh báo ở cuối bảng.",
-        "Cột đã ẩn, độ rộng cột và chế độ xem tự tạo của từng người.",
+        "Mục Chưa thu của Tổng phải thu không còn lẫn phiếu chưa kết thúc, nên số phiếu ít hơn trước.",
+        "Cần sắp xếp theo số còn lại thì bật lại cột Còn phải thu, Còn phải trả trong danh sách cột.",
+        "PT kho, Mua ngoài, Hoa hồng, Chi phí khác chỉ có số tổng.",
+        "Bấm vào ô đã có thu chi vẫn mở danh sách phiếu thu, phiếu chi.",
       ],
     },
   ],

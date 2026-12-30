@@ -18,8 +18,12 @@ export interface V2PaymentProgressCellProps {
   details?: React.ReactNode;
   /** Tiêu đề popup. */
   detailsTitle?: React.ReactNode;
-  /** Chỉ hiện số tổng (bỏ còn lại, đã thu và %); popup phiếu vẫn mở được. */
-  totalOnly?: boolean;
+  /** Dòng trên là số tổng, dòng dưới là còn lại (hoặc đã đủ, chưa chốt); bỏ đã thu và %. */
+  totalFirst?: boolean;
+  /** Chữ khi đã đủ. Mặc định "Đã đủ". */
+  settledLabel?: string;
+  /** Chữ khi chưa chốt số còn lại (`totalFirst`). Mặc định "Chưa chốt". */
+  openLabel?: string;
   className?: string;
 }
 

@@ -85,19 +85,38 @@ describe("V2PaymentProgressCell", () => {
   });
 });
 
-describe("V2PaymentProgressCell totalOnly", () => {
-  it("chỉ hiện số tổng; có details thì vẫn bấm mở popup", () => {
-    const { container } = render(
+describe("V2PaymentProgressCell totalFirst", () => {
+  const view = (balance: number | null, props = {}) =>
+    render(
       <V2PaymentProgressCell
-        total={1_000_000}
-        paid={400_000}
-        balance={600_000}
-        formatMoney={(v) => String(v)}
-        totalOnly
-        details={<span>phiếu</span>}
+        total={1000}
+        paid={400}
+        balance={balance}
+        formatMoney={fmt}
+        totalFirst
+        {...props}
       />,
-    );
-    expect(container).toHaveTextContent(/^1000000$/);
+    ).container;
+
+  it("tổng ở trên, còn lại ở dưới; không có đã thu hay %", () => {
+    expect(view(600)).toHaveTextContent(/^1000đCòn 600đ$/);
+    expect(screen.getByText("Còn 600đ")).toHaveClass("text-warning");
+  });
+
+  it("đã đủ và chưa chốt dùng chữ của nơi gọi", () => {
+    const labels = { settledLabel: "Đã thu đủ", openLabel: "Chưa hoàn thành" };
+    expect(view(0, labels)).toHaveTextContent(/^1000đĐã thu đủ$/);
+    expect(screen.getByText("Đã thu đủ")).toHaveClass("text-success");
+    expect(view(null, labels)).toHaveTextContent(/^1000đChưa hoàn thành$/);
+    expect(view(null)).toHaveTextContent("Chưa chốt");
+  });
+
+  it("không có tổng lẫn còn lại thì chỉ hiện gạch ngang", () => {
+    expect(view(null, { total: null })).toHaveTextContent(/^—$/);
+  });
+
+  it("có details thì vẫn bấm mở popup", () => {
+    view(600, { details: <span>phiếu</span> });
     fireEvent.click(screen.getByRole("button"));
     expect(screen.getByText("phiếu")).toBeInTheDocument();
   });

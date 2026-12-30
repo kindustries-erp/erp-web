@@ -6,6 +6,7 @@ import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { cn } from "@/v2/shared/utils/cn";
 import { useV2SubtotalPopover } from "./V2SubtotalSummaryCell.hook";
 import type { V2SubtotalSummaryCellProps } from "./V2SubtotalSummaryCell.type";
+import { V2SubtotalValue } from "./V2SubtotalValue";
 import {
   formatSubtotalValue,
   isMultiPage,
@@ -25,12 +26,15 @@ export const V2SubtotalSummaryCell: React.FC<V2SubtotalSummaryCellProps> = ({
   metricTitle,
   unit,
   locale,
+  secondary,
   className,
 }) => {
   const { t } = useV2Translation();
   const popover = useV2SubtotalPopover();
 
   const shownValue = displayMode === "total" ? totalValue : pageValue;
+  const shownSecondary =
+    displayMode === "total" ? secondary?.totalValue : secondary?.pageValue;
   const multiPage = isMultiPage(totalPages);
   const cumulative = resolveCumulative(page, pageValue, cumulativeValue);
   const pageRatio = ratioPct(pageValue, totalValue ?? 0);
@@ -101,6 +105,17 @@ export const V2SubtotalSummaryCell: React.FC<V2SubtotalSummaryCellProps> = ({
         fmtOrDash(totalValue),
         true,
       )}
+      {secondary &&
+        row(
+          `${secondary.label} · ${t("v2.subtotal.currentPage", "Trang hiện tại")}`,
+          fmt(secondary.pageValue),
+        )}
+      {secondary &&
+        row(
+          `${secondary.label} · ${t("v2.subtotal.grandTotal", "Tổng toàn bộ")}`,
+          fmtOrDash(secondary.totalValue),
+          true,
+        )}
 
       <div
         role="progressbar"
@@ -151,9 +166,15 @@ export const V2SubtotalSummaryCell: React.FC<V2SubtotalSummaryCellProps> = ({
                 {labelText}
               </span>
             ) : (
-              <span className="border-b border-dashed border-current/40 font-mono tabular-nums transition-colors group-hover:border-current group-hover:text-primary">
-                {fmtOrDash(shownValue)}
-              </span>
+              <V2SubtotalValue
+                value={fmtOrDash(shownValue)}
+                secondary={
+                  secondary && {
+                    text: `${secondary.label} ${fmtOrDash(shownSecondary)}`,
+                    pending: !!shownSecondary,
+                  }
+                }
+              />
             )}
             <Info className="h-3 w-3 text-muted-fg/50 opacity-70 transition-colors group-hover:text-primary group-hover:opacity-100" />
           </V2Button>
