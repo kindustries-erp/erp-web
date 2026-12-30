@@ -15,6 +15,8 @@ import type {
   GarageReconciliation,
   GarageReconciliationGroup,
   GarageReconciliationRow,
+  GarageReconciliationSection,
+  GarageReconciliationSectionKind,
   GarageReconciliationStatus,
 } from "./garageReconciliation.type";
 
@@ -94,18 +96,26 @@ function referenceGroups(
       kind,
       kind === "INSURER" ? reference.insurer : reference.customer,
     );
-    const entries = receipts
+    const paid = receipts
       .filter((v) => (v.payerType === "BH") === (kind === "INSURER"))
       .map((voucher) => ({
         voucher,
         amount: voucher.amount - voucher.otherAmount,
       }))
-      .filter((e) => e.amount > RECONCILE_TOLERANCE)
-      .map((entry) => ({ ...entry, slot: newSlot(entry.amount) }));
+      .filter((e) => e.amount > RECONCILE_TOLERANCE);
+    const unpaid =
+      (group.due ?? 0) - paid.reduce((sum, e) => sum + e.amount, 0);
+    const entries = [
+      ...paid,
+      ...(unpaid > RECONCILE_TOLERANCE
+        ? [{ voucher: null, amount: unpaid }]
+        : []),
+    ].map((entry) => ({ ...entry, slot: newSlot(entry.amount) }));
     return { group, entries };
   });
   for (const { entries } of sides)
-    for (const { slot, voucher } of entries) takeNetted(slot, voucher, pool);
+    for (const { slot, voucher } of entries)
+      if (voucher) takeNetted(slot, voucher, pool);
 
   const active = sides.filter((s) => s.group.due || s.entries.length);
   for (const { group, entries } of active) {
@@ -122,13 +132,14 @@ function referenceGroups(
   const groups = active.map(({ group, entries }) => {
     group.rows = entries.map(
       ({ voucher, amount, slot }): GarageReconciliationRow => ({
-        key: `${group.key}:${voucher.id}`,
+        key: `${group.key}:${voucher?.id ?? "unpaid"}`,
         group,
         voucher,
         amount,
+        unpaid: !voucher,
         invoices: slot.invoices,
         statuses: mergeStatuses(
-          problemsOf(voucher),
+          voucher ? problemsOf(voucher) : ["UNPAID"],
           !canViewInvoices
             ? ["INVOICE_HIDDEN"]
             : !tracked
@@ -137,13 +148,13 @@ function referenceGroups(
                   ...(slot.open > RECONCILE_TOLERANCE
                     ? (["NO_INVOICE"] as const)
                     : []),
-                  ...(slot.waiting ? (["NOT_NETTED"] as const) : []),
+                  ...(slot.waiting && voucher ? (["NOT_NETTED"] as const) : []),
                 ],
         ),
       }),
     );
     group.settled = entries
-      .filter((e) => isPaid(e.voucher))
+      .filter((e) => e.voucher && isPaid(e.voucher))
       .reduce((sum, e) => sum + e.amount, 0);
     group.remaining = Math.max(0, (group.due ?? 0) - group.settled);
     return group;
@@ -163,6 +174,32 @@ function referenceGroups(
   return [...groups, loose];
 }
 
+const sectionOf = ({ kind, direction }: GarageReconciliationGroup) =>
+  kind === "OTHER_RECEIPT" || kind === "OTHER_PAYMENT" ? kind : direction;
+
+const SECTIONS: readonly GarageReconciliationSectionKind[] = [
+  "RECEIVABLE",
+  "PAYABLE",
+  "OTHER_RECEIPT",
+  "OTHER_PAYMENT",
+];
+
+const toSection = (
+  kind: GarageReconciliationSectionKind,
+  groups: GarageReconciliationGroup[],
+): GarageReconciliationSection => {
+  const own = groups.filter((g) => sectionOf(g) === kind);
+  const sum = (pick: (g: GarageReconciliationGroup) => number | null) =>
+    own.reduce((total, g) => total + (pick(g) ?? 0), 0);
+  return {
+    kind,
+    rows: own.flatMap((g) => g.rows),
+    due: sum((g) => g.due),
+    settled: sum((g) => g.settled),
+    remaining: sum((g) => g.remaining),
+  };
+};
+
 /**
  * Ghép phiếu thu chi, sao kê, hóa đơn của phiếu dịch vụ thành từng dòng để đọc ngang, chia theo khoản. Đây là nơi
  * duy nhất quyết định tình trạng từng dòng.
@@ -181,29 +218,31 @@ export function reconcileGarageCase(
     lines
       .filter((l) => l.direction === direction)
       .map((l) => debtGroup(l, data));
+  const groups = [
+    ...debts("RECEIVABLE"),
+    ...(reference
+      ? referenceGroups(reference, receipts, data.canViewInvoices)
+      : []),
+    ...debts("PAYABLE"),
+    otherGroup(
+      "OTHER_RECEIPT",
+      receipts
+        .map((voucher) => ({
+          voucher,
+          amount: reference ? voucher.otherAmount : voucher.amount,
+        }))
+        .filter((e) => e.amount > 0),
+    ),
+    otherGroup(
+      "OTHER_PAYMENT",
+      live
+        .filter((v) => v.voucherType === "PAYMENT")
+        .map((voucher) => ({ voucher, amount: voucher.amount })),
+    ),
+  ].filter((g) => g.rows.length > 0);
   return {
-    groups: [
-      ...debts("RECEIVABLE"),
-      ...(reference
-        ? referenceGroups(reference, receipts, data.canViewInvoices)
-        : []),
-      ...debts("PAYABLE"),
-      otherGroup(
-        "OTHER_RECEIPT",
-        receipts
-          .map((voucher) => ({
-            voucher,
-            amount: reference ? voucher.otherAmount : voucher.amount,
-          }))
-          .filter((e) => e.amount > 0),
-      ),
-      otherGroup(
-        "OTHER_PAYMENT",
-        live
-          .filter((v) => v.voucherType === "PAYMENT")
-          .map((voucher) => ({ voucher, amount: voucher.amount })),
-      ),
-    ].filter((g) => g.rows.length > 0),
+    groups,
+    sections: SECTIONS.map((kind) => toSection(kind, groups)),
     expected: idle("EXPECTED"),
     cancelled: idle("CANCELLED"),
   };

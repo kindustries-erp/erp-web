@@ -217,7 +217,6 @@ try {
     JSON.stringify(paid).slice(0, 300),
   );
   const { tab } = await openFinancials();
-  const customerLine = page.getByTestId(`settlement-${customer.debtId}`);
   const customerRow = page
     .getByTestId("garage-reconciliation")
     .getByRole("row", { name: new RegExp(paid.vouchers[0].code) });
@@ -227,7 +226,7 @@ try {
     "A",
     "same",
     [[tab, "Mở phiếu dịch vụ, chọn tab Tài chính"]],
-    { show: [customerLine, customerRow] },
+    { show: [customerRow] },
   );
 
   // ---------- B. Gỡ sao kê, hủy phiếu ----------
@@ -336,7 +335,6 @@ try {
       note: "E2E",
     });
   await openFinancials();
-  const insurerLine = page.getByTestId(`settlement-${insurer.debtId}`);
   const insurerRow = page
     .getByTestId("garage-reconciliation")
     .getByRole("row", { name: new RegExp(forInsurer.no) });
@@ -346,9 +344,9 @@ try {
     "Thiếu phần cấn thì không báo Khớp",
     (await insurerRow.getByText("Khớp", { exact: true }).count()) === 0,
   );
-  const fill = insurerLine.getByRole("button", { name: /^Bổ sung/ });
+  const fill = insurerRow.getByRole("button", { name: /^Bổ sung/ });
   await flow.shot(page, "C", "see", [[fill, "Bấm Bổ sung"]], {
-    show: [insurerLine, insurerRow],
+    show: [insurerRow],
   });
   await fill.click();
   const modal = page.getByTestId("settlement-modal");
@@ -382,7 +380,7 @@ try {
     "done",
     [[null, "Dòng tiền của bảo hiểm ghi Khớp"]],
     {
-      show: [insurerLine, insurerRow],
+      show: [insurerRow],
     },
   );
 
@@ -433,8 +431,9 @@ try {
   // ---------- Điện thoại ----------
   await page.setViewportSize({ width: 390, height: 844 });
   await openFinancials();
-  await insurerLine.waitFor();
-  const cancelPhone = await insurerLine.evaluate(
+  const phoneCard = page.getByTestId("settlement-RECEIVABLE");
+  await phoneCard.waitFor();
+  const cancelPhone = await phoneCard.evaluate(
     (el) => el.scrollWidth - el.clientWidth,
   );
   await other.scrollIntoViewIfNeeded();

@@ -15,9 +15,51 @@ describe("GarageCaseFinancialsView", () => {
     expect(payables()).toHaveTextContent("5.000.000");
   });
 
-  it("có danh sách khoản: tổng gọn một dòng, không lặp lại từng bên", () => {
+  const shown = {
+    receivable: { due: 10_000_000, remaining: 3_000_000 },
+    payable: { due: 5_000_000, remaining: 3_000_000 },
+  };
+
+  it("tổng đã có ở đầu thẻ: không lặp lại", () => {
     render(
-      <GarageCaseFinancialsView summary={financialSummary()}>
+      <GarageCaseFinancialsView
+        summary={financialSummary()}
+        shownTotals={shown}
+      >
+        <p>danh sách</p>
+      </GarageCaseFinancialsView>,
+    );
+    expect(screen.queryByTestId("garage-case-receivables")).toBeNull();
+    expect(screen.queryByTestId("garage-case-payables")).toBeNull();
+    expect(screen.getByText("danh sách")).toBeInTheDocument();
+  });
+
+  it("chỉ lệch đúng phần hoa hồng chung chưa phân bên: hiện dòng đó, không lặp tổng", () => {
+    const summary = financialSummary();
+    summary.receivable = {
+      ...summary.receivable,
+      total: 10_310_000,
+      outstanding: 3_310_000,
+      unassignedCommission: 310_000,
+    };
+    render(
+      <GarageCaseFinancialsView summary={summary} shownTotals={shown}>
+        <p>danh sách</p>
+      </GarageCaseFinancialsView>,
+    );
+    expect(receivables()).toHaveTextContent("310.000");
+    expect(receivables()).not.toHaveTextContent("10.310.000");
+  });
+
+  it("tổng của phiếu khác số trên thẻ: hiện dòng tổng, không giấu phần lệch", () => {
+    render(
+      <GarageCaseFinancialsView
+        summary={financialSummary()}
+        shownTotals={{
+          receivable: { ...shown.receivable, remaining: 0 },
+          payable: { ...shown.payable, due: 0 },
+        }}
+      >
         <p>danh sách</p>
       </GarageCaseFinancialsView>,
     );
@@ -28,7 +70,6 @@ describe("GarageCaseFinancialsView", () => {
       "5.000.000 ₫ · Đã chi 2.000.000 ₫ · Còn phải chi 3.000.000 ₫",
     );
     expect(receivables()).not.toHaveTextContent("Khách hàng");
-    expect(screen.getByText("danh sách")).toBeInTheDocument();
   });
 
   it.each([true, false])(
@@ -49,7 +90,10 @@ describe("GarageCaseFinancialsView", () => {
         checkPayer: true,
       };
       render(
-        <GarageCaseFinancialsView summary={summary}>
+        <GarageCaseFinancialsView
+          summary={summary}
+          shownTotals={withLines ? shown : undefined}
+        >
           {withLines && <p>danh sách</p>}
         </GarageCaseFinancialsView>,
       );

@@ -33,8 +33,10 @@ export interface GarageReconciliationRow {
   group: GarageReconciliationGroup;
   /** `null`: chưa có phiếu thu chi (hóa đơn chờ tiền), hoặc ghi nhận không qua phiếu. */
   voucher: GarageSettlementVoucher | GarageSettlementOtherVoucher | null;
-  /** Tiền đã thu, chi của dòng; `null` là chưa có tiền. */
+  /** Tiền của dòng: đã thu, chi, hoặc còn phải thu, chi khi `unpaid`; `null` là hóa đơn chưa nối với tiền. */
   amount: number | null;
+  /** Phần còn phải thu, phải trả của hạng mục. */
+  unpaid?: boolean;
   invoices: GarageReconciliationInvoice[];
   statuses: GarageReconciliationStatus[];
 }
@@ -64,8 +66,25 @@ export interface GarageReconciliationGroup {
   rows: GarageReconciliationRow[];
 }
 
+/** Mỗi phần là một thẻ trên màn hình: tiền thu vào, tiền trả ra, và tiền ngoài công nợ. */
+export type GarageReconciliationSectionKind =
+  | "RECEIVABLE"
+  | "PAYABLE"
+  | "OTHER_RECEIPT"
+  | "OTHER_PAYMENT";
+
+export interface GarageReconciliationSection {
+  kind: GarageReconciliationSectionKind;
+  rows: GarageReconciliationRow[];
+  due: number;
+  settled: number;
+  remaining: number;
+}
+
 export interface GarageReconciliation {
   groups: GarageReconciliationGroup[];
+  /** Đủ bốn phần, đúng thứ tự hiện; phần không có dòng thì `rows` rỗng. */
+  sections: GarageReconciliationSection[];
   /** Phiếu dự thu và phiếu đã hủy, không tính vào tổng. */
   expected: GarageSettlementOtherVoucher[];
   cancelled: GarageSettlementOtherVoucher[];
