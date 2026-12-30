@@ -343,6 +343,28 @@ export const invoicesVi = {
     loadFailed: "Không tải được danh sách hóa đơn",
     current: "Đang xem",
   },
+  lineViews: {
+    label: "Cách xem hóa đơn",
+    byInvoice: "Theo hóa đơn",
+    byLine: "Theo dòng hàng",
+    byItem: "Theo mặt hàng",
+    linesIn: "Bảng kê HHDV mua vào",
+    linesOut: "Bảng kê HHDV bán ra",
+    itemsIn: "Mặt hàng mua vào",
+    itemsOut: "Mặt hàng bán ra",
+    allLines: "Tất cả dòng",
+    goods: "Hàng hóa",
+    discount: "Chiết khấu",
+    search: "Tìm số HĐ, đối tác, MST, mã hàng, diễn giải...",
+    exportLinesHint: "Theo tìm kiếm và bộ lọc đang xem",
+    exportItemsHint:
+      "Theo khoảng ngày hóa đơn đang lọc, không theo tìm kiếm và bộ lọc khác",
+    seller: "Bên bán",
+    buyer: "Bên mua",
+    lastInvoiceDate: "Ngày HĐ gần nhất",
+    lastInvoiceDateHint:
+      "Lọc cột này thì mọi số trong bảng chỉ tính hóa đơn trong khoảng ngày đã chọn",
+  },
   partnerLines: {
     title: "Bảng kê HHDV",
     search: "Tìm số HĐ, mã hàng, diễn giải...",

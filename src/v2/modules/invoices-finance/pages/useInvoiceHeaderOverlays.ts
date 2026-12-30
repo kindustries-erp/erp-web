@@ -1,11 +1,12 @@
 import { useState } from "react";
 import type { InvoiceDirection } from "@/v2/core/invoices";
 import { useV2SearchParams } from "@/v2/shared/hooks/useV2SearchParams";
+import { invoiceTabDirection } from "../domain/invoiceView.rule";
 import type { InvoiceHeaderOverlay } from "./InvoiceShapePage.actions.header";
 
 /** Tab đang mở → chiều hóa đơn cho drawer (Tổng quan dùng IN) */
 export function directionOfTab(tabKey: string): InvoiceDirection {
-  return tabKey === "out" ? "OUT" : "IN";
+  return invoiceTabDirection(tabKey) ?? "IN";
 }
 
 /**
@@ -19,6 +20,7 @@ export function useInvoiceHeaderOverlays() {
   const [loginOpen, setLoginOpen] = useState(false);
 
   const activeTab = tabKey ?? params.get("tab") ?? "overview";
+  // Từ khóa của bảng kê là mã hàng, diễn giải: không dùng để lọc danh sách hóa đơn
   const isList = activeTab === "in" || activeTab === "out";
 
   return {

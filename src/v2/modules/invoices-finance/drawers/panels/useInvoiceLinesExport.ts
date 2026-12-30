@@ -4,7 +4,7 @@ import { useExportJobHistory } from "@/v2/core/export-jobs";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
 import type { V2TableQuery } from "@/v2/shared/types/v2-table";
-import type { InvoicePartnerScope } from "../../api/invoiceDrawerApi";
+import type { InvoiceLinesScope } from "../../api/invoiceDrawerApi";
 import {
   invoiceLinesExportApi,
   toLinesExportPayload,
@@ -21,6 +21,21 @@ const HISTORY_SOURCE = {
   fallbackFileName: "bang_ke_hhdv.xlsx",
 };
 
+/** Job đang được nơi nào theo dõi. Nhiều bảng kê cùng mở thì chỉ một nơi tự tải file. */
+const jobOwners = new Map<string, symbol>();
+
+const claimJob = (jobId: string, owner: symbol): boolean => {
+  const current = jobOwners.get(jobId);
+  if (current && current !== owner) return false;
+  jobOwners.set(jobId, owner);
+  return true;
+};
+
+const releaseJobs = (owner: symbol): void =>
+  jobOwners.forEach((current, jobId) => {
+    if (current === owner) jobOwners.delete(jobId);
+  });
+
 const notify = (variant: "success" | "destructive", title: string) =>
   useV2ToastStore.getState().showToast({ title, variant });
 
@@ -29,11 +44,12 @@ const notify = (variant: "success" | "destructive", title: string) =>
  * còn chạy thì theo dõi tiếp job đó.
  */
 export function useInvoiceLinesExport(
-  scope: InvoicePartnerScope,
+  scope: InvoiceLinesScope,
   query: V2TableQuery,
 ) {
   const { t } = useV2Translation();
   const client = useQueryClient();
+  const [owner] = React.useState(() => Symbol("invoice-lines-export"));
   const [jobId, setJobId] = React.useState<string | null>(null);
   const [starting, setStarting] = React.useState(false);
   const history = useExportJobHistory(jobId, HISTORY_SOURCE);
@@ -42,8 +58,9 @@ export function useInvoiceLinesExport(
 
   const runningId = running?.id;
   React.useEffect(() => {
-    if (runningId) setJobId(runningId);
-  }, [runningId]);
+    if (runningId && claimJob(runningId, owner)) setJobId(runningId);
+  }, [runningId, owner]);
+  React.useEffect(() => () => releaseJobs(owner), [owner]);
 
   const failure = tracked?.statusTone === "failed" ? tracked.statusLabel : null;
   React.useEffect(() => {
@@ -61,7 +78,7 @@ export function useInvoiceLinesExport(
         history.download(job.jobId);
         return;
       }
-      setJobId(job.jobId);
+      if (claimJob(job.jobId, owner)) setJobId(job.jobId);
       notify(
         "success",
         t(`${K}.started`, "Đang tạo file Excel, xong sẽ tự tải về"),

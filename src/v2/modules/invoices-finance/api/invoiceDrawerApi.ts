@@ -33,19 +33,25 @@ export interface InvoicePartnerScope {
   direction: InvoiceDirection;
 }
 
+/** Phạm vi bảng kê HHDV: bỏ trống `taxCode` là mọi đối tác. */
+export interface InvoiceLinesScope {
+  taxCode?: string;
+  direction: InvoiceDirection;
+}
+
 export interface PartnerInvoicesParams extends InvoicePartnerScope {
   page: number;
   pageSize: number;
 }
 
-export const toScopeParams = (scope: InvoicePartnerScope) => ({
+export const toScopeParams = (scope: InvoiceLinesScope) => ({
   partner_tax_code: scope.taxCode,
   direction: scope.direction,
 });
 
 const columnOptions = async (
   path: string,
-  scope: InvoicePartnerScope,
+  scope: InvoiceLinesScope,
   options: V2FetchOptionsParams,
 ): Promise<InvoiceColumnOptionsResponseDto> => {
   const { data } = await v2HttpClient.get<InvoiceColumnOptionsResponseDto>(
@@ -102,9 +108,9 @@ export const invoiceDrawerApi = {
     return data;
   },
 
-  /** Dòng hàng của mọi hóa đơn cùng đối tác, cùng chiều */
+  /** Dòng hàng của mọi hóa đơn cùng chiều, có `taxCode` thì chỉ của đối tác đó */
   partnerLines: async (
-    scope: InvoicePartnerScope,
+    scope: InvoiceLinesScope,
     query: V2TableQuery,
   ): Promise<InvoicePartnerLinesResponseDto> => {
     const { data } = await v2HttpClient.get<InvoicePartnerLinesResponseDto>(
@@ -116,7 +122,7 @@ export const invoiceDrawerApi = {
 
   /** Cùng phạm vi với `partnerLines`, gom theo mã hàng, tên hàng và ĐVT */
   partnerItems: async (
-    scope: InvoicePartnerScope,
+    scope: InvoiceLinesScope,
     query: V2TableQuery,
   ): Promise<InvoicePartnerItemsResponseDto> => {
     const { data } = await v2HttpClient.get<InvoicePartnerItemsResponseDto>(
@@ -127,12 +133,12 @@ export const invoiceDrawerApi = {
   },
 
   partnerLineOptions: (
-    scope: InvoicePartnerScope,
+    scope: InvoiceLinesScope,
     options: V2FetchOptionsParams,
   ) => columnOptions(`${BASE}/lines/column-options`, scope, options),
 
   partnerItemOptions: (
-    scope: InvoicePartnerScope,
+    scope: InvoiceLinesScope,
     options: V2FetchOptionsParams,
   ) => columnOptions(`${BASE}/lines/items/column-options`, scope, options),
 

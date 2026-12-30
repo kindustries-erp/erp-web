@@ -526,6 +526,14 @@ bun run lint:check
 - Tab Chứng từ liên kết, phần Cấn trừ: HĐ bị thay thế còn tiền có nút "Chuyển tiền sang HĐ …" (`drawers/cash-transfer/`), HĐ điều chỉnh đã ghép có nút mở HĐ gốc.
 - E2E: `bun run e2e:invoice-adjusted-value`.
 
+**Bảng kê HHDV trên trang** (2026-12-30, KINDU-6770): tab mua vào, bán ra có nút ba nấc `InvoiceViewSwitch` (Theo hóa đơn, Theo dòng hàng, Theo mặt hàng).
+- Mỗi nấc là một tab URL: `in-lines`, `in-items`, `out-lines`, `out-items`, gộp chip bằng `groupWith`. Khóa tab và chiều hóa đơn lấy từ `domain/invoiceView.rule.ts`; đừng so chuỗi `"out"` trực tiếp. Tab dựng ở `pages/useInvoiceLinesTabs.tsx` và `pages/invoiceItemsTab.tsx`.
+- Dùng lại API, query và cột của drawer. `InvoiceLinesScope.taxCode` bỏ trống là mọi đối tác, chuỗi rỗng là đối tác không có MST nên không gọi API. Cột chỉ có ở trang (đối tác, MST, trạng thái, chi nhánh, ngày HĐ gần nhất) nằm ở core `invoicePageLines.columns.tsx`; cột drawer giữ nguyên.
+- Bộ lọc nhanh Tất cả, Hàng hóa, Chiết khấu ở URL `<tab>.status`, gửi thành cột `lineGroup`. Mỗi cách xem giữ bộ lọc riêng.
+- Lọc `invoiceDate` ở Theo mặt hàng áp trước khi gom. Xuất Excel từ đây chỉ mang theo khoảng ngày; từ Theo dòng hàng thì mang mọi bộ lọc.
+- `useInvoiceLinesExport` ghi nơi giữ từng job (`jobOwners`), vì nhiều bảng cùng mở mà không có nó thì một file tải về nhiều lần.
+- `V2ModuleListTab` lấy `note` đè `toolbarExtra`, nên ghi chú và nút xuất truyền làm `children` của `InvoiceViewSwitch`.
+
 **Bảng kê HHDV theo đối tác** (2026-12-19, KINDU-5317): tab con `partnerLines` trong tab theo đối tác, ghép ở `drawers/InvoicePartnerPane.tsx` của core.
 - Cột và ghi chú ở core `organisms/invoice-partner-lines/`; bảng, query và gợi ý bộ lọc ở module `drawers/panels/InvoicePartnerLinesPanel(.hook)`. API `GET /api/v2/invoices/lines` và `/lines/column-options`, luôn gửi `direction` + `partner_tax_code`. HĐ không có MST đối tác thì báo rõ, không gọi API.
 - Lọc, sắp xếp, phân trang và tổng đều ở server, theo đúng số đang hiển thị. Dòng của HĐ bị thay thế/hủy gạch ngang, không vào tổng; phần đã loại và số HĐ lệch tổng ở `extraData` → `InvoicePartnerLinesNotes`.

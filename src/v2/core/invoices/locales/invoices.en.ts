@@ -349,6 +349,28 @@ export const invoicesEn = {
     loadFailed: "Could not load invoices",
     current: "Viewing",
   },
+  lineViews: {
+    label: "Invoice view",
+    byInvoice: "By invoice",
+    byLine: "By line",
+    byItem: "By item",
+    linesIn: "Purchased goods & services",
+    linesOut: "Sold goods & services",
+    itemsIn: "Purchased items",
+    itemsOut: "Sold items",
+    allLines: "All lines",
+    goods: "Goods",
+    discount: "Discount",
+    search: "Search invoice no., partner, tax code, item code, description...",
+    exportLinesHint: "Uses the current search and filters",
+    exportItemsHint:
+      "Uses the invoice date range only, not the search or other filters",
+    seller: "Seller",
+    buyer: "Buyer",
+    lastInvoiceDate: "Latest invoice",
+    lastInvoiceDateHint:
+      "Filtering this column limits every figure in the table to invoices in the chosen date range",
+  },
   partnerLines: {
     title: "Goods & services",
     search: "Search invoice no., item code, description...",

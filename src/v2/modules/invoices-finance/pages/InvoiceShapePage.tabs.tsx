@@ -17,6 +17,7 @@ import { useV2MiniViewStore } from "@/v2/shared/stores/useV2MiniViewStore";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
 import { createInvoiceFetchOptions } from "../api/queries/useInvoiceColumnOptions";
 import { useInvoiceList } from "../api/queries/useInvoiceShapeQuery";
+import { InvoiceViewSwitch } from "../components/organisms/invoice-view-switch";
 import { InvoiceOverviewTab } from "./InvoiceOverviewTab";
 import {
   buildInvoiceDirectionChipStats,
@@ -112,9 +113,13 @@ const buildListTab = (
       );
       return {
         ...data,
-        note: excluded?.count ? (
-          <InvoiceExcludedNote excluded={excluded} />
-        ) : undefined,
+        note: (
+          <InvoiceViewSwitch direction={direction} view="invoices">
+            {excluded?.count ? (
+              <InvoiceExcludedNote excluded={excluded} />
+            ) : null}
+          </InvoiceViewSwitch>
+        ),
       };
     },
     table: {
