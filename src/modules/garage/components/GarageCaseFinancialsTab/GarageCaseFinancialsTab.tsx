@@ -17,6 +17,8 @@ export function GarageCaseFinancialsTab(props: GarageCaseFinancialsTabProps) {
         caseCode={props.caseCode || logic.caseData?.soChungTu || ""}
         caseData={props.caseData || logic.caseData}
         grossProfit={props.grossProfit}
+        onOpenStatement={logic.setDetailTxnId}
+        onOpenInvoice={logic.setViewInvoiceId}
         editMode={props.editMode ?? logic.editMode}
         activeSettlements={props.activeSettlements || logic.activeSettlements}
         activeLinkedInvoices={

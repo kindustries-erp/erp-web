@@ -18,7 +18,9 @@ export interface GarageCaseFinancialsViewProps {
   summary?: GarageCaseFinancialSummary;
   loading?: boolean;
   failed?: boolean;
-  /** Danh sách khoản. Có thì phần tổng rút gọn; người không xem được công nợ chỉ thấy phần tổng đầy đủ. */
+  /** Nút cạnh tiêu đề, ví dụ "Khoản khác". */
+  actions?: React.ReactNode;
+  /** Bảng đối soát theo khoản. Có thì phần tổng rút gọn; người không xem được công nợ chỉ thấy phần tổng đầy đủ. */
   children?: React.ReactNode;
 }
 
@@ -27,6 +29,7 @@ export function GarageCaseFinancialsView({
   summary,
   loading,
   failed,
+  actions,
   children,
 }: GarageCaseFinancialsViewProps) {
   const { t } = useV2Translation();
@@ -46,11 +49,14 @@ export function GarageCaseFinancialsView({
     <DrawerSection
       title={tr("title")}
       titleExtra={
-        // Điện thoại không đủ chỗ; số này có ngay ở dòng tổng bên dưới.
-        <V2Text variant="body-sm" className="hidden tabular-nums md:block">
-          {`${tr("summary.outstanding")} `}
-          <strong>{formatQuoteMoney(receivable.outstanding)}</strong>
-        </V2Text>
+        <V2Stack className="flex-row items-center gap-3">
+          {/* Điện thoại không đủ chỗ; số này có ngay ở dòng tổng bên dưới. */}
+          <V2Text variant="body-sm" className="hidden tabular-nums md:block">
+            {`${tr("summary.outstanding")} `}
+            <strong>{formatQuoteMoney(receivable.outstanding)}</strong>
+          </V2Text>
+          {actions}
+        </V2Stack>
       }
     >
       <V2Stack gap="sm" data-testid="garage-case-financials">

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { V2Text } from "@/v2/shared/components/atoms";
+import { V2Text } from "@/v2/shared/components";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { formatAmount } from "@/v2/shared/utils/v2TableFormat";
 import {

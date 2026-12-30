@@ -11,6 +11,8 @@ export interface InvoiceParty {
   taxCode?: string;
   nationalId?: string;
   address?: string;
+  /** Hóa đơn chỉ ghi tài khoản của bên bán */
+  bankAccount?: string;
 }
 
 const clean = (value?: string | null) => value?.trim() || undefined;
@@ -37,6 +39,7 @@ export function resolveInvoiceParties(
       taxCode:
         clean(invoice.sellerTaxCode) ?? (isOut ? undefined : partnerTaxCode),
       address: clean(invoice.sellerAddress),
+      bankAccount: clean(invoice.sellerBank),
     },
     {
       side: "buyer",

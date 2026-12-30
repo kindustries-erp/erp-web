@@ -2,7 +2,7 @@ import type * as React from "react";
 import { useState } from "react";
 import type { UseQueryResult } from "@tanstack/react-query";
 import {
-  GarageSettlementList,
+  GarageReconciliationTable,
   type GarageCaseDocumentRef,
   type GarageCaseSettlementState,
   type GarageInvoicePickerProps,
@@ -63,7 +63,7 @@ export function GarageCaseSettlementPanel({
           InvoicePicker={InvoicePicker}
         />
       )}
-      <GarageSettlementList
+      <GarageReconciliationTable
         data={data}
         onAction={({ debtId }) => setDialog({ debtId })}
         onRelease={({ debtId }, release) => setDialog({ debtId, release })}

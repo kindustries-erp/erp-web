@@ -27,6 +27,7 @@ export const garageCashflowVi = {
   },
   overview: {
     cashflowTitle: "Thu chi",
+    monthsTitle: "Biến động 12 tháng",
   },
   views: {
     overview: "Tổng quan",

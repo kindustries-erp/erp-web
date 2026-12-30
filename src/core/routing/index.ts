@@ -41,7 +41,7 @@ export const ROUTES: RouteConfig[] = [
   },
   {
     key: "financial-statements-finance",
-    label: "Báo cáo tài chính (v2)",
+    label: "Báo cáo tài chính",
     group: "reports",
   },
   {
@@ -54,7 +54,7 @@ export const ROUTES: RouteConfig[] = [
     label: "Tài sản & công cụ dụng cụ",
     group: "reports",
   },
-  { key: "invoice-debts-finance", label: "Công nợ (v2)", group: "debt" },
+  { key: "invoice-debts-finance", label: "Công nợ", group: "debt" },
   { key: "receivables", label: "Phải thu", group: "debt" },
   { key: "payables", label: "Phải trả", group: "debt" },
   { key: "ledger", label: "Sổ cái", group: "reports" },

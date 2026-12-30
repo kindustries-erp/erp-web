@@ -14,28 +14,12 @@ vi.mock("../hooks/useV2CompanyProfile", () => ({
       email: "info@greenwayauto.vn",
       note: null,
       logo: null,
-      purchaseAccrualAccountId: "a335",
     },
     isLoading: false,
     updateProfile: vi.fn(),
     isUpdating: false,
     uploadLogo: vi.fn(),
     isUploadingLogo: false,
-  }),
-}));
-
-vi.mock("@/v2/core/chart-of-accounts", () => ({
-  chartAccountLabel: (code: string, name: string) => `${code} — ${name}`,
-  useChartAccountOptionsQuery: () => ({
-    data: [
-      {
-        id: "a335",
-        accountCode: "335",
-        accountName: "Chi phí phải trả",
-        isActive: true,
-        baseAccountId: null,
-      },
-    ],
   }),
 }));
 
@@ -49,7 +33,7 @@ describe("ErpCompanyProfileDrawer", () => {
 
     expect(screen.getAllByText("Công ty Greenway").length).toBeGreaterThan(0);
     expect(screen.getByText("GREENWAY DEMO")).toBeTruthy();
-    expect(screen.getByText("335 — Chi phí phải trả")).toBeTruthy();
+    expect(screen.queryByText("Tài khoản chờ hóa đơn")).toBeNull();
     expect(screen.getByRole("button", { name: /Chỉnh sửa/i })).toBeTruthy();
   });
 });

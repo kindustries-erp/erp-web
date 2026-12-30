@@ -27,7 +27,7 @@ const parties = {
       title: "Chọn phần cần xem",
       result: "Bốn tab con trên một hàng",
       detail:
-        "Hàng nút Dòng hàng / Tài liệu & PDF trước đây đã bỏ. Tài liệu & PDF giờ là tab con thứ tư.",
+        "Tài liệu & PDF là tab con thứ tư. Chứng từ liên kết có ba nút Sơ đồ, Cấn trừ, Liên kết tra cứu; mỗi lần hiện một phần nên không phải cuộn.",
     },
     {
       id: "debt",
@@ -128,16 +128,16 @@ const pdf = {
       title: "Xem PDF gốc",
       result: "Tệp gốc có nhãn và mở sẵn",
       detail:
-        "Cột phải thu gọn sẵn ở tab này để khung xem PDF rộng hơn. Ảnh chụp từ hóa đơn khác đã có PDF; khung xem để trống vì tệp là hóa đơn thật.",
+        "Cột phải vẫn mở để đối chiếu công nợ với PDF. Ảnh chụp từ hóa đơn khác đã có PDF; khung xem để trống vì tệp là hóa đơn thật.",
     },
     {
       id: "side",
       col: 4,
       lane: "acc",
-      title: "Mở lại cột phải",
-      result: "Xem công nợ cạnh PDF",
+      title: "Thu gọn cột phải",
+      result: "Khung xem PDF rộng hơn",
       detail:
-        "Chỉ cần khi muốn đối chiếu. Tab này nhớ lựa chọn riêng, các tab khác không đổi theo.",
+        "Chỉ cần khi muốn xem PDF rộng. Các tab con khác cùng thu gọn theo; bấm lại mũi tên để mở.",
     },
   ],
   edges: [

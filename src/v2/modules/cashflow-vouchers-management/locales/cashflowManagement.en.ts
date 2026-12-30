@@ -6,7 +6,7 @@ export const cashflowManagementEn: typeof cashflowManagementVi = {
     subtitle: "Bank and cash flow with linked invoices",
     empty: "No transactions",
     loadError: "Could not load transactions",
-    search: "Search description, reference, partner",
+    search: "Search amount, invoice no., description, reference, partner",
   },
   tabs: {
     BANK: "Bank statements",

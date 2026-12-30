@@ -6,6 +6,7 @@ description: Module tri thức Công nợ Garage V2 trong erp-web gồm lõi src
 # Công nợ Garage V2 - Frontend (`erp-web`)
 
 ## 1. Phạm vi
+- Cập nhật 2026-12-30 (KINDU-6725): khối công nợ ở Tổng quan dựng lại, mỗi phần có `V2OverviewSectionHeader`. `DebtKpiGrid` có thanh tỷ lệ; `DebtAgingChart` (cột Phải trả chỉ để xem) bọc `DebtHorizonGrid` gọn, đơn vị triệu; `DebtAttentionList` gom nợ thu trên 90 ngày (`debt-attention-overdue90`) với chi vượt NCC, chi dư, thu dư (giữ testid `debt-excess-<kind>`); `DebtMonthTable` theo tháng phát sinh nợ, đọc `sections.months` của `debts/overview`, cột Phải thu, Còn thu KH, Còn thu BH, Phải trả, Còn trả phụ tùng, Còn trả gia công ngoài, Còn trả BH/MG (`remainingBy`), các cột Còn ở dòng tổng cộng lại bằng thẻ, chú thích khi có `unclassified`, tiền làm tròn đồng bằng `formatDebtMonthAmount`, bấm tháng mở drawer nhóm `groupBy=month` (chỉ phải thu), mobile dạng thẻ, API cũ thiếu `months` thì ẩn. `DebtExcessGrid` không còn nơi dùng.
 - Cập nhật 2026-12-29 (KINDU-6679): trang chứa đổi tên "Thu chi & công nợ" (EN "Cash & debts"), URL và quyền giữ nguyên; các ghi chú "Kế toán Garage" bên dưới là tên cũ. Có cột và bộ lọc Hóa đơn, xem mục "Tình trạng hóa đơn". Công nợ sổ cái 131/331 là tab `ledger`, xem mục "Tab Đối chiếu sổ cái".
 - Cập nhật 2026-12-27 (KINDU-4960): Tổng quan có hàng thẻ `DebtExcessGrid` (Thu dư, Chi dư, Chi vượt phần NCC) giữa ba thẻ tổng và Tuổi nợ. Số lấy từ `summary.overCollected/overPaid/supplierExcess` và `…Count`; API chưa trả thì ẩn cả hàng, bằng 0 thì thẻ hiện nhưng không bấm được. Bấm thẻ mở `DebtExcessDrawer`, gọi `overview/excess/:kind/cases`. Drawer chỉ để xem, không chuyển phần chi vượt sang hoa hồng.
 - Cập nhật 2026-12-23 (KINDU-6044): trang chứa đổi tên "Kế toán Garage"; chip hai tab hiện "Công nợ phải thu", "Công nợ phải trả" (ghi đè ở composition `GarageCashflowDebtsPage`, khóa `receivable`/`payable` và nhãn trong module không đổi). Test và E2E tìm chip theo tên mới.
@@ -29,7 +30,7 @@ src/v2/core/debts/                         # lõi họ công nợ, không chứa
 └── components/
     ├── debtTone.styles.ts                 # tone → token up/warn/down/muted; debtNetToneText
     ├── molecules/                         # DebtAgingBadge, DebtAgingBuckets, DebtPartyAmounts, DebtTopList, DebtBreakdownList, DebtGroupBySelect
-    └── organisms/                         # DebtKpiGrid, DebtHorizonGrid, DebtExcessGrid, debt-table (cột nhóm, cột phiếu, buildDebtScopeFilterGroup)
+    └── organisms/                         # DebtKpiGrid, DebtAgingChart, DebtHorizonGrid, DebtAttentionList, DebtMonthTable, debt-table (cột nhóm, cột phiếu, buildDebtScopeFilterGroup)
 
 src/v2/modules/debts-garage/               # module mỏng
 ├── debtsGarage.locale.ts                  # v2.debtsGarage.* (import "@/v2/core/debts" để chắc locale lõi đã nạp)
@@ -91,6 +92,7 @@ src/v2/modules/debts-garage/               # module mỏng
   - Thẻ phiếu (`DebtDiagnosisCaseCard`) là bảng kiểm: bước 1 Hóa đơn ở cấp phiếu; mỗi bên trả (`DebtDiagnosisPartyBlock`) có ba số để so (`DebtDiagnosisAmounts`), bước 2 Phiếu thu, bước 3 Sao kê và dòng "Việc cần làm".
   - Hóa đơn sai hoặc thiếu: dừng ở bước 1, việc cần làm nằm ở cấp phiếu (`todoInvoice`). Phiếu không xuất hóa đơn: bước 3 ghi "không đối chiếu sao kê".
 - Web không tự tính kết luận. Trạng thái từng bước suy từ dữ liệu API bằng hàm thuần ở `domain/rules/debtDiagnosis.rule.ts` (`debtReceiptStep`, `debtBankStep`, `debtCaseNeedsAction`, `debtPartyTodo`). Thêm mã `verdict` ở API thì thêm `todo.<mã>` VI và EN, và sắc thái ở `VERDICT_TONE`.
+- Khung chat, chuỗi hỏi đáp và danh sách nút chọn dùng chung với chat dòng tiền: `V2QuestionChat`, `V2ChatChoices`, `useV2QuestionChat` (`src/v2/shared`, KINDU-6814). `useDebtDiagnosisChat` chỉ còn phần xác nhận, bỏ xác nhận và hỏi lại. Chat hỏi đáp mới thì dùng ba thành phần này, chỉ viết thẻ trả lời riêng.
 - Mở chứng từ: `DebtDiagnosisDocLink` gọi `useV2GlobalDocumentDrawerStore.openGlobalDocument` (`garage_case`, `cashflow_voucher`, `cashflow_management`, `invoice`); hóa đơn chỉ có ở bảng cũ (`source: "V1"`) mở bằng `openErpDocument("INVOICE", id)`. Drawer mở phía trên chat, đóng drawer thì chat còn nguyên. `V2FloatingChat` không đóng bằng Escape khi có drawer hoặc modal mở phía trên.
 - Tạo phiếu thu từ sao kê: có quyền `GARAGE_CASHFLOW` CREATE, bên trả còn nợ và dòng chưa có phiếu nào gắn (`receiptCodes` rỗng, tính cả phiếu của chính phiếu dịch vụ đang xem) thì nút là "Tạo phiếu thu" (thay nút xác nhận). Dùng chung `GarageCashflowDrawer`, không dựng form riêng: core gọi `onCreateReceipt(source, onCreated)`, module đổi sang `preset.statement` ở `pages/garage-debts-list/diagnosisReceiptDrawer.helper.ts`, lưu bằng `POST /receipts` (`createDebtDiagnosisReceipt`), xong thì chat hỏi lại. Trên điện thoại chat tạm đóng khi mở drawer và mở lại sau khi lưu.
 - Xác nhận dòng sao kê không đổi công nợ. Bỏ xác nhận phải qua `V2ConfirmModal`.

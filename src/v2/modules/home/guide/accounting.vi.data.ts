@@ -92,7 +92,7 @@ export const accountingGuideVi = {
   },
   "financial-statements-finance": {
     purpose:
-      "Xem cân đối số phát sinh, kết quả kinh doanh (B02), cân đối kế toán (B01) và lưu chuyển tiền tệ (B03) theo tháng.",
+      "Xem kết quả kinh doanh (B02), lưu chuyển tiền tệ (B03), cân đối kế toán (B01) theo tháng và cân đối số phát sinh theo kỳ.",
     steps: [
       "Chọn năm, sổ (tài chính hoặc quản trị); bật “Gồm bút toán chờ duyệt” nếu muốn xem trước.",
       "Tab Cân đối phát sinh: mở TK đã tách để xem từng TK con theo chi nhánh.",

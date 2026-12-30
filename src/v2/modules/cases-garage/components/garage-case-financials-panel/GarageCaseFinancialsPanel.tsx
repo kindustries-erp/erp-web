@@ -17,7 +17,10 @@ import { useCaseFinancialSummaryQuery } from "../../api/queries/useCaseDetailQue
 import { useCaseSettlementQuery } from "../../api/queries/useCaseSettlement";
 import { GarageCaseSettlementPanel } from "../garage-case-settlement-panel";
 import { GarageCaseStockIssuePanel } from "../garage-case-stock-issue-panel";
-import { GarageCaseVouchersPanel } from "../garage-case-vouchers-panel";
+import {
+  GarageCaseVoucherCreateButton,
+  GarageCaseVouchersPanel,
+} from "../garage-case-vouchers-panel";
 
 export interface GarageCaseFinancialsPanelProps {
   caseId: string;
@@ -30,8 +33,8 @@ export interface GarageCaseFinancialsPanelProps {
 }
 
 /**
- * Tải số liệu tài chính khi tab được mở. Tiền, sao kê, hóa đơn của từng khoản xử lý ngay ở đây; người không
- * có quyền xem công nợ thì chỉ thấy phần tổng và phiếu thu chi. Phiếu xuất kho và Tổng kết chi phí cũng
+ * Tải số liệu tài chính khi tab được mở. Phiếu thu chi, sao kê, hóa đơn đối soát trong một bảng; người
+ * không có quyền xem công nợ thì chỉ thấy phần tổng và danh sách phiếu thu chi. Phiếu xuất kho và Tổng kết chi phí cũng
  * nằm ở đây, không hiện ở tab Chi tiết vì khách đứng gần có thể nhìn thấy.
  */
 export function GarageCaseFinancialsPanel({
@@ -49,6 +52,10 @@ export function GarageCaseFinancialsPanel({
   });
   const settlement = useCaseSettlementQuery(caseId, canSeeDebts);
 
+  // Không tải được bảng đối soát thì vẫn liệt kê phiếu thu chi.
+  const showsReconciliation =
+    canSeeDebts && !(settlement.error && !settlement.data);
+
   const voucherContext = record && {
     caseCode: record.caseCode,
     licensePlate: record.licensePlate,
@@ -62,6 +69,15 @@ export function GarageCaseFinancialsPanel({
         summary={summary.data}
         loading={summary.isPending}
         failed={Boolean(summary.error && !summary.data)}
+        actions={
+          settlement.data && (
+            <GarageCaseVoucherCreateButton
+              caseId={caseId}
+              context={voucherContext}
+              scope={garageOtherVoucherScope(settlement.data.lines)}
+            />
+          )
+        }
       >
         {canSeeDebts && (
           <GarageCaseSettlementPanel
@@ -72,23 +88,8 @@ export function GarageCaseFinancialsPanel({
           />
         )}
       </GarageCaseFinancialsView>
-      {/* Chờ có danh sách khoản mới biết phiếu nào là "khác". */}
-      {!(canSeeDebts && settlement.isPending) && (
-        <GarageCaseVouchersPanel
-          caseId={caseId}
-          context={voucherContext}
-          settledVoucherIds={
-            settlement.data &&
-            new Set(
-              settlement.data.lines.flatMap((line) =>
-                line.vouchers.map((voucher) => voucher.id),
-              ),
-            )
-          }
-          scope={
-            settlement.data && garageOtherVoucherScope(settlement.data.lines)
-          }
-        />
+      {!showsReconciliation && (
+        <GarageCaseVouchersPanel caseId={caseId} context={voucherContext} />
       )}
       {record?.stockIssue && (
         <GarageCaseStockIssuePanel issue={record.stockIssue} />

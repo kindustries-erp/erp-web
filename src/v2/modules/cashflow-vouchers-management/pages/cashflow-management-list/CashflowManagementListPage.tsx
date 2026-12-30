@@ -1,11 +1,13 @@
 import * as React from "react";
 import { Landmark } from "lucide-react";
+import { CashflowQuestionChat } from "@/v2/core/cashflow-vouchers";
 import {
   V2ModulePage,
   V2ModulePageTabVariant,
   V2PermissionGate,
 } from "@/v2/shared/components";
 import "../../cashflowManagement.locale";
+import { cashflowQuestionApi } from "../../api/cashflowQuestionApi";
 import { CashflowManagementActions } from "../../components/molecules/cashflow-management-actions";
 import { CashflowCompareDrawer } from "../../drawers/cashflow-compare-drawer/CashflowCompareDrawer";
 import { CashflowExportDrawer } from "../../drawers/cashflow-export-drawer";
@@ -62,6 +64,10 @@ const CashflowManagementListPageContent: React.FC<
       }
       overlays={
         <>
+          <CashflowQuestionChat
+            api={cashflowQuestionApi}
+            onOpenDetail={drawer.openDetail}
+          />
           <CashflowManagementDrawer
             recordId={drawer.openId}
             initialTab={drawer.initialTab}

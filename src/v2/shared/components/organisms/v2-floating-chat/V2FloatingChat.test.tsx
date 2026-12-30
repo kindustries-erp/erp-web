@@ -40,6 +40,26 @@ describe("V2FloatingChat", () => {
     expect(onOpenChange).toHaveBeenCalledWith(true);
   });
 
+  it("desktop: trang có bảng thì nâng nút lên trên thanh phân trang", () => {
+    render(
+      <V2FloatingChat
+        open={false}
+        onOpenChange={vi.fn()}
+        title="Trợ lý"
+        launcherLabel="Mở trợ lý"
+        launcherAbovePagination
+      >
+        <p>Tin nhắn</p>
+      </V2FloatingChat>,
+    );
+    const launcher = screen.getByRole("button", { name: "Mở trợ lý" });
+    expect(launcher.className).toContain("bottom-24");
+    expect(launcher).toHaveAttribute(
+      "data-v2-floating-chat-launcher",
+      "raised",
+    );
+  });
+
   it("desktop mở: panel có tiêu đề, nội dung, footer; đóng bằng nút và Escape", () => {
     const onOpenChange = setup(true);
     const panel = screen.getByRole("dialog", { name: "Trợ lý hóa đơn" });

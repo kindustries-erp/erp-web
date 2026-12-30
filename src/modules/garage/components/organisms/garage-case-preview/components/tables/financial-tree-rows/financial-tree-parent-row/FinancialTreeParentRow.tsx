@@ -103,12 +103,12 @@ export function FinancialTreeParentRow({
   return (
     <div
       className={cn(
-        "flex items-center justify-between px-3 py-2.5 bg-muted/20 border-b border-border/80 font-medium transition-colors hover:bg-muted/30",
+        "flex flex-wrap items-center justify-between gap-y-2 px-3 py-2.5 bg-muted/20 border-b border-border/80 font-medium transition-colors hover:bg-muted/30",
         className,
       )}
     >
       {/* ── CỘT 1: ICON VÀ TIÊU ĐỀ MỤC TIÊU ── */}
-      <div className="flex items-center gap-2.5 min-w-0 flex-1">
+      <div className="flex w-full min-w-0 items-center gap-2.5 sm:w-auto sm:flex-1">
         {renderIcon()}
         <div className="flex flex-col min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
@@ -128,7 +128,7 @@ export function FinancialTreeParentRow({
       </div>
 
       {/* ── CỘT 2: SỐ TIỀN VÀ TÓM TẮT ĐÃ THU/CHI ── */}
-      <div className="w-36 text-right px-2">
+      <div className="whitespace-nowrap sm:px-2 sm:text-right">
         <div className="font-mono tabular-nums font-bold text-xs text-foreground">
           {formatNumber(item.targetAmount ?? item.amount)} ₫
         </div>
@@ -144,15 +144,8 @@ export function FinancialTreeParentRow({
         </div>
       </div>
 
-      {/* ── CỘT 3: % TỔNG ── */}
-      <div className="w-20 text-right font-mono tabular-nums font-semibold text-xs text-foreground px-2">
-        100.0%
-      </div>
-
-      {/* ── CỘT 4: THAO TÁC (NÚT THU/CHI TIỀN) ── */}
-      <div className="w-24 flex justify-end shrink-0 pl-1">
-        {renderActions()}
-      </div>
+      {/* ── CỘT 3: THAO TÁC (NÚT THU/CHI TIỀN) ── */}
+      <div className="flex justify-end shrink-0 pl-2">{renderActions()}</div>
     </div>
   );
 }

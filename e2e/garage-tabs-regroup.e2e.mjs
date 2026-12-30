@@ -524,44 +524,47 @@ const inOrder = (names, wanted) => {
   const at = wanted.map((name) => names.findIndex((n) => n.startsWith(name)));
   return at.every((pos, i) => pos >= 0 && (i === 0 || pos > at[i - 1]));
 };
-await step("G1 Hoạt động Garage: chip theo đường đi của xe", async () => {
-  await openPage("/cases-garage");
-  await visible(chip("Phiếu dịch vụ"));
-  const names = await tabNames();
-  check(
-    "G1a thứ tự Tiếp nhận xe, Phiếu dịch vụ, Tiến độ xưởng, Tổng quan",
-    inOrder(names, [
-      "Tiếp nhận xe",
-      "Phiếu dịch vụ",
-      "Tiến độ xưởng",
-      "Tổng quan",
-    ]),
-    names.join(" | "),
-  );
-  check(
-    "G1b không còn chip Phiếu dịch vụ OJ",
-    !names.some((name) => /OJ/.test(name)),
-    names.join(" | "),
-  );
-  check(
-    "G1c URL chưa có tab thì vẫn mở Tổng quan",
-    (await chip("Tổng quan").getAttribute("aria-selected")) === "true",
-  );
-  await chip("Phiếu dịch vụ").click();
-  const source = page
-    .getByRole("tablist", { name: "Nguồn phiếu" })
-    .locator("visible=true")
-    .first();
-  await source.getByRole("tab", { name: "OJ" }).click();
-  await page.waitForTimeout(1500);
-  check(
-    "G1d chọn nguồn OJ: URL tab=oj, chip Phiếu dịch vụ vẫn sáng",
-    params().get("tab") === "oj" &&
-      (await chip("Phiếu dịch vụ").getAttribute("aria-selected")) === "true",
-    search(),
-  );
-  await shot("G1-cases-source-oj");
-});
+await step(
+  "G1 Hoạt động Garage: Tổng quan đứng đầu, rồi theo đường đi của xe",
+  async () => {
+    await openPage("/cases-garage");
+    await visible(chip("Phiếu dịch vụ"));
+    const names = await tabNames();
+    check(
+      "G1a thứ tự Tổng quan, Tiếp nhận xe, Phiếu dịch vụ, Tiến độ xưởng",
+      inOrder(names, [
+        "Tổng quan",
+        "Tiếp nhận xe",
+        "Phiếu dịch vụ",
+        "Tiến độ xưởng",
+      ]),
+      names.join(" | "),
+    );
+    check(
+      "G1b không còn chip Phiếu dịch vụ OJ",
+      !names.some((name) => /OJ/.test(name)),
+      names.join(" | "),
+    );
+    check(
+      "G1c URL chưa có tab thì vẫn mở Tổng quan",
+      (await chip("Tổng quan").getAttribute("aria-selected")) === "true",
+    );
+    await chip("Phiếu dịch vụ").click();
+    const source = page
+      .getByRole("tablist", { name: "Nguồn phiếu" })
+      .locator("visible=true")
+      .first();
+    await source.getByRole("tab", { name: "OJ" }).click();
+    await page.waitForTimeout(1500);
+    check(
+      "G1d chọn nguồn OJ: URL tab=oj, chip Phiếu dịch vụ vẫn sáng",
+      params().get("tab") === "oj" &&
+        (await chip("Phiếu dịch vụ").getAttribute("aria-selected")) === "true",
+      search(),
+    );
+    await shot("G1-cases-source-oj");
+  },
+);
 await step("G2 Mua hàng Garage: tab Tổng quan đứng đầu", async () => {
   await openPage("/garage-procurement?tab=overview");
   await visible(page.getByTestId("garage-procurement-overview"));

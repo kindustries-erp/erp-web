@@ -180,14 +180,14 @@ describe("trang phiếu dịch vụ garage V2", () => {
     expect(screen.getByText("Phiếu dịch vụ")).toBeTruthy();
   });
 
-  it("chip xếp theo đường đi của xe, Tổng quan ở cuối; phiếu OJ không có chip riêng", () => {
+  it("chip Tổng quan đứng đầu, rồi theo đường đi của xe; phiếu OJ không có chip riêng", () => {
     renderAt("/cases-garage");
     const names = screen.getAllByRole("tab").map((el) => el.textContent ?? "");
     const at = (label: string) =>
       names.findIndex((name) => name.includes(label));
-    expect(at("Phiếu dịch vụ")).toBeGreaterThanOrEqual(0);
+    expect(at("Tổng quan")).toBe(0);
+    expect(at("Phiếu dịch vụ")).toBeGreaterThan(0);
     expect(at("Tiến độ xưởng")).toBeGreaterThan(at("Phiếu dịch vụ"));
-    expect(at("Tổng quan")).toBeGreaterThan(at("Tiến độ xưởng"));
     expect(names.some((name) => name.includes("OJ"))).toBe(false);
     // URL chưa có tab thì vẫn mở Tổng quan.
     expect(screen.getByTestId("dashboard")).toBeInTheDocument();

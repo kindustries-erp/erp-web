@@ -3,9 +3,7 @@ import { registerV2ModuleLocale } from "@/v2/shared/locales";
 /** Từ điển i18n V2 cho Báo cáo tài chính (`v2.financialStatements.*`). */
 registerV2ModuleLocale("financialStatements", {
   vi: {
-    title: "Báo cáo tài chính (v2)",
-    description:
-      "Cân đối phát sinh, kết quả kinh doanh, cân đối kế toán và lưu chuyển tiền tệ",
+    title: "Báo cáo tài chính",
     tabs: {
       trialBalance: "Cân đối phát sinh",
       b02: "Kết quả kinh doanh",
@@ -19,7 +17,7 @@ registerV2ModuleLocale("financialStatements", {
       month: "Tháng {{month}}",
       book: "Sổ",
       regime: "Chế độ",
-      includePending: "Gồm bút toán chờ duyệt",
+      includePending: "Gồm chờ duyệt",
     },
     book: {
       FINANCIAL: "Sổ tài chính",
@@ -44,7 +42,8 @@ registerV2ModuleLocale("financialStatements", {
       closingCredit: "Dư Có cuối kỳ",
       totals: "Tổng cộng",
     },
-    form: "Mẫu {{form}}",
+    notesLabel: "Ghi chú số liệu",
+    balancedShort: "Cân",
     balanced: "Bảng cân: tổng Nợ = tổng Có",
     unbalanced: "Bảng KHÔNG cân, kiểm tra lại bút toán",
     b01Unbalanced:
@@ -68,8 +67,7 @@ registerV2ModuleLocale("financialStatements", {
     },
   },
   en: {
-    title: "Financial statements (v2)",
-    description: "Trial balance, income statement, balance sheet and cash flow",
+    title: "Financial statements",
     tabs: {
       trialBalance: "Trial balance",
       b02: "Income statement",
@@ -83,7 +81,7 @@ registerV2ModuleLocale("financialStatements", {
       month: "Month {{month}}",
       book: "Book",
       regime: "Regime",
-      includePending: "Include pending entries",
+      includePending: "Include pending",
     },
     book: {
       FINANCIAL: "Financial book",
@@ -108,7 +106,8 @@ registerV2ModuleLocale("financialStatements", {
       closingCredit: "Closing credit",
       totals: "Total",
     },
-    form: "Form {{form}}",
+    notesLabel: "Notes on the figures",
+    balancedShort: "Balanced",
     balanced: "Balanced: total debit = total credit",
     unbalanced: "NOT balanced, check the journal entries",
     b01Unbalanced:

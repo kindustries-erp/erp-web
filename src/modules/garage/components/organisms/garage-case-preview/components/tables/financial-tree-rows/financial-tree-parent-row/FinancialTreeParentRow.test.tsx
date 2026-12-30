@@ -27,7 +27,6 @@ describe("FinancialTreeParentRow", () => {
     amount: 1296000,
     settledAmount: 296000,
     remainingAmount: 1000000,
-    percentOfTotal: 100,
   };
 
   const costParentItem: FinancialTreeItem = {
@@ -40,7 +39,6 @@ describe("FinancialTreeParentRow", () => {
     amount: 1200000,
     settledAmount: 500000,
     remainingAmount: 700000,
-    percentOfTotal: 100,
   };
 
   it("renders revenue parent row with title, target amount, and collect button", () => {
@@ -56,7 +54,6 @@ describe("FinancialTreeParentRow", () => {
     expect(screen.getByText("Tổng phải thu vụ việc")).toBeInTheDocument();
     expect(screen.getByText("(2 cấn trừ)")).toBeInTheDocument();
     expect(screen.getByText("1.296.000 ₫")).toBeInTheDocument();
-    expect(screen.getByText("100.0%")).toBeInTheDocument();
 
     const btn = screen.getByRole("button", { name: /Thu tiền/i });
     expect(btn).toBeInTheDocument();

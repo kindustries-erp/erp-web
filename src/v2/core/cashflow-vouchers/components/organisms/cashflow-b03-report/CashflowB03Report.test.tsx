@@ -9,7 +9,7 @@ import { formatB03Amount } from "./cashflowB03Format";
 const months = (v: number) => Array.from({ length: 12 }, () => v);
 
 const renderReport = (report: Report) =>
-  render(<CashflowB03Report filter={<span>bộ lọc</span>} report={report} />);
+  render(<CashflowB03Report report={report} />);
 
 describe("CashflowB03Report", () => {
   it("định dạng: chi trong ngoặc, 0 để trống", () => {
@@ -60,8 +60,6 @@ describe("CashflowB03Report", () => {
     expect(
       screen.getByTestId("b03-row-UNCLASSIFIED").textContent,
     ).not.toContain("UNCLASSIFIED");
-    expect(screen.getByText(/B03-DNN/)).toBeTruthy();
-    expect(screen.getByText("bộ lọc")).toBeTruthy();
     expect(screen.queryByText("Chưa có số liệu cho năm này")).toBeNull();
   });
 

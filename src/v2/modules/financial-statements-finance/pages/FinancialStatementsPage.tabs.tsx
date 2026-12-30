@@ -35,20 +35,21 @@ export interface FinancialStatementTabDef {
   render: (panel: StatementPanelProps) => React.ReactNode;
 }
 
+/** Thứ tự tab trên trang; tab đầu tiên người xem có quyền là tab mặc định. */
 export const FINANCIAL_STATEMENT_TABS: FinancialStatementTabDef[] = [
-  {
-    key: "trial-balance",
-    labelKey: "trialBalance",
-    icon: Scale,
-    permission: JOURNAL,
-    render: (panel) => <TrialBalancePanel {...panel} />,
-  },
   {
     key: "b02",
     labelKey: "b02",
     icon: TrendingUp,
     permission: JOURNAL,
     render: (panel) => <StatementReportPanel form="b02" {...panel} />,
+  },
+  {
+    key: "b03",
+    labelKey: "b03",
+    icon: Banknote,
+    permission: CASHFLOW,
+    render: (panel) => <CashflowStatementPanel {...panel} />,
   },
   {
     key: "b01",
@@ -58,10 +59,10 @@ export const FINANCIAL_STATEMENT_TABS: FinancialStatementTabDef[] = [
     render: (panel) => <StatementReportPanel form="b01" {...panel} />,
   },
   {
-    key: "b03",
-    labelKey: "b03",
-    icon: Banknote,
-    permission: CASHFLOW,
-    render: (panel) => <CashflowStatementPanel {...panel} />,
+    key: "trial-balance",
+    labelKey: "trialBalance",
+    icon: Scale,
+    permission: JOURNAL,
+    render: (panel) => <TrialBalancePanel {...panel} />,
   },
 ];

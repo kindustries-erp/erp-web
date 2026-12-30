@@ -8,10 +8,7 @@ import type {
   InvoiceDirection,
 } from "@/v2/core/invoices";
 import { financeInvoiceV2Api } from "../financeInvoiceV2Api";
-import {
-  invoiceDrawerApi,
-  type InvoicePartnerScope,
-} from "../invoiceDrawerApi";
+import { invoiceDrawerApi, type InvoiceLinesScope } from "../invoiceDrawerApi";
 
 /** Bộ lọc cột dạng JSON của bảng; chuỗi sai định dạng thì coi như không lọc */
 const parseColumnFilters = (raw?: string): Record<string, string[]> => {
@@ -62,7 +59,7 @@ export const createInvoiceFetchOptions = (
 
 /** Giá trị lọc cột của bảng kê dòng hàng theo đối tác. */
 export const createPartnerLineFetchOptions =
-  (scope: InvoicePartnerScope): V2FetchOptions =>
+  (scope: InvoiceLinesScope): V2FetchOptions =>
   async (params) =>
     toFetchOptionsResult(
       await invoiceDrawerApi.partnerLineOptions(scope, params),
@@ -70,7 +67,7 @@ export const createPartnerLineFetchOptions =
 
 /** Giá trị lọc cột của bảng kê gom theo mặt hàng. */
 export const createPartnerItemFetchOptions =
-  (scope: InvoicePartnerScope): V2FetchOptions =>
+  (scope: InvoiceLinesScope): V2FetchOptions =>
   async (params) =>
     toFetchOptionsResult(
       await invoiceDrawerApi.partnerItemOptions(scope, params),

@@ -18,6 +18,9 @@ export interface QuoteCostSummarySectionProps {
   onRemoveSettlement?: (id: string) => void;
   onAddInvoice?: (payload: any) => void;
   onRemoveInvoice?: (id: string) => void;
+  /** Mở drawer sao kê, hóa đơn khi bấm mã trên dòng đối soát. */
+  onOpenStatement?: (transactionId: string) => void;
+  onOpenInvoice?: (invoiceId: string) => void;
   className?: string;
 }
 
@@ -55,6 +58,9 @@ export interface QuoteCostTableProps {
   disabledReason?: string;
   onPaymentClick: () => void;
   onRemoveInvoice?: (id: string) => void;
+  /** Mở drawer sao kê, hóa đơn khi bấm mã trên dòng đối soát. */
+  onOpenStatement?: (transactionId: string) => void;
+  onOpenInvoice?: (invoiceId: string) => void;
   onRemoveSettlement?: (id: string) => void;
   className?: string;
 }

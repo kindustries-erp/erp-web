@@ -13,6 +13,7 @@ import {
   insurerLine,
   settlementResult,
   settlementStatement,
+  unnettedLine,
 } from "@/v2/core/cases-garage/components/garage-case-settlement/mocks/garageCaseSettlement.fixture";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
@@ -160,6 +161,28 @@ describe("GarageCaseSettlementPanel", () => {
       kind: "settlement",
       record: expect.objectContaining({ id: "st" }),
     });
+  });
+
+  it("sao kê, hóa đơn ngoài danh sách của phiếu vẫn mở được chứng từ gốc", () => {
+    const { onOpenDocument } = setup(
+      caseSettlement({ lines: [unnettedLine()] }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Xem BNK-0720" }));
+    fireEvent.click(screen.getByRole("button", { name: "Xem C26T-102" }));
+    expect(onOpenDocument.mock.calls.map(([ref]) => ref)).toEqual([
+      {
+        kind: "node",
+        node: expect.objectContaining({
+          id: "b-720",
+          docType: "BANK_TXN",
+          metadata: { sourceType: "BANK" },
+        }),
+      },
+      {
+        kind: "node",
+        node: expect.objectContaining({ id: "i-102", docType: "INVOICE" }),
+      },
+    ]);
   });
 
   it("phiếu xe ngoài chưa vào công nợ: gắn hóa đơn đầu ra tại chỗ, theo quyền", () => {

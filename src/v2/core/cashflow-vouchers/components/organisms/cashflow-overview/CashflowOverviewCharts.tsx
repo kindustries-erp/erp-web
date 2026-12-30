@@ -26,7 +26,7 @@ export const CashflowOverviewCharts: React.FC<CashflowOverviewChartsProps> = ({
 
   return (
     <div className="grid gap-4 lg:grid-cols-2">
-      <V2Panel title={o("flowTitle")}>
+      <V2Panel elevated title={o("flowTitle")}>
         <V2ComboChart
           labels={labels}
           series={buildFlowMonthSeries(
@@ -42,7 +42,7 @@ export const CashflowOverviewCharts: React.FC<CashflowOverviewChartsProps> = ({
           }}
         />
       </V2Panel>
-      <V2Panel title={o("balanceTitle")}>
+      <V2Panel elevated title={o("balanceTitle")}>
         <V2LineChart
           area
           labels={labels}

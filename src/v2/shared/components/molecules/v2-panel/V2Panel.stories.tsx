@@ -40,3 +40,5 @@ export const WithBadgeAndExtra: Story = {
     ),
   },
 };
+
+export const Elevated: Story = { args: { elevated: true } };

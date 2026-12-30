@@ -41,6 +41,7 @@ export function buildGarageCashflowTabs(
     icon: Receipt,
     tone: "success",
     kind: "list",
+    resetKey: state.resetKeyOf(key),
     ...stats[key],
     table: {
       tableId,
@@ -106,6 +107,7 @@ export function buildGarageCashflowTabs(
           <GarageCashflowOverviewTab
             period={state.period}
             onPeriodChange={state.setPeriod}
+            onOpenMonth={state.openMonth}
           />
           {overview?.section}
         </div>

@@ -87,6 +87,15 @@ describe("garageCashflowApi", () => {
     });
   });
 
+  it("tổng quan đọc thêm 12 tháng; API cũ thiếu thì bỏ trống", async () => {
+    const months = [{ month: "2026-12", cashIn: 9, cashOut: 4 }];
+    http.get
+      .mockResolvedValueOnce({ data: { metrics: {}, sections: { months } } })
+      .mockResolvedValueOnce({ data: { metrics: {} } });
+    expect((await api.dashboard()).months).toEqual(months);
+    expect((await api.dashboard()).months).toBeUndefined();
+  });
+
   it("lệnh ghi đi đúng route, có khóa chống ghi trùng, trả FlowResult", async () => {
     const result = { data: { id: "v1" }, balances: [], issues: [] };
     http.request.mockResolvedValue({ data: result });

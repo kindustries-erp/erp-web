@@ -222,7 +222,7 @@ const template = {
 
 const b03 = {
   title: "Xem B03 trong Báo cáo tài chính",
-  lead: "Báo cáo lưu chuyển tiền tệ (B03) nay nằm cùng chỗ với Cân đối phát sinh, Kết quả kinh doanh và Cân đối kế toán. Trang Sao kê & sổ quỹ không còn tab này.",
+  lead: "Báo cáo lưu chuyển tiền tệ (B03) nay nằm cùng chỗ với Kết quả kinh doanh, Cân đối kế toán và Cân đối phát sinh. Trang Sao kê & sổ quỹ không còn tab này.",
   lanes: [
     { id: "accountant", title: "Kế toán" },
     SYSTEM,
