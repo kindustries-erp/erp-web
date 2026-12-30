@@ -4,6 +4,11 @@ import {
   garageCaseQuoteRateBase,
   type GarageCaseQuoteDraft,
 } from "./garageCaseEntryQuote.helper";
+import {
+  garageCaseUnassignedAmount,
+  resolveGarageCaseLinesWithTax,
+  usesSavedKgaraAmounts,
+} from "./garageCaseKgaraPricing.helper";
 
 /** Thuế suất mặc định (%) khi tính thuế phần chia bảo hiểm mà các dòng không có VAT (khớp erp-api). */
 export const GARAGE_CASE_DEFAULT_INSURANCE_VAT_RATE = 8;
@@ -18,7 +23,7 @@ export const resolveGarageCaseInsuranceSplitWithTax = (
 ): boolean => draft.insuranceSplitWithTax ?? draft.wantsInvoice;
 
 export interface GarageCaseInsuranceFigures {
-  /** Phiếu KGara: tổng, BH trả, khách trả lấy theo KGara, không tự tính. */
+  /** Phiếu KGara chưa đổi gì về tiền: tổng, BH trả, khách trả lấy theo số đang lưu, không tự tính. */
   fromKgara: boolean;
   withTax: boolean;
   /** Thuế suất áp dụng (%), 0 khi không tính thuế. */
@@ -34,16 +39,11 @@ export interface GarageCaseInsuranceFigures {
 /**
  * Phân bổ tiền xe bảo hiểm (cùng công thức `priceNativeQuote` của erp-api):
  * tổng = (1) sau chiết khấu × (1 + thuế), BH trả = (3) sau chế tài × (1 + thuế), khách trả phần còn lại.
- * Thuế theo VAT bình quân của dòng; dòng không có VAT thì 8%. Phiếu KGara giữ số KGara.
+ * Thuế theo VAT bình quân của dòng; dòng không có VAT thì 8%. Phiếu KGara chưa đổi gì thì giữ số đang lưu, đang
+ * sửa tiền thì tính lại như server sẽ tính khi lưu.
  */
 export function computeGarageCaseInsuranceFigures(
-  record: Pick<
-    GarageCaseDetail,
-    | "origin"
-    | "totalAmountWithTax"
-    | "insurerReceivableAmount"
-    | "customerReceivableAmount"
-  >,
+  record: GarageCaseDetail,
   values: GarageCaseQuoteDraft,
   preTaxAmount: number,
   linesWithTax: number,
@@ -55,17 +55,11 @@ export function computeGarageCaseInsuranceFigures(
   const afterPenalty = garageCaseQuoteRateBase(values, preTaxAmount);
   const base = { afterDiscount, deductions, afterPenalty };
 
-  if (record.origin === "KGARA_SYNC") {
+  if (usesSavedKgaraAmounts(record, values, preTaxAmount, linesWithTax)) {
     const totalWithTax = record.totalAmountWithTax ?? 0;
-    const hasDraftInsurer =
-      typeof values.insurerReceivableAmount === "number" &&
-      values.insurerReceivableAmount !== record.insurerReceivableAmount;
-    const insurer = hasDraftInsurer
-      ? (values.insurerReceivableAmount as number)
-      : (record.insurerReceivableAmount ?? 0);
-    const customer = hasDraftInsurer
-      ? Math.max(0, r2(totalWithTax - insurer))
-      : (record.customerReceivableAmount ?? r2(totalWithTax - insurer));
+    const insurer = record.insurerReceivableAmount ?? 0;
+    const customer =
+      record.customerReceivableAmount ?? r2(totalWithTax - insurer);
     return {
       ...base,
       fromKgara: true,
@@ -78,7 +72,15 @@ export function computeGarageCaseInsuranceFigures(
   }
 
   const withTax = resolveGarageCaseInsuranceSplitWithTax(values);
-  const lineRatio = preTaxAmount > 0 ? linesWithTax / preTaxAmount : 1;
+  const lineRatio =
+    preTaxAmount > 0
+      ? resolveGarageCaseLinesWithTax(
+          record,
+          values,
+          preTaxAmount,
+          linesWithTax,
+        ) / preTaxAmount
+      : 1;
   const ratio = !withTax
     ? 1
     : lineRatio > 1
@@ -93,6 +95,9 @@ export function computeGarageCaseInsuranceFigures(
     ratePercent: r2((ratio - 1) * 100),
     totalWithTax,
     insurer,
-    customer: r2(totalWithTax - insurer),
+    customer: Math.max(
+      0,
+      r2(totalWithTax - insurer - garageCaseUnassignedAmount(record)),
+    ),
   };
 }
