@@ -42,14 +42,46 @@ describe("FinancialStatements panels", () => {
     });
     wrap(<TrialBalancePanel filter={filter} onFilterChange={vi.fn()} />);
     expect(await screen.findByRole("alert")).toBeTruthy();
-    expect(
-      screen.getByText("Số liệu lấy từ bút toán V2 đã ghi sổ."),
-    ).toBeTruthy();
+    expect(screen.queryByText("Cân")).toBeNull();
+    expect(screen.queryByText(/Số liệu lấy từ bút toán/)).toBeNull();
+    fireEvent.focus(screen.getByTestId("statement-notes"));
+    expect((await screen.findByRole("tooltip")).textContent).toContain(
+      "Số liệu lấy từ bút toán V2 đã ghi sổ.",
+    );
     expect(api.trialBalance).toHaveBeenCalledWith(
       { book: "FINANCIAL", includePending: false },
       "2026-01-01",
       "2026-12-31",
     );
+  });
+
+  it("B01 cân: chỉ hiện nhãn Cân, không có dòng chữ phía trên bảng", async () => {
+    api.report.mockResolvedValue({
+      form: "B01-DNN",
+      regime: "TT133",
+      year: 2026,
+      notes: [],
+      rows: [
+        {
+          code: "110",
+          label: "Tiền",
+          kind: "line",
+          months: zero,
+          total: 5,
+          opening: 0,
+        },
+      ],
+    });
+    wrap(
+      <StatementReportPanel
+        form="b01"
+        filter={filter}
+        onFilterChange={vi.fn()}
+      />,
+    );
+    expect(await screen.findByText("Cân")).toBeTruthy();
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.queryByText(/tổng Nợ = tổng Có/)).toBeNull();
   });
 
   it("B01: hiện tên mẫu, cảnh báo khi dòng DIFF khác 0; bật chờ duyệt đổi bộ lọc", async () => {
@@ -85,7 +117,7 @@ describe("FinancialStatements panels", () => {
         onFilterChange={onFilterChange}
       />,
     );
-    expect(await screen.findByText("Mẫu B01-DNN")).toBeTruthy();
+    expect(await screen.findByText("B01-DNN")).toBeTruthy();
     expect(screen.getByRole("alert").textContent).toContain("Tổng tài sản");
     expect(api.report).toHaveBeenCalledWith(
       "b01",

@@ -57,6 +57,9 @@ describe("CashflowStatementPanel", () => {
     renderPanel("bank_statements", "cash_statements");
     expect(await screen.findByTestId("b03-row-01")).toBeTruthy();
     expect(api.b03).toHaveBeenCalledWith(2026, undefined);
+    expect(screen.getByText("B03-DNN")).toBeTruthy();
+    expect(screen.queryByText(/Thu dương, chi âm/)).toBeNull();
+    expect(screen.getByTestId("statement-notes")).toBeTruthy();
     expect(screen.getByLabelText("Năm")).toBeTruthy();
     expect(screen.getByLabelText("Chế độ")).toBeTruthy();
     expect(screen.queryByLabelText("Sổ")).toBeNull();

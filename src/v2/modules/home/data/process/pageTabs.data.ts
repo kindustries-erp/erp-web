@@ -145,18 +145,11 @@ export const PAGE_TABS: Record<string, PageTabDef[]> = {
   ],
   "financial-statements-finance": [
     {
-      id: "trialBalance",
-      tab: "trial-balance",
-      fallback: "Cân đối phát sinh",
-      permission: journal,
-    },
-    {
       id: "b02",
       tab: "b02",
       fallback: "Kết quả kinh doanh",
       permission: journal,
     },
-    { id: "b01", tab: "b01", fallback: "Cân đối kế toán", permission: journal },
     {
       id: "b03",
       tab: "b03",
@@ -165,6 +158,13 @@ export const PAGE_TABS: Record<string, PageTabDef[]> = {
         { collection: V2ErpResource.BANK_STATEMENTS },
         { collection: V2ErpResource.CASH_STATEMENTS },
       ],
+    },
+    { id: "b01", tab: "b01", fallback: "Cân đối kế toán", permission: journal },
+    {
+      id: "trialBalance",
+      tab: "trial-balance",
+      fallback: "Cân đối phát sinh",
+      permission: journal,
     },
   ],
 };

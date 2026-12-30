@@ -11,9 +11,8 @@ export default meta;
 
 type Story = StoryObj<typeof ReportStatus>;
 
-export const Balanced: Story = {
-  args: { balanced: true, notes: ["SOURCE_POSTED", "NO_CLOSING_911"] },
-};
+/** Bảng cân, có số liệu: không hiện gì. */
+export const Balanced: Story = { args: { balanced: true } };
 export const Unbalanced: Story = {
   args: { balanced: false, unbalancedKey: "b01Unbalanced" },
 };

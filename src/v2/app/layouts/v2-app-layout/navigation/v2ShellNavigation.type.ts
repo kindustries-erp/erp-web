@@ -6,6 +6,9 @@ export interface V2ShellNavItemDef {
   id: string;
   labelKey: string;
   fallback: string;
+  /** Nhãn riêng cho quản trị viên: họ thấy cả trang cũ lẫn trang mới cùng tên nên trang cũ ghi "(cũ)". */
+  adminLabelKey?: string;
+  adminFallback?: string;
   icon: V2SidebarItem["icon"];
   href: string;
   permission?: V2PermissionRequirement;
