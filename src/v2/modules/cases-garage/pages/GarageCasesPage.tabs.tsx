@@ -53,10 +53,7 @@ export function buildGarageCasesTabs({
     "v2.garageCasesPage.tabs.stats.monthGroup",
     "Trong tháng này",
   );
-  const progressGroup = t(
-    "v2.garageCasesPage.tabs.stats.inProgressGroup",
-    "Đang xử lý",
-  );
+  const counts = stats?.tabCounts;
   const money = (value: number) => formatCompactCurrency(value);
 
   const overviewMetrics: V2TabMetric[] | undefined = stats
@@ -104,17 +101,20 @@ export function buildGarageCasesTabs({
       ? [
           withChipStats(
             { ...receptionsTab, icon: CalendarCheck, tone: "warning" as const },
-            stats
-              ? { count: stats.intakeVehicles, suffix: vehiclesSuffix }
+            counts
+              ? { count: counts.receptions, suffix: vehiclesSuffix }
               : undefined,
             undefined,
-            monthGroup,
+            t(
+              "v2.garageCasesPage.tabs.stats.receptionsScope",
+              "Xe đang chờ lập phiếu dịch vụ",
+            ),
           ),
         ]
       : []),
     withChipStats(
       { ...casesTab, icon: ClipboardList, tone: "success" as const },
-      stats ? { count: stats.monthCases, suffix: casesSuffix } : undefined,
+      counts ? { count: counts.cases, suffix: casesSuffix } : undefined,
       stats
         ? [
             {
@@ -128,7 +128,10 @@ export function buildGarageCasesTabs({
             },
           ]
         : undefined,
-      monthGroup,
+      t(
+        "v2.garageCasesPage.tabs.stats.casesScope",
+        "Phiếu trong tháng này, gồm cả phiếu hủy",
+      ),
     ),
     ...(ojTab ? [{ ...ojTab, groupWith: casesTab.key }] : []),
     ...(canReadWorkshop
@@ -148,8 +151,8 @@ export function buildGarageCasesTabs({
                 />
               ),
             },
-            stats
-              ? { count: stats.inProgressVehicles, suffix: vehiclesSuffix }
+            counts
+              ? { count: counts.workshop, suffix: vehiclesSuffix }
               : undefined,
             stats
               ? [
@@ -159,12 +162,15 @@ export function buildGarageCasesTabs({
                     icon: Coins,
                     tooltip: t(
                       "v2.garageCasesPage.tabs.stats.inProgressAmount",
-                      "Giá trị lệnh đang làm",
+                      "Giá trị phiếu đang làm trong tháng",
                     ),
                   },
                 ]
               : undefined,
-            progressGroup,
+            t(
+              "v2.garageCasesPage.tabs.stats.workshopScope",
+              "Xe chưa xong trên bảng xưởng, gồm xe chờ tiếp nhận",
+            ),
           ),
         ]
       : []),

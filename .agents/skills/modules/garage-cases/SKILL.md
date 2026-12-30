@@ -439,6 +439,8 @@ Cùng cơ chế với "Xuất Excel hóa đơn": tạo job nền → tiến đ�
 ## Số liệu tab chip (`/stats`)
 
 - Chip đọc `GET cases-dashboard-garage/stats` theo khung chung `V2StatsResponse` (`total`, `groups`, `metrics`; `@/v2/shared/types`). Trang tổng quan giữ endpoint riêng (`overview`).
+- Số trên ba tab (2026-12-30, KINDU-6871) đọc `groups.tabCounts`, không lấy từ số liệu Tổng quan: `receptions` là phiếu tiếp nhận đang chờ, `cases` là phiếu `REGULAR` tháng này (đứng yên, không theo bộ lọc bảng), `workshop` là xe chưa xong trên bảng. Cả ba tính mọi chi nhánh vì các bảng cũng vậy.
+- Mutation phiếu tiếp nhận tải lại số qua `CASES_DASHBOARD_STATS_QUERY_KEY` (`core/cases-garage/workshop/garageWorkshop.config.ts`).
 - Thêm số mới cho chip: bổ sung vào `stats` ở API, không gọi endpoint danh sách hay tổng quan chỉ để lấy số.
 - Nút Làm mới phải tải lại cả `stats`: truyền `onRefresh` cho `V2ModulePage` kèm `useV2InvalidateQueries(<khóa stats>)`.
 
@@ -517,3 +519,12 @@ Cùng cơ chế với "Xuất Excel hóa đơn": tạo job nền → tiến đ�
 - `GarageRepairQuotePrintSheet` tự chọn mẫu theo `isGarageInsurancePrint`: xe bảo hiểm dùng `GarageInsuranceQuotePrintSheet` (cột KHTT/BHTT, bảng chia Nội bộ / Khách hàng / BH). Excel phía API cùng mẫu (`repair-quote-insurance*.ts`).
 - Số liệu của cả hai mẫu bảo hiểm ở `buildGarageInsuranceSettlementPrint`: dịch vụ (`DV`) trước, còn lại sau, STT đánh liền. KHTT và BHTT của dòng = tiền dòng × phần trước thuế của bên đó / tổng tiền dòng. Dòng in làm tròn đồng nên cộng tay có thể lệch 1đ so với dòng tổng.
 - Phiếu KGara chỉ có số sau thuế của từng bên: đổi về trước thuế theo `vatAmount`. In theo dịch vụ xuất hóa đơn thì tiền chia vẫn tính từ dòng thực làm, không trừ giảm giá cả phiếu lần nữa.
+
+## Chat "Hỏi về phiếu dịch vụ" (2026-12-30, KINDU-6874)
+
+- Có ở mọi tab của `/cases-garage`. Tìm theo biển số, số phiếu, số tiền, tên khách; phiếu ở mọi trạng thái. Theo rule, chỉ đọc, không gọi AI.
+- UI, kiểu, locale ở lõi: `core/cases-garage/components/garage-case-question-chat/` (`GarageCaseQuestionChat`, `GarageCaseAnswerCard`, `v2.garageCases.question.*`). Khung dùng chung `V2QuestionChat`, `useV2QuestionChat`, `V2ChatChoices`. Module giữ `api/caseQuestionApi.ts` (`POST /api/v2/cases-garage/ask`) và gắn chat ở `pages/GarageCasesPage.vouchers.tsx` (`GarageCasesVoucherLayer`).
+- Phiếu có `outstandingAmount` khác `null` và người dùng có `garage_debts:read` thì dưới thẻ có `DebtDiagnosisCasePanel` (gọi API chẩn đoán theo `caseId`). `null` nghĩa là chưa có khoản phải thu, thẻ ghi số còn thu tạm tính.
+- "Tạo phiếu thu" trong chat dùng `GarageCashflowDrawer` sẵn có của trang, cần quyền tạo thu chi; lưu xong chat hỏi lại phiếu.
+- `receivedAt`, `completedAt` của câu trả lời là ngày Việt Nam dạng `YYYY-MM-DD`, API đã đổi múi giờ.
+- E2E: `bun run e2e:cases-question` (12 kiểm tra, chỉ đọc), trang `e2e/.artifacts/cases-question-guide/index.html`.

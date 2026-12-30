@@ -27,7 +27,7 @@ export function groupedTooltip(
   ];
 }
 
-/** Gắn số liệu vào chip, giữ số của tab đã có sẵn nếu tab đó tự cung cấp. */
+/** Gắn số liệu vào chip; `heading` nói rõ số trên chip đang đếm gì. Giữ số của tab đã có sẵn nếu tab đó tự cung cấp. */
 export function withChipStats<T extends V2ModuleTab<GarageCaseListItem>>(
   tab: T,
   badge: { count: number; suffix: string } | undefined,
@@ -41,8 +41,6 @@ export function withChipStats<T extends V2ModuleTab<GarageCaseListItem>>(
     badgeCount: tab.badgeCount ?? badge.count,
     badgeCountSuffix: tab.badgeCountSuffix ?? badge.suffix,
     metrics: resolved,
-    tooltipRows:
-      tab.tooltipRows ??
-      (resolved ? groupedTooltip(heading, resolved) : undefined),
+    tooltipRows: tab.tooltipRows ?? groupedTooltip(heading, resolved ?? []),
   };
 }

@@ -10,10 +10,10 @@ export const DEBT_DIAGNOSIS_BASE = "/api/v2/debt-diagnosis-garage";
 
 /** API chat "vì sao còn nợ" của garage. Xác nhận chỉ ghi nhận đối chiếu, không đổi công nợ. */
 export const debtDiagnosisApi: DebtDiagnosisApi = {
-  ask: async (question) => {
+  ask: async (question, caseId) => {
     const { data } = await v2HttpClient.post<DebtDiagnosisAnswer>(
       `${DEBT_DIAGNOSIS_BASE}/ask`,
-      { question },
+      { question, caseId },
     );
     return data;
   },

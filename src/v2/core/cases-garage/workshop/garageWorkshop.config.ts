@@ -117,3 +117,10 @@ export const GARAGE_WORKSHOP_BOARD_QUERY_KEY = [
   ...GARAGE_WORKSHOP_QUERY_ROOT,
   "board",
 ] as const;
+
+/** Khóa gốc của dashboard garage; số trên các tab nằm dưới khóa `stats`, module tiếp nhận xe làm mới qua khóa này. */
+export const CASES_DASHBOARD_QUERY_ROOT = ["cases-dashboard-garage"] as const;
+export const CASES_DASHBOARD_STATS_QUERY_KEY = [
+  ...CASES_DASHBOARD_QUERY_ROOT,
+  "stats",
+] as const;

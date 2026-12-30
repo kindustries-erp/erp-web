@@ -7,7 +7,7 @@ describe("buildGarageCasesTabStats", () => {
       buildGarageCasesTabStats({
         total: 15,
         groups: {
-          stageVehicles: { intake: 3, inProgress: 4 },
+          tabCounts: { receptions: 0, cases: 70, workshop: 9 },
           stageAmount: { inProgress: 20_000_000 },
         },
         metrics: {
@@ -19,12 +19,19 @@ describe("buildGarageCasesTabStats", () => {
     ).toEqual({
       monthVehicles: 12,
       monthRevenue: 80_000_000,
-      monthCases: 15,
       monthOutstanding: 5_000_000,
-      intakeVehicles: 3,
-      inProgressVehicles: 4,
       inProgressAmount: 20_000_000,
+      tabCounts: { receptions: 0, cases: 70, workshop: 9 },
     });
+  });
+
+  it("API chưa trả số theo tab thì để trống, không lấy số Dashboard thay", () => {
+    const stats = buildGarageCasesTabStats({
+      total: 15,
+      groups: { stageVehicles: { intake: 3 } },
+      metrics: {},
+    });
+    expect(stats?.tabCounts).toBeUndefined();
   });
 
   it("chưa có dữ liệu thì không có số", () => {

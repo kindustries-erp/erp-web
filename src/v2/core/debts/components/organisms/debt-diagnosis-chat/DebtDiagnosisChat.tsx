@@ -1,5 +1,5 @@
 import * as React from "react";
-import { V2ConfirmModal, V2QuestionChat } from "@/v2/shared/components";
+import { V2QuestionChat } from "@/v2/shared/components";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useViewport } from "@/v2/shared/hooks/useViewport";
 import type {
@@ -12,6 +12,7 @@ import {
   type DebtDiagnosisEntry,
 } from "../../../hooks/useDebtDiagnosisChat";
 import { DebtDiagnosisAnswerView } from "./DebtDiagnosisAnswerView";
+import { DebtDiagnosisRemoveModal } from "./DebtDiagnosisRemoveModal";
 
 export interface DebtDiagnosisChatProps {
   api: DebtDiagnosisApi;
@@ -87,12 +88,8 @@ export const DebtDiagnosisChat: React.FC<DebtDiagnosisChatProps> = ({
           />
         )}
       />
-      <V2ConfirmModal
+      <DebtDiagnosisRemoveModal
         open={!!removing}
-        variant="warning"
-        title={t("v2.debts.diagnosis.removeTitle")}
-        message={t("v2.debts.diagnosis.removeMessage")}
-        confirmLabel={t("v2.debts.diagnosis.remove")}
         onCancel={() => setRemoving(null)}
         onConfirm={() => {
           if (removing) chat.removeConfirmation(removing.entry, removing.id);

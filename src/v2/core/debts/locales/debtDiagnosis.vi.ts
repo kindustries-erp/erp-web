@@ -4,15 +4,30 @@ export const debtDiagnosisVi = {
   title: "Vì sao còn nợ?",
   subtitle: "Kiểm tra hóa đơn, phiếu thu và sao kê",
   greeting:
-    "Nhập biển số xe. Tôi sẽ kiểm tra hóa đơn, phiếu thu rồi sao kê ngân hàng của từng phiếu dịch vụ.",
-  placeholder: "Nhập biển số xe, ví dụ 50E95703",
+    "Nhập biển số, số phiếu dịch vụ hoặc số tiền. Tôi sẽ kiểm tra hóa đơn, phiếu thu rồi sao kê ngân hàng của từng phiếu.",
+  placeholder: "Biển số, số phiếu hoặc số tiền",
   send: "Gửi",
   checking: "Đang kiểm tra",
   error: "Không kiểm tra được. Vui lòng thử lại.",
   notFound:
-    "Không tìm thấy xe này trong công nợ phải thu. Hãy nhập đúng biển số xe, ví dụ 50E95703.",
+    "Không tìm thấy phiếu dịch vụ nào. Hãy thử biển số, số phiếu hoặc số tiền. Phiếu thu chi chưa gắn phiếu dịch vụ không tìm được ở đây.",
   choose:
     "Có {{count}} xe khớp, hiện {{shown}} xe nợ nhiều nhất. Chọn xe cần xem:",
+  chooseCase:
+    "Có {{count}} phiếu khớp, hiện {{shown}} phiếu. Chọn phiếu cần xem:",
+  paidUp: "Đã thu đủ",
+  noDebt:
+    "Phiếu {{code}} đang ở trạng thái {{status}}, chưa có khoản phải thu.",
+  noDebtMany: "Có {{count}} phiếu khớp, chưa phiếu nào có khoản phải thu.",
+  match: {
+    label: "Khớp {{parts}}",
+    TOTAL: "tổng phiếu",
+    CUSTOMER: "phần khách trả",
+    INSURER: "phần bảo hiểm trả",
+    OUTSTANDING: "số còn nợ",
+    RECEIPT: "phiếu thu",
+    PAYMENT: "phiếu chi",
+  },
   summary:
     "{{subject}}: {{count}} phiếu, {{todo}} cần xử lý, {{done}} đã xong. Còn nợ {{amount}}.",
   coverage:

@@ -22,8 +22,8 @@ const setup = (busy = false) => {
       onAsk={onAsk}
       renderAnswer={(answer, entry) => <p>{`${entry.question}: ${answer}`}</p>}
       entries={[
-        { id: 0, question: "Một", answer: "đúng" },
-        { id: 1, question: "Hai", error: "Lỗi thử" },
+        { id: 0, question: "Một", query: "Một", answer: "đúng" },
+        { id: 1, question: "Hai", query: "Hai", error: "Lỗi thử" },
       ]}
     />,
   );

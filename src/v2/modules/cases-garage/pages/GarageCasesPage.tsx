@@ -6,7 +6,6 @@ import type {
   GarageInvoicePickerProps,
   GarageSourceDocumentViewerProps,
 } from "@/v2/core/cases-garage";
-import { GarageCashflowDrawer } from "@/v2/modules/cashflow-vouchers-garage";
 import { GarageItemSearchField } from "@/v2/modules/items-garage";
 import {
   ReceptionDrawer,
@@ -37,6 +36,7 @@ import {
 } from "./GarageCasesPage.tabs";
 import { useV2InvalidateQueries } from "@/v2/shared/hooks/useV2InvalidateQueries";
 import { casesDashboardKeys } from "../api/queries/casesDashboardKeys";
+import { GarageCasesVoucherLayer } from "./GarageCasesPage.vouchers";
 import { useGarageCasesTabStats } from "./useGarageCasesTabStats";
 import { useGarageCasesHeader } from "./useGarageCasesHeader";
 import {
@@ -209,11 +209,9 @@ function GarageCasesContent({
             onReopen={openCompare}
             onOpenDetail={(id) => open(id)}
           />
-          <GarageCashflowDrawer
-            state={bulkVoucher.voucherState}
-            onClose={bulkVoucher.closeVoucher}
-            onModeChange={bulkVoucher.setVoucherState}
-            canUpdate={bulkVoucher.canUpdate}
+          <GarageCasesVoucherLayer
+            bulkVoucher={bulkVoucher}
+            onOpenCase={(id) => open(id)}
           />
           {ojSync.overlay}
           {header.reconcileOverlay}
