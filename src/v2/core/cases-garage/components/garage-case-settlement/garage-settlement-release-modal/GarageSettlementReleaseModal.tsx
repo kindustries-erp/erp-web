@@ -4,7 +4,7 @@ import { hasFlowErrors } from "@/v2/shared/api/flowResult";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { settlementPartyLabel } from "../garageCaseSettlement.helper";
 import type { GarageSettlementLine } from "../garageCaseSettlement.type";
-import type { GarageSettlementReleaseTarget } from "../garage-settlement-list";
+import type { GarageSettlementReleaseTarget } from "../garage-reconciliation-table";
 import {
   GarageSettlementPreview,
   type GarageSettlementPreviewProps,

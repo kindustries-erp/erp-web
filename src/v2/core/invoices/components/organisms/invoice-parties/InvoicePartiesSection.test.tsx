@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import type { InvoiceRow } from "../../../domain/invoice.types";
 import { InvoicePartiesSection } from "./InvoicePartiesSection";
@@ -69,5 +70,40 @@ describe("InvoicePartiesSection", () => {
       buyerPersonalName: "Nguyễn Văn B",
     });
     expect(company.contact).toBe("Nguyễn Văn B");
+  });
+
+  it("dòng trống bị ẩn, tài khoản bên bán hiện khi có", () => {
+    const { rerender } = render(<InvoicePartiesSection invoice={base} />);
+    expect(screen.queryByText("Địa chỉ")).toBeNull();
+    expect(screen.queryByText("CCCD / CMND")).toBeNull();
+    expect(screen.queryByText("Tài khoản ngân hàng")).toBeNull();
+
+    rerender(
+      <InvoicePartiesSection
+        invoice={{ ...base, sellerBank: " 0123 - Ngân hàng A " }}
+      />,
+    );
+    const seller = within(screen.getByTestId("invoice-party-seller"));
+    expect(seller.getByText("0123 - Ngân hàng A")).toBeInTheDocument();
+  });
+
+  it("địa chỉ dài nằm một hàng, bị cắt thì rê chuột hiện đủ", async () => {
+    const address = "Lầu 20A, 72 Đường Mẫu, Phường Thử Nghiệm";
+    render(
+      <InvoicePartiesSection invoice={{ ...base, sellerAddress: address }} />,
+    );
+    const line = screen.getByText(address);
+    expect(line).toHaveClass("truncate");
+    Object.defineProperty(line, "scrollWidth", { value: 500 });
+    Object.defineProperty(line, "clientWidth", { value: 100 });
+    await userEvent.hover(line);
+    expect(await screen.findByRole("tooltip")).toHaveTextContent(address);
+  });
+
+  it("chữ không bị cắt thì không hiện tooltip", async () => {
+    render(<InvoicePartiesSection invoice={base} />);
+    await userEvent.hover(screen.getByText("Công ty Mình"));
+    await new Promise((resolve) => setTimeout(resolve, 450));
+    expect(screen.queryByRole("tooltip")).toBeNull();
   });
 });

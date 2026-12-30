@@ -173,4 +173,16 @@ describe("V2DocumentTraceability", () => {
     expect(screen.queryAllByRole("dialog")).toHaveLength(0);
     resetFullscreenStack();
   });
+
+  it("chiều cao sơ đồ theo nơi gọi, bỏ trống thì giữ mặc định", () => {
+    const { container, unmount } = renderEntry();
+    expect(
+      container.querySelector('[class*="min-h-[500px]"]'),
+    ).toBeInTheDocument();
+    unmount();
+
+    const custom = renderEntry({ heightClassName: "h-80" }).container;
+    expect(custom.querySelector(".h-80")).toBeInTheDocument();
+    expect(custom.querySelector('[class*="min-h-[500px]"]')).toBeNull();
+  });
 });

@@ -24,4 +24,4 @@ description: Hồ sơ công ty V2 (Web Drawer-Only): core `src/v2/core/company-p
 - Lỗi lưu và lỗi tải logo hiện bằng `V2AlertBanner` trong form; prop `error` của `V2StandardDrawer` thay cả form nên không dùng cho lỗi thao tác.
 - `GarageCasePrintFrame` mount sẵn đầu bản in khi chưa in, để logo tải thử xong trước lần in đầu.
 
-- Mục "Tài khoản chờ hóa đơn" (`CompanyAccrualAccounts`, KINDU-6240): hai ô chọn TK gốc cho `purchaseAccrualAccountId` và `saleAccrualAccountId`, để trống là 335 và 3387; hai ô không được trùng. `ErpCompanyProfileDrawer` nạp danh sách qua `useChartAccountOptionsQuery` và truyền `accountOptions`, core không gọi API.
+- Tài khoản chờ hóa đơn (335 cho hàng mua, 3387 cho doanh thu) không hiện trong drawer từ 2026-12-30 (KINDU-6812): API tự dùng hai tài khoản này khi cột `purchase_accrual_account_id`, `sale_accrual_account_id` để trống. Web không gửi hai trường này.

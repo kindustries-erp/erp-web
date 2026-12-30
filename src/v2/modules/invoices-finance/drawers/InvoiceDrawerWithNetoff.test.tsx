@@ -92,6 +92,9 @@ const renderDrawer = () =>
     </QueryClientProvider>,
   );
 
+const openLinks = async () =>
+  userEvent.click(await screen.findByRole("tab", { name: /Liên kết tra cứu/ }));
+
 describe("InvoiceDrawerWithNetoff", () => {
   beforeEach(() => {
     vi.resetAllMocks();
@@ -149,6 +152,7 @@ describe("InvoiceDrawerWithNetoff", () => {
 
   it("gắn dòng tiền tra cứu", async () => {
     renderDrawer();
+    await openLinks();
     await userEvent.click(
       await screen.findByRole("button", { name: /(Gắn|Link) BNK-9/ }),
     );
@@ -160,6 +164,7 @@ describe("InvoiceDrawerWithNetoff", () => {
   it("lỗi tải liên kết thì báo lỗi, không nói là chưa gắn", async () => {
     linkApi.linked.mockRejectedValue(new Error("boom"));
     renderDrawer();
+    await openLinks();
     expect(
       await screen.findByText(/boom|Không tải được liên kết|Could not load/),
     ).toBeInTheDocument();
@@ -170,13 +175,11 @@ describe("InvoiceDrawerWithNetoff", () => {
     netoffApi.detail.mockRejectedValue({ response: { status: 403 } });
     renderDrawer();
     await waitFor(() => expect(linkApi.linked).toHaveBeenCalled());
-    await waitFor(() =>
-      expect(screen.queryByText("Chưa gắn dòng tiền nào")).toBeNull(),
-    );
+    await waitFor(() => expect(drawerApi.traceability).toHaveBeenCalled());
+    expect(screen.queryByRole("tab", { name: /^Cấn trừ/ })).toBeNull();
     expect(
       screen.getByRole("tab", { name: "Chứng từ liên kết" }),
     ).toHaveAttribute("aria-selected", "true");
-    expect(screen.getByText("Sơ đồ chứng từ liên kết")).toBeInTheDocument();
   });
 
   it("menu Thao tác đồng bộ lại hóa đơn từ Cổng thuế", async () => {
@@ -191,5 +194,23 @@ describe("InvoiceDrawerWithNetoff", () => {
     await waitFor(() =>
       expect(drawerApi.syncDetail).toHaveBeenCalledWith("inv-1"),
     );
+  });
+
+  it("đổi sang phần khác rồi quay lại, phiếu cấn đang chọn vẫn còn", async () => {
+    renderDrawer();
+    await userEvent.click(
+      await screen.findByRole("button", { name: /(Chọn|Select) BNK-2/ }),
+    );
+    await openLinks();
+    expect(
+      screen.queryByRole("button", { name: /^(Cấn trừ|Net off)$/ }),
+    ).toBeNull();
+    await userEvent.click(screen.getByRole("tab", { name: /^Cấn trừ/ }));
+    expect(
+      screen.getByRole("button", { name: /^(Cấn trừ|Net off)$/ }),
+    ).toBeEnabled();
+    expect(
+      screen.queryByRole("button", { name: /(Chọn|Select) BNK-2/ }),
+    ).toBeNull();
   });
 });

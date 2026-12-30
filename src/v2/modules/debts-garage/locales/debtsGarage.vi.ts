@@ -1,6 +1,6 @@
 export const debtsGarageVi = {
   page: {
-    title: "Công nợ Garage (v2)",
+    title: "Công nợ Garage",
     subtitle: "Phải thu và phải trả đọc từ sổ nợ, mặc định gộp theo xe",
   },
   tabs: {

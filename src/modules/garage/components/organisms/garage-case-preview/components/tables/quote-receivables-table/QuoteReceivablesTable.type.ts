@@ -36,4 +36,7 @@ export interface QuoteReceivablesTableProps {
   onPaymentClick?: (row: QuoteReceivableRow) => void;
   onRemoveInvoice?: (id: string) => void;
   onRemoveSettlement?: (id: string) => void;
+  /** Mở drawer sao kê, hóa đơn khi bấm mã trên dòng đối soát. */
+  onOpenStatement?: (transactionId: string) => void;
+  onOpenInvoice?: (invoiceId: string) => void;
 }

@@ -19,6 +19,7 @@ const meta: Meta<typeof DebtsOverviewTab> = {
     groupBy: "vehicle",
     onOpenHorizon: () => undefined,
     onOpenExcess: () => undefined,
+    onOpenMonth: () => undefined,
     onOpenGroup: () => undefined,
   },
 };

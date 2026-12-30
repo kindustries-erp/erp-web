@@ -101,16 +101,18 @@ export const garageCashflowApi = {
     dateFrom?: string,
     dateTo?: string,
   ): Promise<GarageCashflowDashboard> => {
-    const { data } = await v2HttpClient.get<V2OverviewResponse>(
-      `${GARAGE_CASHFLOW_ROOT}/overview`,
-      {
-        params: {
-          date_from: dateFrom || undefined,
-          date_to: dateTo || undefined,
-        },
+    const { data } = await v2HttpClient.get<
+      V2OverviewResponse<Pick<GarageCashflowDashboard, "months">>
+    >(`${GARAGE_CASHFLOW_ROOT}/overview`, {
+      params: {
+        date_from: dateFrom || undefined,
+        date_to: dateTo || undefined,
       },
-    );
-    return data.metrics as unknown as GarageCashflowDashboard;
+    });
+    return {
+      ...(data.metrics as unknown as GarageCashflowDashboard),
+      months: data.sections?.months,
+    };
   },
   stats: async (
     dateFrom?: string,
@@ -126,7 +128,10 @@ export const garageCashflowApi = {
       },
     );
     return {
-      ...(data.metrics as Omit<GarageCashflowDashboard, "voucherCount">),
+      ...(data.metrics as Omit<
+        GarageCashflowDashboard,
+        "voucherCount" | "months"
+      >),
       voucherCount: data.total ?? 0,
     };
   },

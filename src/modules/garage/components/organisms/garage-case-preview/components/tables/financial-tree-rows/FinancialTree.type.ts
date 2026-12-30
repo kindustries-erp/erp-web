@@ -7,6 +7,26 @@ export type FinancialIconType =
   | "CASH"
   | "BANK";
 
+/** Tình trạng đối soát của một dòng tiền hoặc hóa đơn. */
+export type FinancialTreeStatus =
+  | "MATCHED"
+  | "NO_STATEMENT"
+  | "NO_INVOICE"
+  | "NOT_NETTED"
+  | "UNPAID";
+
+export interface FinancialTreeInvoice {
+  invoiceId?: string;
+  invoiceNo: string;
+  /** Phần hóa đơn ứng với dòng này. */
+  amount: number;
+  /** Hóa đơn đã gắn vào phiếu dịch vụ này. */
+  inCase: boolean;
+  isPending?: boolean;
+  /** Có thì gỡ được hóa đơn khỏi phiếu dịch vụ. */
+  sourceId?: string;
+}
+
 export interface FinancialTreeItem {
   id: string;
   rowType: FinancialRowType;
@@ -17,23 +37,26 @@ export interface FinancialTreeItem {
   subTitle?: string;
   iconType: FinancialIconType;
 
-  // Số tiền & tỷ lệ
+  // Số tiền
   targetAmount?: number; // Số tiền mục tiêu (cho PARENT)
   amount: number; // Số tiền của dòng
   settledAmount?: number; // Đã thu / đã chi (cho PARENT)
   remainingAmount?: number; // Còn lại (cho PARENT)
-  percentOfTotal: number; // Tỷ lệ % trên tổng mục tiêu (0 -> 100+)
 
   // Chi tiết cấn trừ (cho CHILD)
   payer?: "KH" | "BH" | "GARAGE" | "VENDOR";
   date?: string;
   partnerName?: string;
   note?: string;
-  invoiceNo?: string;
+  statement?: { id: string; code: string };
+  isCash?: boolean; // Tiền mặt hoặc ghi nhận ngoài hệ thống: không cần sao kê
+  invoices?: FinancialTreeInvoice[];
+  statuses?: FinancialTreeStatus[];
+  isUnpaid?: boolean; // Hóa đơn chưa có tiền: không tính vào đã thu, đã chi
   isPending?: boolean; // Draft chưa lưu DB (Chờ lưu)
   isNote?: boolean; // Dòng giải thích số, không phải chứng từ nên không gỡ được
 
-  // Nguồn để gỡ/xóa
-  sourceId?: string; // ID hóa đơn hoặc settlement để gỡ
-  sourceType?: "INVOICE" | "SETTLEMENT";
+  // Khoản thu chi để gỡ
+  sourceId?: string;
+  sourceType?: "SETTLEMENT";
 }

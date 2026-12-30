@@ -29,6 +29,16 @@ type CanFn = (req?: V2PermissionRequirement) => boolean;
 type BranchRestrictedFn = (collection: string) => boolean;
 type BranchItemHiddenFn = (def: V2ShellNavItemDef) => boolean;
 
+function navItemLabel(
+  def: V2ShellNavItemDef,
+  t: TranslateFn,
+  isAdminEmail: boolean,
+): string {
+  return isAdminEmail && def.adminLabelKey
+    ? t(def.adminLabelKey, def.adminFallback)
+    : t(def.labelKey, def.fallback);
+}
+
 function buildShellNavItems(
   defs: V2ShellNavItemDef[],
   t: TranslateFn,
@@ -59,7 +69,7 @@ function buildShellNavItems(
       const isV2 = Boolean(def.isV2 || def.id.endsWith("-v2"));
       result.push({
         id: def.id,
-        label: t(def.labelKey, def.fallback),
+        label: navItemLabel(def, t, isAdminEmail),
         icon: def.icon,
         href: children[0]?.href ?? def.href,
         children,
@@ -81,7 +91,7 @@ function buildShellNavItems(
     const isV2 = Boolean(def.isV2 || def.id.endsWith("-v2"));
     result.push({
       id: def.id,
-      label: t(def.labelKey, def.fallback),
+      label: navItemLabel(def, t, isAdminEmail),
       icon: def.icon,
       href: def.href,
       ...(isV2 ? { isV2: true } : {}),

@@ -42,6 +42,8 @@ export function QuoteFinancialsTabContent(
         defaultCollapsed={false}
       >
         <QuoteReceivablesTable
+          onOpenStatement={props.onOpenStatement}
+          onOpenInvoice={props.onOpenInvoice}
           caseData={props.caseData}
           activeSettlements={props.activeSettlements}
           activeLinkedInvoices={props.activeLinkedInvoices}
@@ -69,6 +71,8 @@ export function QuoteFinancialsTabContent(
         defaultCollapsed={false}
       >
         <QuoteCostSummarySection
+          onOpenStatement={props.onOpenStatement}
+          onOpenInvoice={props.onOpenInvoice}
           totalCostAmount={totalCostAmount}
           payableAdjustment={payableAdjustment}
           activeSettlements={props.activeSettlements}

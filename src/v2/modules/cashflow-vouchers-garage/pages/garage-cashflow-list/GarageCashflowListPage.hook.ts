@@ -4,11 +4,13 @@ import { readV2ViewState } from "@/v2/shared/components";
 import type { V2DateRangeValue } from "@/v2/shared/components/molecules/v2-date-picker";
 import { v2ViewPresetStorage } from "@/v2/shared/preferences/v2TablePreferenceStorages";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
+import { useV2TabDrill } from "@/v2/shared/hooks/useV2TabDrill";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useV2MiniViewStore } from "@/v2/shared/stores/useV2MiniViewStore";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import type { V2TableQuery } from "@/v2/shared/types/v2-table";
+import { v2MonthRange } from "@/v2/shared/utils/v2Period";
 import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
 import { GarageCashflowDrawerMode } from "../../drawers/garage-cashflow-drawer";
 import { useGarageCashflowContentFormatter } from "../../components/garage-cashflow-content";
@@ -43,6 +45,16 @@ export function useGarageCashflowListPage() {
   const selectView = React.useCallback(
     (key: string) => setView(key === "all" ? "all" : "overview"),
     [],
+  );
+  const { drill, resetKeyOf } = useV2TabDrill();
+  /** Bấm một tháng trên biểu đồ: mở tab Thu chi lọc đúng các phiếu tạo nên cột đó (đã thu, đã chi). */
+  const openMonth = React.useCallback(
+    (month: string) =>
+      drill(GarageCashflowTab.VOUCHERS, {
+        dateRanges: { transDate: v2MonthRange(month) },
+        columnFilters: { status: ["PAID"] },
+      }),
+    [drill],
   );
   const { drawer, setDrawer, renderDrawers } = useGarageCashflowDrawerState();
   const [exportOpen, setExportOpen] = React.useState(false);
@@ -124,6 +136,8 @@ export function useGarageCashflowListPage() {
     printer,
     period,
     setPeriod,
+    openMonth,
+    resetKeyOf,
     view,
     selectView,
     canCreate,

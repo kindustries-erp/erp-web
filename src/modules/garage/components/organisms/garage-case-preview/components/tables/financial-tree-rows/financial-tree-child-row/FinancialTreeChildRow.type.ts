@@ -4,6 +4,9 @@ export interface FinancialTreeChildRowProps {
   item: FinancialTreeItem;
   canRemove?: boolean;
   disabledReason?: string;
-  onRemove?: (item: FinancialTreeItem) => void;
+  onRemoveSettlement?: (id: string) => void;
+  onRemoveInvoice?: (id: string) => void;
+  onOpenStatement?: (transactionId: string) => void;
+  onOpenInvoice?: (invoiceId: string) => void;
   className?: string;
 }

@@ -14,8 +14,13 @@ describe("DebtKpiGrid", () => {
     expect(grid).toHaveTextContent(
       "Phát sinh 100.000.000 đ · Tỷ lệ đã thu 60%",
     );
-    expect(grid).toHaveTextContent("Tỷ lệ đã trả 37.5%");
-    expect(screen.getByText("-10.000.000 đ")).toHaveClass("text-down-fg");
+    expect(grid).toHaveTextContent("Tỷ lệ đã trả 37,5%");
+    expect(screen.getByText("-10.000.000 đ")).toHaveClass(
+      "text-down-fg",
+      "text-2xl",
+    );
+    expect(screen.getAllByRole("progressbar")).toHaveLength(2);
+    expect(grid).toHaveTextContent("Còn phải trả nhiều hơn còn phải thu");
   });
 
   it("chưa có số liệu thì ở trạng thái chờ", () => {

@@ -6,7 +6,7 @@ import {
 } from "@/v2/shared/components/molecules/v2-tab-bar";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import type { InvoiceDetailTabKey, InvoiceRow } from "../domain/invoice.types";
-import { InvoicePartnerInfoView } from "./InvoicePartnerInfoView";
+import { InvoicePartiesSection } from "../components/organisms/invoice-parties";
 
 const K = "v2.invoices";
 
@@ -54,8 +54,8 @@ export const InvoicePartnerPane: React.FC<InvoicePartnerPaneProps> = ({
   ].filter((item) => Boolean(item.content));
   const active = tabs.find((item) => item.key === tab) ?? tabs[0];
   return (
-    <div className="flex min-w-0 flex-col gap-4">
-      <InvoicePartnerInfoView invoice={invoice} />
+    <div className="flex min-w-0 flex-col gap-3">
+      <InvoicePartiesSection invoice={invoice} />
       {tabs.length > 1 && (
         <V2TabBar
           variant={V2TabBarVariant.UNDERLINE}

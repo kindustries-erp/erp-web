@@ -134,6 +134,7 @@ export function GarageProcurementOverview({
         {cards.map((card) => (
           <V2Stack key={card.key} gap="xs" data-testid={`overview-${card.key}`}>
             <V2StatCard
+              elevated
               label={card.label}
               value={card.value}
               icon={card.icon}

@@ -53,6 +53,11 @@ export const toInvoicePartnerLine = (
   serialNo: line.serialNo ?? "",
   invoiceDate: line.invoiceDate ?? "",
   isCounted: line.isCounted,
+  partner: line.partner ?? "",
+  taxCode: line.taxCode ?? "",
+  taxInvoiceStatus: line.taxInvoiceStatus ?? null,
+  branchIds: line.branchIds ?? [],
+  branches: line.branches ?? [],
 });
 
 /** Một mặt hàng của bảng kê gom theo mặt hàng */
@@ -64,6 +69,7 @@ export const toInvoicePartnerItem = (
   description: item.description ?? null,
   unit: item.unit ?? null,
   averageUnitPrice: item.averageUnitPrice ?? null,
+  invoiceDate: item.invoiceDate ?? "",
 });
 
 /** Chuyển một dòng API sang shape cột V2 (`FakeInvoice`) */

@@ -5,7 +5,7 @@ import {
   V2BadgeVariant,
   V2Button,
   V2Text,
-} from "@/v2/shared/components/atoms";
+} from "@/v2/shared/components";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { formatAmount } from "@/v2/shared/utils/v2TableFormat";
 import { formatDiagnosisDate } from "../../../domain/rules/debtDiagnosis.rule";

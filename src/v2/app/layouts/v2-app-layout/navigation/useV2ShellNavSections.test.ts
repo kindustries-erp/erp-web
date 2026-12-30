@@ -73,7 +73,7 @@ describe("useV2ShellNavSections", () => {
     expect(result.current).toEqual([]);
   });
 
-  it("hides adminOnly (v2) and restricted items for non-admin email even with wildcard permissions", () => {
+  it("hides adminOnly and restricted items for non-admin email even with wildcard permissions", () => {
     mockAuthState.effectivePermissions = [
       { collection: V2ErpResource.SUPER_ADMIN, actions: [V2ErpAction.ALL] },
     ];
@@ -136,6 +136,25 @@ describe("useV2ShellNavSections", () => {
     const { result } = renderHook(() => useV2ShellNavSections());
     const ids = result.current.flatMap((s) => flattenIds(s.items));
     expect(ids).toContain("cases-garage");
+  });
+
+  it.each([
+    ["user@example.com", ["Khách hàng", "Nhật ký hoạt động"]],
+    ["admin@liouni.com", ["Khách hàng (cũ)", "Nhật ký hoạt động (cũ)"]],
+  ])("trang cũ trùng tên trang V2, %s thấy nhãn %j", (email, labels) => {
+    mockAuthState.employee = { email };
+    mockAuthState.effectivePermissions = [
+      { collection: V2ErpResource.SUPER_ADMIN, actions: [V2ErpAction.ALL] },
+    ];
+    const { result } = renderHook(() => useV2ShellNavSections());
+    const all = result.current
+      .flatMap((s) => s.items)
+      .flatMap((i) => [i, ...(i.children ?? [])]);
+    const labelOf = (id: string) => all.find((i) => i.id === id)?.label;
+    expect([labelOf("erp-customers"), labelOf("erp-activity-logs")]).toEqual(
+      labels,
+    );
+    expect(all.filter((i) => /\(v2\)/i.test(String(i.label)))).toEqual([]);
   });
 
   it("đặt Trang chủ đầu menu khi có trang được phép, kể cả khi đăng nhập hộ", () => {

@@ -6,6 +6,7 @@ description: Module tri thức Thu chi Garage V2 trong erp-web gồm lõi src/v2
 # Thu chi Garage V2 - Frontend (`erp-web`)
 
 ## 1. Phạm vi
+- Cập nhật 2026-12-30 (KINDU-6725): Tổng quan thu chi có 4 ô (`CashflowKpiGrid`: vào, ra, ròng, dự thu/dự chi) so với kỳ trước (`resolveComparePeriod`: trọn tháng so tháng trước, khoảng khác so khoảng liền trước, kỳ đang chạy so cùng số ngày đầu) và `CashflowMonthChart` 12 tháng từ `sections.months` của `GET overview` (theo ngày thu chi, chỉ phiếu `PAID`; API cũ thiếu thì ẩn). Bấm tháng: `useV2TabDrill` mở tab `vouchers` lọc `transDate` cả tháng và `status=PAID`, nên tổng danh sách bằng dòng tiền ròng của cột.
 - Cập nhật 2026-12-29 (KINDU-6679): trang và mục menu đổi tên "Thu chi & công nợ" (EN "Cash & debts"), thêm tab cuối "Đối chiếu sổ cái" (`ledger`, chi tiết ở skill `debts-garage`). "Kế toán Garage", "Tài chính Garage" bên dưới là tên cũ.
 - Cập nhật 2026-12-11 (KINDU-4134 / KINDU-4136 / KINDU-4137): bảng `?tab=vouchers` thêm `toolbar.viewModes` ("Tổng quan" / "Tất cả cột", lưu view tùy chỉnh qua `v2ViewPresetStorage`), thêm cột `caseCode` ("Số phiếu dịch vụ", `showCaseCode: true`) ngay bên trái cột `licensePlate`, và cột `transDate` hiển thị đủ `dd/MM/yyyy` kèm giờ:phút (`timeFallback={row.createdAt}` qua `V2TableDateCell`).
 - Cập nhật 2026-12-23 (KINDU-6044): trang và mục menu đổi tên "Kế toán Garage" (EN "Garage accounting"); các ghi chú "Tài chính Garage" bên dưới là tên cũ. Thứ tự tab: Tổng quan, Thu chi (`vouchers`, tên cũ "Phiếu thu chi", vẫn là tab mặc định), Công nợ phải thu, Công nợ phải trả, Chi phí vận hành (`opex`). `GarageCashflowListPage` xếp tab của trang trước, tab của `useExtension` sau. Phần ghép nằm ở `v2/app/composition/GarageCashflowDebtsPage.tsx`: công nợ (quyền `GARAGE_DEBTS`) rồi chi phí vận hành (quyền `GARAGE`, hook `useOpexGarageEmbeddedTab` của module `operating-expenses-garage`); tab nào đang mở thì nút header là của tab đó. Nhãn tab công nợ ghi đè bằng `v2.garageCashflow.tabs.receivable|payable`.
@@ -26,7 +27,7 @@ src/v2/core/cashflow-vouchers/             # lõi họ thu chi, không chứa t�
 └── components/
     ├── molecules/                         # CashflowStatusBadge, CashflowAllocationList, CashflowVoucherInfo,
     │                                      # CashflowDuplicateModal (+ hasCashflowDuplicates), CashflowPartnerAutocomplete
-    └── organisms/                         # CashflowKpiGrid (5 thẻ), cashflow-table (buildCashflowColumns),
+    └── organisms/                         # CashflowKpiGrid (4 ô), CashflowMonthChart, cashflow-table (buildCashflowColumns),
                                            # cashflow-payment-qr (CashflowPaymentQrSection/Fields + hook)
 # domain/rules: cashflowVoucherQr.rule (nội dung CK, resolve QR, kiểm số TK, render ảnh), cashflowPartner.rule
 # (toCashflowPartnerOptions, applyCashflowPartner: phiếu thu lấy bên trả, phiếu chi lấy tài khoản nhận)

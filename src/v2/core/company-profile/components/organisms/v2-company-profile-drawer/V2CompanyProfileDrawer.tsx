@@ -9,7 +9,6 @@ import {
 import { Building2 } from "@/v2/shared/components/atoms/v2-icon/icons";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { CompanyProfileFieldKey } from "../../../domain/company-profile.enum";
-import { CompanyAccrualAccounts } from "./sections/CompanyAccrualAccounts";
 import { CompanyAccountingSection } from "./sections/CompanyAccountingSection";
 import { CompanyContactEdit } from "./sections/CompanyContactEdit";
 import { CompanyContactView } from "./sections/CompanyContactView";
@@ -29,7 +28,6 @@ export function V2CompanyProfileDrawer({
   uploadingLogo = false,
   canEdit = true,
   apiBaseUrl = "",
-  accountOptions,
   onSave,
   onUploadLogo,
 }: V2CompanyProfileDrawerProps) {
@@ -144,13 +142,6 @@ export function V2CompanyProfileDrawer({
           <CompanyAccountingSection
             value={form.accountingRegime}
             editing={editing}
-            onChange={setField}
-          />
-          <CompanyAccrualAccounts
-            form={form}
-            errors={fieldErrors}
-            editing={editing}
-            options={accountOptions}
             onChange={setField}
           />
           <CompanyNotesSection

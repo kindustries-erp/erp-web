@@ -211,11 +211,10 @@ try {
   await step("A tab Tài chính: tạo phiếu chi không trừ nợ", page, async () => {
     const before = await vouchersOf(caseId);
     await openCase(page, "financials");
-    const section = page.getByTestId("garage-case-vouchers");
-    // Mục "Phiếu thu chi khác" thu gọn sẵn, nút tạo nằm ở đầu mục.
+    const section = page.getByTestId("garage-reconciliation");
     await section.waitFor({ state: "attached", timeout: 30000 });
-    check("A2 thấy mục Phiếu thu chi trong tab Tài chính", true);
-    // Nút nằm ở đầu mục (DrawerSection), ngoài phần tử mang data-testid của danh sách.
+    check("A2 thấy bảng đối soát trong tab Tài chính", true);
+    // Nút nằm ở đầu mục (DrawerSection), ngoài phần tử mang data-testid của bảng.
     await page.getByRole("button", { name: "Khoản khác" }).first().click();
     const modal = page
       .getByRole("dialog")

@@ -18,6 +18,9 @@ export const cashflowOverviewVi = {
   classifyIn: "Lọc ở {{source}}",
   source: { BANK: "sao kê ngân hàng", CASH: "sổ quỹ" },
   flowTitle: "Tiền vào và tiền ra theo tháng",
+  flowNet: "Dòng tiền ròng",
+  flowNote:
+    "Đơn vị triệu đồng, theo ngày thu chi, chỉ tính phiếu đã thu, đã chi. Bấm một tháng để mở danh sách phiếu.",
   balanceTitle: "Số dư cuối mỗi tháng",
   balance: "Số dư",
   purposeOutTitle: "Tiền ra theo mục đích",
@@ -49,6 +52,9 @@ export const cashflowOverviewEn: typeof cashflowOverviewVi = {
   classifyIn: "Filter in {{source}}",
   source: { BANK: "bank statements", CASH: "cash books" },
   flowTitle: "Monthly money in and out",
+  flowNet: "Net cash flow",
+  flowNote:
+    "In million VND, by transaction date, received and paid vouchers only. Select a month to open its vouchers.",
   balanceTitle: "Month-end balance",
   balance: "Balance",
   purposeOutTitle: "Money out by purpose",

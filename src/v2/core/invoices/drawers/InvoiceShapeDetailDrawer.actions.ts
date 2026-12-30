@@ -26,7 +26,9 @@ export function buildInvoiceDrawerActions({
   const close: DrawerAction[] = dirty
     ? []
     : [{ label: t("v2.invoices.actions.close", "Đóng"), onClick: onClose }];
-  if (state.tab === "netoff") return [...close, ...netoffActions];
+  // Hộp xác nhận nằm trong phần Cấn trừ nên nút chỉ hiện khi đang mở phần này.
+  if (state.tab === "netoff")
+    return [...close, ...(state.linkedView === "netoff" ? netoffActions : [])];
   if (state.drawerMode === "edit") {
     return [
       {

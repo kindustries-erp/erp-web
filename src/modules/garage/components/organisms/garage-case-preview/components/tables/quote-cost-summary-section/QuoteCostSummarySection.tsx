@@ -38,6 +38,8 @@ export const QuoteCostSummarySection: React.FC<QuoteCostSummarySectionProps> = (
         onPaymentClick={handleOpenPayment}
         onRemoveInvoice={props.onRemoveInvoice}
         onRemoveSettlement={props.onRemoveSettlement}
+        onOpenStatement={props.onOpenStatement}
+        onOpenInvoice={props.onOpenInvoice}
       />
 
       {/* ─── DRAWER GHI NHẬN CHI TIỀN & CẤN TRỪ ─── */}

@@ -22,6 +22,7 @@ export const V2FloatingChatDesktop: React.FC<V2FloatingChatProps> = ({
   subtitle,
   launcherLabel,
   launcherIcon,
+  launcherAbovePagination = false,
   children,
   footer,
   scrollKey,
@@ -34,11 +35,16 @@ export const V2FloatingChatDesktop: React.FC<V2FloatingChatProps> = ({
   if (!open) {
     return (
       <V2FloatingActionButton
-        data-v2-floating-chat-launcher="true"
+        data-v2-floating-chat-launcher={
+          launcherAbovePagination ? "raised" : "true"
+        }
         icon={launcherIcon ?? <MessageCircle className="h-5 w-5" />}
         label={launcherLabel}
         onClick={() => onOpenChange(true)}
-        className="fixed bottom-6 right-6 z-40"
+        className={cn(
+          "fixed right-6 z-40",
+          launcherAbovePagination ? "bottom-24" : "bottom-6",
+        )}
       />
     );
   }

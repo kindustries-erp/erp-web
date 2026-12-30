@@ -17,7 +17,7 @@ import "./v2AttachmentsPanel.locale";
 /**
  * Panel tài liệu đính kèm của một owner:
  * - COMPACT: danh sách thu gọn + tải lên, bấm vào tệp mở Drawer chi tiết & xem trước
- * - PREVIEW: bố cục 2 cột (danh sách + tải lên bên trái, xem trước nội tuyến bên phải)
+ * - PREVIEW: danh sách + tải lên bên trái, xem trước nội tuyến bên phải; khung hẹp thì xem trước tự xuống dòng
  */
 export function V2AttachmentsPanel(props: V2AttachmentsPanelProps) {
   const {
@@ -66,8 +66,8 @@ export function V2AttachmentsPanel(props: V2AttachmentsPanelProps) {
   return (
     <div className={cn("flex flex-col gap-3", className)}>
       {isPreviewMode ? (
-        <div className="flex flex-col lg:flex-row gap-3.5 items-stretch w-full min-h-[460px]">
-          <div className="w-full lg:w-[340px] xl:w-[380px] shrink-0 flex flex-col justify-between p-3 rounded-xl border border-border bg-surface/50 gap-3">
+        <div className="flex flex-wrap gap-3.5 items-stretch w-full min-h-[460px]">
+          <div className="min-w-0 flex-[1_1_300px] flex flex-col justify-between p-3 rounded-xl border border-border bg-surface/50 gap-3">
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
                 <V2Text
@@ -90,7 +90,7 @@ export function V2AttachmentsPanel(props: V2AttachmentsPanelProps) {
             {uploadSection}
           </div>
 
-          <div className="flex-1 min-w-0 flex flex-col gap-2 rounded-xl border border-border bg-surface/30 p-3">
+          <div className="min-w-0 flex-[2_1_480px] flex flex-col gap-2 rounded-xl border border-border bg-surface/30 p-3">
             {inlinePreview.activeItem && (
               <div className="flex justify-end">
                 <V2Button

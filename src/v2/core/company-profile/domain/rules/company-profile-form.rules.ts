@@ -12,9 +12,6 @@ export interface CompanyProfileFormValues {
   [CompanyProfileFieldKey.LOGO]: string;
   [CompanyProfileFieldKey.DOCUMENT_LOGO]: string;
   [CompanyProfileFieldKey.ACCOUNTING_REGIME]: V2AccountingRegime;
-  /** Chuỗi rỗng là để mặc định */
-  [CompanyProfileFieldKey.PURCHASE_ACCRUAL_ACCOUNT]: string;
-  [CompanyProfileFieldKey.SALE_ACCRUAL_ACCOUNT]: string;
 }
 
 export type CompanyProfileFormErrors = Partial<
@@ -39,14 +36,6 @@ export function validateCompanyProfileForm(
   if (email && !EMAIL_RE.test(email)) {
     errors[CompanyProfileFieldKey.EMAIL] =
       "v2.companyProfile.validation.emailInvalid";
-  }
-  const { purchaseAccrualAccountId, saleAccrualAccountId } = form;
-  if (
-    purchaseAccrualAccountId &&
-    purchaseAccrualAccountId === saleAccrualAccountId
-  ) {
-    errors[CompanyProfileFieldKey.SALE_ACCRUAL_ACCOUNT] =
-      "v2.companyProfile.validation.accrualAccountsSame";
   }
   return errors;
 }

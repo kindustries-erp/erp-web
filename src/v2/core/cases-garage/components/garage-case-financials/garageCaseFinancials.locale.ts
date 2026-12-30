@@ -5,7 +5,7 @@ import {
 
 export const garageCaseFinancialsLocale: V2ModuleLocale = {
   vi: {
-    title: "Thanh toán theo khoản",
+    title: "Đối soát thu chi",
     loadFailed: "Không tải được số liệu tài chính của phiếu",
     checkPayer:
       "Một bên thu vượt trong khi tổng không vượt. Hãy kiểm tra người trả ghi trên khoản thu.",
@@ -79,7 +79,7 @@ export const garageCaseFinancialsLocale: V2ModuleLocale = {
     },
   },
   en: {
-    title: "Payments by debt line",
+    title: "Reconciliation",
     loadFailed: "Could not load the case financials",
     checkPayer:
       "One payer is over-collected while the total is not. Check the payer recorded on the receipts.",

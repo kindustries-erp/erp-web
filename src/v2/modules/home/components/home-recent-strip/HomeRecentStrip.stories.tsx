@@ -7,11 +7,11 @@ const meta: Meta<typeof HomeRecentStrip> = {
   tags: ["autodocs"],
   args: {
     items: [
-      { id: "customers-v2", label: "Khách hàng (v2)", onOpen: () => undefined },
+      { id: "customers-v2", label: "Khách hàng", onOpen: () => undefined },
       { id: "cashflow", label: "Dòng tiền", onOpen: () => undefined },
       {
         id: "cases-garage",
-        label: "Hoạt động garage (v2)",
+        label: "Hoạt động garage",
         onOpen: () => undefined,
       },
     ],

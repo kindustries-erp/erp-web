@@ -90,6 +90,7 @@
     "e2e:invoice-items": "node e2e/invoice-items-v2.e2e.mjs",
     "e2e:invoice-adjusted-value": "node e2e/invoice-adjusted-value-v2.e2e.mjs",
     "e2e:invoice-drawer": "node e2e/invoice-drawer-v2.e2e.mjs",
+    "e2e:invoice-lines": "node e2e/invoice-lines-v2.e2e.mjs",
     "e2e:invoice-partner-lines": "node e2e/invoice-partner-lines-v2.e2e.mjs",
     "e2e:invoice-partner-insights": "node e2e/invoice-partner-insights-v2.e2e.mjs",
     "e2e:invoice-pdf-source": "node e2e/invoice-pdf-source-filter.e2e.mjs",
@@ -111,6 +112,7 @@
     "e2e:garage-cashflow-rules": "node e2e/garage-cashflow-rules.e2e.mjs",
     "e2e:garage-voucher-statement-link": "node e2e/garage-voucher-statement-link.e2e.mjs",
     "e2e:garage-debt-excess": "node e2e/garage-debt-excess.e2e.mjs",
+    "e2e:garage-overview-dashboard": "node e2e/garage-overview-dashboard.e2e.mjs",
     "e2e:garage-case-settlement": "node e2e/garage-case-settlement.e2e.mjs",
     "e2e:garage-cashflow-one-rule": "node e2e/garage-cashflow-one-rule.e2e.mjs",
     "e2e:garage-case-print-payment": "node e2e/garage-case-print-payment.e2e.mjs",
@@ -147,6 +149,7 @@
     "e2e:garage-kgara-sync-off": "node e2e/garage-kgara-sync-off.e2e.mjs",
     "e2e:posting-flow-finance": "node e2e/posting-flow-finance.e2e.mjs",
     "e2e:classification-accounts-v2": "node e2e/classification-accounts-v2.e2e.mjs",
+    "e2e:cashflow-question": "node e2e/cashflow-question.e2e.mjs",
     "e2e:role-templates-menu": "node e2e/role-templates-menu.e2e.mjs",
     "e2e:spreadsheet-personal": "node e2e/spreadsheet-personal.e2e.mjs",
     "e2e:v2-filter-drawer": "node e2e/v2-filter-drawer.e2e.mjs"

@@ -71,8 +71,12 @@ const previousPeriod = (value: string): string => {
 };
 
 const toUtc = (date: string) => Date.parse(`${date}T00:00:00Z`);
-const addDays = (date: string, days: number) =>
+/** Cộng số ngày vào `yyyy-MM-dd`, không phụ thuộc múi giờ máy. */
+export const addV2Days = (date: string, days: number) =>
   new Date(toUtc(date) + days * DAY_MS).toISOString().slice(0, 10);
+/** Số ngày từ `from` đến `to` (cùng ngày là 0). */
+export const v2DaysBetween = (from: string, to: string) =>
+  Math.round((toUtc(to) - toUtc(from)) / DAY_MS);
 const earlier = (a: string, b: string) => (a < b ? a : b);
 
 /**
@@ -89,12 +93,12 @@ export const resolveV2Period = (
   if (today < from || today >= end) {
     return { from, to: end, compareFrom, compareTo: compareEnd };
   }
-  const elapsed = Math.round((toUtc(today) - toUtc(from)) / DAY_MS);
+  const elapsed = v2DaysBetween(from, today);
   return {
     from,
     to: today,
     compareFrom,
-    compareTo: earlier(addDays(compareFrom, elapsed), compareEnd),
+    compareTo: earlier(addV2Days(compareFrom, elapsed), compareEnd),
   };
 };
 

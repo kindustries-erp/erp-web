@@ -4,7 +4,7 @@ import { useV2PermissionChecker } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { V2ErpResource } from "@/v2/shared/types";
 import { useCashflowB03Query } from "../../../api/queries/useFinancialStatementsQuery";
-import { StatementFilterBar } from "../statement-filter-bar";
+import { StatementToolbar } from "../statement-toolbar";
 import type { StatementPanelProps } from "../trial-balance-panel";
 
 /**
@@ -23,21 +23,21 @@ export function CashflowStatementPanel({
   const query = useCashflowB03Query(filter.year, filter.regime);
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-2">
+      <StatementToolbar
+        value={filter}
+        onChange={onFilterChange}
+        showRegime
+        showLedger={false}
+        appliedRegime={query.data?.regime}
+        formCode={query.data?.form}
+        notes={[t("v2.cashflowVouchers.b03.note")]}
+      />
       {canBank !== canCash && (
         <V2Text as="p" variant="body-sm" color="muted" role="note">
           {t(`v2.financialStatements.b03Partial.${canBank ? "bank" : "cash"}`)}
         </V2Text>
       )}
       <CashflowB03Report
-        filter={
-          <StatementFilterBar
-            value={filter}
-            onChange={onFilterChange}
-            showRegime
-            showLedger={false}
-            appliedRegime={query.data?.regime}
-          />
-        }
         report={query.data}
         isLoading={query.isLoading}
         isError={query.isError}

@@ -280,7 +280,7 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
         items: [
           {
             id: "admin-dashboard-v2",
-            label: t("nav.items.adminDashboardV2", "Tổng quan Quản trị (v2)"),
+            label: t("nav.items.adminDashboardV2", "Tổng quan Quản trị"),
             icon: LayoutDashboard,
             href: "/admin-dashboard-v2",
           },
@@ -310,14 +310,16 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
       if (canReadCustomers) {
         items.push({
           id: "erp-customers",
-          label: t("nav.items.customers", "Khách hàng"),
+          label: isAdminEmail
+            ? t("nav.items.customersOld", "Khách hàng (cũ)")
+            : t("nav.items.customers", "Khách hàng"),
           icon: Users,
           href: "/erp-customers",
         });
         if (isAdminEmail) {
           items.push({
             id: "customers-v2",
-            label: t("nav.items.customersV2", "Khách hàng (v2)"),
+            label: t("nav.items.customersV2", "Khách hàng"),
             icon: Users,
             href: "/customers-v2",
           });
@@ -370,14 +372,16 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
       if (canReadSuppliers) {
         items.push({
           id: "erp-suppliers",
-          label: t("nav.items.suppliers", "Nhà cung cấp"),
+          label: isAdminEmail
+            ? t("nav.items.suppliersOld", "Nhà cung cấp (cũ)")
+            : t("nav.items.suppliers", "Nhà cung cấp"),
           icon: Building2,
           href: "/erp-suppliers",
         });
         if (isAdminEmail) {
           items.push({
             id: "suppliers-v2",
-            label: t("nav.items.suppliersV2", "Nhà cung cấp (v2)"),
+            label: t("nav.items.suppliersV2", "Nhà cung cấp"),
             icon: Building2,
             href: "/suppliers-v2",
           });
@@ -636,7 +640,7 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
           items.push({
             id: "invoices-finance",
             isV2: true,
-            label: t("nav.items.invoicesV2", "Hóa đơn điện tử (v2)"),
+            label: t("nav.items.invoicesV2", "Hóa đơn điện tử"),
             icon: ReceiptText,
             href: "/invoices-finance",
           });
@@ -667,7 +671,7 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
         });
         items.push({
           id: "financial-statements-finance",
-          label: t("nav.items.financialStatementsV2", "Báo cáo tài chính (v2)"),
+          label: t("nav.items.financialStatementsV2", "Báo cáo tài chính"),
           icon: FileText,
           href: "/financial-statements-finance",
         });
@@ -789,14 +793,16 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
       if (canReadActivityLogs) {
         accessChildren.push({
           id: "erp-activity-logs",
-          label: t("nav.items.activitylog", "Nhật ký hoạt động"),
+          label: isAdminEmail
+            ? t("nav.items.activitylogOld", "Nhật ký hoạt động (cũ)")
+            : t("nav.items.activitylog", "Nhật ký hoạt động"),
           icon: FileText,
           href: "/erp-activity-logs",
         });
         if (isAdminEmail) {
           accessChildren.push({
             id: "audit-logs-v2",
-            label: t("nav.items.auditLogsV2", "Nhật ký hoạt động (v2)"),
+            label: t("nav.items.auditLogsV2", "Nhật ký hoạt động"),
             icon: FileText,
             href: "/audit-logs-v2",
           });

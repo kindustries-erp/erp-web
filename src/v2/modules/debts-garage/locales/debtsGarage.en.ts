@@ -2,7 +2,7 @@ import type { debtsGarageVi } from "./debtsGarage.vi";
 
 export const debtsGarageEn: typeof debtsGarageVi = {
   page: {
-    title: "Garage debts (v2)",
+    title: "Garage debts",
     subtitle:
       "Receivables and payables from the debt ledger, grouped by vehicle by default",
   },

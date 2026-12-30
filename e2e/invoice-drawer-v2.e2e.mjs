@@ -125,11 +125,29 @@ await section("B tab", async () => {
     .locator(".react-flow__node")
     .first()
     .waitFor({ timeout: 30000 });
+  const graphBox = await drawer().locator(".react-flow").first().boundingBox();
+  check(
+    "B2a sơ đồ nằm trọn trong màn hình 1440×900, không phải cuộn",
+    graphBox.y >= 0 && graphBox.y + graphBox.height <= 900,
+    `${Math.round(graphBox.y)} → ${Math.round(graphBox.y + graphBox.height)}`,
+  );
   await shot("linked");
+  await tab(/^Cấn trừ/).click();
+  await tab(/^Liên kết tra cứu/).waitFor();
+  check(
+    "B2b mỗi lần chỉ hiện một phần: mở Cấn trừ thì sơ đồ ẩn",
+    (await drawer().locator(".react-flow").count()) === 0,
+  );
+  await shot("linked-netoff");
 
   await tab(/Chi tiết theo Nhà cung cấp/).click();
   await drawer().getByText("Đang xem").first().waitFor({ timeout: 30000 });
   check("B3 danh sách hóa đơn cùng đối tác có hóa đơn đang xem", true);
+  check(
+    "B3a tab theo đối tác dùng chung khối Bên bán, Bên mua",
+    (await drawer().getByTestId("invoice-party-seller").count()) === 1 &&
+      (await drawer().getByTestId("invoice-party-buyer").count()) === 1,
+  );
   await shot("partner");
 
   await tab(/Lịch sử & Kiểm duyệt/).click();

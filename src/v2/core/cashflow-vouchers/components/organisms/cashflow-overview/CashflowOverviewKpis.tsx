@@ -28,6 +28,7 @@ export const CashflowOverviewKpis: React.FC<CashflowOverviewKpisProps> = ({
   return (
     <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
       <V2StatCard
+        elevated
         label={o("closingBalance")}
         value={formatMillion(data.closingBalance)}
         unit={o("unit")}
@@ -39,18 +40,21 @@ export const CashflowOverviewKpis: React.FC<CashflowOverviewKpisProps> = ({
         }}
       />
       <V2StatCard
+        elevated
         label={o("cashIn")}
         value={formatMillion(totals.cashIn)}
         unit={o("unit")}
         trend={trend(totals.cashIn, compare?.cashIn)}
       />
       <V2StatCard
+        elevated
         label={o("cashOut")}
         value={formatMillion(totals.cashOut)}
         unit={o("unit")}
         trend={trend(totals.cashOut, compare?.cashOut, { neutral: true })}
       />
       <V2StatCard
+        elevated
         label={o("net")}
         value={formatSignedMillion(totals.cashIn - totals.cashOut)}
         unit={o("unit")}

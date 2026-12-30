@@ -2,7 +2,6 @@ import * as React from "react";
 import {
   DrawerSection,
   V2Badge,
-  V2CopyButton,
   V2Divider,
   V2Text,
 } from "@/v2/shared/components";
@@ -14,6 +13,7 @@ import {
   type InvoiceParty,
   type InvoicePartyRole,
 } from "./invoiceParties.rule";
+import { InvoicePartyLine } from "./InvoicePartyLine";
 
 const K = "v2.invoices.detail";
 
@@ -22,23 +22,6 @@ const ROLE_FALLBACK: Record<InvoicePartyRole, string> = {
   customer: "Khách hàng",
   self: "Công ty mình",
 };
-
-const PartyLine: React.FC<{
-  label: string;
-  value?: string;
-  copyable?: boolean;
-}> = ({ label, value, copyable }) =>
-  value ? (
-    <div className="flex min-w-0 items-center gap-1">
-      <V2Text variant="body-sm" color="muted" className="shrink-0">
-        {label}
-      </V2Text>
-      <V2Text variant="body-sm" weight="medium" className="min-w-0 break-words">
-        {value}
-      </V2Text>
-      {copyable && <V2CopyButton value={value} className="shrink-0" />}
-    </div>
-  ) : null;
 
 const PartyColumn: React.FC<{ party: InvoiceParty }> = ({ party }) => {
   const { t } = useV2Translation();
@@ -57,33 +40,35 @@ const PartyColumn: React.FC<{ party: InvoiceParty }> = ({ party }) => {
           {t(`${K}.partyRole.${party.role}`, ROLE_FALLBACK[party.role])}
         </V2Badge>
       </div>
-      <V2Text weight="semibold" className="break-words">
-        {party.name}
-      </V2Text>
-      <PartyLine
+      <InvoicePartyLine value={party.name} strong />
+      <InvoicePartyLine
         label={t(`${K}.contactPerson`, "Người mua")}
         value={party.contact}
       />
-      <PartyLine
+      <InvoicePartyLine
         label={t(`${K}.taxCodeShort`, "MST")}
         value={party.taxCode}
         copyable
       />
-      <PartyLine
+      <InvoicePartyLine
         label={t(`${K}.cccd`, "CCCD / CMND")}
         value={party.nationalId}
         copyable
       />
-      {party.address && (
-        <V2Text variant="body-sm" color="muted" className="break-words">
-          {party.address}
-        </V2Text>
-      )}
+      <InvoicePartyLine
+        label={t(`${K}.address`, "Địa chỉ")}
+        value={party.address}
+      />
+      <InvoicePartyLine
+        label={t(`${K}.bank`, "Tài khoản ngân hàng")}
+        value={party.bankAccount}
+        copyable
+      />
     </div>
   );
 };
 
-/** Đầu tab Chi tiết: ai bán, ai mua và bên nào là công ty mình. Chung một khung để thu gọn cùng lúc. */
+/** Ai bán, ai mua và bên nào là công ty mình; dùng chung cho tab Chi tiết và tab theo đối tác. */
 export const InvoicePartiesSection: React.FC<{ invoice: InvoiceRow }> = ({
   invoice,
 }) => {

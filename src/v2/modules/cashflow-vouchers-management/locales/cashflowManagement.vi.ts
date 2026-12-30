@@ -4,7 +4,7 @@ export const cashflowManagementVi = {
     subtitle: "Dòng tiền ngân hàng và tiền mặt, kèm hóa đơn liên kết",
     empty: "Không có giao dịch",
     loadError: "Không tải được danh sách giao dịch",
-    search: "Tìm diễn giải, mã giao dịch, đối tác",
+    search: "Tìm số tiền, số hóa đơn, diễn giải, mã giao dịch, đối tác",
   },
   tabs: {
     BANK: "Sao kê ngân hàng",

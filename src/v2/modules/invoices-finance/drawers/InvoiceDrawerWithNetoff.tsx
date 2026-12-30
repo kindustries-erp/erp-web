@@ -11,6 +11,7 @@ import { isForbiddenError } from "@/v2/shared/utils/v2ApiError";
 import { InvoiceMatchDrawer } from "./adjustment-match/InvoiceMatchDrawer";
 import { InvoiceExportExcelDrawer } from "./export-excel/InvoiceExportExcelDrawer";
 import { InvoiceDrawerNetoffTab } from "./InvoiceDrawerNetoffTab";
+import { InvoiceDrawerVoucherLinks } from "./InvoiceDrawerVoucherLinks";
 import { buildInvoiceDrawerPanels } from "./panels/buildInvoiceDrawerPanels";
 import { openInvoiceDocument } from "./panels/openInvoiceDocument";
 import { useInvoiceDrawerMenu } from "./panels/useInvoiceDrawerMenu";
@@ -97,10 +98,17 @@ export function InvoiceDrawerWithNetoff(
                   <InvoiceDrawerNetoffTab
                     invoice={invoice}
                     netoff={netoff}
+                    canUpdate={canUpdate}
+                  />
+                ),
+                count: netoff.detail.data?.items.length,
+                links: (
+                  <InvoiceDrawerVoucherLinks
                     links={links}
                     canUpdate={canUpdate}
                   />
                 ),
+                linksCount: links.linked.length,
                 actions:
                   netoff.open && lines
                     ? [

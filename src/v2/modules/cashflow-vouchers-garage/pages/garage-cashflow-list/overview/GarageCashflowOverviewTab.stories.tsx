@@ -19,6 +19,10 @@ const meta: Meta<typeof GarageCashflowOverviewTab> = {
           receiptExpected: 12_000_000,
           paymentExpected: 5_000_000,
           voucherCount: 38,
+          months: [
+            { month: "2026-11", cashIn: 200_000_000, cashOut: 307_000_000 },
+            { month: "2026-12", cashIn: 426_832_816, cashOut: 83_193_800 },
+          ],
         },
       ),
     ),

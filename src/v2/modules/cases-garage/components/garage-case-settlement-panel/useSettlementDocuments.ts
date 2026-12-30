@@ -8,7 +8,29 @@ import {
   useCaseSettlementsQuery,
 } from "../../api/queries/useCaseDetailQueries";
 
-/** Hàm mở chứng từ của một khoản; `undefined` khi phiếu không có bản xem của chứng từ đó. */
+const node = (
+  docType: "INVOICE" | "BANK_TXN",
+  { id, code, source }: GarageSettlementDocumentRef,
+): GarageCaseDocumentRef => ({
+  kind: GarageCaseDocumentKind.NODE,
+  node: {
+    id,
+    docType,
+    docNo: code,
+    title: code,
+    isCurrent: false,
+    depth: 1,
+    hasPermission: true,
+    restricted: false,
+    requiredResource: "",
+    metadata: { sourceType: source },
+  },
+});
+
+/**
+ * Hàm mở chứng từ của một dòng đối soát. Sao kê và hóa đơn luôn mở được vì API chỉ trả khi có quyền xem; phiếu thu
+ * chi chỉ mở được khi có trong danh sách cấn trừ của phiếu dịch vụ, không thì `undefined`.
+ */
 export function useSettlementDocuments(
   caseId: string,
   onOpen: (document: GarageCaseDocumentRef) => void,
@@ -16,18 +38,18 @@ export function useSettlementDocuments(
   const settlements = useCaseSettlementsQuery(caseId).data?.items ?? [];
   const invoices = useCaseLinkedInvoicesQuery(caseId).data?.items ?? [];
 
-  return ({ kind, id }: GarageSettlementDocumentRef) => {
-    if (kind === "invoice") {
-      const record = invoices.find((i) => i.invoiceId === id);
-      return (
-        record &&
-        (() => onOpen({ kind: GarageCaseDocumentKind.INVOICE, record }))
-      );
+  return (ref: GarageSettlementDocumentRef) => {
+    if (ref.kind === "invoice") {
+      const record = invoices.find((i) => i.invoiceId === ref.id);
+      return () =>
+        onOpen(
+          record
+            ? { kind: GarageCaseDocumentKind.INVOICE, record }
+            : node("INVOICE", ref),
+        );
     }
-    const record = settlements.find(
-      (s) =>
-        (kind === "voucher" ? s.cashflowVoucherId : s.bankTransactionId) === id,
-    );
+    if (ref.kind === "statement") return () => onOpen(node("BANK_TXN", ref));
+    const record = settlements.find((s) => s.cashflowVoucherId === ref.id);
     return (
       record &&
       (() => onOpen({ kind: GarageCaseDocumentKind.SETTLEMENT, record }))

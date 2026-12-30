@@ -1,5 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { debtsAnalyticsFixture } from "../../../test/debtsGarage.fixtures";
 
@@ -17,6 +23,7 @@ const renderTab = (
   const handlers = {
     onOpenHorizon: vi.fn(),
     onOpenExcess: vi.fn(),
+    onOpenMonth: vi.fn(),
     onOpenGroup: vi.fn(),
   };
   render(
@@ -39,13 +46,18 @@ describe("DebtsOverviewTab", () => {
 
   it("gọi analytics theo cách gộp và hiện thẻ tổng", async () => {
     renderTab({ groupBy: "customer" });
-    expect(await screen.findByText("40.000.000 đ")).toBeInTheDocument();
+    expect(
+      within(await screen.findByTestId("debt-kpi-grid")).getByText(
+        "Còn phải thu",
+      ),
+    ).toBeInTheDocument();
+    expect(await screen.findAllByText("40.000.000 đ")).not.toHaveLength(0);
     expect(api.analytics).toHaveBeenCalledWith("customer");
   });
 
   it("bấm thẻ mốc mở drawer mốc; bấm dòng top mở nhóm đúng chiều", async () => {
     const h = renderTab();
-    await screen.findByText("40.000.000 đ");
+    await screen.findAllByText("40.000.000 đ");
     fireEvent.click(screen.getByTestId("debt-horizon-overdue31To60"));
     expect(h.onOpenHorizon).toHaveBeenCalledWith("overdue31To60");
     fireEvent.click(screen.getByText("30A12345"));
@@ -57,12 +69,26 @@ describe("DebtsOverviewTab", () => {
 
   it("bấm thẻ thu dư mở danh sách", async () => {
     const h = renderTab();
-    await screen.findByText("40.000.000 đ");
+    await screen.findAllByText("40.000.000 đ");
     fireEvent.click(screen.getByTestId("debt-excess-over-collected"));
     expect(h.onOpenExcess).toHaveBeenCalledWith("over-collected");
   });
 
-  it("API cũ chưa trả số thu/chi vượt thì ẩn cả hàng", async () => {
+  it("bấm tháng mở phiếu của tháng; API cũ thiếu số theo tháng thì ẩn bảng", async () => {
+    const h = renderTab();
+    fireEvent.click(await screen.findByRole("button", { name: "12/2026" }));
+    expect(h.onOpenMonth).toHaveBeenCalledWith("2026-12");
+    api.analytics.mockResolvedValue({
+      ...debtsAnalyticsFixture,
+      months: undefined,
+    });
+    cleanup();
+    renderTab();
+    await screen.findByText("30A12345");
+    expect(screen.queryByTestId("debt-month-table")).not.toBeInTheDocument();
+  });
+
+  it("API cũ chưa trả số thu/chi vượt thì ẩn các dòng đó", async () => {
     api.analytics.mockResolvedValue({
       ...debtsAnalyticsFixture,
       summary: {
@@ -73,8 +99,10 @@ describe("DebtsOverviewTab", () => {
       },
     });
     renderTab();
-    await screen.findByText("40.000.000 đ");
-    expect(screen.queryByTestId("debt-excess-grid")).not.toBeInTheDocument();
+    await screen.findAllByText("40.000.000 đ");
+    expect(
+      screen.queryByTestId("debt-excess-over-paid"),
+    ).not.toBeInTheDocument();
   });
 
   it("lỗi tải thì báo", async () => {

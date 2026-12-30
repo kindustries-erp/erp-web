@@ -87,8 +87,8 @@ export const accountingIntentsEn = {
     question: "View financial statements B01, B02, B03",
     keywords: ["balance sheet", "income statement", "cash flow statement"],
     steps: [
-      "Open “Financial statements (v2)” and choose the year and the book.",
-      "Check the “Trial balance”, “Income statement” (B02) and “Balance sheet” (B01) tabs.",
+      "Open “Financial statements” and choose the year and the book.",
+      "Check the “Income statement” (B02), “Balance sheet” (B01) and “Trial balance” tabs.",
       "Cash flow statement: check the “Cash flow” (B03) tab, taken from bank statements and cash books.",
     ],
   },

@@ -59,11 +59,15 @@ export const InvoiceDashboardCharts: React.FC<InvoiceDashboardChartsProps> = ({
   return (
     <>
       <div className="grid gap-4 lg:grid-cols-2">
-        <V2Panel title={d("trendTitle")}>{chart("preVat")}</V2Panel>
-        <V2Panel title={d("vatTrendTitle")}>{chart("vat")}</V2Panel>
+        <V2Panel elevated title={d("trendTitle")}>
+          {chart("preVat")}
+        </V2Panel>
+        <V2Panel elevated title={d("vatTrendTitle")}>
+          {chart("vat")}
+        </V2Panel>
       </div>
       <div className="grid gap-4 lg:grid-cols-2">
-        <V2Panel title={d("customersTitle")}>
+        <V2Panel elevated title={d("customersTitle")}>
           <V2RankedBarList
             items={buildInvoicePartnerItems(
               data.customers,
@@ -76,7 +80,7 @@ export const InvoiceDashboardCharts: React.FC<InvoiceDashboardChartsProps> = ({
             emptyLabel={empty}
           />
         </V2Panel>
-        <V2Panel title={d("suppliersTitle")}>
+        <V2Panel elevated title={d("suppliersTitle")}>
           <V2RankedBarList
             items={buildInvoicePartnerItems(
               data.suppliers,
