@@ -4,18 +4,24 @@ import { useV2DrawerDockStore } from "@/v2/shared/stores/useV2DrawerDockStore";
 import { useV2GlobalDocumentDrawerStore } from "@/v2/shared/stores/useV2GlobalDocumentDrawerStore";
 import { useV2MiniViewStore } from "@/v2/shared/stores/useV2MiniViewStore";
 
-export function useHasFloatingChatLauncher(enabled: boolean): boolean {
-  const [hasLauncher, setHasLauncher] = React.useState(false);
+/** Nút chat nổi trên trang: `raised` khi nằm trên thanh phân trang, `null` khi không có. */
+export function useFloatingChatLauncher(
+  enabled: boolean,
+): "default" | "raised" | null {
+  const [launcher, setLauncher] = React.useState<"default" | "raised" | null>(
+    null,
+  );
 
   React.useEffect(() => {
     if (!enabled || typeof document === "undefined") {
-      setHasLauncher(false);
+      setLauncher(null);
       return;
     }
     const check = () => {
-      setHasLauncher(
-        Boolean(document.querySelector("[data-v2-floating-chat-launcher]")),
-      );
+      const value = document
+        .querySelector("[data-v2-floating-chat-launcher]")
+        ?.getAttribute("data-v2-floating-chat-launcher");
+      setLauncher(!value ? null : value === "raised" ? "raised" : "default");
     };
     check();
     const observer = new MutationObserver(check);
@@ -23,7 +29,7 @@ export function useHasFloatingChatLauncher(enabled: boolean): boolean {
     return () => observer.disconnect();
   }, [enabled]);
 
-  return hasLauncher;
+  return launcher;
 }
 
 export function useMinimizedDockItems() {

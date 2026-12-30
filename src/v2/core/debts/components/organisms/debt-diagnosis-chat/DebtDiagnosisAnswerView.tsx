@@ -1,5 +1,5 @@
-import * as React from "react";
-import { V2Button, V2ChatBubble } from "@/v2/shared/components/atoms";
+import type * as React from "react";
+import { V2ChatBubble, V2ChatChoices } from "@/v2/shared/components";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { formatAmount } from "@/v2/shared/utils/v2TableFormat";
 import {
@@ -33,30 +33,18 @@ export const DebtDiagnosisAnswerView: React.FC<
   }
   if (answer.type === "CHOICES") {
     return (
-      <>
-        <V2ChatBubble>
-          {t("v2.debts.diagnosis.choose", {
-            count: answer.total,
-            shown: answer.choices.length,
-          })}
-        </V2ChatBubble>
-        <V2ChatBubble plain>
-          <div className="flex flex-col gap-2">
-            {answer.choices.map((c) => (
-              <V2Button
-                key={c.key}
-                variant="outline"
-                fullWidth
-                disabled={disabled}
-                onClick={() => onAsk(c.query)}
-                className="h-auto min-h-11 justify-between gap-2 py-2 text-left whitespace-normal"
-              >
-                {`${c.licensePlate ?? c.query} · ${c.customerName ?? ""} · ${formatAmount(c.outstanding)}`}
-              </V2Button>
-            ))}
-          </div>
-        </V2ChatBubble>
-      </>
+      <V2ChatChoices
+        message={t("v2.debts.diagnosis.choose", {
+          count: answer.total,
+          shown: answer.choices.length,
+        })}
+        disabled={disabled}
+        choices={answer.choices.map((c) => ({
+          key: c.key,
+          label: `${c.licensePlate ?? c.query} · ${c.customerName ?? ""} · ${formatAmount(c.outstanding)}`,
+          onSelect: () => onAsk(c.query),
+        }))}
+      />
     );
   }
   const { coverage } = answer;

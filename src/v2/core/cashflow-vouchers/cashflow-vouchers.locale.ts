@@ -11,6 +11,10 @@ import {
   cashflowPartnerFlowEn,
   cashflowPartnerFlowVi,
 } from "./locales/cashflowOverview.locale";
+import {
+  cashflowQuestionEn,
+  cashflowQuestionVi,
+} from "./locales/cashflowQuestion.locale";
 import { cashflowVouchersEn } from "./locales/cashflowVouchers.en";
 import { cashflowVouchersVi } from "./locales/cashflowVouchers.vi";
 
@@ -23,6 +27,7 @@ registerV2ModuleLocale("cashflowVouchers", {
     overview: cashflowOverviewVi,
     partnerFlow: cashflowPartnerFlowVi,
     invoiceStatus: cashflowInvoiceStatusVi,
+    question: cashflowQuestionVi,
   },
   en: {
     ...cashflowVouchersEn,
@@ -31,5 +36,6 @@ registerV2ModuleLocale("cashflowVouchers", {
     overview: cashflowOverviewEn,
     partnerFlow: cashflowPartnerFlowEn,
     invoiceStatus: cashflowInvoiceStatusEn,
+    question: cashflowQuestionEn,
   },
 });

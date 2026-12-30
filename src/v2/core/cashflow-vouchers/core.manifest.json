@@ -12,6 +12,7 @@
     "partnerRules": "cashflowPartner.rule",
     "overviewRules": "cashflowOverview.rule",
     "overviewTypes": "cashflowOverview.types",
-    "partnerFlowTypes": "cashflowPartnerFlow.types"
+    "partnerFlowTypes": "cashflowPartnerFlow.types",
+    "questionTypes": "cashflowQuestion.types"
   }
 }

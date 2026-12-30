@@ -94,3 +94,12 @@ description: Module tri thức Sao kê & sổ quỹ V2 trong erp-web (src/v2/mod
 - QR (`CashflowManagementPaymentQr`, chỉ ngân hàng): tiền vào lấy tài khoản công ty của dòng, tiền ra lấy ngân hàng và số tài khoản đối ứng. Thiếu số tài khoản hoặc không nhận ra ngân hàng thì ghi rõ thiếu gì (`cashflow-management-qr-gap`), không dựng mã đoán. Tạo tay tiền ra có thêm ô Ngân hàng nhận, Số tài khoản nhận.
 - Thẻ QR trên màn hình chỉ có mã và logo (`TransferQrCardVariant.QR_ONLY`), dùng chung với thu chi Garage. `CashflowQrDetails` chọn dòng thông tin phía trên mã: `NONE` khi form đã có ô, `ACCOUNT` hoặc `FULL` ở màn xem. Nút Tải ảnh QR nằm ở chân thẻ (`footer` của `TransferQrPreview`), chụp thẻ `FULL` dựng ẩn ngoài màn hình, nên ảnh vẫn đủ thông tin.
 - Ô chọn ngân hàng chỉ dựng phần đang thấy: E2E phải gõ tên để lọc.
+
+## Tìm theo số và chat "Hỏi về dòng tiền" (2026-12-30, KINDU-6797)
+
+- Ô tìm kiếm nhận số tiền và số hóa đơn; xử lý ở API, web chỉ đổi placeholder.
+- Khung hỏi đáp dùng chung với chat công nợ garage: `V2QuestionChat`, `V2ChatChoices`, `useV2QuestionChat` (`src/v2/shared`). Thẻ trả lời, kiểu, locale ở lõi: `core/cashflow-vouchers/components/organisms/cashflow-question-chat/`, `v2.cashflowVouchers.question.*`. Module giữ `api/cashflowQuestionApi.ts` (`POST /ask`) và gắn chat trong `overlays` của `CashflowManagementListPage`, nên chat có ở mọi tab.
+- Mã hiện cho người dùng là `referenceNumber || voucherCode` (`answerLineCode`), giống bảng và drawer. Chọn một dòng thì gửi `voucherCode` vì mã giao dịch có thể trùng.
+- "Mở chi tiết" gọi `drawer.openDetail(id)`; trên điện thoại chat đóng trước.
+- `V2FloatingChat` có `launcherAbovePagination`: nâng nút lên trên thanh phân trang (desktop). `V2DrawerFloatingDock` tự xếp cao hơn khi nút ở vị trí này. Trang có bảng nên bật.
+- E2E: `bun run e2e:cashflow-question` (10 kiểm tra, chỉ đọc).

@@ -39,6 +39,10 @@ vi.mock("../../api/queries/useCashflowBranchOptionsQuery", () => ({
 vi.mock("../../api/cashflowOverviewApi", () => ({
   cashflowOverviewApi: overviewApi,
 }));
+const questionApi = vi.hoisted(() => ({ ask: vi.fn() }));
+vi.mock("../../api/cashflowQuestionApi", () => ({
+  cashflowQuestionApi: questionApi,
+}));
 vi.mock("react-chartjs-2", () => ({
   Chart: () => null,
   Line: () => null,
@@ -46,7 +50,10 @@ vi.mock("react-chartjs-2", () => ({
   Doughnut: () => null,
 }));
 
-import { cashflowOverviewFixture } from "@/v2/core/cashflow-vouchers";
+import {
+  cashflowOverviewFixture,
+  type CashflowAnswer,
+} from "@/v2/core/cashflow-vouchers";
 import { CashflowManagementListPage } from "./CashflowManagementListPage";
 
 const renderPage = () =>
@@ -192,5 +199,45 @@ describe("CashflowManagementListPage", () => {
     expect(infoBtns.length).toBeGreaterThan(0);
     await userEvent.hover(infoBtns[0]);
     expect((await screen.findAllByText(/500/)).length).toBeGreaterThan(0);
+  });
+
+  it("hỏi trong chat rồi mở chi tiết dòng tiền đó", async () => {
+    allow("bank_statements");
+    const answer: CashflowAnswer = {
+      type: "LINE",
+      line: {
+        id: "line-1",
+        voucherCode: "BNK-MAU-1",
+        referenceNumber: null,
+        sourceType: "BANK",
+        direction: "IN",
+        transDate: "2026-12-15",
+        amount: 500_000,
+        partnerName: null,
+        accountName: null,
+        description: null,
+        verdict: "NOT_LINKED",
+        nettedAmount: 0,
+        unnettedAmount: 500_000,
+        invoices: [],
+        garageVouchers: [],
+      },
+    };
+    questionApi.ask.mockResolvedValue(answer);
+    renderPage();
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Hỏi về dòng tiền" }),
+    );
+    await userEvent.type(
+      screen.getByPlaceholderText(/12\.500\.000 ngày/),
+      "500.000{Enter}",
+    );
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Mở chi tiết" }),
+    );
+    expect(questionApi.ask).toHaveBeenCalledWith("500.000");
+    expect(new URLSearchParams(window.location.search).get("open")).toBe(
+      "line-1",
+    );
   });
 });

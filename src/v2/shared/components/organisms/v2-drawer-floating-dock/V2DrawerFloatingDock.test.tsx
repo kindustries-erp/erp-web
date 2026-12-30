@@ -76,9 +76,12 @@ describe("V2DrawerFloatingDock", () => {
     expect(close).toHaveBeenCalledTimes(1);
   });
 
-  it("stacks vertically above AI floating chat launcher when present", () => {
+  it.each([
+    ["true", "bottom-24"],
+    ["raised", "bottom-40"],
+  ])("xếp trên nút chat nổi (%s)", (value, position) => {
     const launcher = document.createElement("button");
-    launcher.setAttribute("data-v2-floating-chat-launcher", "true");
+    launcher.setAttribute("data-v2-floating-chat-launcher", value);
     document.body.appendChild(launcher);
 
     useV2DrawerDockStore.getState().upsertEntry({
@@ -98,7 +101,7 @@ describe("V2DrawerFloatingDock", () => {
 
     render(<V2DrawerFloatingDock />);
     const dock = screen.getByTestId("v2-drawer-floating-dock");
-    expect(dock.className).toContain("bottom-24");
+    expect(dock.className).toContain(position);
     expect(dock.className).toContain("right-6");
   });
 });

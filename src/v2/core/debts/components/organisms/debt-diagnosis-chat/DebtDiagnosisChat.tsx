@@ -1,9 +1,5 @@
 import * as React from "react";
-import { MessageCircleQuestion } from "lucide-react";
-import { V2ChatBubble, V2TypingIndicator } from "@/v2/shared/components/atoms";
-import { V2ChatComposer } from "@/v2/shared/components/molecules/v2-chat-composer";
-import { V2ConfirmModal } from "@/v2/shared/components/molecules/v2-confirm-modal";
-import { V2FloatingChat } from "@/v2/shared/components/organisms/v2-floating-chat";
+import { V2ConfirmModal, V2QuestionChat } from "@/v2/shared/components";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useViewport } from "@/v2/shared/hooks/useViewport";
 import type {
@@ -64,52 +60,33 @@ export const DebtDiagnosisChat: React.FC<DebtDiagnosisChatProps> = ({
 
   return (
     <>
-      <V2FloatingChat
+      <V2QuestionChat
         open={open}
         onOpenChange={setOpen}
         title={t("v2.debts.diagnosis.title")}
         subtitle={t("v2.debts.diagnosis.subtitle")}
         launcherLabel={t("v2.debts.diagnosis.launcher")}
-        launcherIcon={<MessageCircleQuestion className="h-5 w-5" />}
-        scrollKey={chat.entries.length}
-        footer={
-          <V2ChatComposer
-            onSend={ask}
+        launcherAbovePagination
+        greeting={t("v2.debts.diagnosis.greeting")}
+        placeholder={t("v2.debts.diagnosis.placeholder")}
+        sendLabel={t("v2.debts.diagnosis.send")}
+        busyLabel={t("v2.debts.diagnosis.checking")}
+        entries={chat.entries}
+        busy={busy}
+        onAsk={ask}
+        renderAnswer={(answer, entry) => (
+          <DebtDiagnosisAnswerView
+            answer={answer}
             disabled={busy}
-            placeholder={t("v2.debts.diagnosis.placeholder")}
-            attachLabel=""
-            sendLabel={t("v2.debts.diagnosis.send")}
+            onAsk={ask}
+            onConfirm={(input) => chat.confirm(entry, input)}
+            onRemove={(id) => setRemoving({ entry, id })}
+            onCreateReceipt={
+              onCreateReceipt && ((source) => createReceipt(entry, source))
+            }
           />
-        }
-      >
-        <V2ChatBubble>{t("v2.debts.diagnosis.greeting")}</V2ChatBubble>
-        {chat.entries.map((entry) => (
-          <React.Fragment key={entry.id}>
-            <V2ChatBubble role="user">{entry.question}</V2ChatBubble>
-            {entry.answer && (
-              <DebtDiagnosisAnswerView
-                answer={entry.answer}
-                disabled={busy}
-                onAsk={ask}
-                onConfirm={(input) => chat.confirm(entry, input)}
-                onRemove={(id) => setRemoving({ entry, id })}
-                onCreateReceipt={
-                  onCreateReceipt && ((source) => createReceipt(entry, source))
-                }
-              />
-            )}
-            {entry.error && (
-              <V2ChatBubble
-                aria-live="assertive"
-                className="border-destructive text-destructive"
-              >
-                {entry.error}
-              </V2ChatBubble>
-            )}
-          </React.Fragment>
-        ))}
-        {busy && <V2TypingIndicator label={t("v2.debts.diagnosis.checking")} />}
-      </V2FloatingChat>
+        )}
+      />
       <V2ConfirmModal
         open={!!removing}
         variant="warning"

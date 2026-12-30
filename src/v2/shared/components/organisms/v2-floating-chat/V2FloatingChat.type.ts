@@ -8,6 +8,8 @@ export interface V2FloatingChatProps {
   /** Nhãn của nút nổi mở khung chat */
   launcherLabel: string;
   launcherIcon?: React.ReactNode;
+  /** Desktop: nâng nút lên trên thanh phân trang, dùng cho trang có bảng. */
+  launcherAbovePagination?: boolean;
   /** Danh sách tin nhắn (thường là các `V2ChatBubble`) */
   children: React.ReactNode;
   /** Vùng cố định dưới cùng: thanh soạn tin hoặc nút hành động */

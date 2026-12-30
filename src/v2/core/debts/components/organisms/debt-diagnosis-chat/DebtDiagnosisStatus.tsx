@@ -1,6 +1,6 @@
 import * as React from "react";
 import { AlertTriangle, CheckCircle2, Info, XCircle } from "lucide-react";
-import { V2Text } from "@/v2/shared/components/atoms";
+import { V2Text } from "@/v2/shared/components";
 import { cn } from "@/v2/shared/utils/cn";
 import type { DebtDiagnosisTone } from "../../../domain/rules/debtDiagnosis.rule";
 
