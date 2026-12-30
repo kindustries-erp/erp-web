@@ -10,8 +10,10 @@ import {
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useV2SelectionSummaryStore } from "@/v2/shared/stores/useV2SelectionSummaryStore";
 import { caseItem } from "@/v2/core/cases-garage/components/garage-cases-table/mocks/garageCaseColumns.fixture";
+import { answerCase } from "@/v2/core/cases-garage/components/garage-case-question-chat/garageCaseQuestion.fixtures";
 import { updateV2SearchParams } from "@/v2/shared/utils/v2Url";
 import { casesApi } from "../api/casesApi";
+import { caseQuestionApi } from "../api/caseQuestionApi";
 import { caseSyncApi } from "../api/caseSyncApi";
 import { buildCaseDefaultFilter } from "../domain/caseDefaultFilter";
 import { GarageCasesPage, type GarageCasesPageProps } from "./GarageCasesPage";
@@ -33,6 +35,14 @@ vi.mock("../api/casesApi", () => ({
     updateConfig: vi.fn(),
     detail: vi.fn().mockResolvedValue(null),
   },
+}));
+vi.mock("../api/caseQuestionApi", () => ({
+  caseQuestionApi: { ask: vi.fn() },
+}));
+const debtAsk = vi.hoisted(() => vi.fn());
+vi.mock("@/v2/modules/debts-garage", () => ({
+  debtDiagnosisApi: { ask: debtAsk },
+  voucherDrawerStateFromBankLine: vi.fn(),
 }));
 vi.mock("../api/casesDashboardApi", () => ({
   casesDashboardApi: {
@@ -135,6 +145,31 @@ describe("trang phiếu dịch vụ garage V2", () => {
         },
         summaries: {},
       });
+  });
+
+  it.each([
+    ["có quyền xem công nợ thì kiểm tra công nợ dưới thẻ", [], 1],
+    ["không có quyền thì chỉ hiện thẻ phiếu", ["garage_debts"], 0],
+  ])("chat phiếu dịch vụ: %s", async (_name, denied, calls) => {
+    permission.denied = denied;
+    debtAsk.mockReset().mockResolvedValue({ type: "NOT_FOUND" });
+    vi.mocked(caseQuestionApi.ask).mockResolvedValue({
+      type: "CASE",
+      case: answerCase({ status: "COMPLETED", outstandingAmount: 5 }),
+    });
+    renderAt("/cases-garage");
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Hỏi về phiếu dịch vụ" }),
+    );
+    const input = screen.getByPlaceholderText(/Biển số, số phiếu/);
+    fireEvent.change(input, { target: { value: "2612-0065" } });
+    fireEvent.submit(input.closest("form")!);
+    await screen.findByTestId("garage-case-question-card");
+    await waitFor(() => expect(debtAsk).toHaveBeenCalledTimes(calls));
+    fireEvent.click(screen.getByRole("button", { name: "Mở phiếu" }));
+    expect(
+      (await screen.findByTestId("case-drawer")).getAttribute("value"),
+    ).toBe("c1");
   });
 
   it("mặc định mở Tổng quan, có nút Làm mới (ẩn ở tab khác) và bấm Làm mới invalidate dashboard", async () => {

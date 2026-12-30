@@ -1,0 +1,61 @@
+/** Nhánh `v2.garageCases.question.*`: chat hỏi về phiếu dịch vụ. */
+export const garageCaseQuestionLocale = {
+  vi: {
+    launcher: "Hỏi về phiếu dịch vụ",
+    title: "Hỏi về phiếu dịch vụ",
+    subtitle: "Tìm phiếu ở mọi trạng thái",
+    greeting:
+      "Nhập biển số, số phiếu, số tiền hoặc tên khách. Phiếu đã có khoản phải thu thì tôi kiểm tra luôn công nợ.",
+    placeholder: "Biển số, số phiếu, số tiền…",
+    send: "Gửi",
+    checking: "Đang tìm",
+    error: "Không tra được. Vui lòng thử lại.",
+    notFound:
+      "Không tìm thấy phiếu dịch vụ nào. Hãy thử biển số, số phiếu, tên khách hoặc số tiền. Phiếu thu chi chưa gắn phiếu dịch vụ không tìm được ở đây.",
+    choose: "Có {{total}} phiếu khớp. Chọn phiếu cần xem:",
+    chooseMore:
+      "Có {{total}} phiếu khớp, hiện {{shown}} phiếu mới nhất. Chọn phiếu cần xem, hoặc hỏi kèm số phiếu, biển số:",
+    received: "Tiếp nhận",
+    completed: "Kết thúc",
+    notCompleted: "Chưa kết thúc",
+    vehicle: "Xe",
+    customer: "Khách hàng",
+    insurer: "Bảo hiểm",
+    total: "Tổng phiếu",
+    customerAmount: "Khách trả",
+    insurerAmount: "Bảo hiểm trả",
+    paid: "Đã thu",
+    outstanding: "Còn thu",
+    estimated: "Còn thu (tạm tính)",
+    open: "Mở phiếu",
+  },
+  en: {
+    launcher: "Ask about service cases",
+    title: "Ask about service cases",
+    subtitle: "Finds cases in any status",
+    greeting:
+      "Enter a plate, case no., amount or customer name. If the case has a receivable, I also check the debt.",
+    placeholder: "Plate, case no., amount…",
+    send: "Send",
+    checking: "Searching",
+    error: "Could not look this up. Please try again.",
+    notFound:
+      "No service case found. Try a plate, case no., customer name or amount. Vouchers not linked to a case cannot be found here.",
+    choose: "{{total}} cases match. Choose one:",
+    chooseMore:
+      "{{total}} cases match, showing the latest {{shown}}. Choose one, or add a case no. or plate:",
+    received: "Received",
+    completed: "Completed",
+    notCompleted: "Not completed",
+    vehicle: "Vehicle",
+    customer: "Customer",
+    insurer: "Insurer",
+    total: "Case total",
+    customerAmount: "Customer pays",
+    insurerAmount: "Insurer pays",
+    paid: "Received amount",
+    outstanding: "Outstanding",
+    estimated: "Outstanding (estimate)",
+    open: "Open case",
+  },
+};

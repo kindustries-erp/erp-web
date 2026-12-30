@@ -121,7 +121,26 @@ export interface DebtDiagnosisChoice {
   caseCount: number;
   outstanding: number;
   query: string;
+  /** Có khi hỏi bằng số phiếu hoặc số tiền: lựa chọn là một phiếu, không phải cả xe. */
+  match?: {
+    caseId: string;
+    caseCode: string;
+    matchedBy: DebtDiagnosisMatchedBy[];
+    voucherCodes: string[];
+  };
 }
+
+/** Phần của phiếu dịch vụ khớp với câu hỏi. */
+export type DebtDiagnosisMatchedBy =
+  | "PLATE"
+  | "CODE"
+  | "NAME"
+  | "TOTAL"
+  | "CUSTOMER"
+  | "INSURER"
+  | "OUTSTANDING"
+  | "RECEIPT"
+  | "PAYMENT";
 
 export type DebtDiagnosisAnswer =
   | {
@@ -134,6 +153,17 @@ export type DebtDiagnosisAnswer =
       coverage: { bankTo: string | null; cashTo: string | null };
     }
   | { type: "CHOICES"; choices: DebtDiagnosisChoice[]; total: number }
+  | {
+      /** Có phiếu dịch vụ nhưng chưa phiếu nào có khoản phải thu. */
+      type: "NO_DEBT";
+      cases: {
+        caseId: string;
+        caseCode: string;
+        licensePlate: string | null;
+        statusName: string;
+      }[];
+      total: number;
+    }
   | { type: "NOT_FOUND" };
 
 export interface DebtDiagnosisConfirmInput {
@@ -156,7 +186,8 @@ export type DebtDiagnosisCreateReceipt = (
 ) => void;
 
 export interface DebtDiagnosisApi {
-  ask: (question: string) => Promise<DebtDiagnosisAnswer>;
+  /** `caseId`: phiếu đã chọn trong danh sách, dùng thay câu hỏi. */
+  ask: (question: string, caseId?: string) => Promise<DebtDiagnosisAnswer>;
   confirm: (input: DebtDiagnosisConfirmInput) => Promise<void>;
   removeConfirmation: (id: string) => Promise<void>;
 }

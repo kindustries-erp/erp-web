@@ -3,15 +3,28 @@ export const debtDiagnosisEn = {
   title: "Why is it still owed?",
   subtitle: "Checks invoices, receipts and bank statements",
   greeting:
-    "Enter a license plate. I will check invoices, receipts, then bank statements for each service order.",
-  placeholder: "Enter a license plate, e.g. 50E95703",
+    "Enter a license plate, service order no. or amount. I will check invoices, receipts, then bank statements for each order.",
+  placeholder: "Plate, order no. or amount",
   send: "Send",
   checking: "Checking",
   error: "Could not run the check. Please try again.",
   notFound:
-    "No vehicle with this plate in receivables. Enter the exact license plate, e.g. 50E95703.",
+    "No service order found. Try a license plate, order no. or amount. Vouchers not linked to a service order cannot be found here.",
   choose:
     "{{count}} vehicles match, showing the {{shown}} that owe the most. Choose one:",
+  chooseCase: "{{count}} orders match, showing {{shown}}. Choose one:",
+  paidUp: "Fully paid",
+  noDebt: "Order {{code}} is at status {{status}} and has no receivable yet.",
+  noDebtMany: "{{count}} orders match, none has a receivable yet.",
+  match: {
+    label: "Matches {{parts}}",
+    TOTAL: "order total",
+    CUSTOMER: "customer share",
+    INSURER: "insurer share",
+    OUTSTANDING: "amount owed",
+    RECEIPT: "receipt",
+    PAYMENT: "payment",
+  },
   summary:
     "{{subject}}: {{count}} orders, {{todo}} need action, {{done}} done. Still owes {{amount}}.",
   coverage:

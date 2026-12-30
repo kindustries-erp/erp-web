@@ -86,7 +86,7 @@ src/v2/modules/debts-garage/               # module mỏng
 ## Chat "Vì sao còn nợ?" (2026-12-24, KINDU-6191; đợt 2 ngày 2026-12-25)
 
 - UI, hook, kiểu, locale ở lõi: `core/debts/components/organisms/debt-diagnosis-chat/`, `hooks/useDebtDiagnosisChat.ts`, `v2.debts.diagnosis.*`. Module giữ `api/debtDiagnosisApi.ts` (`/api/v2/debt-diagnosis-garage`) và gắn chat trong `GarageDebtsOverlays`, nên chat có ở mọi tab của `/cashflow-garage` khi có quyền đọc công nợ.
-- Chat chỉ nhận biển số xe. Mã phiếu, tên khách trả "không tìm thấy". Nút "Vì sao còn nợ?" trong drawer nhóm chỉ hiện khi xem theo xe, nhóm có biển số (không phải `case:<id>`) và còn phải thu; `askWhyOwed` đóng drawer rồi gửi biển số vào chat.
+- Từ 2026-12-30 (KINDU-6873) chat nhận biển số, số phiếu dịch vụ (cả phần đuôi như `2612-0065`) và số tiền; tên khách vẫn trả "không tìm thấy". Hỏi bằng số phiếu hoặc số tiền chỉ trả lời đúng phiếu đó. Nhiều phiếu khớp thì `CHOICES` có `match` (phiếu, khoản khớp, mã phiếu thu chi; chữ ghép ở `debtMatchText`), chọn thì gửi `caseId`. Phiếu chưa có khoản phải thu trả `NO_DEBT` (`DebtDiagnosisNoDebt`). `DebtDiagnosisCasePanel` là phần kiểm công nợ của một phiếu, chat ở `/cases-garage` dùng lại. Nút "Vì sao còn nợ?" trong drawer nhóm chỉ hiện khi xem theo xe, nhóm có biển số (không phải `case:<id>`) và còn phải thu; `askWhyOwed` đóng drawer rồi gửi biển số vào chat.
 - Giao diện cho người đối soát:
   - Dòng tóm tắt (`debt-diagnosis-summary`): số phiếu, số cần xử lý, số đã xong. Phiếu cần xử lý đứng trước (`sortDebtDiagnosisCases`); phiếu đã xong thu gọn, bấm mũi tên để mở.
   - Thẻ phiếu (`DebtDiagnosisCaseCard`) là bảng kiểm: bước 1 Hóa đơn ở cấp phiếu; mỗi bên trả (`DebtDiagnosisPartyBlock`) có ba số để so (`DebtDiagnosisAmounts`), bước 2 Phiếu thu, bước 3 Sao kê và dòng "Việc cần làm".
@@ -96,7 +96,7 @@ src/v2/modules/debts-garage/               # module mỏng
 - Mở chứng từ: `DebtDiagnosisDocLink` gọi `useV2GlobalDocumentDrawerStore.openGlobalDocument` (`garage_case`, `cashflow_voucher`, `cashflow_management`, `invoice`); hóa đơn chỉ có ở bảng cũ (`source: "V1"`) mở bằng `openErpDocument("INVOICE", id)`. Drawer mở phía trên chat, đóng drawer thì chat còn nguyên. `V2FloatingChat` không đóng bằng Escape khi có drawer hoặc modal mở phía trên.
 - Tạo phiếu thu từ sao kê: có quyền `GARAGE_CASHFLOW` CREATE, bên trả còn nợ và dòng chưa có phiếu nào gắn (`receiptCodes` rỗng, tính cả phiếu của chính phiếu dịch vụ đang xem) thì nút là "Tạo phiếu thu" (thay nút xác nhận). Dùng chung `GarageCashflowDrawer`, không dựng form riêng: core gọi `onCreateReceipt(source, onCreated)`, module đổi sang `preset.statement` ở `pages/garage-debts-list/diagnosisReceiptDrawer.helper.ts`, lưu bằng `POST /receipts` (`createDebtDiagnosisReceipt`), xong thì chat hỏi lại. Trên điện thoại chat tạm đóng khi mở drawer và mở lại sau khi lưu.
 - Xác nhận dòng sao kê không đổi công nợ. Bỏ xác nhận phải qua `V2ConfirmModal`.
-- E2E: `bun run e2e:garage-debt-diagnosis` (9 kiểm tra; D4 tạo phiếu thu từ sao kê bằng drawer rồi hủy, phiếu hủy còn trong DB nên không chạy trên production; D6 mở chứng từ từ chat). Ngày 2026-12-26 trên `erp_greenway_production_clone_01`: 9/9 PASS.
+- E2E: `bun run e2e:garage-debt-diagnosis` (12 kiểm tra; D7 số phiếu, D8 bốn cách viết số tiền, D9 phiếu chưa có khoản phải thu; D4 tạo phiếu thu từ sao kê bằng drawer rồi hủy, phiếu hủy còn trong DB nên không chạy trên production; D6 mở chứng từ từ chat). Ngày 2026-12-26 trên `erp_greenway_production_clone_01`: 9/9 PASS.
 
 ## Xem theo Tháng (2026-12-28, KINDU-6567)
 

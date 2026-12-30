@@ -50,6 +50,20 @@ describe("useV2QuestionChat", () => {
     );
   });
 
+  it("chọn theo id: gửi kèm id, hỏi lại dùng đúng câu và id đã gửi", async () => {
+    request.mockResolvedValueOnce("cũ").mockResolvedValueOnce("mới");
+    const { result } = setup();
+    act(() => result.current.ask("MA-1", "Phiếu 1", "id-1"));
+    await waitFor(() => expect(result.current.entries[0].answer).toBe("cũ"));
+    act(() => result.current.resend(result.current.entries[0]));
+    await waitFor(() => expect(result.current.entries[0].answer).toBe("mới"));
+    expect(request.mock.calls).toEqual([
+      ["MA-1", "id-1"],
+      ["MA-1", "id-1"],
+    ]);
+    expect(result.current.entries).toHaveLength(1);
+  });
+
   it("patch thay câu trả lời của đúng một lượt", async () => {
     request.mockResolvedValue("cũ");
     const { result } = setup();

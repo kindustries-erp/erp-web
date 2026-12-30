@@ -19,8 +19,8 @@ const meta: Meta<V2QuestionChatProps<string>> = {
     onAsk: () => {},
     renderAnswer: (answer) => <V2ChatBubble>{answer}</V2ChatBubble>,
     entries: [
-      { id: 0, question: "Câu một", answer: "Trả lời một" },
-      { id: 1, question: "Câu hai", error: "Chưa tra được" },
+      { id: 0, question: "Câu một", query: "Câu một", answer: "Trả lời một" },
+      { id: 1, question: "Câu hai", query: "Câu hai", error: "Chưa tra được" },
     ],
   },
 };
@@ -29,7 +29,10 @@ type Story = StoryObj<V2QuestionChatProps<string>>;
 
 export const Default: Story = {};
 export const Busy: Story = {
-  args: { busy: true, entries: [{ id: 0, question: "Câu một" }] },
+  args: {
+    busy: true,
+    entries: [{ id: 0, question: "Câu một", query: "Câu một" }],
+  },
 };
 export const English: Story = {
   args: {

@@ -1,5 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { GARAGE_WORKSHOP_BOARD_QUERY_KEY } from "@/v2/core/cases-garage";
+import {
+  CASES_DASHBOARD_STATS_QUERY_KEY,
+  GARAGE_WORKSHOP_BOARD_QUERY_KEY,
+} from "@/v2/core/cases-garage";
 import { receptionKeys } from "../queries/useVehicleReceptionQueries";
 import { vehicleReceptionsGarageApi as api } from "../vehicleReceptionsGarageApi";
 
@@ -30,6 +33,7 @@ export function useCreateCaseFromReceptionMutation() {
     onSuccess: (detail) => {
       void qc.invalidateQueries({ queryKey: receptionKeys.lists() });
       void qc.invalidateQueries({ queryKey: GARAGE_WORKSHOP_BOARD_QUERY_KEY });
+      void qc.invalidateQueries({ queryKey: CASES_DASHBOARD_STATS_QUERY_KEY });
       qc.setQueryData(receptionKeys.detail(detail.id), detail);
     },
   });
