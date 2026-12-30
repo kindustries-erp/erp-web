@@ -137,6 +137,28 @@ async function checkChat(p, row) {
         (l) => l.amount === row.amount && l.transDate.endsWith(`${m}-${d}`),
       ),
   );
+  // KINDU-6872: số trần từng làm API lỗi `lower(numeric)`; mọi cách viết phải ra cùng kết quả.
+  const raw = String(row.amount);
+  const dots = vn(row.amount);
+  const answers = [];
+  for (const text of [
+    dots,
+    raw,
+    dots.replaceAll(".", ","),
+    dots.replaceAll(".", " "),
+    `${raw}.00`,
+    `${raw}đ`,
+  ]) {
+    const a = await ask(p, text);
+    answers.push(
+      JSON.stringify(a.line?.id ?? a.choices?.map((c) => c.id) ?? a),
+    );
+  }
+  flow.check(
+    "B",
+    "B2b Sáu cách viết số tiền ra cùng kết quả",
+    new Set(answers).size === 1 && answers[0].includes(row.id),
+  );
   const many = await ask(p, `ngày ${d}/${m}`);
   if (many.type === "CHOICES") {
     const first = many.choices[0];

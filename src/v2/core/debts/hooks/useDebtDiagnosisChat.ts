@@ -27,7 +27,9 @@ export function useDebtDiagnosisChat(api: DebtDiagnosisApi) {
   ) => {
     await run?.();
     patch(entry.id, {
-      answer: await api.ask(entry.question),
+      answer: await (entry.refId
+        ? api.ask(entry.query, entry.refId)
+        : api.ask(entry.query)),
       error: undefined,
     });
   };

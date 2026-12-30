@@ -2,6 +2,7 @@ import {
   registerV2ModuleLocale,
   type V2ModuleLocale,
 } from "@/v2/shared/locales";
+import { garageCaseQuestionLocale } from "./components/garage-case-question-chat/garageCaseQuestion.locale";
 
 /**
  * Chữ hiển thị dùng chung cho họ phiếu dịch vụ garage.
@@ -9,6 +10,7 @@ import {
  */
 export const garageCasesLocale: V2ModuleLocale = {
   vi: {
+    question: garageCaseQuestionLocale.vi,
     quote: {
       summary: {
         valueTitle: "Giá trị báo giá và chiết khấu",
@@ -584,6 +586,7 @@ export const garageCasesLocale: V2ModuleLocale = {
     },
   },
   en: {
+    question: garageCaseQuestionLocale.en,
     quote: {
       summary: {
         valueTitle: "Quoted value and discount",

@@ -5,7 +5,7 @@ import {
   type GarageCasesTabStats,
 } from "./GarageCasesPage.stats";
 
-/** Số liệu chip tab (tháng hiện tại, `GET stats`). */
+/** Số liệu chip tab (`GET stats`). */
 export function useGarageCasesTabStats(): GarageCasesTabStats | undefined {
   const { data } = useCasesDashboardStatsQuery();
   return React.useMemo(() => buildGarageCasesTabStats(data), [data]);

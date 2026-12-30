@@ -127,6 +127,7 @@ const chat = {
       title: "Trường hợp hay gặp",
       items: [
         "Hỏi số tiền trong chat thì chỉ ra dòng đúng bằng số đó, khác với ô tìm kiếm.",
+        "Số tiền viết kiểu nào cũng được: 12500000, 12.500.000, 12 500 000, 12500000đ, 12tr5, 12 triệu rưỡi.",
         "Có cả số tiền và ngày thì dòng phải khớp cả hai.",
         "Không thấy dòng nào: thử bỏ bớt ngày hoặc tên, hoặc đổi chi nhánh đang chọn.",
         "Chat chỉ trả lời về dòng tiền mà người hỏi có quyền xem.",

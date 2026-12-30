@@ -26,6 +26,7 @@
     "caseDocumentSummary": "GarageCaseDocumentSummary, resolveGarageDocumentFromNode",
     "customerDebtSummary": "GarageCustomerDebtSummary",
     "customerCaseColumns": "buildGarageCustomerCaseColumns",
+    "caseQuestionChat": "GarageCaseQuestionChat, GarageCaseQuestionApi",
     "caseHistory": "GarageCaseHistoryView, buildGarageCaseHistory",
     "caseSidePanelInfo": "GarageCaseWarningsSection, GarageCaseGeneralInfo",
     "caseSidePanelAttributes": "GarageCaseAttributes, buildGarageCaseAttributeRows",

@@ -1,10 +1,13 @@
 // E2E chat "Vì sao còn nợ?" trên trang Thu chi & công nợ (/cashflow-garage), KINDU-6191.
 // D1. Hỏi theo biển số lấy từ bảng Phải thu: có thẻ kết quả, có bước hóa đơn.
-// D2. Biển số không có trong công nợ, hoặc gõ tên khách (chat chỉ nhận biển số): báo không tìm thấy.
+// D2. Biển số không có trong công nợ, hoặc gõ tên khách: báo không tìm thấy.
 // D3. Drawer nhóm: nút "Vì sao còn nợ?" đóng drawer, mở chat và hỏi đúng biển số.
 // D4. Tạo phiếu thu từ dòng sao kê: gắn sao kê, trừ nợ; lập lần hai trên cùng dòng bị 409; hủy phiếu thử, công nợ trở lại.
 // D5. Mobile 390x844: chat mở dạng bottom sheet, không tràn ngang.
 // D6. Bảng kiểm: dòng tóm tắt, ba số để so; bấm mã phiếu dịch vụ và mã phiếu thu mở drawer, đóng thì quay lại chat.
+// D7. Hỏi bằng số phiếu (KINDU-6873): chỉ ra phiếu đó, kể cả gõ phần đuôi hoặc chữ thường.
+// D8. Hỏi bằng số tiền: bốn cách viết ra cùng kết quả; trùng nhiều phiếu thì ghi khoản khớp, chọn ra đúng phiếu.
+// D9. Phiếu chưa có khoản phải thu: nêu trạng thái, không báo "không tìm thấy".
 // Có ghi: tạo một phiếu thu rồi hủy (phiếu đã hủy còn lại trong DB). Không chạy trên production.
 // Biến môi trường: E2E_PASSWORD (bắt buộc), E2E_ADMIN_EMAIL, E2E_CHROME_PATH.
 import { chromium } from "playwright-core";
@@ -49,7 +52,7 @@ const waitAsk = (page) =>
   });
 const ask = async (page, text) => {
   const done = waitAsk(page);
-  await page.getByPlaceholder(/biển số xe/).fill(text);
+  await page.getByPlaceholder(/số phiếu hoặc số tiền/).fill(text);
   await page.keyboard.press("Enter");
   return unwrap(await done);
 };
@@ -97,7 +100,7 @@ await step(page, "D1 hỏi theo biển số", async () => {
 await step(page, "D2 không tìm thấy", async () => {
   const none = await ask(page, "99Z99999999");
   await page
-    .getByText(/Không tìm thấy xe/)
+    .getByText(/Không tìm thấy phiếu dịch vụ nào/)
     .first()
     .waitFor();
   const names = rows.find((r) => r.customerNames)?.customerNames;
@@ -106,6 +109,83 @@ await step(page, "D2 không tìm thấy", async () => {
     "D2 không tìm thấy",
     none.type === "NOT_FOUND" && byName.type === "NOT_FOUND",
     `tên khách: ${byName.type}`,
+  );
+});
+await step(page, "D7 hỏi bằng số phiếu", async () => {
+  const byPlate = await ask(page, rows[0].groupKey);
+  const { caseId, caseCode } = byPlate.cases[0];
+  const found = [];
+  for (const text of [
+    caseCode,
+    caseCode.toLowerCase().replaceAll("-", " "),
+    `${caseCode} vì sao còn nợ`,
+  ]) {
+    const answer = await ask(page, text);
+    found.push(
+      answer.type === "DIAGNOSIS" &&
+        answer.cases.length === 1 &&
+        answer.cases[0].caseId === caseId,
+    );
+  }
+  check("D7 hỏi bằng số phiếu", found.every(Boolean), `${found}`);
+});
+await step(page, "D8 hỏi bằng số tiền", async () => {
+  const keyOf = (a) =>
+    JSON.stringify(
+      a.type === "CHOICES"
+        ? [a.total, a.choices.map((c) => c.match?.caseId)]
+        : [a.type, a.cases?.map((c) => c.caseId)],
+    );
+  const amount = 2_500_000;
+  const found = [];
+  let last;
+  for (const text of ["2500000", "2.500.000", "2 500 000", "2tr5"]) {
+    last = await ask(page, text);
+    found.push(keyOf(last));
+  }
+  const same = new Set(found).size === 1;
+  if (last.type !== "CHOICES") {
+    check("D8 hỏi bằng số tiền", same && last.type === "DIAGNOSIS", found[0]);
+    return;
+  }
+  const first = last.choices[0].match;
+  const next = waitAsk(page);
+  await page
+    .getByTestId("v2-chat-choice")
+    .filter({ hasText: first.caseCode })
+    .last()
+    .click();
+  const picked = await unwrap(await next);
+  check(
+    "D8 hỏi bằng số tiền",
+    same &&
+      last.choices.every((c) => c.match.matchedBy.length > 0) &&
+      picked.cases?.[0]?.caseId === first.caseId,
+    `${amount}: ${last.total} phiếu`,
+  );
+});
+await step(page, "D9 phiếu chưa có khoản phải thu", async () => {
+  const sent = page.waitForRequest((r) => r.url().includes(`${BASE}/ask`));
+  await ask(page, "99Z99999999");
+  const request = await sent;
+  const headers = await request.allHeaders();
+  const res = await context.request.get(
+    `${new URL(request.url()).origin}/api/v2/cases-garage?page=1&pageSize=50&caseSource=REGULAR`,
+    { headers: { authorization: headers.authorization } },
+  );
+  const open = (await unwrap(res)).items?.find(
+    (c) => c.status === "QUOTED" || c.status === "IN_PROGRESS",
+  );
+  if (!open) {
+    console.log("SKIP  D9 không có phiếu đang làm");
+    return;
+  }
+  const answer = await ask(page, open.caseCode);
+  await page.getByTestId("debt-diagnosis-no-debt").last().waitFor();
+  check(
+    "D9 phiếu chưa có khoản phải thu",
+    answer.type === "NO_DEBT" && answer.cases[0].caseId === open.id,
+    answer.cases?.[0]?.statusName,
   );
 });
 await step(page, "D3 mở từ drawer", async () => {
