@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { caseDetail } from "../garage-case-quote/mocks/garageQuote.fixture";
+import {
+  caseDetail,
+  caseLineOf,
+  quoteDetail,
+} from "../garage-case-quote/mocks/garageQuote.fixture";
 import { computeGarageCasePayers } from "./garageCaseEntryPayers.helper";
 import {
   createGarageCaseQuoteDraft,
@@ -70,6 +74,13 @@ describe("computeGarageCasePayers", () => {
       [2_000_000, 2_000_000],
       caseDetail({
         origin: "KGARA_SYNC",
+        services: [caseLineOf(2_000_000)],
+        quoteDetail: quoteDetail({
+          isInsuranceVehicle: true,
+          discountRate: null,
+          discountAmount: null,
+          deductibleAmount: 500_000,
+        }),
         totalAmountWithTax: 2_000_000,
         insurerReceivableAmount: 1_200_000,
         customerReceivableAmount: 800_000,
@@ -84,6 +95,14 @@ describe("computeGarageCasePayers", () => {
       [2_050_000, 2_050_000],
       caseDetail({
         origin: "KGARA_SYNC",
+        services: [caseLineOf(2_050_000)],
+        quoteDetail: quoteDetail({
+          isInsuranceVehicle: true,
+          discountRate: 0,
+          discountAmount: 0,
+          deductibleAmount: 462_963,
+          penaltyAmount: 0,
+        }),
         totalAmountWithTax: 2_214_000,
         insurerReceivableAmount: 1_714_000,
         customerReceivableAmount: 500_000,

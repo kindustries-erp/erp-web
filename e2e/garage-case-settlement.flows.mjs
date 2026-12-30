@@ -21,7 +21,7 @@ const collect = {
       title: "Xem các khoản của phiếu",
       result: "Biết khoản nào còn thiếu gì",
       detail:
-        "Đọc ngang một dòng: phiếu thu chi, sao kê, hóa đơn, số tiền, tình trạng. Chữ đỏ ở đầu nhóm là số còn thiếu, nút bên phải là việc cần làm.",
+        "Thẻ Phải thu là tiền khách và bảo hiểm trả cho garage, thẻ Phải trả là tiền garage trả ra. Mỗi dòng bắt đầu bằng hạng mục và số tiền, nút cuối dòng là việc cần làm.",
     },
     {
       id: "pay",
@@ -130,7 +130,7 @@ const release = {
       id: "unlink",
       col: 0,
       lane: "acc",
-      title: "Bấm Gỡ cạnh sao kê",
+      title: "Chọn Gỡ sao kê",
       result: "Phiếu thu giữ nguyên, nợ không đổi",
       detail: "Phần cấn sao kê với hóa đơn của khoản này cũng được gỡ theo.",
     },
@@ -138,7 +138,7 @@ const release = {
       id: "cancel",
       col: 1,
       lane: "acc",
-      title: "Bấm Hủy phiếu",
+      title: "Chọn Hủy phiếu",
       result: "Nợ tăng lại đúng số đã thu",
       detail:
         "Phiếu trả cho nhiều khoản thì hộp xác nhận nói rõ còn khoản nào.",
@@ -180,9 +180,10 @@ const other = {
       title: "Cột Tình trạng",
       items: [
         "Khớp: có tiền, có sao kê hoặc tiền mặt, đủ hóa đơn.",
-        "Thiếu sao kê, Thiếu hóa đơn: bấm Bổ sung ở đầu nhóm.",
+        "Thiếu sao kê, Thiếu hóa đơn: bấm Bổ sung ở cuối dòng.",
         "Chưa cấn: đủ chứng từ nhưng sao kê chưa nối với hóa đơn.",
         "Không thuộc phiếu này: sao kê đang cấn với hóa đơn chưa gắn vào phiếu dịch vụ, cần rà lại.",
+        "Chi khác, Thu khác: tiền của phiếu nhưng không nằm trong số phải trả, phải thu.",
         "Phiếu dự thu và phiếu đã hủy nằm ở dòng cuối bảng, không cộng vào tổng.",
       ],
     },

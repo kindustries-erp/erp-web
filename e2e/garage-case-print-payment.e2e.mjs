@@ -284,17 +284,21 @@ try {
     if (node === "quote") await trigger().click();
     const sheet = await printSheet(label, testId);
     const rows = asNumbers(await splitRows(sheet));
+    // Báo giá xe bảo hiểm bản in dừng ở Tổng cộng; file Excel báo giá vẫn có ba dòng.
+    const isQuote = node === "quote";
     flow.check(
       "A",
-      `${label}: tiền dư của khách và số bảo hiểm còn nợ ghi riêng`,
-      same(rows, want),
+      isQuote
+        ? `${label}: bản in dừng ở Tổng cộng, không có Đã TT, Còn phải TT, Thu dư`
+        : `${label}: tiền dư của khách và số bảo hiểm còn nợ ghi riêng`,
+      same(rows, isQuote ? {} : want),
       JSON.stringify(rows),
     );
     const excel = await excelRows(insured, kind);
     flow.check(
       "A",
-      `${label}: file Excel cùng số với bản in từng ô`,
-      same(excel, rows),
+      `${label}: file Excel đúng số đã trả, còn phải trả, thu dư từng bên`,
+      same(excel, want),
       JSON.stringify(excel),
     );
     const table = sheet.getByTestId("print-settlement-split");
@@ -303,7 +307,14 @@ try {
       page,
       "A",
       node,
-      [[null, "Đọc ba dòng Đã TT, Còn phải TT, Thu dư ở cuối bảng"]],
+      [
+        [
+          null,
+          isQuote
+            ? "Bảng cuối dừng ở dòng Tổng cộng"
+            : "Đọc ba dòng Đã TT, Còn phải TT, Thu dư ở cuối bảng",
+        ],
+      ],
       { show: [table] },
     );
     await showSheet(false);

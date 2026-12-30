@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   caseDetail,
+  caseLineOf,
   quoteDetail,
 } from "../garage-case-quote/mocks/garageQuote.fixture";
 import {
@@ -17,6 +18,7 @@ const PRE_TAX = 24_920_000;
 const gr0032 = (origin: "NATIVE" | "KGARA_SYNC", wantsInvoice: boolean) =>
   caseDetail({
     origin,
+    services: [caseLineOf(PRE_TAX)],
     totalAmountWithTax: 26_913_600,
     insurerReceivableAmount: 26_913_600,
     customerReceivableAmount: 0,
@@ -97,7 +99,7 @@ describe("computeGarageCaseInsuranceFigures", () => {
     expect(f.ratePercent).toBe(10);
   });
 
-  it("KGara: giữ tổng, BH trả và khách trả theo KGara", () => {
+  it("KGara chưa đổi gì: giữ tổng, BH trả và khách trả đang lưu", () => {
     const record = gr0032("KGARA_SYNC", true);
     expect(
       computeGarageCaseInsuranceFigures(

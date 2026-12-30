@@ -76,7 +76,7 @@ export function mergeStatuses(
   return all.length ? all : ["MATCHED"];
 }
 
-/** Một khoản nợ: mỗi phiếu thu chi một dòng, hóa đơn chưa có tiền là dòng riêng. */
+/** Một khoản nợ: mỗi phiếu thu chi một dòng, phần còn nợ một dòng, hóa đơn dư ra là dòng riêng. */
 export function debtGroup(
   line: GarageSettlementLine,
   { canViewInvoices }: Pick<GarageCaseSettlementState, "canViewInvoices">,
@@ -124,7 +124,22 @@ export function debtGroup(
   );
   markNetting(line, rows);
 
-  const unpaid = line.outstanding > RECONCILE_TOLERANCE;
+  if (line.outstanding > RECONCILE_TOLERANCE) {
+    const slot = newSlot(line.outstanding);
+    takeRest(slot, pool);
+    rows.push({
+      key: `${line.debtId}:unpaid`,
+      group,
+      voucher: null,
+      amount: line.outstanding,
+      unpaid: true,
+      invoices: slot.invoices,
+      statuses: mergeStatuses(
+        line.kind === "STOCK" ? [] : ["UNPAID"],
+        invoiceStatuses(line, slot, canViewInvoices, false),
+      ),
+    });
+  }
   for (const item of pool.filter((p) => p.left >= RECONCILE_TOLERANCE)) {
     const { id, code, left, waiting, allocationId, blockedReason } = item;
     rows.push({
@@ -135,26 +150,9 @@ export function debtGroup(
       invoices: [
         { id, code, amount: left, inCase: true, allocationId, blockedReason },
       ],
-      statuses: mergeStatuses(unpaid ? ["UNPAID"] : [], [
-        ...(waiting ? (["NOT_NETTED"] as const) : []),
-      ]),
-    });
-  }
-  if (!rows.length) {
-    rows.push({
-      key: `${line.debtId}:empty`,
-      group,
-      voucher: null,
-      amount: null,
-      invoices: [],
       statuses: mergeStatuses(
-        unpaid && line.kind !== "STOCK" ? ["UNPAID"] : [],
-        invoiceStatuses(
-          line,
-          newSlot(line.outstanding),
-          canViewInvoices,
-          false,
-        ),
+        line.invoiceStatus === "REVIEW" ? ["REVIEW"] : [],
+        waiting ? ["NOT_NETTED"] : [],
       ),
     });
   }

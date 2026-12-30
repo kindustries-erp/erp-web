@@ -528,14 +528,15 @@ try {
   const otherGroup = page.getByTestId("settlement-OTHER_RECEIPT");
   await otherGroup.waitFor();
   await otherGroup.scrollIntoViewIfNeeded();
-  const listText = (await vouchers.innerText()).replace(/\s+/g, " ");
-  // Phiếu thu dư 1.500.000 nằm ở khoản của khách; nhóm Thu khác chỉ còn phần phí gửi xe.
+  const otherText = (await otherGroup.innerText()).replace(/\s+/g, " ");
+  // Phiếu thu dư 1.500.000 nằm ở thẻ Phải thu; thẻ Thu khác chỉ còn phần phí gửi xe.
   flow.check(
     "C",
-    "Trong phiếu dịch vụ: phí gửi xe nằm riêng ở nhóm Thu khác, không trừ công nợ",
-    /Thu khác, không trừ công nợ Đã thu 100\.000/.test(listText) &&
-      /Phí gửi xe/.test(listText),
-    listText,
+    "Trong phiếu dịch vụ: phí gửi xe nằm riêng ở thẻ Thu khác, ngoài số phải thu",
+    /Thu khác .*không nằm trong .*phải thu ở trên 100\.000 .*Phí gửi xe 100\.000/.test(
+      otherText,
+    ),
+    otherText,
   );
   await mask(page);
   await flow.shot(

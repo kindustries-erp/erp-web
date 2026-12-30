@@ -10,20 +10,15 @@ export interface GarageReconciliationDocProps {
   /** Có thì mã bấm được để mở xem chứng từ. */
   onOpen?: () => void;
   openLabel?: string;
-  /** Nút gỡ hoặc hủy; không có quyền thì bỏ. */
-  removeLabel?: string;
-  onRemove?: () => void;
 }
 
-/** Một chứng từ trong ô: mã bấm được, dòng phụ và nút gỡ. */
+/** Một chứng từ trong ô: mã bấm được và dòng phụ. */
 export function GarageReconciliationDoc({
   code,
   detail,
   stacked,
   onOpen,
   openLabel,
-  removeLabel,
-  onRemove,
 }: GarageReconciliationDocProps) {
   return (
     <div className="flex min-h-6 flex-wrap items-center gap-x-2 gap-y-1">
@@ -51,18 +46,6 @@ export function GarageReconciliationDoc({
         >
           {detail}
         </V2Text>
-      )}
-      {onRemove && (
-        <V2Button
-          type="button"
-          size="xs"
-          variant="outline"
-          className="min-h-11 md:min-h-0"
-          aria-label={`${removeLabel} ${code}`}
-          onClick={onRemove}
-        >
-          {removeLabel}
-        </V2Button>
       )}
     </div>
   );

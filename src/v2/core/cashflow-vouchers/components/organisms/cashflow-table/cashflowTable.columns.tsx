@@ -1,3 +1,4 @@
+import { TableColumnAlign } from "@/v2/shared/types/v2-table";
 import {
   V2TableDateCell,
   V2TableText,
@@ -52,24 +53,45 @@ export const buildCashflowColumns = (
 
   const columns: V2Column<CashflowVoucherRecord>[] = [
     {
-      key: "transDate",
-      ...headerFilter.date(t(k("fields.transDate"), "Ngày")),
+      key: "status",
+      ...headerFilter.select(
+        t(k("fields.status"), "Trạng thái"),
+        statusOptions,
+      ),
       size: 120,
-      mobileSlot: "subtitle",
+      mobileSlot: "badge",
       cell: (row) => (
-        <V2TableDateCell date={row.transDate} timeFallback={row.createdAt} />
+        <CashflowStatusBadge
+          status={row.status}
+          voucherType={row.voucherType}
+        />
       ),
     },
     {
       key: "voucherCode",
       ...headerFilter(t(k("fields.voucherCode"), "Mã phiếu")),
-      size: 150,
+      // Đủ cho mã 21 ký tự (DT-GARA-yymmdd-nnnnnn) cạnh nút xem và sao chép
+      size: 220,
       mobileSlot: "title",
       cell: (row) => (
         <V2TableText
           text={row.voucherCode}
           enableCopy
           onDetailClick={() => openDetail(row.id)}
+        />
+      ),
+    },
+    {
+      key: "transDate",
+      ...headerFilter.date(t(k("fields.transDate"), "Ngày")),
+      size: 160,
+      align: TableColumnAlign.RIGHT,
+      mobileSlot: "subtitle",
+      cell: (row) => (
+        <V2TableDateCell
+          date={row.transDate}
+          timeFallback={row.createdAt}
+          inline
         />
       ),
     },
@@ -99,21 +121,6 @@ export const buildCashflowColumns = (
           </V2Text>
         );
       },
-    },
-    {
-      key: "status",
-      ...headerFilter.select(
-        t(k("fields.status"), "Trạng thái"),
-        statusOptions,
-      ),
-      size: 120,
-      mobileSlot: "badge",
-      cell: (row) => (
-        <CashflowStatusBadge
-          status={row.status}
-          voucherType={row.voucherType}
-        />
-      ),
     },
     ...buildCashflowAmountColumns(t),
   ];
@@ -151,3 +158,9 @@ export const buildCashflowColumns = (
     ...buildCashflowTextColumns(t, formatContent, showCaseCode),
   ];
 };
+
+/** Làm mờ phiếu đã hủy, cùng mức với bảng phiếu dịch vụ garage. */
+export const getCashflowRowClassName = (
+  row: Pick<CashflowVoucherRecord, "status">,
+) =>
+  row.status === CashflowVoucherStatus.CANCELLED ? "opacity-50" : undefined;

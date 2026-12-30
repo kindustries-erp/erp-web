@@ -84,6 +84,17 @@ export const caseLine = (
   ...overrides,
 });
 
+/** Một dòng dịch vụ gánh toàn bộ tiền trước thuế của phiếu. */
+export const caseLineOf = (preTax: number, taxRate = 0): GarageCaseLine =>
+  caseLine({
+    productTypeCode: "DV",
+    quantity: 1,
+    unitPrice: preTax,
+    taxRate,
+    amountBeforeTax: preTax,
+    amountWithTax: preTax * (1 + taxRate / 100),
+  });
+
 export const grossProfit = (
   overrides: Partial<GarageCaseGrossProfit> = {},
 ): GarageCaseGrossProfit => ({

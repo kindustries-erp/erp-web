@@ -1,4 +1,4 @@
-// E2E bảng đối soát thu chi và thu, chi theo khoản của phiếu dịch vụ garage (KINDU-6622, KINDU-6815). CÓ GHI DB (chỉ dev/demo): tự tạo một phiếu xe
+// E2E bảng đối soát thu chi và thu, chi theo khoản của phiếu dịch vụ garage (KINDU-6622, KINDU-6815, KINDU-6841). CÓ GHI DB (chỉ dev/demo): tự tạo một phiếu xe
 // bảo hiểm, hai hóa đơn và ba dòng sổ quỹ thử; thu tiền, bổ sung, gỡ, hủy trên giao diện. Cuối lượt hủy phiếu, gỡ
 // cấn, gỡ liên kết, xóa hóa đơn, phiếu, khách và hoàn tác lô sổ quỹ. Phiếu và sổ cấn trừ chỉ thêm dòng nên còn
 // phiếu đã hủy, dòng đã đảo.
@@ -54,6 +54,14 @@ const rowOf = (code) =>
   page.getByTestId("garage-reconciliation").getByRole("row", {
     name: new RegExp(code),
   });
+const card = (kind) => page.getByTestId(`settlement-${kind}`);
+/** Mở menu cuối dòng, trả về mục cần bấm. */
+const menuItem = async (row, name) => {
+  await row.getByRole("button", { name: /^Thao tác khác/ }).click();
+  const item = button(name);
+  await item.waitFor();
+  return item;
+};
 const has = async (row, ...texts) => {
   const text = (await row.innerText()).replace(/\s+/g, " ");
   return texts.every((part) => text.includes(part));
@@ -142,17 +150,44 @@ try {
     [tab, "Chọn tab Tài chính"],
   ]);
   const totals = await summary();
-  const shown = (await section.innerText()).replace(/\s+/g, " ");
+  const shown = (await card("RECEIVABLE").innerText()).replace(/\s+/g, " ");
   flow.check(
     "A",
-    "Tổng phải thu, còn phải thu bằng số của API tổng hợp",
+    "Tổng và số còn lại trên thẻ Phải thu bằng số của API tổng hợp",
     shown.includes(vnd(totals.receivable.total)) &&
       shown.includes(vnd(totals.receivable.outstanding)),
     shown.slice(0, 150),
   );
+  const amounts = await card("RECEIVABLE")
+    .locator("tbody tr td:nth-child(2)")
+    .allInnerTexts();
+  flow.check(
+    "A",
+    "Cộng cột Số tiền của thẻ Phải thu ra đúng tổng phải thu",
+    amounts.reduce((sum, a) => sum + Number(a.replace(/\D/g, "")), 0) ===
+      totals.receivable.total,
+    amounts.join(" + "),
+  );
+  flow.check(
+    "A",
+    "Tổng chỉ ghi một lần ở đầu thẻ, không còn hai dòng tổng cũ",
+    (await page.getByTestId("garage-case-receivables").count()) === 0 &&
+      (await page.getByTestId("garage-case-payables").count()) === 0,
+  );
+  const wide = await section.evaluate((el) =>
+    [el, ...el.querySelectorAll("section > div")].map(
+      (box) => box.scrollWidth - box.clientWidth,
+    ),
+  );
+  flow.check(
+    "A",
+    "Màn 1440px: các thẻ không phải cuộn ngang",
+    wide.every((over) => over <= 0),
+    wide.join(),
+  );
   const collect = section.getByRole("button", { name: /^Thu tiền: Khách/ });
   await flow.shot(page, "A", "open", [
-    [collect, "Bấm Thu tiền ở khoản của khách"],
+    [collect, "Bấm Thu tiền ở dòng Khách hàng"],
   ]);
   await collect.click();
   const modal = page.getByTestId("settlement-modal");
@@ -206,7 +241,6 @@ try {
   await button("Lưu").click();
   await modal.waitFor({ state: "detached" });
   const paid = await lineOf("CUSTOMER");
-  const doneLine = page.getByTestId(`settlement-${paid.debtId}`);
   const doneRow = rowOf(paid.vouchers[0].code);
   await doneRow.getByText("Khớp", { exact: true }).waitFor();
   flow.check(
@@ -248,7 +282,7 @@ try {
     "A",
     "done",
     [[null, "Khoản của khách đã đủ tiền, sao kê, hóa đơn"]],
-    { show: [doneLine, doneRow] },
+    { show: [doneRow] },
   );
 
   // ---------- B. Bổ sung ----------
@@ -278,9 +312,7 @@ try {
     name: /^Bổ sung: Bảo hiểm/,
   });
   await fill.scrollIntoViewIfNeeded();
-  await flow.shot(page, "B", "fill", [
-    [fill, "Bấm Bổ sung ở khoản của bảo hiểm"],
-  ]);
+  await flow.shot(page, "B", "fill", [[fill, "Bấm Bổ sung ở dòng Bảo hiểm"]]);
   await fill.click();
   await modal.waitFor();
   const second = await pickStatement(modal, due.insurer);
@@ -318,7 +350,6 @@ try {
   await button("Lưu").click();
   await modal.waitFor({ state: "detached" });
   const filled = await lineOf("INSURER");
-  const filledLine = page.getByTestId(`settlement-${filled.debtId}`);
   const filledRow = rowOf(filled.vouchers[0].code);
   await filledRow.getByText("Khớp", { exact: true }).waitFor();
   flow.check(
@@ -336,13 +367,19 @@ try {
     "B",
     "filled",
     [[null, "Dòng tiền của bảo hiểm ghi Khớp"]],
-    { show: [filledLine, filledRow] },
+    { show: [filledRow] },
   );
 
   // ---------- C. Gỡ ----------
   const statementCode = paid.vouchers[0].statement.code;
-  const unlink = button(`Gỡ ${statementCode}`);
-  await flow.shot(page, "C", "unlink", [[unlink, "Bấm Gỡ cạnh mã sao kê"]]);
+  const unlink = await menuItem(doneRow, `Gỡ sao kê ${statementCode}`);
+  await flow.shot(page, "C", "unlink", [
+    [
+      doneRow.getByRole("button", { name: /^Thao tác khác/ }),
+      "Bấm nút ba chấm cuối dòng",
+    ],
+    [unlink, "Chọn Gỡ sao kê"],
+  ]);
   await unlink.click();
   const agree = button("Gỡ");
   await page.getByTestId("settlement-preview").locator("li").first().waitFor();
@@ -368,8 +405,8 @@ try {
       effects.some((e) => e.includes("Công nợ không đổi")),
     effects.join(" | "),
   );
-  const cancel = button(`Hủy phiếu ${paid.vouchers[0].code}`);
-  await flow.shot(page, "C", "cancel", [[cancel, "Bấm Hủy phiếu"]]);
+  const cancel = await menuItem(doneRow, `Hủy phiếu ${paid.vouchers[0].code}`);
+  await flow.shot(page, "C", "cancel", [[cancel, "Chọn Hủy phiếu"]]);
   await cancel.click();
   const confirm = button("Hủy phiếu");
   await page.getByTestId("settlement-preview").locator("li").first().waitFor();
@@ -405,15 +442,14 @@ try {
     note: `E2E ${tag}`,
   });
   const loose = await openFinancials(open.caseCode);
-  const group = page.getByTestId("settlement-CUSTOMER");
+  const group = card("RECEIVABLE");
   const depositCode = (deposit.data ?? deposit).voucherCode;
   const depositRow = rowOf(depositCode);
   await depositRow.waitFor();
   flow.check(
     "D",
-    "Chưa có khoản nợ: phiếu thu vẫn nằm trong bảng, nhóm Khách hàng, không có nút Thu tiền",
-    (await has(group, "Đã thu 500.000")) &&
-      (await has(depositRow, "Tiền mặt", "500.000")) &&
+    "Chưa có khoản nợ: phiếu thu vẫn nằm trong bảng, thẻ Phải thu, hạng mục Khách hàng, không có nút Thu tiền",
+    (await has(depositRow, "Khách hàng", "Tiền mặt", "500.000")) &&
       (await loose.section
         .getByRole("button", { name: /^Thu tiền/ })
         .count()) === 0,
@@ -513,6 +549,7 @@ try {
         .map((b) => b.textContent),
     }));
   const fit = await measure(phone.section);
+  await phone.section.scrollIntoViewIfNeeded();
   await page.screenshot({ path: `${SHOTS}garage-case-settlement-390.png` });
   await phone.section.getByRole("button", { name: /^Thu tiền/ }).click();
   await modal.waitFor();

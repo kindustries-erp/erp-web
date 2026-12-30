@@ -67,7 +67,8 @@ export function buildGarageCaseInfoColumns(
     {
       key: Key.CASE_CODE,
       ...headerFilter(label(Key.CASE_CODE, "Số chứng từ")),
-      size: 160,
+      // Đủ cho mã phiếu nhân bản (GR-PDVyymm-nnnn-Copy1) cạnh nút xem và sao chép
+      size: 220,
       mobileSlot: "title",
       cell: (row) => (
         <GarageCaseCodeCell

@@ -9,6 +9,7 @@ import {
   type GarageCaseQuoteDraft,
 } from "./garageCaseEntryQuote.helper";
 import { computeGarageCaseEntrySummary } from "./garageCaseEntrySummary.helper";
+import { computeGarageCaseUninsuredTotal } from "./garageCaseKgaraPricing.helper";
 
 export interface GarageCaseInvoicePartyTotals {
   preTax: number;
@@ -36,20 +37,19 @@ export function computeGarageCaseInvoiceSplit(
     Math.round((preTaxAmount - discount) * 100) / 100,
     0,
   );
-  const computedWithTax =
-    preTaxAmount > 0
-      ? Math.round(((linesWithTax * afterDiscount) / preTaxAmount) * 100) / 100
-      : linesWithTax;
-  const totalWithTax =
-    preTaxAmount === 0 && linesWithTax === 0
-      ? (record.totalAmountWithTax ?? 0)
-      : computedWithTax;
   const deductible =
     typeof quote.deductibleAmount === "number" ? quote.deductibleAmount : 0;
   const penalty =
     typeof quote.penaltyAmount === "number" ? quote.penaltyAmount : 0;
 
   if (!hasInsurance) {
+    const totalWithTax = computeGarageCaseUninsuredTotal(
+      record,
+      quote,
+      preTaxAmount,
+      linesWithTax,
+      afterDiscount,
+    );
     const tax = Math.max(
       Math.round((totalWithTax - afterDiscount) * 100) / 100,
       0,
