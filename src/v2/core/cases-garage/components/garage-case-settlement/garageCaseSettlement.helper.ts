@@ -1,4 +1,3 @@
-import type { V2BadgeVariantType } from "@/v2/shared/components/atoms/v2-badge";
 import {
   formatDebtInvoiceMoney,
   garageDebtInvoicePartyLabel,
@@ -32,74 +31,6 @@ export function settlementAction(
     (todo.includes("INVOICE") && can.invoice) ||
     (todo.includes("NETTING") && can.net);
   return doable ? "COMPLETE" : null;
-}
-
-export interface SettlementStepStatus {
-  label: string;
-  variant: V2BadgeVariantType;
-}
-
-export function moneyStatus(
-  line: GarageSettlementLine,
-  t: Translate,
-): SettlementStepStatus {
-  const k = (name: string, options?: Record<string, unknown>) =>
-    t(`${KEY}.money.${name}.${line.direction}`, options);
-  if (!line.todo.includes("PAY"))
-    return { label: k("full"), variant: "success" };
-  return {
-    label:
-      line.settledAmount > 0
-        ? k("left", { amount: money(line.outstanding) })
-        : k("none"),
-    variant: "warning",
-  };
-}
-
-/** Hàng Sao kê của khoản đã có phiếu qua ngân hàng. */
-export function statementStatus(
-  line: GarageSettlementLine,
-  t: Translate,
-): SettlementStepStatus {
-  const name = line.vouchers.some((v) => v.needsStatement)
-    ? "missing"
-    : line.todo.includes("NETTING")
-      ? "notNetted"
-      : "linked";
-  return {
-    label: t(`${KEY}.statement.${name}`),
-    variant: name === "linked" ? "success" : "warning",
-  };
-}
-
-/** `null` là khoản không theo dõi hóa đơn (hoa hồng). */
-export function invoiceStatus(
-  line: GarageSettlementLine,
-  t: Translate,
-): SettlementStepStatus | null {
-  const k = (name: string, options?: Record<string, unknown>) =>
-    t(`${KEY}.invoice.${name}`, options);
-  switch (line.invoiceStatus) {
-    case "STOCK":
-    case "COMMISSION":
-      return null;
-    case "FULL":
-      return { label: k("full"), variant: "success" };
-    case "REVIEW":
-      return { label: k("review"), variant: "destructive" };
-    default:
-      break;
-  }
-  if (line.waitingInvoices.length)
-    return { label: k("waiting"), variant: "warning" };
-  if (line.invoiceStatus === "NOT_ISSUED")
-    return { label: k("notIssued"), variant: "secondary" };
-  return line.invoicedAmount > 0
-    ? {
-        label: k("missing", { amount: money(line.missingInvoice) }),
-        variant: "warning",
-      }
-    : { label: k("none"), variant: "warning" };
 }
 
 function effectText(

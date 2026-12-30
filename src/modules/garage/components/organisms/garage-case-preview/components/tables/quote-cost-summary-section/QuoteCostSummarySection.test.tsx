@@ -78,19 +78,18 @@ describe("QuoteCostSummarySection", () => {
     // Parent row
     expect(screen.getByText(/Tổng phải trả vụ việc/i)).toBeInTheDocument();
     expect(screen.getByText("10.000.000 ₫")).toBeInTheDocument();
-    expect(screen.getByText("100.0%")).toBeInTheDocument();
 
-    // Child row 1: HĐ Đầu vào #229
-    expect(screen.getByText(/HĐ Đầu vào #229/i)).toBeInTheDocument();
-    expect(screen.getByText("1.176.120 ₫")).toBeInTheDocument();
-    expect(screen.getByText("11.8%")).toBeInTheDocument();
-    expect(screen.getByText("(Công ty Phụ Tùng Fast)")).toBeInTheDocument();
-
-    // Child row 2: Tiền mặt ngoài
-    expect(screen.getByText(/Tiền mặt ngoài/i)).toBeInTheDocument();
+    // Khoản chi chưa có hóa đơn khớp số tiền
+    expect(screen.getByText("Tiền mặt ngoài")).toBeInTheDocument();
     expect(screen.getByText("2.400.000 ₫")).toBeInTheDocument();
-    expect(screen.getByText("24%")).toBeInTheDocument();
-    expect(screen.getByText("(Cửa hàng phụ tùng A)")).toBeInTheDocument();
+    expect(screen.getByText(/Cửa hàng phụ tùng A/)).toBeInTheDocument();
+    expect(screen.getByText("Thiếu hóa đơn")).toBeInTheDocument();
+
+    // Hóa đơn chưa chi tiền là dòng riêng
+    expect(screen.getByText("HĐ 229")).toBeInTheDocument();
+    expect(screen.getByText("1.176.120")).toBeInTheDocument();
+    expect(screen.getByText("Công ty Phụ Tùng Fast")).toBeInTheDocument();
+    expect(screen.getByText("Chưa chi")).toBeInTheDocument();
 
     // Button Chi tiền is rendered and enabled
     const payBtn = screen.getByRole("button", { name: /Chi tiền/i });
@@ -114,10 +113,10 @@ describe("QuoteCostSummarySection", () => {
     expect(deleteButtons).toHaveLength(2);
 
     fireEvent.click(deleteButtons[0]);
-    expect(onRemoveInvoice).toHaveBeenCalledWith("inv-229");
+    expect(onRemoveSettlement).toHaveBeenCalledWith("settle-1");
 
     fireEvent.click(deleteButtons[1]);
-    expect(onRemoveSettlement).toHaveBeenCalledWith("settle-1");
+    expect(onRemoveInvoice).toHaveBeenCalledWith("inv-229");
   });
 
   it("opens CaseLinePaymentDrawer passing both activeSettlements and activeLinkedInvoices", () => {

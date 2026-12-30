@@ -1,6 +1,5 @@
 import { describe, it, expect } from "vitest";
 import {
-  calculatePercentage,
   buildReceivablesTreeItems,
   buildCostTreeItems,
 } from "./FinancialTree.helper";
@@ -14,19 +13,6 @@ const mockT = ((k: string, opts?: any) => {
 }) as any;
 
 describe("FinancialTree.helper", () => {
-  describe("calculatePercentage", () => {
-    it("returns 0 if target is zero or negative", () => {
-      expect(calculatePercentage(100, 0)).toBe(0);
-      expect(calculatePercentage(100, -50)).toBe(0);
-    });
-
-    it("calculates percentage accurately rounded to 1 decimal", () => {
-      expect(calculatePercentage(500, 1000)).toBe(50);
-      expect(calculatePercentage(1000000, 1296000)).toBe(77.2);
-      expect(calculatePercentage(296000, 1296000)).toBe(22.8);
-    });
-  });
-
   describe("buildReceivablesTreeItems", () => {
     it("builds 1 parent target row and child rows for invoices and settlements", () => {
       const caseData = {
@@ -66,7 +52,7 @@ describe("FinancialTree.helper", () => {
         mockT,
       );
 
-      // Parent row + 1 invoice + 1 settlement = 3 rows
+      // Dòng tổng, một khoản tiền, một hóa đơn chưa có đủ tiền
       expect(rows).toHaveLength(3);
 
       const parent = rows[0];
@@ -74,21 +60,22 @@ describe("FinancialTree.helper", () => {
       expect(parent.amount).toBe(1296000);
       expect(parent.settledAmount).toBe(296000);
       expect(parent.remainingAmount).toBe(1000000);
-      expect(parent.percentOfTotal).toBe(100);
 
-      const invRow = rows[1];
-      expect(invRow.rowType).toBe("CHILD_ITEM");
-      expect(invRow.iconType).toBe("INVOICE");
-      expect(invRow.amount).toBe(1000000);
-      expect(invRow.percentOfTotal).toBe(77.2);
-      expect(invRow.isPending).toBe(true);
-
-      const setRow = rows[2];
-      expect(setRow.rowType).toBe("CHILD_ITEM");
-      expect(setRow.iconType).toBe("CASH");
-      expect(setRow.amount).toBe(296000);
-      expect(setRow.percentOfTotal).toBe(22.8);
-      expect(setRow.isPending).toBe(false);
+      expect(rows[1]).toMatchObject({
+        iconType: "CASH",
+        amount: 296000,
+        isCash: true,
+        statuses: ["NOT_NETTED"],
+        invoices: [{ invoiceNo: "375", amount: 296000, sourceId: "inv-1" }],
+      });
+      expect(rows[2]).toMatchObject({
+        iconType: "INVOICE",
+        amount: 704000,
+        isUnpaid: true,
+        isPending: true,
+        statuses: ["UNPAID"],
+      });
+      expect(rows[2].invoices?.[0].sourceId).toBeUndefined();
     });
 
     it("displays insurance allocation subtitle when tienThanhToanBh > 0", () => {
@@ -141,11 +128,99 @@ describe("FinancialTree.helper", () => {
       expect(rows[0].settledAmount).toBe(700000);
       expect(rows[0].remainingAmount).toBe(500000);
 
-      expect(rows[1].amount).toBe(500000);
-      expect(rows[1].percentOfTotal).toBe(41.7);
+      expect(rows[1]).toMatchObject({
+        amount: 700000,
+        statuses: ["NO_INVOICE"],
+        invoices: [],
+      });
+      expect(rows[2]).toMatchObject({ amount: 500000, statuses: ["UNPAID"] });
+    });
+  });
 
-      expect(rows[2].amount).toBe(700000);
-      expect(rows[2].percentOfTotal).toBe(58.3);
+  describe("đối soát từng khoản tiền", () => {
+    const receipt = (id: string, amount: number, extra = {}) => ({
+      id,
+      settlementType: "RECEIPT",
+      sourceChannel: "ON_SYSTEM",
+      amount,
+      voucherCode: `PT-${id}`,
+      bankTransactionId: `txn-${id}`,
+      referenceNumber: `FT-${id}`,
+      ...extra,
+    });
+    const out = (id: string, totalAmount: number, extra = {}) => ({
+      id: `link-${id}`,
+      invoiceId: id,
+      linkType: "OUT",
+      invoiceNo: id,
+      totalAmount,
+      ...extra,
+    });
+    const rowsOf = (settlements: any[], invoices: any[], total = 1000) =>
+      buildReceivablesTreeItems(
+        { tienCoThue: total },
+        settlements,
+        invoices,
+        mockT,
+      ).slice(1);
+
+    it("hóa đơn sao kê đang cấn nằm cùng dòng tiền", () => {
+      const [row, ...rest] = rowsOf(
+        [
+          receipt("1", 1000, {
+            invoices: [{ id: "A", invoiceNo: "A", amount: 1000, inCase: true }],
+          }),
+        ],
+        [out("A", 1000)],
+      );
+      expect(row).toMatchObject({
+        title: "PT-1",
+        statement: { id: "txn-1", code: "FT-1" },
+        statuses: ["MATCHED"],
+        invoices: [{ invoiceNo: "A", amount: 1000, sourceId: "link-A" }],
+      });
+      expect(rest).toEqual([]);
+    });
+
+    it("chưa cấn: khớp đúng số tiền trước, rồi cùng người trả", () => {
+      const rows = rowsOf(
+        [
+          receipt("1", 300),
+          receipt("2", 700, { payerType: "BH", bankTransactionId: null }),
+        ],
+        [out("A", 700, { payer: "BH" }), out("B", 300)],
+      );
+      expect(rows.map((r) => [r.invoices?.[0].invoiceNo, r.statuses])).toEqual([
+        ["B", ["NOT_NETTED"]],
+        ["A", ["NO_STATEMENT", "NOT_NETTED"]],
+      ]);
+    });
+
+    it("hóa đơn không thuộc phiếu: vẫn hiện, vẫn báo thiếu hóa đơn", () => {
+      const [row] = rowsOf(
+        [
+          receipt("1", 1000, {
+            invoices: [
+              { id: "X", invoiceNo: "X", amount: 1000, inCase: false },
+            ],
+          }),
+        ],
+        [],
+      );
+      expect(row.statuses).toEqual(["NO_INVOICE"]);
+      expect(row.invoices).toEqual([
+        { invoiceId: "X", invoiceNo: "X", amount: 1000, inCase: false },
+      ]);
+    });
+
+    it("phiếu chi không đoán hóa đơn khi khác số tiền", () => {
+      const rows = buildCostTreeItems(
+        1000,
+        [{ ...receipt("1", 400), settlementType: "PAYMENT" }],
+        [{ ...out("A", 600), linkType: "IN" }],
+        mockT,
+      ).slice(1);
+      expect(rows.map((r) => r.statuses)).toEqual([["NO_INVOICE"], ["UNPAID"]]);
     });
   });
 

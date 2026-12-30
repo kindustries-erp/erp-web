@@ -24,10 +24,6 @@ export interface GarageCaseVoucherListProps {
   outstanding?: number | null;
   /** Nút cạnh tiêu đề, ví dụ "Tạo phiếu thu/chi". */
   actions?: React.ReactNode;
-  /** Tên phần; bỏ trống thì là "Phiếu thu chi". */
-  title?: string;
-  /** Thu gọn sẵn, bấm mở mới xem. */
-  collapsed?: boolean;
   "data-testid"?: string;
 }
 
@@ -36,8 +32,6 @@ export function GarageCaseVoucherList({
   items,
   outstanding,
   actions,
-  title,
-  collapsed,
   "data-testid": testId,
 }: GarageCaseVoucherListProps) {
   const { t } = useV2Translation();
@@ -116,13 +110,7 @@ export function GarageCaseVoucherList({
     };
 
   return (
-    <DrawerSection
-      title={title ?? tr("title")}
-      count={rows.length}
-      titleExtra={actions}
-      collapsible={collapsed}
-      defaultCollapsed={collapsed}
-    >
+    <DrawerSection title={tr("title")} count={rows.length} titleExtra={actions}>
       <V2Stack gap="xs" data-testid={testId}>
         <V2DrawerRowList rows={summaryRows} />
         <V2DrawerLinesTable<GarageCaseVoucherItem>
