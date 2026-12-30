@@ -185,3 +185,32 @@ describe("V2SubtotalSummaryCell", () => {
     );
   });
 });
+
+describe("V2SubtotalSummaryCell: số thứ hai", () => {
+  const secondary = { label: "Còn", pageValue: 400, totalValue: null };
+
+  it("hiện dưới số chính, khác 0 thì tô màu cảnh báo", () => {
+    render(
+      <V2SubtotalSummaryCell
+        variant="amount"
+        pageValue={1000}
+        totalValue={3000}
+        secondary={secondary}
+      />,
+    );
+    expect(screen.getByText(/^Còn 400/)).toHaveClass("text-warning");
+  });
+
+  it("chế độ tổng dùng tổng toàn bộ; API không tính được thì gạch ngang", () => {
+    render(
+      <V2SubtotalSummaryCell
+        variant="amount"
+        pageValue={1000}
+        totalValue={3000}
+        displayMode="total"
+        secondary={secondary}
+      />,
+    );
+    expect(screen.getByText("Còn —")).toHaveClass("text-muted-fg");
+  });
+});

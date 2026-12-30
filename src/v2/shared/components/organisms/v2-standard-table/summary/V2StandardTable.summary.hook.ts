@@ -3,6 +3,7 @@ import type { V2TableQuery } from "@/v2/shared/types/v2-table";
 import {
   buildSummarySignature,
   computeClientSummary,
+  computeSecondarySummary,
   createServerSummaryState,
   cumulativeFromPages,
   readSummaryNumber,
@@ -74,19 +75,29 @@ export function useV2TableSummary<T>({
     const values: Record<string, V2ColumnSummaryValues> = {};
     for (const column of summaryColumns) {
       const read = (row: T) => readSummaryNumber(column, row);
+      const secondary = computeSecondarySummary(
+        column,
+        mode,
+        allRows,
+        pageRows,
+      );
       if (mode === "client") {
-        values[column.key] = computeClientSummary(
-          read,
-          allRows,
-          pageRows,
-          query.page,
-          query.pageSize,
-        );
+        values[column.key] = {
+          ...computeClientSummary(
+            read,
+            allRows,
+            pageRows,
+            query.page,
+            query.pageSize,
+          ),
+          secondary,
+        };
         continue;
       }
       const server = column.summary;
       const clientPageValue = pageSums[column.key];
       values[column.key] = {
+        secondary,
         // Subtotal trang: ưu tiên số của API, không có thì cộng theo dòng đang hiển thị
         pageValue:
           typeof server?.pageSubtotal === "number"

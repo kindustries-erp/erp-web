@@ -9,6 +9,7 @@ import {
   type V2PaymentProgressState,
 } from "./v2PaymentProgress.helper";
 import type { V2PaymentProgressCellProps } from "./V2PaymentProgressCell.type";
+import { V2PaymentTotalFirst } from "./V2PaymentTotalFirst";
 
 const VARIANTS = {
   paid: "success",
@@ -26,7 +27,7 @@ const muted = (children: React.ReactNode) => (
 /**
  * Ô tiền thống nhất cho thu/chi: dòng chính là CÒN LẠI (đủ thì badge "Đã đủ"), dòng phụ "Đã thu X · %",
  * dòng cuối "Tổng T". Chưa chốt còn lại (`balance` null) thì dòng chính là đã thu kèm %.
- * Có `details` thì bấm mở popup danh sách phiếu.
+ * `totalFirst`: tổng ở trên, còn lại ở dưới (`V2PaymentTotalFirst`). Có `details` thì bấm mở popup danh sách phiếu.
  */
 export function V2PaymentProgressCell({
   total,
@@ -36,7 +37,9 @@ export function V2PaymentProgressCell({
   formatMoney = formatAmount,
   details,
   detailsTitle,
-  totalOnly = false,
+  totalFirst = false,
+  settledLabel,
+  openLabel,
   className,
 }: V2PaymentProgressCellProps) {
   const { t } = useV2Translation();
@@ -64,10 +67,15 @@ export function V2PaymentProgressCell({
     `${t("v2.paymentProgress.total", "Tổng")} ${total === null ? "—" : formatMoney(total)}`,
   );
 
-  const body = totalOnly ? (
-    <V2Text as="span" weight="semibold">
-      {total === null ? "—" : formatMoney(total)}
-    </V2Text>
+  const settledText = settledLabel ?? t("v2.paymentProgress.settled", "Đã đủ");
+  const body = totalFirst ? (
+    <V2PaymentTotalFirst
+      total={total}
+      balance={balance}
+      formatMoney={formatMoney}
+      settledLabel={settledText}
+      openLabel={openLabel ?? t("v2.paymentProgress.open", "Chưa chốt")}
+    />
   ) : balance === null ? (
     <>
       <V2Stack className="flex-row items-center justify-end gap-1">
@@ -83,7 +91,7 @@ export function V2PaymentProgressCell({
     <>
       {balance <= 0 ? (
         <V2Badge variant="success" size="xs">
-          {t("v2.paymentProgress.settled", "Đã đủ")}
+          {settledText}
         </V2Badge>
       ) : (
         <V2Text as="span" weight="semibold">

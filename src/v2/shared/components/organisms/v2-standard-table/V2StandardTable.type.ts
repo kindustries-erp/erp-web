@@ -44,6 +44,19 @@ export interface V2ColumnFilterSpec {
 }
 
 /** Ô tổng (subtotal + lũy kế + tổng toàn bộ) của một cột, hiện ở hàng tổng cuối bảng (desktop) */
+/** Số thứ hai trong ô tổng, hiện dưới số chính (ví dụ còn phải thu dưới tổng phải thu). */
+export interface V2ColumnSecondarySummary<T> {
+  /** Khóa tổng của API */
+  apiKey: string;
+  /** Chữ đứng trước số, ví dụ "Còn" */
+  label: string;
+  /** Lấy số để cộng theo dòng; mặc định đọc theo `apiKey` */
+  accessor?: (row: T) => unknown;
+  /** Chế độ `server`: do API trả, cùng nghĩa với số chính */
+  total?: number | null;
+  pageSubtotal?: number | null;
+}
+
 export interface V2ColumnSummary<T> {
   /** Loại số liệu hiển thị trong ô tổng */
   variant: V2SubtotalVariant;
@@ -66,6 +79,7 @@ export interface V2ColumnSummary<T> {
   metricTitle?: string;
   /** Đơn vị sau số, ví dụ "kg", "dòng" */
   unit?: string;
+  secondary?: V2ColumnSecondarySummary<T>;
 }
 
 export interface V2Column<T> {

@@ -547,7 +547,7 @@ try {
     { show: [otherGroup] },
   );
 
-  // Danh sách: Còn phải thu và Thu dư tính riêng khách, bảo hiểm.
+  // Danh sách: còn phải thu và Thu dư tính riêng khách, bảo hiểm.
   await page.goto(`${WEB}/cases-garage?tab=cases&cases.page=1`, {
     waitUntil: "domcontentloaded",
   });
@@ -572,7 +572,7 @@ try {
       .evaluate((th) => th.cellIndex);
     return listRow.first().locator("td").nth(index);
   };
-  const owed = await cellOf("outstandingAmount");
+  const owed = await cellOf("insurerReceivableAmount");
   const over = await cellOf("overCollectedAmount");
   await over.scrollIntoViewIfNeeded();
   const owedText = (await owed.innerText()).replace(/\s+/g, " ");
@@ -580,7 +580,7 @@ try {
   flow.check(
     "C",
     "Ngoài danh sách: bảo hiểm còn nợ 2.160.000 đ, Thu dư 260.000 đ",
-    /BH 2\.160\.000/.test(owedText) && /^260\.000/.test(overText),
+    /Còn 2\.160\.000/.test(owedText) && /^260\.000/.test(overText),
     `${owedText} | ${overText}`,
   );
   await flow.shot(
@@ -588,7 +588,7 @@ try {
     "C",
     "list",
     [
-      [owed, "Đọc cột Còn phải thu: phần bảo hiểm còn nợ"],
+      [owed, "Đọc cột Phải thu BH: phần bảo hiểm còn nợ"],
       [over, "Đọc cột Thu dư: phần khách trả dư"],
     ],
     { show: [listRow.first()] },

@@ -3,6 +3,14 @@ export type V2SubtotalVariant = "qty" | "amount" | "count" | "label";
 /** `page`: hiển thị subtotal trang hiện tại; `total`: hiển thị tổng toàn bộ trang */
 export type V2SubtotalDisplayMode = "page" | "total";
 
+/** Số thứ hai dưới số chính, cùng loại số liệu (`variant`); khác 0 thì tô màu cảnh báo (ví dụ còn phải thu). */
+export interface V2SubtotalSecondary {
+  label: string;
+  pageValue: number;
+  /** `null` hiển thị "—" */
+  totalValue: number | null;
+}
+
 export interface V2SubtotalSummaryCellProps {
   /** Loại số liệu: số lượng, thành tiền, số dòng hoặc nhãn "Tổng cộng" */
   variant: V2SubtotalVariant;
@@ -26,5 +34,6 @@ export interface V2SubtotalSummaryCellProps {
   unit?: string;
   /** Locale định dạng số, mặc định vi-VN */
   locale?: string;
+  secondary?: V2SubtotalSecondary;
   className?: string;
 }

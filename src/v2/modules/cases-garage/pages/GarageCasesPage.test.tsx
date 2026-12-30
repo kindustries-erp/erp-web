@@ -231,6 +231,8 @@ describe("trang phiếu dịch vụ garage V2", () => {
         "remainingPayable",
         "customerReceivableAmount",
         "insurerReceivableAmount",
+        "customerOutstandingAmount",
+        "insurerOutstandingAmount",
         "partsAmount",
         "serviceAmount",
         "discountAmount",
