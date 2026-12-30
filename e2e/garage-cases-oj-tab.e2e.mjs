@@ -3,9 +3,9 @@
 // bộ cột tiền kiểu KGara theo đúng thứ tự, ngày giờ trên một dòng; biển số, hãng xe, dòng xe tách riêng;
 // khách hàng chỉ hiện tên, tên in trên phiếu là cột riêng; view Hiệu quả kinh doanh giữ cột lãi,
 // Đối soát không còn cột lãi. KINDU-5811: Hãng xe (và Tên in trên phiếu) ngay trước Cảnh báo, ô Tổng
-// phải thu chỉ một số, lọc "Tình trạng thu" trong popover cột Tổng phải thu gửi `receivableStatus`. KINDU-5837:
+// phải thu hiện tổng và còn lại, lọc "Tình trạng thu" trong popover cột Tổng phải thu gửi `receivableStatus`. KINDU-5837:
 // Tình trạng thu chọn nhiều (tick là lọc, menu vẫn mở); Đối soát có PT kho, Mua ngoài, Hoa hồng, Chi phí khác
-// ngay trước Tổng phải trả, ô Tổng phải trả chỉ một số. KINDU-5857: HQKD không có Tổng phải thu; nền cột tổng
+// ngay trước Tổng phải trả, ô Tổng phải trả hiện tổng và còn lại. KINDU-5857: HQKD không có Tổng phải thu; nền cột tổng
 // đậm hơn các cột khác trong nhóm thu/chi; nút Chế độ xem chỉ có tooltip khi tên bị cắt.
 // Chỉ đọc. KHÔNG gọi KGara thật: mọi POST đồng bộ bị chặn ở trình duyệt và tính là FAIL.
 // Phần "TK2 bật" giả lập `sync/status.enabledAccounts=['OJ']` ở trình duyệt, vì API dev có thể chưa đặt
@@ -67,27 +67,37 @@ const BUSINESS_HEADERS = [
   "Cảnh báo",
 ];
 const AUDIT_HEADERS = [
-  "Ngày tiếp nhận",
+  "Trạng thái",
   "Số chứng từ",
+  "Ngày tiếp nhận",
   "Biển số xe",
   "Dòng xe",
   "Ngày kết thúc",
   "Khách hàng",
-  "Trạng thái",
+  "Thuế GTGT",
+  "Số hóa đơn",
   "Phải thu KH",
   "Phải thu BH",
   "Tổng phải thu",
-  "Còn phải thu",
   "PT kho",
   "Mua ngoài",
   "Hoa hồng",
   "Chi phí khác",
   "Tổng phải trả",
-  "Còn phải trả",
   "Hãng xe",
   "Cảnh báo",
 ];
-const HIDDEN_HEADERS = ["Doanh thu", "Chi phí", "Lợi nhuận", "Biên LN"];
+/** Ô thu chi hai dòng: số tổng, rồi còn lại, đã đủ hoặc chưa hoàn thành. */
+const TWO_LINES =
+  /^[\d.,]+\s*[₫đ]\s+(Còn [\d.,]+\s*[₫đ]|Đã (thu|trả) đủ|Chưa hoàn thành)/;
+const HIDDEN_HEADERS = [
+  "Doanh thu",
+  "Chi phí",
+  "Lợi nhuận",
+  "Biên LN",
+  "Còn phải thu",
+  "Còn phải trả",
+];
 const DETAIL_SYNC = /Đồng bộ chi tiết từ KGara/;
 
 // Chặn mọi lệnh đồng bộ: không được để lọt request nào tới KGara.
@@ -258,8 +268,8 @@ try {
     );
     const total = cellOf("Tổng phải thu");
     check(
-      "Ô Tổng phải thu chỉ một số (không Đã thu, không %)",
-      total !== "" && !total.includes("\n") && !/Đã thu|%/.test(total),
+      "Ô Tổng phải thu: tổng ở trên, còn lại ở dưới, không %",
+      TWO_LINES.test(total) && !total.includes("%"),
       total,
     );
     const dates = (
@@ -296,14 +306,14 @@ try {
       await page.getByRole("button", { name: "Tình trạng thu" }).click();
       await page.getByRole("checkbox", { name: "Chưa thu" }).click();
       await page.waitForTimeout(800);
-      await page.getByRole("checkbox", { name: "Thu 1 phần" }).click();
+      await page.getByRole("checkbox", { name: "Thu một phần" }).click();
       check(
-        "Tick Chưa thu + Thu 1 phần gửi receivableStatus=[UNPAID,PARTIAL]",
+        "Tick Chưa thu + Thu một phần gửi receivableStatus=[UNPAID,PARTIAL]",
         await sent.then(() => true).catch(() => false),
       );
       check(
         "Menu tình trạng vẫn mở sau khi tick",
-        await page.getByRole("checkbox", { name: "Đã thu hết" }).isVisible(),
+        await page.getByRole("checkbox", { name: "Đã thu đủ" }).isVisible(),
       );
       await page.waitForTimeout(2000);
       await shot("tinh-trang-thu-menu");
@@ -341,7 +351,7 @@ try {
     await selectView(/^Đối soát/);
     const audit = await headerTexts();
     check(
-      "Đối soát không còn Doanh thu, Chi phí, Lợi nhuận, Biên LN",
+      "Đối soát không có cột lãi lỗ, Còn phải thu, Còn phải trả",
       HIDDEN_HEADERS.every((h) => !hasExactHeader(audit, h)),
       audit.join(" | "),
     );
@@ -367,10 +377,10 @@ try {
       if (cells.length > payableAt) payableCells.push(cells[payableAt].trim());
     }
     check(
-      "Ô Tổng phải trả chỉ một số (không Đã trả, không %)",
+      "Ô Tổng phải trả: tổng ở trên, còn lại ở dưới, không %",
       payableAt >= 0 &&
         payableCells.length > 0 &&
-        payableCells.every((t) => !t.includes("\n") && !/Đã trả|%/.test(t)),
+        payableCells.every((t) => t === "—" || TWO_LINES.test(t)),
       payableCells.slice(0, 5).join(" | "),
     );
     const bgOf = async (header) => {
@@ -384,8 +394,8 @@ try {
         .evaluate((el) => getComputedStyle(el).backgroundColor);
     };
     for (const [total, part] of [
-      ["Tổng phải thu", "Còn phải thu"],
-      ["Tổng phải trả", "Còn phải trả"],
+      ["Tổng phải thu", "Phải thu KH"],
+      ["Tổng phải trả", "PT kho"],
     ]) {
       const [a, b] = [await bgOf(total), await bgOf(part)];
       check(`Nền ${total} khác nền ${part}`, a && b && a !== b, `${a} | ${b}`);

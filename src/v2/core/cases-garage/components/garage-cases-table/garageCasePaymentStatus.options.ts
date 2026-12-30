@@ -1,56 +1,80 @@
 import type { V2LinkedSelectFilter } from "@/v2/shared/components";
 import type { GarageCaseTranslate } from "./GarageCaseColumns.type";
 
-/**
- * Khóa lọc đặc thù của API (`column_filters`): so đã thu (đã trả) với tổng, mọi trạng thái phiếu.
- * Thu tính riêng khách và bảo hiểm, nên một phiếu có thể vừa `PARTIAL` vừa `OVER`.
- */
-export const GARAGE_RECEIVABLE_STATUS_KEY = "receivableStatus";
-export const GARAGE_PAYABLE_STATUS_KEY = "payableStatus";
+/** Cột có lọc tình trạng: cả phiếu, khách, bảo hiểm, phải trả. */
+export type GarageCasePaymentStatusKind =
+  | "receivable"
+  | "customer"
+  | "insurer"
+  | "payable";
 
+/** Khóa lọc đặc thù của API (`column_filters`), không trùng khóa cột. */
+export const GARAGE_PAYMENT_STATUS_KEYS: Record<
+  GarageCasePaymentStatusKind,
+  string
+> = {
+  receivable: "receivableStatus",
+  customer: "customerReceivableStatus",
+  insurer: "insurerReceivableStatus",
+  payable: "payableStatus",
+};
+
+/**
+ * Khớp chữ trong ô: phiếu chưa hoàn thành chưa có số còn lại nên nằm riêng, không lẫn vào `UNPAID`. Thu dư tính
+ * riêng khách và bảo hiểm, nên một phiếu có thể vừa `PARTIAL` vừa `OVER`.
+ */
 export enum GarageCasePaymentStatus {
   UNPAID = "UNPAID",
   PARTIAL = "PARTIAL",
   PAID = "PAID",
   OVER = "OVER",
+  NOT_COMPLETED = "NOT_COMPLETED",
 }
 
-const STATUSES = Object.values(GarageCasePaymentStatus);
+const { UNPAID, PARTIAL, PAID, OVER, NOT_COMPLETED } = GarageCasePaymentStatus;
+
+/** API chỉ tính thu dư ở tổng cả phiếu; phải trả chỉ có ở phiếu đã ghi nhận chi phí. */
+const STATUSES: Record<GarageCasePaymentStatusKind, GarageCasePaymentStatus[]> =
+  {
+    receivable: [UNPAID, PARTIAL, PAID, OVER, NOT_COMPLETED],
+    customer: [UNPAID, PARTIAL, PAID, NOT_COMPLETED],
+    insurer: [UNPAID, PARTIAL, PAID, NOT_COMPLETED],
+    payable: [UNPAID, PARTIAL, PAID, OVER],
+  };
 
 const RECEIVABLE_FALLBACK: Record<GarageCasePaymentStatus, string> = {
   UNPAID: "Chưa thu",
-  PARTIAL: "Thu 1 phần",
-  PAID: "Đã thu hết",
+  PARTIAL: "Thu một phần",
+  PAID: "Đã thu đủ",
   OVER: "Thu dư",
+  NOT_COMPLETED: "Chưa hoàn thành",
 };
 const PAYABLE_FALLBACK: Record<GarageCasePaymentStatus, string> = {
   UNPAID: "Chưa trả",
-  PARTIAL: "Trả 1 phần",
-  PAID: "Đã trả hết",
+  PARTIAL: "Trả một phần",
+  PAID: "Đã trả đủ",
   OVER: "Trả dư",
+  NOT_COMPLETED: "Chưa hoàn thành",
 };
 
-/** Ô chọn "Tình trạng thu" của cột Tổng phải thu và "Tình trạng chi" của cột Tổng phải trả. */
+/** Ô chọn "Tình trạng thu" của các cột phải thu và "Tình trạng chi" của cột Tổng phải trả. */
 export function garageCasePaymentStatusFilter(
   t: GarageCaseTranslate,
-  kind: "receivable" | "payable",
+  kind: GarageCasePaymentStatusKind,
 ): V2LinkedSelectFilter {
-  const fallback =
-    kind === "receivable" ? RECEIVABLE_FALLBACK : PAYABLE_FALLBACK;
+  const payable = kind === "payable";
+  const group = payable ? "payable" : "receivable";
+  const fallback = payable ? PAYABLE_FALLBACK : RECEIVABLE_FALLBACK;
   return {
-    filterKey:
-      kind === "receivable"
-        ? GARAGE_RECEIVABLE_STATUS_KEY
-        : GARAGE_PAYABLE_STATUS_KEY,
-    placeholder:
-      kind === "receivable"
-        ? t("v2.garageCases.paymentStatus.receivableTitle", "Tình trạng thu")
-        : t("v2.garageCases.paymentStatus.payableTitle", "Tình trạng chi"),
+    filterKey: GARAGE_PAYMENT_STATUS_KEYS[kind],
+    placeholder: payable
+      ? t("v2.garageCases.paymentStatus.payableTitle", "Tình trạng chi")
+      : t("v2.garageCases.paymentStatus.receivableTitle", "Tình trạng thu"),
     multiple: true,
-    options: STATUSES.map((status) => ({
+    options: STATUSES[kind].map((status) => ({
       value: status,
       label: t(
-        `v2.garageCases.paymentStatus.${kind}.${status}`,
+        `v2.garageCases.paymentStatus.${group}.${status}`,
         fallback[status],
       ),
     })),

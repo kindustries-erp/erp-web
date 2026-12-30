@@ -242,7 +242,7 @@ const excess = {
       title: "Xem ngoài danh sách",
       result: "Còn phải thu 2.160.000 đ, Thu dư 260.000 đ",
       detail:
-        "Hai cột tính riêng khách và bảo hiểm, nên tiền khách trả dư không trừ vào số bảo hiểm còn nợ. Lọc Tình trạng thu theo Thu dư hay Thu 1 phần đều thấy phiếu này. Phiếu cũ có sổ công nợ lệch tổng phiếu, hoặc chưa có công nợ, thì vẫn tính trên cả phiếu.",
+        "Hai cột tính riêng khách và bảo hiểm, nên tiền khách trả dư không trừ vào số bảo hiểm còn nợ. Lọc Tình trạng thu theo Thu dư hay Thu một phần đều thấy phiếu này. Phiếu cũ có sổ công nợ lệch tổng phiếu, hoặc chưa có công nợ, thì vẫn tính trên cả phiếu.",
     },
   ],
   edges: [

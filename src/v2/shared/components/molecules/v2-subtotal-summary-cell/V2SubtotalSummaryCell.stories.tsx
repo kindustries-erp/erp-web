@@ -61,3 +61,12 @@ export const Label = () => (
     totalPages={27}
   />
 );
+export const WithSecondary = () => (
+  <V2SubtotalSummaryCell
+    variant="amount"
+    pageValue={89050000}
+    totalValue={189050000}
+    totalPages={3}
+    secondary={{ label: "Còn", pageValue: 49400000, totalValue: 99400000 }}
+  />
+);

@@ -445,6 +445,8 @@ export const v2En: V2Dictionary = {
       paidOut: "Paid",
       total: "Total",
       settled: "Settled",
+      remaining: "Due",
+      open: "Not closed",
       details: "Receipts and payments",
       close: "Close",
       empty: "No vouchers yet",

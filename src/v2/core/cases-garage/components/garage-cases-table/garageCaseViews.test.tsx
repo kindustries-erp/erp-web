@@ -8,8 +8,9 @@ import { useV2TablePreferencesStore } from "@/v2/shared/preferences/useV2TablePr
 import { GarageCaseColumnKey as Key } from "./GarageCaseColumns.type";
 import { buildGarageCaseColumns } from "./GarageCasesTable.columns";
 import {
+  AUDIT_BALANCE_COLUMNS,
   GarageCaseViewKey,
-  PREVIOUS_AUDIT_ORDER,
+  PREVIOUS_AUDIT_ORDERS,
   garageCaseViewColumns,
 } from "./garageCaseViews.config";
 import {
@@ -98,19 +99,16 @@ describe("chế độ xem của bảng phiếu dịch vụ", () => {
     );
   });
 
-  it("đối soát: Thuế GTGT, Số hóa đơn ngay sau Trạng thái, còn lại xếp như Tổng quan và HQKD", () => {
+  it("đối soát: cột nhận diện như Tổng quan và HQKD, rồi Thuế GTGT, Số hóa đơn, Phải thu KH", () => {
     const keys = visible(GarageCaseViewKey.AUDIT);
-    expect(keys.slice(0, 3)).toEqual([
-      Key.STATUS_NAME,
-      Key.VAT,
-      Key.INVOICE_NUMBERS,
-    ]);
-    const lead = keys
-      .slice(0, 9)
-      .filter((key) => key !== Key.VAT && key !== Key.INVOICE_NUMBERS);
+    const lead = keys.slice(0, 7);
     expect(lead).toEqual(visible(GarageCaseViewKey.OVERVIEW).slice(0, 7));
     expect(lead).toEqual(visible(GarageCaseViewKey.BUSINESS).slice(0, 7));
-    expect(keys[9]).toBe(Key.CUSTOMER_RECEIVABLE);
+    expect(keys.slice(7, 10)).toEqual([
+      Key.VAT,
+      Key.INVOICE_NUMBERS,
+      Key.CUSTOMER_RECEIVABLE,
+    ]);
     expect(keys.slice(-3)).toEqual([
       Key.EINVOICES,
       Key.VEHICLE_BRAND,
@@ -118,12 +116,12 @@ describe("chế độ xem của bảng phiếu dịch vụ", () => {
     ]);
   });
 
-  it("đối soát: chỉ đổi thứ tự, không thêm bớt cột hiện", () => {
-    const { visibility } = garageCaseViewColumns(GarageCaseViewKey.AUDIT);
-    const before = PREVIOUS_AUDIT_ORDER.filter((key) => visibility[key]);
-    const after = visible(GarageCaseViewKey.AUDIT);
-    expect(after).toHaveLength(24);
-    expect([...after].sort()).toEqual([...before].sort());
+  it("đối soát: tắt Còn phải thu, Còn phải trả; Tất cả cột vẫn hiện", () => {
+    expect(visible(GarageCaseViewKey.AUDIT)).toHaveLength(22);
+    for (const key of AUDIT_BALANCE_COLUMNS) {
+      expect(visible(GarageCaseViewKey.AUDIT)).not.toContain(key);
+      expect(visible(GarageCaseViewKey.ALL_COLUMNS)).toContain(key);
+    }
   });
 
   it("đối soát: 4 cột tách phải trả ngay trước Tổng phải trả; Tổng quan, HQKD ẩn", () => {
@@ -215,43 +213,72 @@ describe("cấu hình cột ban đầu và trạng thái view", () => {
     expect(v2ViewPresetStorage.load(ID)).toEqual(preset);
   });
 
-  describe("bảng đã lưu theo thứ tự cũ của Đối soát", () => {
+  describe.each(PREVIOUS_AUDIT_ORDERS.map((previous, i) => [i, previous]))(
+    "bảng đã lưu theo thứ tự cũ thứ %s của Đối soát",
+    (_, previous) => {
+      const { visibility, order } = garageCaseViewColumns(
+        GarageCaseViewKey.AUDIT,
+      );
+      const saved = {
+        order: [...(previous as readonly string[])],
+        visibility: {
+          ...visibility,
+          [Key.VEHICLE_MODEL]: false,
+          [Key.OUTSTANDING]: true,
+          [Key.REMAINING_PAYABLE]: true,
+        },
+        sizing: { [Key.CUSTOMER]: 320 },
+      };
+      const open = (activeKey: string, columns = saved) => {
+        v2ViewPresetStorage.save(ID, { activeKey, customViews: [] });
+        v2ColumnPreferencesStorage.save(ID, columns);
+        return garageCaseColumnStorage.load(ID);
+      };
+
+      it("chưa tự kéo cột: nhận thứ tự mới, tắt hai cột còn lại, giữ cột đã ẩn và độ rộng", () => {
+        expect(open(GarageCaseViewKey.AUDIT)).toEqual({
+          order,
+          visibility: { ...visibility, [Key.VEHICLE_MODEL]: false },
+          sizing: saved.sizing,
+        });
+      });
+
+      it("bảng không có đủ mọi cột vẫn nhận ra thứ tự cũ", () => {
+        const partial = {
+          ...saved,
+          order: saved.order.filter((key) => key !== Key.EINVOICES),
+        };
+        expect(open(GarageCaseViewKey.AUDIT, partial)?.order).toEqual(order);
+      });
+
+      it("đã tự kéo cột: giữ nguyên", () => {
+        const [first, second, ...rest] = saved.order;
+        const dragged = { ...saved, order: [second, first, ...rest] };
+        expect(open(GarageCaseViewKey.AUDIT, dragged)).toEqual(dragged);
+      });
+
+      it("đang ở view khác hoặc view tùy chỉnh: giữ nguyên", () => {
+        expect(open(GarageCaseViewKey.ALL_COLUMNS)).toEqual(saved);
+        expect(open("mine")).toEqual(saved);
+      });
+    },
+  );
+
+  it("đã nhận thứ tự mới rồi bật lại Còn phải thu: giữ cột đã bật", () => {
     const { visibility, order } = garageCaseViewColumns(
       GarageCaseViewKey.AUDIT,
     );
     const saved = {
-      order: [...PREVIOUS_AUDIT_ORDER],
-      visibility: { ...visibility, [Key.VEHICLE_MODEL]: false },
-      sizing: { [Key.CUSTOMER]: 320 },
+      order,
+      visibility: { ...visibility, [Key.OUTSTANDING]: true },
+      sizing: {},
     };
-    const open = (activeKey: string, columns = saved) => {
-      v2ViewPresetStorage.save(ID, { activeKey, customViews: [] });
-      v2ColumnPreferencesStorage.save(ID, columns);
-      return garageCaseColumnStorage.load(ID);
-    };
-
-    it("chưa tự kéo cột: nhận thứ tự mới, giữ cột đã ẩn và độ rộng", () => {
-      expect(open(GarageCaseViewKey.AUDIT)).toEqual({ ...saved, order });
+    v2ViewPresetStorage.save(ID, {
+      activeKey: GarageCaseViewKey.AUDIT,
+      customViews: [],
     });
-
-    it("bảng không có đủ mọi cột vẫn nhận ra thứ tự cũ", () => {
-      const partial = {
-        ...saved,
-        order: saved.order.filter((key) => key !== Key.PROFIT),
-      };
-      expect(open(GarageCaseViewKey.AUDIT, partial)?.order).toEqual(order);
-    });
-
-    it("đã tự kéo cột: giữ nguyên", () => {
-      const [first, second, ...rest] = PREVIOUS_AUDIT_ORDER;
-      const dragged = { ...saved, order: [second, first, ...rest] };
-      expect(open(GarageCaseViewKey.AUDIT, dragged)).toEqual(dragged);
-    });
-
-    it("đang ở view khác hoặc view tùy chỉnh: giữ nguyên", () => {
-      expect(open(GarageCaseViewKey.ALL_COLUMNS)).toEqual(saved);
-      expect(open("mine")).toEqual(saved);
-    });
+    v2ColumnPreferencesStorage.save(ID, saved);
+    expect(garageCaseColumnStorage.load(ID)).toEqual(saved);
   });
 
   it("view tùy chỉnh đã chọn: trang nhận view nền của nó", () => {
