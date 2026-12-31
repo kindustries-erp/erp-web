@@ -14,6 +14,8 @@ export interface ReconciliationFileStepProps {
   /** Khoảng ngày mặc định, `yyyy-MM-dd`; trọn một tháng thì mở ở Theo tháng, còn lại mở ở Tùy chỉnh. */
   defaultFrom: string;
   defaultTo: string;
+  /** Có: thêm lựa chọn làm trên trang web, dùng chung khoảng ngày với file. */
+  onOpenWeb?: (range: { dateFrom: string; dateTo: string }) => void;
   /** Có quyền sửa mới được upload. */
   canUpload: boolean;
   exporting: boolean;

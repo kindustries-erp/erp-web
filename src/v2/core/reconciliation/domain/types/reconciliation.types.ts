@@ -68,6 +68,8 @@ export interface ReconciliationBatch {
   appliedCount?: number;
   /** Tải được file kết quả sau khi áp. */
   hasResultFile?: boolean;
+  /** Làm trên trang web hay bằng file; module chỉ có một cách thì không trả. */
+  channel?: "FILE" | "WEB";
   actorName: string | null;
   createdAt: string;
 }

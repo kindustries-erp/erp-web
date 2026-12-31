@@ -15,6 +15,8 @@ import {
   GARAGE_RECON_TEXT_SCOPE,
   useReconciliationGaragePort,
 } from "../../hooks/useReconciliationGaragePort";
+import { useGarageReconTabSync } from "../../hooks/useGarageReconTabSync";
+import { garageReconciliationUrl } from "../../pages/garage-reconciliation/garageReconciliationUrl";
 
 export interface ReconciliationGarageTarget {
   /** Có: đối chiếu riêng một phiếu dịch vụ. Không: mọi PDV trong kỳ. */
@@ -27,7 +29,7 @@ export interface ReconciliationGarageDrawerProps {
   onClose: () => void;
 }
 
-/** Đối soát phiếu dịch vụ bằng file Excel: tải file, điền, tải lên, tạo phiếu. */
+/** Đối soát phiếu dịch vụ: mở trang web để điền thẳng, hoặc tải file Excel, điền rồi tải lên. */
 export function ReconciliationGarageDrawer({
   target,
   onClose,
@@ -37,6 +39,7 @@ export function ReconciliationGarageDrawer({
   const caseId = target?.caseId;
   const port = useReconciliationGaragePort({ caseId });
   const state = useReconciliationPanel(port, open);
+  useGarageReconTabSync();
   const canUpdate = useV2HasPermission({
     collection: V2ErpResource.GARAGE_CASHFLOW,
     action: V2ErpAction.CREATE,
@@ -85,6 +88,13 @@ export function ReconciliationGarageDrawer({
         canUpdate={canUpdate}
         hideRange={Boolean(caseId)}
         reviewView={reviewView}
+        onOpenWeb={(range) =>
+          window.open(
+            garageReconciliationUrl(caseId ? { caseId } : range),
+            "_blank",
+            "noopener",
+          )
+        }
         defaultFrom={month.from}
         defaultTo={month.to}
       />

@@ -86,4 +86,21 @@ describe("ReconciliationFileStep", () => {
       dateTo: "",
     });
   });
+
+  it("có đường web: hai cách dùng chung một kỳ", () => {
+    const onOpenWeb = vi.fn();
+    render(
+      <ReconciliationFileStep
+        {...base}
+        onExport={vi.fn()}
+        onOpenWeb={onOpenWeb}
+      />,
+    );
+    expect(screen.getByRole("button", { name: /Tải file/ })).toBeEnabled();
+    fireEvent.click(screen.getByRole("button", { name: "Đối soát trên web" }));
+    expect(onOpenWeb).toHaveBeenCalledWith({
+      dateFrom: "2026-12-01",
+      dateTo: "2026-12-31",
+    });
+  });
 });

@@ -1,0 +1,133 @@
+import * as React from "react";
+import {
+  V2Combobox,
+  V2DatePicker,
+  V2Input,
+  V2NumberInput,
+} from "@/v2/shared/components";
+import {
+  coerceSheetValue,
+  filterSheetOptions,
+} from "../../../domain/rules/sheetGrid.rule";
+import type {
+  SheetGridEditor,
+  SheetGridValue,
+} from "../../../domain/types/sheetGrid.types";
+import type { SheetGridStep } from "./ReconciliationSheetGrid.type";
+
+export interface SheetGridCellEditorProps {
+  editor: SheetGridEditor;
+  value: SheetGridValue;
+  initial?: string;
+  ariaLabel: string;
+  /** `undefined`: chữ gõ vào không nhận được. */
+  onCommit: (value: SheetGridValue | undefined, next?: SheetGridStep) => void;
+  onCancel: () => void;
+}
+
+const FIELD = "h-8 rounded-none";
+
+const stepOf = (event: React.KeyboardEvent): SheetGridStep | null => {
+  if (event.key === "Enter") return event.shiftKey ? "up" : "down";
+  if (event.key === "Tab") return event.shiftKey ? "left" : "right";
+  return null;
+};
+
+/**
+ * Ô đang sửa. Chữ và số ghi khi rời ô, Enter hoặc Tab; ngày và danh sách ghi ngay khi chọn. Gõ thẳng số vào ô ngày thì
+ * nhập bằng chữ, gõ chữ vào ô danh sách thì tìm luôn. Esc bỏ.
+ */
+export const SheetGridCellEditor: React.FC<SheetGridCellEditorProps> = ({
+  editor,
+  value,
+  initial,
+  ariaLabel,
+  onCommit,
+  onCancel,
+}) => {
+  const [draft, setDraft] = React.useState<SheetGridValue>(() => {
+    if (initial === undefined) return value;
+    if (editor.type !== "money") return initial;
+    return /\d/.test(initial) ? Number(initial) : value;
+  });
+  const [query, setQuery] = React.useState(initial ?? "");
+  const done = React.useRef(false);
+  const finish = (act: () => void) => {
+    if (done.current) return;
+    done.current = true;
+    act();
+  };
+
+  const typedDate = editor.type === "date" && /\d/.test(initial ?? "");
+
+  if (editor.type === "date" && !typedDate) {
+    return (
+      <V2DatePicker
+        aria-label={ariaLabel}
+        value={value === null ? null : String(value)}
+        clearable
+        open
+        onOpenChange={(open) => !open && finish(onCancel)}
+        onValueChange={(next) => finish(() => onCommit(next))}
+        triggerClassName={FIELD}
+      />
+    );
+  }
+  if (editor.type === "select") {
+    return (
+      <V2Combobox
+        aria-label={ariaLabel}
+        value={value === null ? null : String(value)}
+        options={filterSheetOptions(editor.options, query)}
+        clientFilter={false}
+        searchDebounceMs={0}
+        onSearchChange={setQuery}
+        searchPlaceholder={editor.searchPlaceholder}
+        emptyLabel={editor.emptyLabel}
+        fallbackLabel={value === null ? undefined : String(value)}
+        clearable
+        defaultOpen
+        defaultSearch={initial}
+        onValueChange={(next) => finish(() => onCommit(next))}
+      />
+    );
+  }
+  const result = () =>
+    typedDate ? coerceSheetValue(editor, String(draft ?? "")) : draft;
+  const keys = {
+    autoFocus: true,
+    "aria-label": ariaLabel,
+    onKeyDown: (event: React.KeyboardEvent) => {
+      event.stopPropagation();
+      const step = stepOf(event);
+      if (step) {
+        event.preventDefault();
+        finish(() => onCommit(result(), step));
+      }
+      if (event.key === "Escape") finish(onCancel);
+    },
+  };
+  if (editor.type === "money") {
+    return (
+      <V2NumberInput
+        {...keys}
+        value={draft === null || draft === "" ? null : Number(draft)}
+        onValueChange={setDraft}
+        onBlur={() => finish(() => onCommit(draft))}
+        min={0}
+        showCalculator={false}
+        className={`${FIELD} text-right`}
+      />
+    );
+  }
+  return (
+    <V2Input
+      {...keys}
+      value={String(draft ?? "")}
+      onChange={(event) => setDraft(event.target.value)}
+      onBlur={() => finish(() => onCommit(result()))}
+      className={FIELD}
+    />
+  );
+};
+SheetGridCellEditor.displayName = "SheetGridCellEditor";

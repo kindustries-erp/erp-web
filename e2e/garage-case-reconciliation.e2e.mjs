@@ -130,7 +130,7 @@ try {
   flow.check(
     "A",
     "Mở từ phiếu dịch vụ: đúng tiêu đề, không hỏi kỳ",
-    (await page.getByText(/\d{2}\/\d{2}\/\d{4} đến \d{2}/).count()) === 0,
+    (await page.getByText("Theo tháng", { exact: true }).count()) === 0,
   );
   const get = page.getByRole("button", { name: "Tải file Excel" });
   await flow.shot(page, "A", "export", [[get, "Bấm Tải file Excel"]]);
@@ -505,14 +505,11 @@ try {
     flow.check(
       "C",
       `Mở được từ ${name}, có ô chọn kỳ`,
-      (await page.getByText(/\d{2}\/\d{2}\/\d{4} đến \d{2}/).count()) > 0,
+      (await page.getByText("Theo tháng", { exact: true }).count()) > 0,
     );
     if (last)
       await flow.shot(page, "C", "open", [
-        [
-          page.getByText(/\d{2}\/\d{2}\/\d{4} đến \d{2}/).last(),
-          "Chọn kỳ rồi tải file",
-        ],
+        [page.getByText(/^Tháng \d{2}\/\d{4}$/).last(), "Chọn kỳ rồi tải file"],
       ]);
   }
   flow.check(

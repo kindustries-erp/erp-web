@@ -1,0 +1,465 @@
+// E2E đối soát phiếu dịch vụ trên trang web (KINDU-7013). CÓ GHI DB (chỉ dev/demo): tự tạo một phiếu xe bảo hiểm, hai
+// hóa đơn, hai dòng sổ quỹ; điền trên trang, ghi, hoàn tác. Cuối lượt fixture dọn phiếu thu, hóa đơn, phiếu, sổ quỹ.
+// Trả về e2e/.artifacts/doi-soat-garage-tren-web/index.html (lời: garage-web-reconciliation.flows.mjs).
+// Cấu hình: E2E_WEB_URL, E2E_API_URL, E2E_PASSWORD (bắt buộc), E2E_CHROME_PATH.
+// Chạy: bun run e2e:garage-web-reconciliation
+import { randomUUID } from "node:crypto";
+import {
+  apiCall,
+  apiLogin,
+  makeChecker,
+  openBrowser,
+  requireEnv,
+  SHOTS,
+  WEB,
+} from "./file-attachments-helpers.mjs";
+import { createFlowPage, newSharpPage } from "./flow-page.mjs";
+import {
+  openSettlementFixture,
+  SETTLEMENT,
+  vnd,
+} from "./garage-settlement-fixture.mjs";
+import { FLOWS } from "./garage-web-reconciliation.flows.mjs";
+
+const flow = createFlowPage({
+  root: SHOTS,
+  name: "doi-soat-garage-tren-web",
+  title: "Đối soát garage trên web",
+  web: WEB,
+  flows: FLOWS,
+  checker: makeChecker(),
+});
+if (flow.rebuild) process.exit(await flow.finish());
+
+requireEnv();
+const admin = "ai-test-admin@example.com";
+const RECON = "/api/v2/cashflow-garage/reconciliation";
+const BUTTON = "Đối soát thu chi & hóa đơn";
+const fixture = await openSettlementFixture("garage-web-reconciliation", admin);
+const { tag, today, createInvoice, importStatements } = fixture;
+const call = apiCall(await apiLogin(admin));
+const other = apiCall(await apiLogin("ai-test-tao@example.com"));
+const session = await openBrowser({ email: admin });
+const errors = [];
+let page;
+let sheet;
+let record;
+
+const receivable = async (partyType) =>
+  (await fixture.stateOf(record.id)).lines.find(
+    (l) => l.direction === "RECEIVABLE" && l.partyType === partyType,
+  );
+const responded = (target, method, part) =>
+  target.waitForResponse(
+    (r) =>
+      r.request().method() === method &&
+      new URL(r.url()).pathname.includes(part),
+    { timeout: 60000 },
+  );
+const row = (text) => sheet.locator("tbody tr", { hasText: text }).first();
+const cell = (line, key) => line.locator(`td[data-key="${key}"]`);
+const verdict = (line) => cell(line, "verdict").innerText();
+const popup = () => sheet.locator("[data-radix-popper-content-wrapper]").last();
+const saved = () => sheet.getByText(/^Đã lưu nháp/).waitFor();
+
+async function openFromCase(target) {
+  await target.goto(
+    `${WEB}/cases-garage?tab=cases&open=${encodeURIComponent(record.caseCode)}`,
+    { waitUntil: "domcontentloaded" },
+  );
+  // Danh sách phía sau ngăn là dữ liệu thật: làm mờ.
+  await target.addStyleTag({
+    content:
+      "main tbody td, main tfoot td, main li, main [data-testid*=kpi], main [data-testid*=summary] { filter: blur(7px) !important; }",
+  });
+  const open = target.getByRole("button", { name: BUTTON, exact: true });
+  await open.waitFor();
+  await open.click();
+}
+async function pick(line, key, search, hold) {
+  await cell(line, key).dblclick();
+  await popup().getByPlaceholder("Tìm mã, tên, số tiền").fill(search);
+  const option = popup().getByRole("option").first();
+  await option.waitFor();
+  if (hold) await hold(option);
+  await option.click();
+}
+/** Bấm chọn ô rồi gõ thẳng, như Excel. */
+async function type(line, key, value) {
+  await cell(line, key).click();
+  await sheet.keyboard.type(value);
+  await sheet.keyboard.press("Enter");
+}
+async function fillCustomer(due) {
+  const line = row("Thu khách hàng");
+  await cell(line, "newDate").dblclick();
+  await popup().locator("[data-today] button").first().click();
+  await type(line, "newAmount", String(due));
+  await cell(line, "newMethod").dblclick();
+  await popup().getByText("Chuyển khoản", { exact: true }).click();
+}
+
+try {
+  record = await fixture.createCase();
+  const due = {
+    customer: (await receivable("CUSTOMER")).originalAmount,
+    insurer: (await receivable("INSURER")).originalAmount,
+  };
+  const forCustomer = await createInvoice(due.customer, "Khách thử thanh toán");
+  const forInsurer = await createInvoice(due.insurer, "Công ty Bảo hiểm thử");
+  await importStatements([
+    [due.customer, "KHACH THU"],
+    [due.insurer, "BAO HIEM THU"],
+  ]);
+  page = await newSharpPage(session.browser, session.page, {
+    width: 1440,
+    height: 900,
+  });
+  page.setDefaultTimeout(25000);
+  page.on("pageerror", (e) => errors.push(e.message));
+
+  // ---------- A. Mở ----------
+  await openFromCase(page);
+  const start = page.getByRole("button", { name: "Đối soát trên web" });
+  await start.waitFor();
+  flow.check(
+    "A",
+    "Ngăn có cả hai cách: trên web và bằng file Excel",
+    (await page.getByRole("button", { name: "Tải file Excel" }).count()) === 1,
+  );
+  await flow.shot(page, "A", "open", [[start, "Bấm Đối soát trên web"]]);
+  const opening = page.context().waitForEvent("page");
+  await start.click();
+  sheet = await opening;
+  sheet.setDefaultTimeout(25000);
+  sheet.on("pageerror", (e) => errors.push(e.message));
+  await sheet.setViewportSize({ width: 1440, height: 900 });
+  await sheet.getByRole("table", { name: "Đối soát" }).waitFor();
+  const tabs = await sheet.getByRole("tab").allInnerTexts();
+  const customer = row("Thu khách hàng");
+  const insurer = row("Thu bảo hiểm");
+  flow.check(
+    "A",
+    "Trang mở đúng một phiếu, đủ sáu sheet, đúng số phải thu",
+    tabs.join() ===
+      "Đối soát,Thông tin phiếu,Thu chi,HĐ đầu ra,HĐ đầu vào,Sao kê" &&
+      (await cell(customer, "amount").innerText()) === vnd(due.customer) &&
+      (await cell(insurer, "amount").innerText()) === vnd(due.insurer),
+    tabs.join(),
+  );
+
+  // ---------- A. Điền ----------
+  await flow.shot(sheet, "A", "fill", [
+    [cell(customer, "newDate"), "Bấm đúp ô Ngày, chọn ngày thu"],
+    [cell(customer, "newAmount"), "Bấm ô rồi gõ thẳng số tiền"],
+  ]);
+  const before = await verdict(customer);
+  await fillCustomer(due.customer);
+  await pick(customer, "statementCode", vnd(due.customer).replaceAll(".", ""));
+  await pick(customer, "invoiceCode", forCustomer.no, (option) =>
+    flow.shot(sheet, "A", "fill", [
+      [option, "Chọn mã sao kê, mã hóa đơn từ danh sách"],
+    ]),
+  );
+  await pick(insurer, "invoiceCode", forInsurer.no);
+  // ---------- A. Phím tắt ----------
+  const NEW = ["newDate", "newAmount", "newMethod"];
+  const texts = (line) =>
+    Promise.all(
+      NEW.map(async (key) => (await cell(line, key).innerText()).trim()),
+    );
+  const press = (keys) => sheet.keyboard.press(keys);
+  const source = (await texts(customer)).join("|");
+  const blank = (await texts(insurer)).join("|");
+  const until = async (line, wanted) => {
+    for (let i = 0; i < 20; i++) {
+      if ((await texts(line)).join("|") === wanted) return true;
+      await sheet.waitForTimeout(100);
+    }
+    return false;
+  };
+  await cell(customer, "newDate").click();
+  await press("Shift+ArrowRight");
+  await press("Shift+ArrowRight");
+  await press("ControlOrMeta+c");
+  await cell(insurer, "newDate").click();
+  await press("ControlOrMeta+v");
+  const pasted = await until(insurer, source);
+  await press("ControlOrMeta+z");
+  flow.check(
+    "A",
+    "Chọn ba ô, Ctrl+C rồi Ctrl+V sang hàng dưới; Ctrl+Z trả lại như cũ",
+    pasted && (await until(insurer, blank)),
+    `${source} / ${(await texts(insurer)).join("|")}`,
+  );
+  await cell(customer, "newDate").click();
+  await cell(insurer, "newMethod").click({ modifiers: ["Shift"] });
+  await press("ControlOrMeta+d");
+  const filledDown = await until(insurer, source);
+  const stats = await sheet.getByText(/^Tổng: /).innerText();
+  await flow.shot(sheet, "A", "fill", [
+    [
+      cell(insurer, "newDate"),
+      "Shift+bấm chọn vùng, Ctrl+D chép hàng trên xuống",
+    ],
+  ]);
+  await press("ControlOrMeta+z");
+  flow.check(
+    "A",
+    "Ctrl+D chép xuống, góc dưới hiện số ô và tổng; Ctrl+Z hoàn tác",
+    filledDown &&
+      stats.includes(vnd(due.customer * 2)) &&
+      (await until(insurer, blank)),
+  );
+  await press("ControlOrMeta+f");
+  flow.check(
+    "A",
+    "Ctrl+F đưa con trỏ vào ô tìm kiếm của trang",
+    await sheet.evaluate(
+      () =>
+        document.activeElement?.getAttribute("aria-label") === "Tìm kiếm...",
+    ),
+  );
+  await saved();
+  flow.check(
+    "A",
+    "Điền xong thì Kết luận của khoản khách đổi sang Khớp ngay",
+    /Còn phải thu/.test(before) && (await verdict(customer)) === "Khớp",
+    `${before} -> ${await verdict(customer)}`,
+  );
+  await flow.shot(sheet, "A", "draft", [
+    [sheet.getByText(/^Đã lưu nháp/), "Trang báo đã lưu nháp"],
+  ]);
+
+  // ---------- A. Nháp ----------
+  await sheet.reload();
+  await sheet.getByRole("table", { name: "Đối soát" }).waitFor();
+  const check = sheet.getByRole("button", { name: "Kiểm tra (2)" });
+  await check.waitFor();
+  flow.check(
+    "A",
+    "Tải lại trang: các ô đã điền vẫn còn",
+    (await verdict(customer)) === "Khớp",
+  );
+  const opened = (
+    await call("POST", `${RECON}/web-sessions`, { caseIds: [record.id] })
+  ).body;
+  const mine = opened.data ?? opened;
+  const stranger = await other("GET", `${RECON}/web-sessions/${mine.id}`);
+  flow.check(
+    "A",
+    "Người khác không mở được nháp của mình",
+    stranger.status >= 400 && stranger.status < 500,
+    String(stranger.status),
+  );
+  // Tab thứ hai lưu trước: tab này phải ngừng lưu, không ghi đè.
+  await call("PUT", `${RECON}/web-sessions/${mine.id}/draft`, {
+    version: mine.version,
+    rows: mine.draft,
+  });
+  await type(insurer, "note", "ghi chú tab cũ");
+  const newest = sheet.getByRole("button", { name: "Tải bản mới nhất" });
+  await newest.waitFor();
+  flow.check("A", "Hai tab cùng nháp: tab sửa sau ngừng lưu và báo rõ", true);
+  await newest.click();
+  await newest.waitFor({ state: "detached" });
+  flow.check(
+    "A",
+    "Tải bản mới nhất: bỏ ghi chú chưa lưu, giữ các ô đã lưu",
+    (await cell(insurer, "note").innerText()).trim() === "" &&
+      (await verdict(customer)) === "Khớp",
+  );
+
+  // ---------- A. Xem trước, chặn khi số liệu đổi ----------
+  await flow.shot(sheet, "A", "check", [[check, "Bấm Kiểm tra"]]);
+  const review = sheet
+    .getByRole("dialog")
+    .filter({ has: sheet.getByTestId("reconciliation-review-drawer") });
+  const preview = async () => {
+    const wait = responded(sheet, "POST", "/preview");
+    await check.click();
+    await wait;
+    await review.getByRole("button", { name: /^Áp dụng \d+ dòng$/ }).waitFor();
+    return review.getByRole("button", { name: /^Áp dụng \d+ dòng$/ });
+  };
+  const confirm = async (apply) => {
+    await apply.click();
+    const wait = responded(sheet, "POST", "/apply");
+    await sheet.getByRole("button", { name: /^Xác nhận$/ }).click();
+    return wait;
+  };
+  let apply = await preview();
+  flow.check(
+    "A",
+    "Xem trước chưa ghi gì, khoản của khách vẫn còn nợ",
+    (await receivable("CUSTOMER")).outstanding === due.customer,
+  );
+  // Người khác vừa thu 1.000 đồng của bảo hiểm trong lúc mình đang xem trước.
+  const touched = await call(
+    "POST",
+    `${SETTLEMENT}/settle`,
+    {
+      debtId: (await receivable("INSURER")).debtId,
+      payment: { kind: "CASH", amount: 1_000, transDate: today },
+    },
+    { "Idempotency-Key": randomUUID() },
+  );
+  console.log(
+    `INFO đổi số liệu giữa chừng -> ${touched.status} ${touched.body?.message ?? ""}`,
+  );
+  if (touched.status < 400) {
+    const blocked = await confirm(apply);
+    await review.waitFor({ state: "hidden" });
+    flow.check(
+      "A",
+      "Số liệu phiếu đã đổi sau lúc xem trước: không ghi, nháp vẫn còn",
+      blocked.status() >= 400 &&
+        (await receivable("CUSTOMER")).outstanding === due.customer &&
+        (await check.count()) === 1,
+      String(blocked.status()),
+    );
+    const fresh = responded(sheet, "POST", "/refresh");
+    await sheet.getByRole("button", { name: "Làm mới số liệu" }).click();
+    await fresh;
+    await sheet.getByText("Đã lấy số liệu mới").first().waitFor();
+    apply = await preview();
+  } else
+    flow.check(
+      "A",
+      "Đổi được số liệu phiếu giữa chừng để thử chặn",
+      false,
+      touched.body?.message,
+    );
+  await flow.shot(sheet, "A", "check", [[apply, "Xem lại rồi bấm Áp dụng"]], {
+    show: [review],
+    maxWidth: 1440,
+  });
+
+  // ---------- A. Ghi ----------
+  const applied = await confirm(apply);
+  await review.waitFor({ state: "hidden" });
+  const paid = await receivable("CUSTOMER");
+  const pending = await receivable("INSURER");
+  flow.check(
+    "A",
+    "Ghi: một phiếu thu trừ hết khoản của khách, gắn sao kê và đúng hóa đơn; bảo hiểm vẫn còn nợ",
+    applied.ok() &&
+      paid.outstanding === 0 &&
+      paid.vouchers.length === 1 &&
+      /BNK-|SQ|CASH/.test(JSON.stringify(paid.vouchers)) &&
+      JSON.stringify(paid.invoices).includes(forCustomer.no) &&
+      JSON.stringify(pending.invoices).includes(forInsurer.no) &&
+      pending.outstanding === due.insurer - 1_000,
+    `${applied.status()} ${paid.outstanding} ${JSON.stringify(paid.vouchers).slice(0, 200)}`,
+  );
+  await sheet.getByRole("button", { name: "Kiểm tra (0)" }).waitFor();
+  await sheet
+    .getByText(/^Đã áp dụng \d+ thay đổi/)
+    .first()
+    .waitFor();
+  flow.check(
+    "A",
+    "Ghi xong không có báo lỗi nào về nháp",
+    (await sheet.getByText(/đã đổi ở cửa sổ khác/).count()) === 0,
+  );
+  const code = (await cell(customer, "voucherCode").innerText()).trim();
+  flow.check(
+    "A",
+    "Trang tự lấy số liệu mới: hàng có mã phiếu thu, Kết luận Khớp, nháp trống",
+    code.length > 0 && (await verdict(customer)) === "Khớp",
+    code,
+  );
+  await flow.shot(sheet, "A", "after", [
+    [
+      cell(customer, "voucherCode").getByRole("button"),
+      "Bấm mã phiếu thu để xem ở sheet Thu chi",
+    ],
+  ]);
+  await cell(customer, "voucherCode").getByRole("button").click();
+  await sheet.getByRole("table", { name: "Thu chi" }).waitFor();
+  flow.check(
+    "A",
+    "Bấm mã phiếu thu thì sang sheet Thu chi đúng hàng",
+    (await row(code).count()) === 1,
+  );
+
+  // ---------- A. Giao diện ----------
+  for (const [name, width, dark] of [
+    ["1440-toi", 1440, true],
+    ["1440-sang", 1440, false],
+    ["390-toi", 390, true],
+    ["390-sang", 390, false],
+  ]) {
+    await sheet.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+    await sheet.evaluate((on) => {
+      const root = document.documentElement.classList;
+      root.toggle("dark", on);
+      root.toggle("theme-shell-dark", on);
+      root.toggle("theme-shell-light", !on);
+    }, dark);
+    await sheet.getByRole("tab", { name: "Đối soát" }).click();
+    await sheet.waitForTimeout(400);
+    await sheet.screenshot({ path: `${SHOTS}doi-soat-web-${name}.png` });
+  }
+  flow.check(
+    "A",
+    "Điện thoại 390px: chỉ xem, trang không tràn ngang",
+    (await sheet.locator("td[data-editable]").count()) === 0 &&
+      (await sheet.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth + 1,
+      )),
+  );
+  await sheet.close();
+
+  // ---------- B. Hoàn tác ----------
+  await page.getByRole("tab", { name: "Lịch sử", exact: true }).last().click();
+  const done = page.locator("tbody tr", { hasText: "Đã áp dụng" }).first();
+  await done.waitFor();
+  flow.check(
+    "B",
+    "Lịch sử ghi nguồn Web",
+    (await done.getByText("Web", { exact: true }).count()) === 1,
+    (await done.innerText()).replace(/\s+/g, " "),
+  );
+  const menu = done.getByRole("button").last();
+  await flow.shot(page, "B", "revert", [[menu, "Mở menu của lần ghi"]], {
+    hover: done,
+  });
+  await menu.click();
+  flow.check(
+    "B",
+    "Lần ghi từ web không có nút tải file",
+    (await page.getByText("Tải file kết quả", { exact: true }).count()) === 0,
+  );
+  await page.getByText("Hoàn tác", { exact: true }).last().click();
+  await page.getByText("Hoàn tác lô đối soát").waitFor();
+  const yes = page
+    .getByRole("button", { name: "Hoàn tác", exact: true })
+    .last();
+  await flow.shot(page, "B", "revert", [[yes, "Bấm Hoàn tác để xác nhận"]]);
+  const reverting = responded(page, "POST", "/revert");
+  await yes.click();
+  const reverted = await reverting;
+  const back = await receivable("CUSTOMER");
+  flow.check(
+    "B",
+    "Hoàn tác: khoản của khách nợ lại như cũ, gỡ hóa đơn",
+    reverted.ok() && back.outstanding === due.customer && !back.invoices.length,
+    `${reverted.status()} còn nợ ${back.outstanding}`,
+  );
+  flow.check(
+    "B",
+    "Trang không báo lỗi JavaScript",
+    !errors.length,
+    errors.join(" | "),
+  );
+} catch (error) {
+  flow.check("A", "Chạy hết kịch bản", false, error?.message ?? error);
+  await flow.shotError(page, sheet);
+} finally {
+  await session.browser.close();
+  const left = await fixture.cleanup();
+  flow.check("B", "Dọn hết dữ liệu thử", !left.length, left.join(" | "));
+}
+console.log(`INFO phiếu thử ${record?.caseCode ?? "(chưa tạo)"} tag ${tag}`);
+process.exit(await flow.finish());

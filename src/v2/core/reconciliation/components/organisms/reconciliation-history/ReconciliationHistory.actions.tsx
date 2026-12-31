@@ -20,14 +20,16 @@ export function buildHistoryActions(
     revert: (batch: ReconciliationBatch) => void;
   },
 ): V2RowActionGroup[] {
-  const items: V2RowActionGroup["items"] = [
-    {
+  const items: V2RowActionGroup["items"] = [];
+  // Lô làm trên web không có file để tải lại.
+  if (row.channel !== "WEB") {
+    items.push({
       label: k("history.download"),
       icon: <Download aria-hidden className={icon} />,
       onClick: () => props.onDownload(row),
       disabled: !row.fileName,
-    },
-  ];
+    });
+  }
   if (props.onDownloadResult && canDownloadResult(row)) {
     items.push({
       label: k("history.downloadResult"),
@@ -51,5 +53,5 @@ export function buildHistoryActions(
       variant: "danger",
     });
   }
-  return [{ items }];
+  return items.length ? [{ items }] : [];
 }

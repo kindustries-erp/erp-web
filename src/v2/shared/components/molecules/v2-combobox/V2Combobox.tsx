@@ -41,6 +41,7 @@ export const V2Combobox: React.FC<V2ComboboxProps> = ({
   fallbackLabel,
   portalContainer,
   defaultOpen = false,
+  defaultSearch,
   popoverAlign = "start",
 }) => {
   const { t } = useV2Translation();
@@ -62,6 +63,7 @@ export const V2Combobox: React.FC<V2ComboboxProps> = ({
     emptyLabel: emptyLabel ?? t("v2.form.noResults", "Không có kết quả"),
     loadingText: t("v2.form.searching", "Đang tìm..."),
     defaultOpen,
+    defaultSearch,
   });
   const containerRef = React.useRef<HTMLDivElement>(null);
 

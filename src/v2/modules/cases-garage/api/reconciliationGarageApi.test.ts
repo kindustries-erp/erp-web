@@ -2,12 +2,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { v2HttpClient } from "@/v2/shared/api/v2HttpClient";
 import {
   RECONCILIATION_GARAGE_BASE as BASE,
+  garageReconWebApi as webApi,
   reconciliationGarageApi as api,
   fileNameOf,
 } from "./reconciliationGarageApi";
 
 vi.mock("@/v2/shared/api/v2HttpClient", () => ({
-  v2HttpClient: { get: vi.fn(), post: vi.fn(), request: vi.fn() },
+  v2HttpClient: { get: vi.fn(), post: vi.fn(), put: vi.fn(), request: vi.fn() },
 }));
 
 const http = vi.mocked(v2HttpClient);
@@ -94,5 +95,32 @@ describe("reconciliationGarageApi", () => {
   it("fileNameOf: filename thường và mặc định", () => {
     expect(fileNameOf('attachment; filename="a.xlsx"', "x")).toBe("a.xlsx");
     expect(fileNameOf(undefined, "x.xlsx")).toBe("x.xlsx");
+  });
+});
+
+describe("garageReconWebApi", () => {
+  it("mở phiên theo kỳ hoặc một phiếu; lưu nháp gửi kèm version", async () => {
+    http.put.mockResolvedValue({ data: { version: 4, savedAt: "x" } } as never);
+    await webApi.open({ caseId: "c1" });
+    expect(http.post).toHaveBeenCalledWith(`${BASE}/web-sessions`, {
+      caseIds: ["c1"],
+    });
+    const saved = await webApi.saveDraft("s1", 3, []);
+    expect(http.put).toHaveBeenCalledWith(`${BASE}/web-sessions/s1/draft`, {
+      version: 3,
+      rows: [],
+    });
+    expect(saved.version).toBe(4);
+  });
+
+  it("làm mới và kiểm tra gửi version đang có", async () => {
+    await webApi.refresh("s1", 5);
+    await webApi.preview("s1", 5);
+    expect(http.post).toHaveBeenCalledWith(`${BASE}/web-sessions/s1/refresh`, {
+      version: 5,
+    });
+    expect(http.post).toHaveBeenCalledWith(`${BASE}/web-sessions/s1/preview`, {
+      version: 5,
+    });
   });
 });

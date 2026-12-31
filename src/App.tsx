@@ -48,6 +48,7 @@ import { PageKey } from "@/shared/types";
 import { AppProviders } from "@/v2/app/providers";
 import { resolvePublicTool } from "@/v2/app/router/publicTools.config";
 import { resolvePublicDeckKey } from "@/v2/app/router/publicDecks.config";
+import { resolveStandalonePage } from "@/v2/app/router/standalonePages.config";
 import { resolveLandingPage } from "@/v2/app/layouts/v2-app-layout/navigation/defaultPermittedPage";
 import { V2NavigationActionProvider } from "@/v2/shared/context/V2NavigationActionContext";
 import { redirectAppPath } from "@/core/config/appStore/redirectAppPath";
@@ -819,6 +820,7 @@ export default function App() {
       if (
         location.pathname.startsWith("/v2") ||
         resolvePublicDeckKey() ||
+        resolveStandalonePage(location.pathname) ||
         (!loggedIn && location.pathname === "/login")
       ) {
         return;
@@ -1026,6 +1028,19 @@ export default function App() {
   if (!isLoggedIn) {
     // URL và tab đích sau đăng nhập do `loginAction` đặt (applyLoginLanding).
     return <V2LoginPage />;
+  }
+
+  const StandalonePage = resolveStandalonePage(location.pathname);
+  if (StandalonePage) {
+    return (
+      <TooltipProvider>
+        <Suspense fallback={PAGE_FALLBACK}>
+          <StandalonePage />
+        </Suspense>
+        <TopProgressBar />
+        <V2Toaster />
+      </TooltipProvider>
+    );
   }
 
   return (

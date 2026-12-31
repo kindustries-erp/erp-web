@@ -3,6 +3,7 @@ import "./garageCasesPage.locale";
 
 export * from "./pages/CasesDashboardGaragePage";
 export * from "./pages/GarageCasesPage";
+export { GarageReconciliationPage } from "./pages/garage-reconciliation";
 export * from "./domain/casesDashboard.type";
 export * from "./domain/casesDashboard.view";
 export * from "./api/casesDashboardApi";
