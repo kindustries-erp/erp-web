@@ -130,9 +130,9 @@ try {
   await open("/cashflow-management?tab=bank", "periodDate");
   const overview = await headers();
   check(
-    "Mở lần đầu: Tổng quan, 9 cột",
+    "Mở lần đầu: Tổng quan, 10 cột",
     (await viewButton().innerText()).includes("Tổng quan") &&
-      overview.length === 9 &&
+      overview.length === 10 &&
       !overview.includes("chưa cấn"),
     overview.join(", "),
   );
@@ -183,8 +183,8 @@ try {
   await pickView(RECONCILE);
   const reconcile = await headers();
   check(
-    "Đối soát hóa đơn: 11 cột, có Tình trạng HĐ, Hóa đơn, Cấn trừ, Chưa cấn, không có Số dư",
-    reconcile.length === 11 &&
+    "Đối soát hóa đơn: 12 cột, có Tình trạng HĐ, Hóa đơn, Cấn trừ, Chưa cấn, không có Số dư",
+    reconcile.length === 12 &&
       ["tình trạng hđ", "hóa đơn", "cấn trừ", "chưa cấn"].every((x) =>
         reconcile.includes(x),
       ) &&
@@ -214,8 +214,8 @@ try {
   );
   await pickView(ALL_VIEW);
   check(
-    "Tất cả cột: đủ 17 cột, cột Kỳ ẩn sẵn",
-    (await headers()).length === 17,
+    "Tất cả cột: đủ 18 cột, cột Kỳ ẩn sẵn",
+    (await headers()).length === 18,
   );
 
   await open(
@@ -258,7 +258,7 @@ try {
   check(
     "Người đã tự ẩn cột: mở ở Tất cả cột, cột đã ẩn vẫn ẩn",
     (await viewButton().innerText()).includes(ALL_VIEW) &&
-      old.length === 16 &&
+      old.length === 17 &&
       !old.includes("số dư"),
   );
   check(

@@ -12,8 +12,10 @@ import {
 import { formatAmount } from "@/v2/shared/utils/v2TableFormat";
 import {
   buildCashflowAmountColumns,
+  buildCashflowKindColumn,
   CASHFLOW_CLASSIFICATION_VALUES,
   CASHFLOW_PURPOSE_VALUES,
+  CashflowKind,
 } from "@/v2/core/cashflow-vouchers";
 import { describeSuggestedAccounting } from "@/v2/core/posting-rules";
 import type {
@@ -93,6 +95,10 @@ export const buildCashflowManagementColumns = (
         ];
 
   return [
+    buildCashflowKindColumn(t, {
+      key: "voucherType",
+      kinds: [CashflowKind.RECEIPT, CashflowKind.PAYMENT],
+    }),
     {
       key: "transDate",
       ...headerFilter.date(t(k("transDate"))),

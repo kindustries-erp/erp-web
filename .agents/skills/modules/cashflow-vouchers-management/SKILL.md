@@ -47,6 +47,7 @@ description: Module tri thức Sao kê & sổ quỹ V2 trong erp-web (src/v2/mod
 - Phân loại / Mục đích chỉ phục vụ báo cáo; nhập sao kê không tự phân loại.
 - "Đã link" gồm link V2 (`LINK`) và cấn trừ V1 (`NET_OFF`, chỉ đọc). Link không trừ công nợ, không sinh bút toán.
 
+- Cột Loại (2026-12-31, KINDU-6984): khóa `voucherType` (Thu / Chi), đứng đầu bảng ở cả ba chế độ xem vì trang này không có cột Trạng thái; dựng bằng `buildCashflowKindColumn` của lõi (garage dùng khóa `cashflowKind` với bốn giá trị). Không ghim sẵn bộ lọc Loại.
 - Chế độ xem và hàng bộ lọc (2026-12-31, KINDU-6917): bảng Sao kê và Sổ quỹ có ba chế độ `CashflowManagementView` (Tổng quan, Đối soát hóa đơn, Tất cả cột) ở `cashflowManagement.views.ts`. `applyCashflowViewLayout` đặt thứ tự và `defaultHidden`, item dropdown mang `columns` rỗng nên "Đặt lại cột" về đúng chế độ đang chọn. Thêm cột mới phải khai vào đây.
 - Chế độ ban đầu (`useCashflowManagementViews`): đã chọn thì theo lựa chọn; chưa chọn mà đã tự ẩn hoặc sắp cột thì Tất cả cột; còn lại là Tổng quan. Mỗi tab nhớ riêng.
 - Ghim sẵn Kỳ, Mục đích, Cấn trừ (`cashflowManagementList.toolbar.ts`). Kỳ (`periodDate`, cột ẩn sẵn, theo ngày giao dịch) mở ở tháng này cho cả Sao kê và Sổ quỹ (`useCashflowTabQueries.ts`, KINDU-6971); số trên tab vẫn đếm mọi giao dịch. Biểu đồ Tổng quan theo tháng mở bảng bằng Kỳ, theo quý hoặc năm mở bằng khoảng `transDate`. Ô tài khoản/sổ quỹ không phải cột nên nằm ở `toolbarExtra` đầu hàng, không còn trong ngăn Bộ lọc. Gợi ý trong popup lọc chưa theo tài khoản đang chọn vì API chưa nhận tham số.

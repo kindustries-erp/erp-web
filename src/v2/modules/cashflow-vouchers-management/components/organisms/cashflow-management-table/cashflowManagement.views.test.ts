@@ -22,8 +22,9 @@ const shownKeys = (
     .map((column) => column.key);
 
 describe("applyCashflowViewLayout", () => {
-  it("Tổng quan của sao kê: 9 cột đúng thứ tự", () => {
+  it("Tổng quan của sao kê: Loại đứng đầu, 10 cột đúng thứ tự", () => {
     expect(shownKeys("BANK", CashflowManagementView.OVERVIEW)).toEqual([
+      "voucherType",
       "transDate",
       "bankCode",
       "accountNumber",
@@ -38,6 +39,7 @@ describe("applyCashflowViewLayout", () => {
 
   it("Đối soát hóa đơn: cụm hóa đơn và cấn trừ đứng ngay sau Số tiền", () => {
     expect(shownKeys("BANK", CashflowManagementView.RECONCILE)).toEqual([
+      "voucherType",
       "transDate",
       "accountNumber",
       "referenceNumber",
@@ -58,7 +60,7 @@ describe("applyCashflowViewLayout", () => {
       CashflowManagementView.RECONCILE,
     ]) {
       const keys = shownKeys("CASH", view);
-      expect(keys[1]).toBe("accountName");
+      expect(keys[2]).toBe("accountName");
       expect(keys).not.toContain("accountNumber");
     }
   });
@@ -68,7 +70,7 @@ describe("applyCashflowViewLayout", () => {
     expect(
       applyCashflowViewLayout(columns, CashflowManagementView.ALL_COLUMNS),
     ).toEqual(columns);
-    expect(columns).toHaveLength(18);
+    expect(columns).toHaveLength(19);
   });
 
   it.each(["BANK", "CASH"] as const)(
