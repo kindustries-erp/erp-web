@@ -58,6 +58,7 @@ export const V2StandardDrawerMobile: React.FC<V2StandardDrawerProps> = (
         open={props.open}
         modal={props.modal}
         isMinimized={h.isMinimized}
+        isOverlayTransparent={h.isUnderlying}
         onRequestClose={h.requestClose}
         side="bottom"
         title={drawerTitle}
