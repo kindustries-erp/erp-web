@@ -85,6 +85,7 @@ export const einvoiceDraftsLocale = {
       email: "Email không hợp lệ",
       lineName: "Nhập tên hàng hóa, dịch vụ",
       lineAmount: "Nhập số lượng và đơn giá lớn hơn 0",
+      lineTax: "Chọn thuế suất",
     },
   },
   en: {
@@ -170,6 +171,7 @@ export const einvoiceDraftsLocale = {
       email: "Invalid email",
       lineName: "Enter the goods or service name",
       lineAmount: "Quantity and unit price must be greater than 0",
+      lineTax: "Select a tax rate",
     },
   },
 };

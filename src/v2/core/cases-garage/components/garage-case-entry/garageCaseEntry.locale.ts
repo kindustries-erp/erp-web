@@ -43,8 +43,10 @@ export const garageCaseEntryLocale: V2ModuleLocale = {
       insurerPayNoTax: "→ Bảo hiểm trả (không thuế)",
       customerPayNoTax: "→ Khách hàng trả (không thuế)",
       splitWithTaxLabel: "Tính thuế phần BH/khách trả",
+      missingVatRate:
+        "Chưa tải được thuế suất VAT nên các số sau thuế đang thiếu thuế.",
       splitWithTaxHint:
-        'Mặc định theo "Khách muốn xuất hóa đơn"; dòng không có VAT thì dùng 8%',
+        'Mặc định theo "Khách muốn xuất hóa đơn"; dòng không có VAT thì dùng mức mặc định {{rate}}%',
       insurerPayAuto: "Tự tính = (3) Sau chế tài × (1 + thuế {{rate}}%)",
       insurerPayAutoNoTax: "Tự tính = (3) Sau chế tài (không thuế)",
       kgaraSource: "Tổng, BH trả và khách trả lấy theo số liệu đã lưu",
@@ -244,8 +246,10 @@ export const garageCaseEntryLocale: V2ModuleLocale = {
       insurerPayNoTax: "→ Insurer pays (no tax)",
       customerPayNoTax: "→ Customer pays (no tax)",
       splitWithTaxLabel: "Apply tax to insurer/customer split",
+      missingVatRate:
+        "VAT rate not loaded yet, so after-tax amounts are missing tax.",
       splitWithTaxHint:
-        'Defaults to "Customer wants invoice"; lines without VAT use 8%',
+        'Defaults to "Customer wants invoice"; lines without VAT use the default {{rate}}%',
       insurerPayAuto: "Auto = (3) After penalty × (1 + {{rate}}% tax)",
       insurerPayAutoNoTax: "Auto = (3) After penalty (no tax)",
       kgaraSource: "Total, insurer and customer amounts follow saved figures",

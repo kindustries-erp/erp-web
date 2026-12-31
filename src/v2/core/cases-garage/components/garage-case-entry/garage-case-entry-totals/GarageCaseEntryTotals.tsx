@@ -1,4 +1,5 @@
 import { V2Stack } from "@/v2/shared/components";
+import { V2AlertBanner } from "@/v2/shared/components/molecules/v2-alert-banner";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import type { GarageCaseDetail } from "../../../cases";
 import { formatQuoteNumber } from "../../garage-case-quote";
@@ -7,6 +8,7 @@ import {
   type GarageCaseQuoteDraft,
   type GarageCaseQuoteKey,
 } from "../garageCaseEntryQuote.helper";
+import { computeGarageCaseInsuranceFigures } from "../garageCaseInsuranceSplit.helper";
 import { computeGarageCaseEntrySummary } from "../garageCaseEntrySummary.helper";
 import "../garageCaseEntry.locale";
 import { GarageCaseEntryCustomerPayer } from "./GarageCaseEntryCustomerPayer";
@@ -52,6 +54,14 @@ export function GarageCaseEntryTotals({
     linesWithTax,
   );
   const hasTax = showTax || s.totalTax > 0;
+  const missingVatRate =
+    values.isInsuranceVehicle &&
+    computeGarageCaseInsuranceFigures(
+      record,
+      values,
+      preTaxAmount,
+      linesWithTax,
+    ).missingVatRate;
 
   return (
     <V2Stack
@@ -59,6 +69,14 @@ export function GarageCaseEntryTotals({
       className="mt-3 border-t border-border pt-2"
       data-testid="garage-case-entry-totals"
     >
+      {missingVatRate && (
+        <V2AlertBanner>
+          {k(
+            "insuranceSection.missingVatRate",
+            "Chưa tải được thuế suất VAT nên các số sau thuế đang thiếu thuế.",
+          )}
+        </V2AlertBanner>
+      )}
       <GarageCaseEntryTotalsRow
         label={k("linesTotal", "Tổng hạng mục")}
         value={formatQuoteNumber(preTaxAmount)}

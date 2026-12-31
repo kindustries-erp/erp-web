@@ -79,6 +79,7 @@ const PAGE_IDS = [
   "settings-cash-fund",
   "sys-tags",
   "custom-fields",
+  "vat-rate-settings",
   "vehicle-check-settings",
   "branch:PQ01:employees-management",
   "branch:PQ01:invoices-finance",

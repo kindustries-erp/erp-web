@@ -6,6 +6,8 @@ import {
   type GarageCaseDetail,
   type GarageCaseListItem,
 } from "@/v2/core/cases-garage";
+import { resolveVatRate } from "@/v2/core/vat-rates";
+import { vatRatesQueryOptions } from "@/v2/modules/vat-rate-settings";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
@@ -40,11 +42,19 @@ export function useGarageCaseRowPrint() {
     async (item: GarageCaseListItem, kind: GarageCasePrintKind) => {
       try {
         // fetchQuery (không phải ensureQueryData) để tải lại khi phiếu vừa được sửa.
-        const detail = await queryClient.fetchQuery({
-          queryKey: casesKeys.detailResource(item.id, "record"),
-          queryFn: () => casesApi.detail(item.id),
-          staleTime: STALE_TIME,
-        });
+        // Bản in tính thuế phần bảo hiểm theo mức đang cài: chưa tải được mức thuế thì báo lỗi, không in ra 0%.
+        const [saved, vatRates] = await Promise.all([
+          queryClient.fetchQuery({
+            queryKey: casesKeys.detailResource(item.id, "record"),
+            queryFn: () => casesApi.detail(item.id),
+            staleTime: STALE_TIME,
+          }),
+          queryClient.fetchQuery(vatRatesQueryOptions),
+        ]);
+        const detail = {
+          ...saved,
+          defaultVatRate: resolveVatRate(vatRates, saved.completedAt),
+        };
         const missing =
           kind === GarageCasePrintKind.EXPECTED_PROFIT
             ? findGarageCaseMissingCostLines(detail).length

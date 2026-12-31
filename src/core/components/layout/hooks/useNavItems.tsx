@@ -2,6 +2,8 @@ import { useMemo } from "react";
 import type { ReactNode } from "react";
 import type { PageKey } from "@/shared/types";
 import { useT } from "@/core/i18n";
+import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
+import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { useHasPermission } from "@/shared/hooks/useHasPermission";
 import { ErpResource, ErpAction } from "@/modules/system/types/rbac";
 import { useAuthStore } from "@/modules/auth/domain/authStore";
@@ -172,6 +174,10 @@ export function useNavItems(): NavSearchItem[] {
     ErpResource.ACTIVITY_LOGS,
     ErpAction.READ,
   );
+  const canReadVatRates = useV2HasPermission({
+    collection: V2ErpResource.COMPANY_PROFILE,
+    action: V2ErpAction.READ,
+  });
   const canReadSysTags = useHasPermission(ErpResource.SYS_TAGS, ErpAction.READ);
   const canReadEmailInbox = useHasPermission(
     ErpResource.EMAIL_INGEST,
@@ -813,6 +819,17 @@ export function useNavItems(): NavSearchItem[] {
       });
     }
 
+    if (canReadVatRates) {
+      items.push({
+        key: "vat-rate-settings",
+        label: t("nav.items.vatRateSettings", "Thuế suất VAT"),
+        group: catalogGroup,
+        section: settingsSection,
+        keywords: ["vat", "thue", "thue suat", "thue gtgt", "tax rate"],
+        icon: <Settings className="w-4 h-4" />,
+      });
+    }
+
     if (hasHome) {
       items.unshift({
         key: "home",
@@ -856,6 +873,7 @@ export function useNavItems(): NavSearchItem[] {
     canManageAdminUsers,
     canReadActivityLogs,
     canReadSysTags,
+    canReadVatRates,
     canReadEmailInbox,
     showSettingsGeneral,
   ]);

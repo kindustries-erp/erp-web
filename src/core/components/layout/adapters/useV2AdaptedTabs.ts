@@ -9,6 +9,7 @@ import {
   Workflow,
   MessageSquareText,
   ClipboardCheck,
+  Percent,
 } from "lucide-react";
 import { useAppStore, STATIC_TABS } from "@/core/config/appStore";
 import { useAuthStore } from "@/modules/auth/domain/authStore";
@@ -103,6 +104,7 @@ const TAB_ICONS: Partial<Record<PageKey, LucideIcon>> = {
   "settings-cash-fund": Banknote,
   "sys-tags": Settings,
   "custom-fields": Sliders,
+  "vat-rate-settings": Percent,
   "vehicle-check-settings": ClipboardList,
   "garage-customer-profiles": Contact,
   "garage-customer-care": MessageSquareText,
@@ -254,6 +256,8 @@ export function useV2AdaptedTabs(): {
         return t("nav.items.sysTags", "Tags");
       case "custom-fields":
         return t("nav.items.customFields", "Trường tùy chỉnh");
+      case "vat-rate-settings":
+        return t("nav.items.vatRateSettings", "Thuế suất VAT");
       case "vehicle-check-settings":
         return t("nav.items.vehicleCheckSettings", "Cấu hình tiếp nhận xe");
       case "garage-customer-profiles":

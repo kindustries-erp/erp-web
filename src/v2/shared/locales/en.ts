@@ -122,6 +122,7 @@ export const v2En: V2Dictionary = {
         settingsCashFund: "Cash Funds",
         sysTags: "Tags",
         customFields: "Custom Fields",
+        vatRateSettings: "VAT rates",
         vehicleCheckSettings: "Vehicle reception settings",
         garageItems: "Garage items",
         // v2-module:items-garage:locale-en
