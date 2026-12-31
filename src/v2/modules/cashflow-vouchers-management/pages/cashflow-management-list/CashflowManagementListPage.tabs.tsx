@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Landmark, Wallet } from "lucide-react";
 import type { V2Column, V2ModuleTab } from "@/v2/shared/components";
-import { buildV2CompareBulkActions } from "@/v2/shared/components/organisms/v2-standard-table/utils/v2CompareBulkAction";
+import type { V2TableToolbarConfig } from "@/v2/shared/components/organisms/v2-standard-table";
 import type { V2StatsResponse } from "@/v2/shared/types/v2-stats";
 import type {
   V2RowActionGroup,
@@ -20,6 +20,7 @@ import { useCashflowManagementListQuery } from "../../api/queries/useCashflowMan
 import { CashflowManagementAccountFilter } from "./cashflow-management-account-filter";
 import { buildCashflowTabChipStats } from "./CashflowManagementPage.chip";
 import type { CashflowManagementTab } from "./cashflowManagementList.config";
+import { buildCashflowManagementToolbar } from "./cashflowManagementList.toolbar";
 
 export interface CashflowManagementTabsContext {
   t: (key: string) => string;
@@ -32,6 +33,9 @@ export interface CashflowManagementTabsContext {
     CashflowSourceType,
     (row: CashflowManagementRow) => V2RowActionGroup[]
   >;
+  viewModesOf: (
+    source: CashflowSourceType,
+  ) => V2TableToolbarConfig["viewModes"];
   selectedKeysBySource: Record<CashflowSourceType, string[]>;
   onSelectionChange: (source: CashflowSourceType, keys: string[]) => void;
   onCompare: (ids: string[]) => void;
@@ -52,6 +56,7 @@ export function buildCashflowManagementTabs({
   tabs,
   columnsBySource,
   rowActionsBySource,
+  viewModesOf,
   selectedKeysBySource,
   onSelectionChange,
   onCompare,
@@ -121,27 +126,19 @@ export function buildCashflowManagementTabs({
         preferencesStorage: v2ColumnPreferencesStorage,
         viewPresetStorage: v2ViewPresetStorage,
         emptyLabel: t("v2.cashflowManagement.page.empty"),
-        toolbar: {
-          search: { placeholder: t("v2.cashflowManagement.page.search") },
-          bulkActions: buildV2CompareBulkActions({
-            groupLabel: t("v2.cashflowManagement.compare.groupLabel"),
-            actionLabel: t("v2.cashflowManagement.compare.action"),
-            needMinLabel: t("v2.cashflowManagement.compare.needMin"),
-            exceedMaxLabel: t("v2.cashflowManagement.compare.exceedMax"),
-            selectedCount: selectedKeysBySource[tab.sourceType].length,
-            onCompare: () =>
-              onCompare(selectedKeysBySource[tab.sourceType].slice(0, 3)),
-          }),
-          filterPanel: {
-            extraContent: (
-              <CashflowManagementAccountFilter
-                sourceType={tab.sourceType}
-                value={accountId}
-                onChange={(id) => selectAccount(tab, id)}
-              />
-            ),
-          },
-        },
+        toolbarExtra: (
+          <CashflowManagementAccountFilter
+            sourceType={tab.sourceType}
+            value={accountId}
+            onChange={(id) => selectAccount(tab, id)}
+          />
+        ),
+        toolbar: buildCashflowManagementToolbar({
+          t,
+          viewModes: viewModesOf(tab.sourceType),
+          selectedKeys: selectedKeysBySource[tab.sourceType],
+          onCompare,
+        }),
       },
       useData: (query) => {
         React.useEffect(

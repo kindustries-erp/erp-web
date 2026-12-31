@@ -139,6 +139,31 @@ describe("CashflowManagementListPage", () => {
     });
   });
 
+  it("bảng mở ở Tổng quan, bốn bộ lọc nằm ngay trên bảng", async () => {
+    allow("bank_statements");
+    window.history.replaceState({}, "", "/cashflow-management?tab=bank");
+    renderPage();
+    await waitFor(() => expect(api.list).toHaveBeenCalled());
+    expect(
+      screen.getByRole("combobox", { name: /Tài khoản ngân hàng/ }),
+    ).toHaveTextContent("Tài khoản ngân hàng: Tất cả");
+    expect(
+      screen
+        .getAllByTestId(/^pinned-filter-/)
+        .map((el) => el.getAttribute("data-testid")),
+    ).toEqual([
+      "pinned-filter-transDate",
+      "pinned-filter-cashflowPurpose",
+      "pinned-filter-netoffStatus",
+    ]);
+    const headers = screen
+      .getAllByRole("columnheader")
+      .map((el) => el.textContent)
+      .join("|");
+    expect(headers).toContain("Số dư");
+    expect(headers).not.toContain("Chưa cấn");
+  });
+
   it("đang ở trang 3 mà đổi tài khoản thì tải lại từ trang 1, giữ bộ lọc cột", async () => {
     allow("bank_statements");
     api.bankAccounts.mockResolvedValue([
@@ -153,9 +178,6 @@ describe("CashflowManagementListPage", () => {
     await waitFor(() => expect(api.list).toHaveBeenCalled());
     expect(api.list.mock.calls[0][0].page).toBe(3);
 
-    await userEvent.click(
-      screen.getByRole("button", { name: /Bộ lọc|Filter/ }),
-    );
     await userEvent.click(
       await screen.findByRole("combobox", {
         name: /Tài khoản ngân hàng|Bank account/,

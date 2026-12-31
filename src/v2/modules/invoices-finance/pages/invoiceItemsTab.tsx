@@ -4,7 +4,10 @@ import {
   type InvoiceDirection,
   type InvoicePartnerItem,
 } from "@/v2/core/invoices";
-import { v2ColumnPreferencesStorage } from "@/v2/shared/preferences/v2TablePreferenceStorages";
+import {
+  v2ColumnPreferencesStorage,
+  v2ViewPresetStorage,
+} from "@/v2/shared/preferences/v2TablePreferenceStorages";
 import { createPartnerItemFetchOptions } from "../api/queries/useInvoiceColumnOptions";
 import { usePartnerItemsQuery } from "../api/queries/useInvoiceDrawerQueries";
 import { InvoiceLinesExportButton } from "../components/organisms/invoice-lines-export-button";
@@ -14,6 +17,7 @@ import {
   toItemsExportQuery,
 } from "../domain/invoiceView.rule";
 import { useInvoiceLinesExport } from "../drawers/panels/useInvoiceLinesExport";
+import { INVOICE_DEFAULT_PINNED_FILTERS } from "./InvoiceShapePage.constants";
 import type { InvoiceShapePageState } from "./InvoiceShapePage.hook";
 
 const K = "v2.invoices.lineViews";
@@ -63,6 +67,7 @@ export const buildInvoiceItemsTab = (
     mode: "server",
     fetchOptions: createPartnerItemFetchOptions({ direction }),
     preferencesStorage: v2ColumnPreferencesStorage,
+    viewPresetStorage: v2ViewPresetStorage,
     emptyLabel: t(
       "v2.invoices.partnerLines.emptyItem",
       "Không có mặt hàng nào",
@@ -74,7 +79,10 @@ export const buildInvoiceItemsTab = (
           "Tìm mã hàng, tên hàng...",
         ),
       },
-      filterPanel: {},
+      filterPanel: {
+        pinnable: true,
+        defaultPinnedKeys: INVOICE_DEFAULT_PINNED_FILTERS.items,
+      },
       enableFullscreen: true,
     },
   },

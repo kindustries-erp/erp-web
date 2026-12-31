@@ -306,3 +306,5 @@ const columns = useMemo<V2Column<Order>[]>(() => [
 - **Khoảng ngày trọn một tháng** hiện "Tháng MM/yyyy" (`v2ActiveFilterChips.ts`, option `monthLabel`).
 - **Cột chỉ lọc theo tháng**: khai `headerFilter.month("Kỳ")` thay cho `headerFilter.date`. Popup có lưới 12 tháng, nút đổi năm, Tháng này, Tháng trước (`V2MonthSlot`); khoảng gửi đi luôn là trọn tháng, bấm tháng là áp dụng và đóng popup. Trong ngăn Bộ lọc cũng là lưới tháng, chờ bấm Áp dụng.
 - i18n: `v2.table.pinFilter`, `unpinFilter`, `pinnedFilterAll`, `monthLabel` (vi + en). Mẫu: `garageCasesTab.toolbar.ts`.
+- **Ghi chú dài** (`toolbarNote` của bảng, `footnote` của `V2ModuleListData`, KINDU-6917): nằm dòng riêng dưới hàng bộ lọc. Không nhét câu dài vào `toolbarExtra` vì đẩy bộ lọc xuống dòng.
+- **Bộ lọc không phải cột** (ví dụ tài khoản ngân hàng) không ghim được: đặt vào `toolbarExtra`, một ô cao 32px, nhãn nằm trong ô.

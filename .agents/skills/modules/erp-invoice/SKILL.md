@@ -532,7 +532,8 @@ bun run lint:check
 - Bộ lọc nhanh Tất cả, Hàng hóa, Chiết khấu ở URL `<tab>.status`, gửi thành cột `lineGroup`. Mỗi cách xem giữ bộ lọc riêng.
 - Lọc `invoiceDate` ở Theo mặt hàng áp trước khi gom. Xuất Excel từ đây chỉ mang theo khoảng ngày; từ Theo dòng hàng thì mang mọi bộ lọc.
 - `useInvoiceLinesExport` ghi nơi giữ từng job (`jobOwners`), vì nhiều bảng cùng mở mà không có nó thì một file tải về nhiều lần.
-- `V2ModuleListTab` lấy `note` đè `toolbarExtra`, nên ghi chú và nút xuất truyền làm `children` của `InvoiceViewSwitch`.
+- Hàng đầu bảng (2026-12-31, KINDU-6917): `InvoiceViewSwitch` đi qua `note`, dùng `V2TabBar` kiểu `SUB` có biểu tượng, giống nút Garage/OJ; điện thoại bỏ biểu tượng để đủ ba nút trong 390px. Nút Xuất Excel là `children` của nó. Ghi chú dài (tổng đã loại, hóa đơn lệch) đi qua `footnote`, nằm dòng riêng dưới hàng bộ lọc.
+- Bộ lọc ghim sẵn ở `INVOICE_DEFAULT_PINNED_FILTERS` (`InvoiceShapePage.constants.ts`): Theo hóa đơn có Ngày lập, Trạng thái HĐ, Hạch toán; Theo dòng hàng có Ngày lập, Trạng thái HĐ; Theo mặt hàng có Ngày HĐ gần nhất. E2E: `bun run e2e:statement-invoice-filter-row`.
 
 **Bảng kê HHDV theo đối tác** (2026-12-19, KINDU-5317): tab con `partnerLines` trong tab theo đối tác, ghép ở `drawers/InvoicePartnerPane.tsx` của core.
 - Cột và ghi chú ở core `organisms/invoice-partner-lines/`; bảng, query và gợi ý bộ lọc ở module `drawers/panels/InvoicePartnerLinesPanel(.hook)`. API `GET /api/v2/invoices/lines` và `/lines/column-options`, luôn gửi `direction` + `partner_tax_code`. HĐ không có MST đối tác thì báo rõ, không gọi API.

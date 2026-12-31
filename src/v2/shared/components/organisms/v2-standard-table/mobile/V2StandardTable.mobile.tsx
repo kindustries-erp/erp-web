@@ -115,6 +115,7 @@ export function V2StandardTableMobile<T>(props: V2StandardTableProps<T>) {
           onOpenSheet={() => setSheetOpen(true)}
         />
       )}
+      {props.toolbarNote}
       <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
         {view.rows.length === 0 && loading ? (
           <V2TableSkeletonCards

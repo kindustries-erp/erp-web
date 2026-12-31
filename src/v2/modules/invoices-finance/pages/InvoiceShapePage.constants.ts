@@ -1,5 +1,6 @@
 import type { V2FilterGroupItem } from "@/v2/shared/components";
 import type { InvoiceDirection } from "@/v2/core/invoices";
+import type { InvoiceViewKind } from "../domain/invoiceView.rule";
 
 type Translate = (key: string, fallback?: string) => string;
 
@@ -51,6 +52,14 @@ export const getViewModes = (t: Translate) => [
     columns: STANDARD_COLUMNS,
   },
 ];
+
+/** Bộ lọc ghim sẵn cạnh nút ba cách xem khi người dùng chưa tự chọn, theo từng cách xem. */
+export const INVOICE_DEFAULT_PINNED_FILTERS: Record<InvoiceViewKind, string[]> =
+  {
+    invoices: ["invoiceDate", "taxInvoiceStatus", "posting"],
+    lines: ["invoiceDate", "taxInvoiceStatus"],
+    items: ["invoiceDate"],
+  };
 
 /** Bảng danh sách theo chiều hóa đơn; giữ nguyên tableId chuẩn của ERP để tái sử dụng preference */
 export const invoiceTableId = (direction: InvoiceDirection) =>

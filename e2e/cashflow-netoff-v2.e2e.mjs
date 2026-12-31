@@ -367,6 +367,11 @@ async function partnerScenario(taxCode, small) {
         `${PAGE_URL}?tab=${row.sourceType === "BANK" ? "bank" : "cash"}`,
         { waitUntil: "domcontentloaded" },
       );
+      // Cột cấn trừ nằm ở chế độ Đối soát hóa đơn (KINDU-6917)
+      await page
+        .getByRole("button", { name: "Chế độ xem", exact: true })
+        .click();
+      await page.getByText("Đối soát hóa đơn", { exact: true }).last().click();
       await page.getByRole("columnheader", { name: /Chưa cấn/ }).waitFor();
       await shot(page, "table");
       check(

@@ -71,6 +71,21 @@ describe("bộ lọc ghim của V2StandardTable", () => {
     expect(screen.getByText("Nguồn phiếu")).toBeInTheDocument();
   });
 
+  it.each([
+    ["máy tính", V2StandardTableDesktop],
+    ["điện thoại", V2StandardTableMobile],
+  ])("%s: ghi chú nằm ngoài hàng bộ lọc ghim", (_, Component) => {
+    mockViewport(Component === V2StandardTableMobile);
+    setup(
+      null,
+      { toolbarNote: <p>Tổng đã loại 2 dòng</p> },
+      Component as typeof V2StandardTableDesktop,
+    );
+    const row = screen.getByTestId("pinned-filter-name").parentElement!;
+    expect(screen.getByText("Tổng đã loại 2 dòng")).toBeInTheDocument();
+    expect(row).not.toHaveTextContent("Tổng đã loại");
+  });
+
   it("ghim và bỏ ghim trong Cài đặt bảng: hiện ngay và lưu lại", async () => {
     const { storage } = setup();
     fireEvent.click(screen.getByRole("button", { name: "Bộ lọc" }));
