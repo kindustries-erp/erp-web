@@ -14,17 +14,20 @@ describe("reconciliationGarageLocale", () => {
     );
   });
 
-  it("hướng dẫn tải file mô tả vùng điền, vùng chỉ xem và dòng phiếu dưới PDV", () => {
-    expect(reconciliationGarageLocale.vi.export.hint).toContain(
-      "Chi tiết trong kỳ",
-    );
-    expect(reconciliationGarageLocale.vi.export.hint).toContain(
-      "dòng trống dưới PDV",
-    );
-    expect(reconciliationGarageLocale.vi.export.hint).toContain("VÙNG ĐIỀN");
-    expect(reconciliationGarageLocale.vi.export.hint).toContain("CHỈ XEM");
+  it("hướng dẫn tải file nói rõ sheet làm việc, cách tạo phiếu mới và sheet tham khảo", () => {
+    const { hint } = reconciliationGarageLocale.vi.export;
+    expect(hint).toContain("Sheet Đối soát là nơi làm việc");
+    expect(hint).toContain("để trống Mã thu chi");
+    expect(hint).toContain("chỉ để tham khảo");
     expect(reconciliationGarageLocale.en.export.hint).toContain(
-      "period detail",
+      "for reference",
     );
+  });
+
+  it("dòng xem trước của sheet Đối soát có nhãn sheet và nhãn ô", () => {
+    const { sheets, cells } = reconciliationGarageLocale.vi.review;
+    expect(sheets.WORK).toBe("Đối soát");
+    expect(cells.category).toBe("Hạng mục");
+    expect(cells.debtAmount).toBe("Phải thu / phải trả");
   });
 });

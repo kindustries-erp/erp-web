@@ -63,7 +63,7 @@ export function useReconciliationGaragePort({
       history: (page) => api.history(page, caseId),
       downloadFile: async (batch) => {
         const blob = await api.downloadFile(batch.id);
-        saveBlob(blob, batch.fileName ?? "doi-chieu-pdv.xlsx");
+        saveBlob(blob, batch.fileName ?? "doi-soat-pdv.xlsx");
       },
       downloadResult: async (batch) => {
         const { blob, fileName } = await api.downloadResult(batch.id);

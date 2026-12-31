@@ -159,7 +159,7 @@ describe("buildGarageCaseRowActions: đối chiếu thu chi", () => {
       onOpenEdit: vi.fn(),
       onOpenFinancials: vi.fn(),
     };
-    const label = "Đối chiếu thu chi (Excel)";
+    const label = "Đối soát thu chi & hóa đơn (Excel)";
     const without = buildGarageCaseRowActions(base)(item).flatMap(
       (g) => g.items,
     );

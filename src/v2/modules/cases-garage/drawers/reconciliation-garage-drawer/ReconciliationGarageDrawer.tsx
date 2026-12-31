@@ -29,7 +29,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 const toDay = (date: Date) =>
   `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 
-/** Đối chiếu thu chi phiếu dịch vụ bằng file Excel: tải file, điền, tải lên, tạo phiếu. */
+/** Đối soát phiếu dịch vụ bằng file Excel: tải file, điền, tải lên, tạo phiếu. */
 export function ReconciliationGarageDrawer({
   target,
   onClose,
