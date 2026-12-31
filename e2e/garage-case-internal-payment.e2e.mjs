@@ -178,13 +178,9 @@ async function runInsured(c) {
   );
   await flow.shot(page, "A", "input", [[input(), "Nhập 1.000.000"]]);
   await customer().scrollIntoViewIfNeeded();
-  await flow.shot(
-    page,
-    "A",
-    "input",
-    [[null, "Xem khung Khách hàng trả và Nội bộ thanh toán"]],
-    { show: [customer()] },
-  );
+  await flow.shot(page, "A", "input", [[null, "Xem khung Khách hàng trả"]], {
+    show: [customer()],
+  });
   const all = await text(totals());
   flow.check(
     "A",

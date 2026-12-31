@@ -31,7 +31,7 @@ const entry = {
       title: "Nhập đúng số xưởng chịu",
       result: "Khách trả giảm từ 1.620.000 còn 540.000",
       detail:
-        "Phần bảo hiểm giữ nguyên 1.539.000. Khung Nội bộ thanh toán ghi riêng 1.000.000.",
+        "Phần bảo hiểm giữ nguyên 1.539.000. Khung Khách hàng trả có dòng trừ 1.000.000.",
     },
     {
       id: "save",

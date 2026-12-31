@@ -111,8 +111,6 @@ export const garageCaseEntryLocale: V2ModuleLocale = {
       customerTotal: "Tổng khách hàng trả",
       internal: "Nội bộ thanh toán",
       beforeInternal: "Trước thuế, chưa trừ",
-      internalCost: "Ghi vào chi phí, không thuế",
-      internalTotal: "Tổng nội bộ thanh toán",
     },
     internal: {
       button: "Nội bộ",
@@ -314,8 +312,6 @@ export const garageCaseEntryLocale: V2ModuleLocale = {
       customerTotal: "Total customer pays",
       internal: "Internal payment",
       beforeInternal: "Before tax, before deduction",
-      internalCost: "Recorded as cost, no tax",
-      internalTotal: "Total internal payment",
     },
     internal: {
       button: "Internal",

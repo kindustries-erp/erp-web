@@ -1,6 +1,12 @@
 import * as React from "react";
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import {
   caseDetail,
   caseLineOf,
@@ -54,7 +60,7 @@ describe("GarageCaseEntryTotals", () => {
     expect(wrap).not.toHaveTextContent("Bảo hiểm trả");
   });
 
-  it("nội bộ thanh toán: trừ ở khung khách trả, có khung riêng, tổng phiếu gồm cả khoản này", () => {
+  it("nội bộ thanh toán: trừ ở khung khách trả, tổng phiếu gồm cả khoản này", () => {
     const { onChange, wrap } = setup(
       {
         isInsuranceVehicle: true,
@@ -70,9 +76,6 @@ describe("GarageCaseEntryTotals", () => {
     const customer = screen.getByTestId("garage-case-entry-customer-pays");
     expect(customer).toHaveTextContent("-1.000.000");
     expect(customer).toHaveTextContent("540.000");
-    expect(
-      screen.getByTestId("garage-case-entry-internal-pays"),
-    ).toHaveTextContent("1.000.000");
     // Nhập phần khách thực trả 700.000: miễn thường và chế tài cộng lại thành 1.700.000.
     type("Khách hàng trả", "700000");
     expect(onChange).toHaveBeenLastCalledWith(
@@ -81,6 +84,25 @@ describe("GarageCaseEntryTotals", () => {
         penaltyAmount: 200_000,
       }),
     );
+  });
+
+  it("xe thường có nội bộ thanh toán: có khung Khách hàng trả; không có thì ẩn khung", () => {
+    const { wrap } = setup(
+      {
+        wantsInvoice: true,
+        discountAmount: 325_000,
+        generalCommissionAmount: 1_000_000,
+        internalPaymentApplied: true,
+      },
+      { preTaxAmount: 3_250_000, linesWithTax: 3_510_000 },
+    );
+    const customer = screen.getByTestId("garage-case-entry-customer-pays");
+    expect(customer).toHaveTextContent("-1.000.000");
+    expect(customer).toHaveTextContent("2.079.000");
+    expect(wrap).toHaveTextContent("3.079.000");
+    cleanup();
+    setup({ wantsInvoice: true }, { preTaxAmount: 100, linesWithTax: 108 });
+    expect(screen.queryByTestId("garage-case-entry-customer-pays")).toBeNull();
   });
 
   it("không xuất hóa đơn, không chiết khấu thì chỉ còn tổng hạng mục và tổng thanh toán", () => {
