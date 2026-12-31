@@ -6,7 +6,10 @@ import {
   type InvoicePartnerLine,
   type InvoiceRow,
 } from "@/v2/core/invoices";
-import { v2ColumnPreferencesStorage } from "@/v2/shared/preferences/v2TablePreferenceStorages";
+import {
+  v2ColumnPreferencesStorage,
+  v2ViewPresetStorage,
+} from "@/v2/shared/preferences/v2TablePreferenceStorages";
 import { createPartnerLineFetchOptions } from "../api/queries/useInvoiceColumnOptions";
 import { usePartnerLinesQuery } from "../api/queries/useInvoiceDrawerQueries";
 import { InvoiceLinesExportButton } from "../components/organisms/invoice-lines-export-button";
@@ -20,6 +23,7 @@ import {
 import { useInvoiceLinesExport } from "../drawers/panels/useInvoiceLinesExport";
 import { useTabUrlFilter } from "../hooks/useTabUrlFilter";
 import { buildInvoiceItemsTab } from "./invoiceItemsTab";
+import { INVOICE_DEFAULT_PINNED_FILTERS } from "./InvoiceShapePage.constants";
 import type { InvoiceShapePageState } from "./InvoiceShapePage.hook";
 
 const K = "v2.invoices.lineViews";
@@ -66,10 +70,10 @@ const buildLinesTab = (
             excel={excel}
             hint={t(`${K}.exportLinesHint`, "Theo tìm kiếm và bộ lọc đang xem")}
           />
-          {result.data && (
-            <InvoicePartnerLinesNotes notes={result.data.notes} />
-          )}
         </InvoiceViewSwitch>
+      ),
+      footnote: result.data && (
+        <InvoicePartnerLinesNotes notes={result.data.notes} />
       ),
     };
   },
@@ -85,6 +89,7 @@ const buildLinesTab = (
     mode: "server",
     fetchOptions: createPartnerLineFetchOptions({ direction }),
     preferencesStorage: v2ColumnPreferencesStorage,
+    viewPresetStorage: v2ViewPresetStorage,
     emptyLabel: t("v2.invoices.partnerLines.empty", "Không có dòng hàng nào"),
     onRowClick: (row) => openDetail(row.invoiceId),
     toolbar: {
@@ -105,7 +110,10 @@ const buildLinesTab = (
           "Tìm số HĐ, đối tác, MST, mã hàng, diễn giải...",
         ),
       },
-      filterPanel: {},
+      filterPanel: {
+        pinnable: true,
+        defaultPinnedKeys: INVOICE_DEFAULT_PINNED_FILTERS.lines,
+      },
       enableFullscreen: true,
     },
   },

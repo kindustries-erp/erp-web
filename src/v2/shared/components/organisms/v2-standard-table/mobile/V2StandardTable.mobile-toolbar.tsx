@@ -21,6 +21,7 @@ import { V2TableFilterChip } from "@/v2/shared/components/molecules/v2-table-fil
 import { V2TableSelectionChip } from "@/v2/shared/components/molecules/v2-table-selection-chip";
 import { useMinimumSpin } from "@/v2/shared/hooks/useMinimumSpin";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import { cn } from "@/v2/shared/utils/cn";
 import type { V2TableToolbarConfig } from "../V2StandardTable.type";
 
 export interface V2StandardTableMobileToolbarProps {
@@ -82,7 +83,10 @@ export const V2StandardTableMobileToolbar: React.FC<
           variant="outline"
           data-testid="v2-table-mobile-search-filter-btn"
           onClick={onOpenSheet}
-          className="h-10 min-w-0 flex-1 justify-between gap-2 rounded-xl border-border/70 bg-card px-3 shadow-xs hover:bg-surface/80"
+          className={cn(
+            "h-10 min-w-0 flex-1 justify-between gap-2 rounded-xl border-border/70 bg-card px-3 shadow-xs hover:bg-surface/80",
+            search?.value.trim() && "border-primary/50 bg-primary/5",
+          )}
         >
           <div className="flex min-w-0 flex-1 items-center gap-2">
             <V2Icon

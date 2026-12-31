@@ -17,6 +17,8 @@ interface UseV2ColumnOptionsParams {
   fetchOptions?: V2FetchOptions;
   search: string;
   filtersStr?: string;
+  /** Từ khóa ô tìm kiếm của bảng */
+  tableSearch?: string;
   showBlankOption?: boolean;
   queryKeyPrefix: string;
 }
@@ -38,16 +40,29 @@ export const useV2ColumnOptions = ({
   fetchOptions,
   search,
   filtersStr,
+  tableSearch,
   showBlankOption,
   queryKeyPrefix,
 }: UseV2ColumnOptionsParams): V2FilterOptionsState => {
   const shouldRetryByClientDefault = useClientRetryPolicy();
   const enabled = columnKey !== null && fetchOptions !== undefined;
   const query = useInfiniteQuery({
-    queryKey: [queryKeyPrefix, columnKey, search, filtersStr ?? ""],
+    queryKey: [
+      queryKeyPrefix,
+      columnKey,
+      search,
+      filtersStr ?? "",
+      tableSearch ?? "",
+    ],
     queryFn: ({ pageParam }) =>
       fetchOptions && columnKey !== null
-        ? fetchOptions({ columnKey, search, pageParam, filtersStr })
+        ? fetchOptions({
+            columnKey,
+            search,
+            pageParam,
+            filtersStr,
+            tableSearch,
+          })
         : Promise.resolve(EMPTY_PAGE),
     initialPageParam: 1,
     getNextPageParam: (lastPage) => lastPage.next ?? undefined,
@@ -57,9 +72,13 @@ export const useV2ColumnOptions = ({
     retry: (failureCount, error) =>
       !isForbiddenError(error) &&
       shouldRetryByClientDefault(failureCount, error),
-    // Giữ danh sách cũ khi gõ tìm kiếm để không nháy, nhưng không dùng dữ liệu của cột khác
+    // Giữ danh sách cũ khi gõ trong popup để không nháy; khác cột hoặc khác từ khóa của bảng thì bỏ,
+    // vì giá trị cũ có thể không còn trong kết quả đang thấy
     placeholderData: (previous, previousQuery) =>
-      previousQuery?.queryKey[1] === columnKey ? previous : undefined,
+      previousQuery?.queryKey[1] === columnKey &&
+      previousQuery.queryKey[4] === (tableSearch ?? "")
+        ? previous
+        : undefined,
   });
 
   const options = useMemo(() => {

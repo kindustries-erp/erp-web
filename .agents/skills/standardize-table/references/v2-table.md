@@ -217,6 +217,8 @@ const columns = useMemo<V2Column<Order>[]>(() => [
 ## 8. Tìm kiếm toàn cục, query trên URL và dữ liệu từ khung trang
 
 - `V2TableQuery.search?: string` và `toolbar.search = { placeholder? }`: ô tìm kiếm (`V2SearchInput`, debounce 300ms, Enter/nút xóa áp dụng ngay) ở đầu cụm toolbar. Đổi tìm kiếm thì về trang 1; `resetAll` xóa luôn tìm kiếm. Chế độ `client` lọc theo giá trị mọi cột (dấu `;` nhiều từ khóa, `"..."` khớp chính xác); chế độ `server` chỉ báo `query.search`.
+- Từ khóa và bộ lọc cột luôn áp dụng cùng lúc, bảng không tự xóa điều kiện nào (KINDU-6905). Có từ khóa thì ô tìm kiếm đổi viền màu chính.
+- `fetchOptions` nhận thêm `tableSearch` (từ khóa của bảng), tách khỏi `search` (chữ gõ trong popup). Module có API hỗ trợ thì chuyển tiếp để popup chỉ đưa ra giá trị nằm trong kết quả tìm; mẫu: `useGarageCasesListColumns.ts`. Hiện chỉ `cases-garage` có. API khác chưa nhận tham số này thì đừng gửi. Đổi từ khóa thì popup bỏ danh sách cũ, không giữ làm dữ liệu tạm.
 - Bảng là uncontrolled: đồng bộ URL bằng `useV2TableUrlState` (truyền `initialQuery`, `onQueryChange`). Khi bảng nằm trong `V2ModulePage`, khung đã làm sẵn với tiền tố là khóa tab.
 - Chế độ `server` với hàng tổng: hook trả `summaries` (metric theo key) trong `useData`, khung gắn vào `summary.total/pageSubtotal/cumulative` của cột. Không tự cộng dồn tổng ở FE khi API đã trả số.
 - Bảng nhúng trong drawer: xem `v2-foundation` mục 5.
@@ -233,7 +235,8 @@ const columns = useMemo<V2Column<Order>[]>(() => [
 ## 10. Trạng thái tải và rỗng
 - Khi `loading` và không có dòng: desktop hiện các dòng skeleton theo từng cột đang hiển thị (`V2TableSkeletonRows`, `skeleton/V2TableSkeletonRows.tsx`, dùng `V2Skeleton`); mobile hiện 3 thẻ skeleton (`V2TableSkeletonCards`). Chữ "Đang tải dữ liệu..." giữ dưới dạng `sr-only` với `role="status"` (chỉ một phần tử).
 - Khi đang tải lại mà còn dòng: giữ dòng cũ, làm mờ (`opacity-60`), không chuyển sang skeleton.
-- Khi không tải và không có dòng: hiện `emptyLabel` (hoặc "Không có dữ liệu").
+- Khi không tải và không có dòng: không có điều kiện nào thì hiện `emptyLabel` (hoặc "Không có dữ liệu"). Có điều kiện thì hiện `V2TableEmptyNotice` (`empty/`, testid `v2-table-empty-notice`): liệt kê từ khóa, nhóm lọc nhanh (`filterGroup`) và từng bộ lọc cột, gỡ được từng cái. Bảng tự gắn, trang không phải khai gì.
+  - Có từ khóa và đang lọc cột ngày thì có nút "Bỏ lọc <tên cột>". "Bỏ tất cả bộ lọc" gọi `state.clearFilters()`, giữ từ khóa và sắp xếp; khác với `resetAll` xóa cả từ khóa.
 
 
 ## 11. Cấu trúc thư mục (cập nhật, mỗi component một folder)
@@ -299,6 +302,9 @@ const columns = useMemo<V2Column<Order>[]>(() => [
 - **Dùng**: mỗi dòng trong ngăn Bộ lọc có nút ghim (`V2FilterRow`: `pinned`, `onTogglePin`). Cột đang ghim hiện thành nút trên hàng `toolbarExtra`, theo thứ tự ghim; bấm mở đúng popover lọc của cột. Cột ẩn vẫn ghim và lọc được.
 - **Lưu**: `V2ViewPresetState.pinnedFilters` (server: `views.pinnedFilters`, tối đa 50). `undefined` là chưa chọn lần nào nên theo `defaultPinnedKeys`; mảng rỗng là người dùng đã bỏ ghim hết nên giữ rỗng. Khóa không còn trong bảng thì bỏ qua.
 - **Code** (`filterpanel/`): `useV2PinnedFilters` (`V2StandardTable.pinnedfilters.hook.ts`), `V2TablePinnedFilters` (`V2StandardTable.pinnedfilters.tsx`, testid `pinned-filter-<key>`), `buildColumnPanelProps` (`V2StandardTable.columnpanel.ts`, dùng chung với thẻ và dòng lọc).
+- **Từ khóa**: bảng có hàng ghim thì từ khóa đang tìm hiện thành chip đầu hàng (`V2TablePinnedSearch`, testid `pinned-search`). Bảng không có hàng ghim thì không thêm hàng mới.
 - **Khoảng ngày trọn một tháng** hiện "Tháng MM/yyyy" (`v2ActiveFilterChips.ts`, option `monthLabel`).
 - **Cột chỉ lọc theo tháng**: khai `headerFilter.month("Kỳ")` thay cho `headerFilter.date`. Popup có lưới 12 tháng, nút đổi năm, Tháng này, Tháng trước (`V2MonthSlot`); khoảng gửi đi luôn là trọn tháng, bấm tháng là áp dụng và đóng popup. Trong ngăn Bộ lọc cũng là lưới tháng, chờ bấm Áp dụng.
 - i18n: `v2.table.pinFilter`, `unpinFilter`, `pinnedFilterAll`, `monthLabel` (vi + en). Mẫu: `garageCasesTab.toolbar.ts`.
+- **Ghi chú dài** (`toolbarNote` của bảng, `footnote` của `V2ModuleListData`, KINDU-6917): nằm dòng riêng dưới hàng bộ lọc. Không nhét câu dài vào `toolbarExtra` vì đẩy bộ lọc xuống dòng.
+- **Bộ lọc không phải cột** (ví dụ tài khoản ngân hàng) không ghim được: đặt vào `toolbarExtra`, một ô cao 32px, nhãn nằm trong ô.

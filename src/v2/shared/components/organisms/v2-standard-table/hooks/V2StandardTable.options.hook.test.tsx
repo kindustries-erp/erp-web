@@ -123,4 +123,52 @@ describe("useV2ColumnOptions", () => {
     expect(result.current.options).toEqual([]);
     expect(result.current.status).toBe("loading");
   });
+
+  it("passes the table keyword and refetches when it changes", async () => {
+    const fetchOptions = makeFetch();
+    const { rerender } = renderHook(
+      ({ tableSearch }) =>
+        useV2ColumnOptions({
+          ...base,
+          columnKey: "code",
+          fetchOptions,
+          tableSearch,
+        }),
+      { wrapper, initialProps: { tableSearch: "30A" } },
+    );
+    await waitFor(() =>
+      expect(fetchOptions).toHaveBeenLastCalledWith(
+        expect.objectContaining({ tableSearch: "30A" }),
+      ),
+    );
+    rerender({ tableSearch: "51B" });
+    await waitFor(() =>
+      expect(fetchOptions).toHaveBeenLastCalledWith(
+        expect.objectContaining({ tableSearch: "51B" }),
+      ),
+    );
+  });
+
+  it("does not keep options of the previous keyword while the next ones load", async () => {
+    const fetchOptions = vi.fn<V2FetchOptions>(({ tableSearch }) =>
+      tableSearch ? Promise.resolve(PAGE_2) : new Promise(() => undefined),
+    );
+    const { result, rerender } = renderHook(
+      ({ tableSearch }: { tableSearch?: string }) =>
+        useV2ColumnOptions({
+          ...base,
+          columnKey: "code",
+          fetchOptions,
+          tableSearch,
+        }),
+      {
+        wrapper,
+        initialProps: { tableSearch: "30A" } as { tableSearch?: string },
+      },
+    );
+    await waitFor(() => expect(result.current.options).toHaveLength(1));
+    rerender({ tableSearch: undefined });
+    expect(result.current.options).toEqual([]);
+    expect(result.current.status).toBe("loading");
+  });
 });

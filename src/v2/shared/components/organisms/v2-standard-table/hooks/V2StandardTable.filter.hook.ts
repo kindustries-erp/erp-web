@@ -26,6 +26,8 @@ interface UseV2HeaderFiltersParams {
   /** Nguồn options theo khóa cột (bảng hoặc bản nháp trong dialog dùng chung) */
   fetchOptionsForKey: (columnKey: string) => V2FetchOptions | undefined;
   filtersStrFor: (columnKey: string) => string | undefined;
+  /** Từ khóa ô tìm kiếm của bảng, để gợi ý khớp với kết quả đang thấy */
+  tableSearch?: string;
 }
 
 /** Chỉ một popup filter mở một lúc nên chỉ truy vấn options cho cột đang mở */
@@ -34,6 +36,7 @@ export function useV2HeaderFilters({
   columnsByKey,
   fetchOptionsForKey,
   filtersStrFor,
+  tableSearch,
 }: UseV2HeaderFiltersParams): V2HeaderFilters {
   const [openKey, setOpenKey] = useState<string | null>(null);
   const [optionsSearch, setOptionsSearch] = useState("");
@@ -44,6 +47,7 @@ export function useV2HeaderFilters({
     fetchOptions: openKey ? fetchOptionsForKey(openKey) : undefined,
     search: optionsSearch,
     filtersStr: openKey ? filtersStrFor(openKey) : undefined,
+    tableSearch: tableSearch?.trim() || undefined,
     showBlankOption: column?.filter?.showBlankOption,
     queryKeyPrefix: `v2-table-options:${tableId}`,
   });

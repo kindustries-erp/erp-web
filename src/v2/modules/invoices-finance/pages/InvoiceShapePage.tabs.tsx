@@ -23,7 +23,11 @@ import {
   buildInvoiceDirectionChipStats,
   buildInvoiceOverviewChipStats,
 } from "./InvoiceShapePage.chip";
-import { getListFilters, invoiceTableId } from "./InvoiceShapePage.constants";
+import {
+  getListFilters,
+  INVOICE_DEFAULT_PINNED_FILTERS,
+  invoiceTableId,
+} from "./InvoiceShapePage.constants";
 import type { InvoiceShapePageState } from "./InvoiceShapePage.hook";
 import { buildInvoiceBulkActions } from "./invoiceBulkActions";
 
@@ -113,13 +117,10 @@ const buildListTab = (
       );
       return {
         ...data,
-        note: (
-          <InvoiceViewSwitch direction={direction} view="invoices">
-            {excluded?.count ? (
-              <InvoiceExcludedNote excluded={excluded} />
-            ) : null}
-          </InvoiceViewSwitch>
-        ),
+        note: <InvoiceViewSwitch direction={direction} view="invoices" />,
+        footnote: excluded?.count ? (
+          <InvoiceExcludedNote excluded={excluded} />
+        ) : undefined,
       };
     },
     table: {
@@ -168,7 +169,10 @@ const buildListTab = (
           onCategorize: (ids) => setBulkCategory({ ids, direction }),
           onCompare: openCompare,
         }),
-        filterPanel: {},
+        filterPanel: {
+          pinnable: true,
+          defaultPinnedKeys: INVOICE_DEFAULT_PINNED_FILTERS.invoices,
+        },
         enableFullscreen: true,
       },
     },

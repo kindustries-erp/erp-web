@@ -168,6 +168,8 @@ export interface V2StandardTableProps<T> {
   /** Lưu chế độ xem tùy chỉnh và filter group đang chọn; mặc định localStorage theo `tableId` */
   viewPresetStorage?: V2ViewPresetStorage;
   toolbarExtra?: ReactNode;
+  /** Ghi chú dài, nằm dòng riêng dưới toolbar để không đẩy hàng bộ lọc ghim */
+  toolbarNote?: ReactNode;
   /** Cụm nút toolbar; có slot header của template thì tự hiển thị ở đó */
   toolbar?: V2TableToolbarConfig;
   className?: string;
