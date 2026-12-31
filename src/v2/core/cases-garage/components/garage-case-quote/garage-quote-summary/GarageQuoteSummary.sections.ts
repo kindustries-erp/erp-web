@@ -1,6 +1,7 @@
 import type { DrawerRowConfig } from "@/v2/shared/components/molecules/v2-drawer-field";
 import { formatGarageMoney } from "../../../cases";
 import type { GarageCaseDetail } from "../../../cases";
+import { savedGarageCaseInternalPaid } from "../../garage-case-entry/garageCaseInternalPayment.helper";
 
 type Translate = (key: string, fallback: string) => string;
 type Amount = number | null | undefined;
@@ -54,6 +55,7 @@ export function buildGarageQuoteSummary(
     (record.insurerReceivableAmount ?? 0) > 0 ||
     (quote?.deductibleAmount ?? 0) > 0,
   );
+  const internalPaid = savedGarageCaseInternalPaid(record);
 
   return [
     {
@@ -71,6 +73,10 @@ export function buildGarageQuoteSummary(
           quote?.goodsTotalAmount,
           total,
         ),
+        row("internalPaid", "− Nội bộ thanh toán", internalPaid, {
+          label: `− ${label("internalPaid", "Nội bộ thanh toán")}`,
+          hidden: !internalPaid,
+        }),
         row("vat", "+ Thuế VAT", record.vatAmount, {
           label: `+ ${label("vat", "Thuế VAT")}`,
         }),
@@ -92,10 +98,10 @@ export function buildGarageQuoteSummary(
         }),
         row(
           "unassignedCommission",
-          "+ HH chung chưa phân bên",
+          "+ Nội bộ thanh toán chưa phân bên",
           record.unassignedCommissionAmount,
           {
-            label: `+ ${label("unassignedCommission", "HH chung chưa phân bên")}`,
+            label: `+ ${label("unassignedCommission", "Nội bộ thanh toán chưa phân bên")}`,
             hidden: !record.unassignedCommissionAmount,
           },
         ),
@@ -133,9 +139,10 @@ export function buildGarageQuoteSummary(
         }),
         row(
           "generalCommission",
-          "Hoa hồng chung",
+          "Nội bộ thanh toán",
           quote?.generalCommissionAmount,
-          { hidden: !quote?.generalCommissionAmount },
+          // Phiếu đã trừ khoản này vào phần khách trả thì hiện ở khối trên, không phải hoa hồng.
+          { hidden: !quote?.generalCommissionAmount || internalPaid > 0 },
         ),
         row(
           "commissionTotal",
@@ -143,7 +150,7 @@ export function buildGarageQuoteSummary(
           sumQuoteAmounts(
             quote?.insurerCommissionAmount,
             quote?.brokerCommissionAmount,
-            quote?.generalCommissionAmount,
+            internalPaid ? null : quote?.generalCommissionAmount,
           ),
           total,
         ),

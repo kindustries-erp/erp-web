@@ -15,7 +15,7 @@ import {
 } from "./garageRepairQuotePrint.style";
 import "./garageCasePrint.locale";
 
-/** Nội bộ không có phiếu thu riêng nên luôn bằng 0. */
+/** Nội bộ ghi vào chi phí của xưởng, không phải khoản chờ thu, nên luôn bằng 0. */
 const NO_PAYMENT: GaragePrintPayment = { paid: 0, remaining: 0, over: 0 };
 /** Không biết chắc bên nào đã trả thì in gạch, không in số đoán. */
 const UNKNOWN = "—";

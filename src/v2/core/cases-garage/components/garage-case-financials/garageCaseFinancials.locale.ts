@@ -24,11 +24,13 @@ export const garageCaseFinancialsLocale: V2ModuleLocale = {
       paidOut: "Đã chi",
       payableRemaining: "Còn phải chi",
       overPaid: "Chi vượt",
-      unassignedCommission: "HH chung chưa phân bên",
-      generalCommissionOutside: "Trong đó HH chung, chưa vào phải trả",
-      unassignedCommissionCompact: "HH chung, chưa tính vào phải thu ở dưới",
+      unassignedCommission: "Nội bộ thanh toán chưa phân bên",
+      generalCommissionOutside:
+        "Trong đó nội bộ thanh toán, không vào phải trả",
+      unassignedCommissionCompact:
+        "Nội bộ thanh toán, chưa tính vào phải thu ở dưới",
       generalCommissionOutsideCompact:
-        "HH chung, chưa tính vào phải trả ở dưới",
+        "Nội bộ thanh toán, chưa tính vào phải trả ở dưới",
       payableAmount: "Phải trả",
       commissionPaid: "Trong đó hoa hồng đã trả (không có dòng cấn trừ)",
       supplierExcess: "Chi vượt phần NCC",
@@ -101,12 +103,12 @@ export const garageCaseFinancialsLocale: V2ModuleLocale = {
       paidOut: "Paid out",
       payableRemaining: "Remaining to pay",
       overPaid: "Over-paid",
-      unassignedCommission: "General commission, payer not assigned",
-      generalCommissionOutside: "Of which general commission, not payable yet",
+      unassignedCommission: "Internal payment, payer not assigned",
+      generalCommissionOutside: "Of which internal payment, not payable yet",
       unassignedCommissionCompact:
-        "General commission, not in the receivable below",
+        "Internal payment, not in the receivable below",
       generalCommissionOutsideCompact:
-        "General commission, not in the payable below",
+        "Internal payment, not in the payable below",
       payableAmount: "Payable",
       commissionPaid: "Of which commission paid (no settlement line)",
       supplierExcess: "Paid above supplier share",

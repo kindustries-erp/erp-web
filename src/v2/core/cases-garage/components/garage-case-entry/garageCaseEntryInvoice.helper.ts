@@ -9,6 +9,7 @@ import {
   type GarageCaseQuoteDraft,
 } from "./garageCaseEntryQuote.helper";
 import { computeGarageCaseEntrySummary } from "./garageCaseEntrySummary.helper";
+import { garageCaseInternalPaid } from "./garageCaseInternalPayment.helper";
 import { computeGarageCaseUninsuredTotal } from "./garageCaseKgaraPricing.helper";
 
 export interface GarageCaseInvoicePartyTotals {
@@ -50,12 +51,11 @@ export function computeGarageCaseInvoiceSplit(
       linesWithTax,
       afterDiscount,
     );
-    const tax = Math.max(
-      Math.round((totalWithTax - afterDiscount) * 100) / 100,
-      0,
-    );
+    // Hóa đơn ghi đúng số khách thực trả.
+    const preTax = Math.max(afterDiscount - garageCaseInternalPaid(quote), 0);
+    const tax = Math.max(Math.round((totalWithTax - preTax) * 100) / 100, 0);
     return {
-      customer: { preTax: afterDiscount, tax, afterTax: totalWithTax },
+      customer: { preTax, tax, afterTax: totalWithTax },
       insurer: { preTax: 0, tax: 0, afterTax: 0 },
       deductible,
       penalty,

@@ -9,6 +9,7 @@ import {
 } from "../garageCaseEntryQuote.helper";
 import { computeGarageCaseEntrySummary } from "../garageCaseEntrySummary.helper";
 import "../garageCaseEntry.locale";
+import { GarageCaseEntryCustomerPayer } from "./GarageCaseEntryCustomerPayer";
 import { GarageCaseEntryPayers } from "./GarageCaseEntryPayers";
 import { GarageCaseEntryTotalsRow } from "./GarageCaseEntryTotalsRow";
 
@@ -27,7 +28,7 @@ export interface GarageCaseEntryTotalsProps {
 
 /**
  * Khối tổng cuối cột Thông tin báo giá: tổng hạng mục, chiết khấu, tiền thuế, tổng thanh toán. Xe bảo hiểm có thêm
- * hai khung Bảo hiểm trả và Khách hàng trả (`GarageCaseEntryPayers`).
+ * hai khung Bảo hiểm trả và Khách hàng trả (`GarageCaseEntryPayers`); xe thường có Nội bộ thanh toán thì có khung Khách hàng trả.
  */
 export function GarageCaseEntryTotals({
   record,
@@ -83,7 +84,7 @@ export function GarageCaseEntryTotals({
       <GarageCaseEntryTotalsRow
         strong
         label={k("grandTotal", "Tổng thanh toán")}
-        value={formatQuoteNumber(s.totalWithTax)}
+        value={formatQuoteNumber(s.grandTotal)}
       />
       {values.isInsuranceVehicle && (
         <GarageCaseEntryPayers
@@ -93,6 +94,9 @@ export function GarageCaseEntryTotals({
           hasTax={hasTax}
           onChange={editable ? onChange : undefined}
         />
+      )}
+      {!values.isInsuranceVehicle && s.internalPaid > 0 && (
+        <GarageCaseEntryCustomerPayer summary={s} hasTax={hasTax} />
       )}
     </V2Stack>
   );

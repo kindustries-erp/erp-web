@@ -23,7 +23,7 @@ const PART_LABELS: Record<GarageCaseCostPartKey, string> = {
   brokerCommission: "HH môi giới (1543)",
   commission: "Hoa hồng (1543)",
   other: "Khác",
-  generalCommission: "HH chung (chưa vào phải trả)",
+  generalCommission: "Nội bộ thanh toán (không vào phải trả)",
   unreconciled: "Chênh lệch so với sổ",
 };
 

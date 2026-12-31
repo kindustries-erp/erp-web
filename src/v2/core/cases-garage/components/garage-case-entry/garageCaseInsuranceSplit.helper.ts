@@ -10,6 +10,8 @@ import {
   usesSavedKgaraAmounts,
 } from "./garageCaseKgaraPricing.helper";
 
+import { garageCaseInternalPaid } from "./garageCaseInternalPayment.helper";
+
 /** Thuế suất mặc định (%) khi tính thuế phần chia bảo hiểm mà các dòng không có VAT (khớp erp-api). */
 export const GARAGE_CASE_DEFAULT_INSURANCE_VAT_RATE = 8;
 
@@ -31,6 +33,9 @@ export interface GarageCaseInsuranceFigures {
   afterDiscount: number;
   deductions: number;
   afterPenalty: number;
+  /** Nội bộ thanh toán đã trừ khỏi phần khách trả trước thuế (không có thuế). */
+  internalPaid: number;
+  /** Số phải thu: bảo hiểm và khách, không gồm nội bộ thanh toán. */
   totalWithTax: number;
   insurer: number;
   customer: number;
@@ -38,7 +43,8 @@ export interface GarageCaseInsuranceFigures {
 
 /**
  * Phân bổ tiền xe bảo hiểm (cùng công thức `priceNativeQuote` của erp-api):
- * tổng = (1) sau chiết khấu × (1 + thuế), BH trả = (3) sau chế tài × (1 + thuế), khách trả phần còn lại.
+ * tổng phải thu = (sau chiết khấu − nội bộ thanh toán) × (1 + thuế), BH trả = sau chế tài × (1 + thuế), khách trả
+ * phần còn lại.
  * Thuế theo VAT bình quân của dòng; dòng không có VAT thì 8%. Phiếu KGara chưa đổi gì thì giữ số đang lưu, đang
  * sửa tiền thì tính lại như server sẽ tính khi lưu.
  */
@@ -53,7 +59,9 @@ export function computeGarageCaseInsuranceFigures(
   const deductions =
     amount(values.deductibleAmount) + amount(values.penaltyAmount);
   const afterPenalty = garageCaseQuoteRateBase(values, preTaxAmount);
-  const base = { afterDiscount, deductions, afterPenalty };
+  const internalPaid = garageCaseInternalPaid(values);
+  const collectable = r2(afterDiscount - internalPaid);
+  const base = { afterDiscount, deductions, afterPenalty, internalPaid };
 
   if (usesSavedKgaraAmounts(record, values, preTaxAmount, linesWithTax)) {
     const totalWithTax = record.totalAmountWithTax ?? 0;
@@ -63,7 +71,7 @@ export function computeGarageCaseInsuranceFigures(
     return {
       ...base,
       fromKgara: true,
-      withTax: totalWithTax > afterDiscount,
+      withTax: totalWithTax > collectable,
       ratePercent: 0,
       totalWithTax,
       insurer,
@@ -86,7 +94,7 @@ export function computeGarageCaseInsuranceFigures(
     : lineRatio > 1
       ? lineRatio
       : 1 + GARAGE_CASE_DEFAULT_INSURANCE_VAT_RATE / 100;
-  const totalWithTax = r2(afterDiscount * ratio);
+  const totalWithTax = Math.max(r2(collectable * ratio), 0);
   const insurer = r2(afterPenalty * ratio);
   return {
     ...base,
@@ -97,7 +105,7 @@ export function computeGarageCaseInsuranceFigures(
     insurer,
     customer: Math.max(
       0,
-      r2(totalWithTax - insurer - garageCaseUnassignedAmount(record)),
+      r2(totalWithTax - insurer - garageCaseUnassignedAmount(record, values)),
     ),
   };
 }

@@ -80,6 +80,7 @@ describe("buildGarageInvoiceQuotePrint", () => {
     expect(totals).toEqual({
       subtotal: 250_000,
       discount: 20_000,
+      internalPaid: 0,
       vat: 22_000,
       total: 252_000,
       paid: 100_000,

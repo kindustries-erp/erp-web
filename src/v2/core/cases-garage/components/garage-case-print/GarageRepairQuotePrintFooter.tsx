@@ -15,8 +15,9 @@ export interface GarageRepairQuotePrintFooterProps {
   completionNote?: string | null;
 }
 
-/** Chiều cao từng dòng tổng tiền theo mẫu (pt); mẫu không chia đều. */
+/** Chiều cao từng dòng tổng tiền theo mẫu (pt); mẫu không chia đều. Dòng thêm ngoài mẫu dùng `EXTRA_ROW_HEIGHT`. */
 const TOTAL_ROW_HEIGHTS = [12.2, 12.2, 13, 13.2, 10.4, 12.3, 12.3];
+const EXTRA_ROW_HEIGHT = 12.2;
 /** Ba ô chữ ký đặt theo tâm cột của mẫu (không chia đều). */
 const SIGN_GRID = "grid grid-cols-[182pt_145pt_1fr] text-center";
 
@@ -29,9 +30,14 @@ export function GarageRepairQuotePrintFooter({
   const { t, locale } = useV2Translation();
   const q = (key: string, fallback: string) =>
     t(`v2.garageCasePrint.quote.${key}`, fallback);
+  const internal: [string, number][] =
+    totals.internalPaid > 0
+      ? [[q("internalPaid", "Nội bộ thanh toán"), totals.internalPaid]]
+      : [];
   const rows: [string, number, boolean?][] = [
     [q("subtotal", "Cộng"), totals.subtotal],
     [q("discount", "Tổng CK"), totals.discount],
+    ...internal,
     [q("vat", "Thuế VAT"), totals.vat],
     [q("grandTotal", "Tổng cộng"), totals.total],
     [q("paid", "Đã TT"), totals.paid, true],
@@ -39,6 +45,8 @@ export function GarageRepairQuotePrintFooter({
   ];
   if (hasGarageOverPayment(totals))
     rows.push([q("over", "Thu dư"), totals.over, true]);
+  const heights = [...TOTAL_ROW_HEIGHTS];
+  if (internal.length) heights.splice(2, 0, EXTRA_ROW_HEIGHT);
   const note = completionNote?.trim();
   const signers = [
     q("signAdvisor", "CỐ VẤN DỊCH VỤ"),
@@ -77,7 +85,7 @@ export function GarageRepairQuotePrintFooter({
             <div
               key={label}
               className="flex items-center justify-between"
-              style={{ height: `${TOTAL_ROW_HEIGHTS[index]}pt` }}
+              style={{ height: `${heights[index]}pt` }}
             >
               <dt className={`italic ${large ? "text-[10.36pt]" : ""}`}>
                 {label}:

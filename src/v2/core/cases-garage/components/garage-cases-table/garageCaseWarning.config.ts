@@ -35,7 +35,7 @@ const TEXT: Record<GarageCaseWarningCode, [string, string]> = {
   ],
   COMMISSION_DUPLICATE: [
     "Nghi trùng hoa hồng",
-    "HH chung bằng đúng HH giám định viên hoặc môi giới, có thể một khoản bị nhập hai lần.",
+    "Nội bộ thanh toán bằng đúng HH giám định viên hoặc môi giới, có thể một khoản bị nhập hai lần.",
   ],
   COMMISSION_LEDGER_MISMATCH: [
     "Lệch hoa hồng trên sổ",
@@ -43,7 +43,7 @@ const TEXT: Record<GarageCaseWarningCode, [string, string]> = {
   ],
   SUPPORT_PENDING: [
     "Xưởng hỗ trợ khách, chờ xử lý",
-    "Phiếu hoàn thành từ 01/07/2026 có HH chung: khoản xưởng hỗ trợ khách, khách không trả nhưng hóa đơn đã gồm khoản này. Công nợ khách đang tính dư đúng số đó, chờ kế toán chọn cách xử lý.",
+    "Phiếu hoàn thành từ 01/07/2026 có Nội bộ thanh toán: khoản xưởng hỗ trợ khách, khách không trả nhưng hóa đơn đã gồm khoản này. Công nợ khách đang tính dư đúng số đó, chờ kế toán chọn cách xử lý.",
   ],
   SUSPECT_DUPLICATE_RECEIPT: [
     "Nghi thu trùng",
