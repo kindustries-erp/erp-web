@@ -4,6 +4,8 @@ import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { v2HttpClient } from "@/v2/shared/api/v2HttpClient";
 import { createInitialQuery } from "@/v2/shared/components/organisms/v2-standard-table";
+import { currentV2Month } from "@/v2/shared/utils/v2MonthFilter";
+import { v2MonthRange } from "@/v2/shared/utils/v2Period";
 import { buildInvoiceColumns } from "@/v2/core/invoices";
 import { INVOICE_DEFAULT_PINNED_FILTERS } from "./InvoiceShapePage.constants";
 import { useInvoiceLinesTabs } from "./useInvoiceLinesTabs";
@@ -61,10 +63,31 @@ describe("useInvoiceLinesTabs", () => {
       return keys;
     });
     expect(pinned).toEqual([
-      ["invoiceDate", "taxInvoiceStatus"],
-      ["invoiceDate"],
-      ["invoiceDate", "taxInvoiceStatus"],
-      ["invoiceDate"],
+      ["periodDate", "taxInvoiceStatus"],
+      ["periodDate"],
+      ["periodDate", "taxInvoiceStatus"],
+      ["periodDate"],
+    ]);
+  });
+
+  it("mọi cách xem mở ra với Kỳ tháng này, 20 dòng; URL có bộ lọc thì giữ nguyên", () => {
+    window.history.replaceState(
+      null,
+      "",
+      "/invoices-finance?tab=in&out-items.q=lop",
+    );
+    const queries = setup().tabs.map((tab) =>
+      tab.kind === "list" ? tab.initialQuery : null,
+    );
+    const thisMonth = {
+      pageSize: 20,
+      dateRanges: { periodDate: v2MonthRange(currentV2Month()) },
+    };
+    expect(queries).toEqual([
+      thisMonth,
+      thisMonth,
+      thisMonth,
+      { pageSize: 20 },
     ]);
   });
 

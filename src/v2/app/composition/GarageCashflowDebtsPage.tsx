@@ -149,7 +149,7 @@ const useGarageLedgerTabs = () => {
 };
 
 /**
- * Ghép công nợ, chi phí vận hành, đối chiếu sổ cái với Đối chiếu thu chi (menu Tra cứu ở các tab thu chi). Đối chiếu có hiệu lực
+ * Ghép công nợ, chi phí vận hành, đối chiếu sổ cái với Đối soát thu chi & hóa đơn (menu Tra cứu ở các tab thu chi). Đối chiếu có hiệu lực
  * cả khi không có quyền công nợ.
  */
 const useGarageFinanceExtension: UseGarageCashflowExtension = (context) => {

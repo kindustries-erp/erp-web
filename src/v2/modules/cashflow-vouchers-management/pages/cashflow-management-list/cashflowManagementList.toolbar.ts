@@ -1,9 +1,10 @@
 import type { V2TableToolbarConfig } from "@/v2/shared/components/organisms/v2-standard-table";
+import { V2_PERIOD_DATE_KEY } from "@/v2/shared/utils/v2MonthFilter";
 import { buildV2CompareBulkActions } from "@/v2/shared/components/organisms/v2-standard-table/utils/v2CompareBulkAction";
 
 /** Bộ lọc ghim sẵn cạnh ô tài khoản khi người dùng chưa tự chọn. */
 export const CASHFLOW_DEFAULT_PINNED_FILTERS = [
-  "transDate",
+  V2_PERIOD_DATE_KEY,
   "cashflowPurpose",
   "netoffStatus",
 ];

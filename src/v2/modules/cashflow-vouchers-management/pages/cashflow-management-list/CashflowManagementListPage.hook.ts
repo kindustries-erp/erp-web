@@ -1,5 +1,4 @@
 import * as React from "react";
-import type { V2TableQuery } from "@/v2/shared/types/v2-table";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { useV2InvalidateQueries } from "@/v2/shared/hooks/useV2InvalidateQueries";
 import { useV2PermissionChecker } from "@/v2/shared/hooks/useV2HasPermission";
@@ -8,14 +7,12 @@ import { useV2SearchParams } from "@/v2/shared/hooks/useV2SearchParams";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
 import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
-import { updateV2SearchParams } from "@/v2/shared/utils/v2Url";
 import type { CashflowSourceType } from "../../api/dtos/cashflowManagement.dto";
 import { cashflowManagementKeys } from "../../api/queries/cashflowManagementKeys";
 import { useCashflowTabStatsQuery } from "../../api/queries/useCashflowManagementQueries";
 import {
   CASHFLOW_MANAGEMENT_TABS,
   defaultCashflowTab,
-  type CashflowManagementTab,
 } from "./cashflowManagementList.config";
 import {
   buildCashflowOverviewTab,
@@ -28,6 +25,7 @@ import {
   type CashflowManagementPanel,
   useCashflowManagementTableConfig,
 } from "./useCashflowManagementTableConfig";
+import { useCashflowTabQueries } from "./useCashflowTabQueries";
 import { useCashflowManagementViews } from "./useCashflowManagementViews";
 import { useCashflowManagementDrawerState } from "./useCashflowManagementDrawerState";
 
@@ -57,13 +55,7 @@ export function useCashflowManagementListPage() {
     },
     [],
   );
-  const tableQueries = React.useRef<Record<string, V2TableQuery>>({});
-  const onQueryChange = React.useCallback(
-    (tab: CashflowManagementTab, query: V2TableQuery) => {
-      tableQueries.current[tab.key] = query;
-    },
-    [],
-  );
+  const queries = useCashflowTabQueries(tabDrill.resetKeyOf);
   const { views, viewModesOf } = useCashflowManagementViews();
   const { columnsBySource, rowActionsBySource } =
     useCashflowManagementTableConfig({
@@ -82,20 +74,6 @@ export function useCashflowManagementListPage() {
       }),
     [showToast, t],
   );
-  // Đổi tài khoản khi đang ở trang 2 trở đi: dựng lại bảng (resetKey) để về trang 1, bộ lọc cột vẫn đọc từ URL.
-  const [resets, setResets] = React.useState({ bank: 0, cash: 0 });
-  const selectAccount = (tab: CashflowManagementTab, id: string | null) => {
-    const pageParam = `${tab.key}.page`;
-    if (search.get(pageParam)) {
-      setResets((current) => ({ ...current, [tab.key]: current[tab.key] + 1 }));
-    }
-    updateV2SearchParams((params) => {
-      params.delete(pageParam);
-      if (id) params.set(tab.accountParam, id);
-      else params.delete(tab.accountParam);
-    });
-  };
-
   const allowedTabs = CASHFLOW_MANAGEMENT_TABS.filter((tab) =>
     can(tab.permission),
   );
@@ -111,24 +89,25 @@ export function useCashflowManagementListPage() {
     selectedKeysBySource,
     onSelectionChange,
     onCompare: setCompareIds,
-    accountOf: (tab) => search.get(tab.accountParam),
-    resetKeyOf: (tab) => `${resets[tab.key]}:${tabDrill.resetKeyOf(tab.key)}`,
-    selectAccount,
+    accountOf: queries.accountOf,
+    resetKeyOf: queries.resetKeyOf,
+    initialQueryOf: queries.initialQueryOf,
+    selectAccount: queries.selectAccount,
     openDetail,
     onListError,
-    onQueryChange,
+    onQueryChange: queries.onQueryChange,
     stats: tabStats.data,
   });
   const tabs = listTabs.length
     ? [
         buildCashflowOverviewTab(t, {
           sources: allowedTabs.map((tab) => tab.sourceType),
-          buildHandlers: (period) =>
+          buildHandlers: (inPeriod) =>
             buildCashflowOverviewHandlers(
               allowedTabs,
               tabDrill.drill,
               openDetail,
-              period,
+              inPeriod,
             ),
         }),
         ...listTabs,
@@ -161,7 +140,7 @@ export function useCashflowManagementListPage() {
     panel,
     open: setPanel,
     close: () => setPanel(null),
-    getTableQuery: () => tableQueries.current[activeConfig.key] ?? null,
+    getTableQuery: () => queries.getQuery(activeConfig.key),
   };
 
   return {

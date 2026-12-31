@@ -10,13 +10,13 @@ import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 
 export interface GarageReconcileLookup {
-  /** Mục "Đối chiếu thu chi" cho nhóm Tra cứu; rỗng khi không có quyền. */
+  /** Mục "Đối soát thu chi & hóa đơn" cho nhóm Tra cứu; rỗng khi không có quyền. */
   lookupItems: V2DropdownItem[];
   overlay: React.ReactNode;
 }
 
 /**
- * Đối chiếu thu chi PDV theo kỳ trên trang Tài chính garage. Drawer thuộc module cases-garage
+ * Đối soát thu chi & hóa đơn PDV theo kỳ trên trang Tài chính garage. Drawer thuộc module cases-garage
  * nên được ghép ở tầng app, module thu chi chỉ nhận mục menu và overlay.
  */
 export function useGarageReconcileLookup(): GarageReconcileLookup {
@@ -28,7 +28,10 @@ export function useGarageReconcileLookup(): GarageReconcileLookup {
   const [target, setTarget] = React.useState<ReconciliationGarageTarget | null>(
     null,
   );
-  const label = t("v2.reconciliationGarage.button", "Đối chiếu thu chi");
+  const label = t(
+    "v2.reconciliationGarage.button",
+    "Đối soát thu chi & hóa đơn",
+  );
   const lookupItems = React.useMemo<V2DropdownItem[]>(
     () =>
       canReconcile

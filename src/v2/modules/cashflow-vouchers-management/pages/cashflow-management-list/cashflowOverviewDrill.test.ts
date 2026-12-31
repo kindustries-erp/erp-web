@@ -6,12 +6,12 @@ import {
 } from "./cashflowManagementList.config";
 import { buildCashflowOverviewHandlers } from "./cashflowOverviewDrill";
 
-const period = { from: "2026-12-01", to: "2026-12-26" };
+const inPeriod = { periodDate: { from: "2026-12-01", to: "2026-12-31" } };
 const setup = (tabs = TABS) => {
   const drill = vi.fn();
   return {
     drill,
-    on: buildCashflowOverviewHandlers(tabs, drill, vi.fn(), period),
+    on: buildCashflowOverviewHandlers(tabs, drill, vi.fn(), inPeriod),
   };
 };
 
@@ -21,7 +21,7 @@ describe("buildCashflowOverviewHandlers", () => {
     on.onOpenMonth("2026-11");
     expect(drill).toHaveBeenCalledWith(
       "bank",
-      { dateRanges: { transDate: { from: "2026-11-01", to: "2026-11-30" } } },
+      { dateRanges: { periodDate: { from: "2026-11-01", to: "2026-11-30" } } },
       { bankAccount: null },
     );
   });
@@ -55,7 +55,7 @@ describe("buildCashflowOverviewHandlers", () => {
     });
     expect(drill).toHaveBeenCalledWith(
       "cash",
-      { dateRanges: { transDate: period } },
+      { dateRanges: inPeriod },
       { cashBook: "c1" },
     );
   });

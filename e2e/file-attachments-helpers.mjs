@@ -78,10 +78,11 @@ export async function uploadViaApi(call, invoiceId, name) {
   return r.body?.data?.[0];
 }
 
-export async function openBrowser({ email = ADMIN } = {}) {
+export async function openBrowser({ email = ADMIN, args = [] } = {}) {
   const browser = await chromium.launch({
     executablePath: CHROME,
     headless: true,
+    args,
   });
   const page = await browser.newPage({
     viewport: { width: 1440, height: 900 },

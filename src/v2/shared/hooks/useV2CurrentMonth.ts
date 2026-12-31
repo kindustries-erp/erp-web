@@ -1,13 +1,13 @@
 import * as React from "react";
-import { currentCaseMonth } from "../domain/caseDefaultFilter";
+import { currentV2Month } from "@/v2/shared/utils/v2MonthFilter";
 
 const CHECK_INTERVAL_MS = 60_000;
 
 /** Tháng hiện tại `yyyy-MM`, tự đổi khi sang tháng dù trang mở qua đêm hoặc máy vừa thức dậy. */
-export function useCurrentCaseMonth(): string {
-  const [month, setMonth] = React.useState(() => currentCaseMonth());
+export function useV2CurrentMonth(): string {
+  const [month, setMonth] = React.useState(() => currentV2Month());
   React.useEffect(() => {
-    const check = () => setMonth(currentCaseMonth());
+    const check = () => setMonth(currentV2Month());
     const timer = window.setInterval(check, CHECK_INTERVAL_MS);
     document.addEventListener("visibilitychange", check);
     return () => {

@@ -3,22 +3,18 @@ import { Download } from "lucide-react";
 import {
   V2Button,
   V2Combobox,
-  V2DateRangePicker,
   V2FileUpload,
   V2Text,
+  formatDisplayDate,
 } from "@/v2/shared/components";
+import type { V2DateRange } from "@/v2/shared/types/v2-table";
 import "../../../reconciliation.locale";
 import { useReconciliationText } from "../../../hooks/useReconciliationText";
+import { useReconciliationRange } from "./ReconciliationFileStep.hook";
+import { ReconciliationRangeField } from "./ReconciliationRangeField";
 import type { ReconciliationFileStepProps } from "./ReconciliationFileStep.type";
 
 const MAX_SIZE_BYTES = 10 * 1024 * 1024;
-
-/** Lưới theo số ô chọn (tài khoản, khoảng ngày) đứng trước nút tải. */
-const GRID_BY_FIELDS = [
-  "grid grid-cols-1 gap-2 md:grid-cols-[auto]",
-  "grid grid-cols-1 gap-2 md:grid-cols-[1fr_auto]",
-  "grid grid-cols-1 gap-2 md:grid-cols-[1fr_1fr_auto]",
-];
 
 /** Bước tải file (tài khoản + khoảng ngày) và upload file đã sửa. */
 export const ReconciliationFileStep: React.FC<ReconciliationFileStepProps> = (
@@ -26,47 +22,48 @@ export const ReconciliationFileStep: React.FC<ReconciliationFileStepProps> = (
 ) => {
   const k = useReconciliationText();
   const hasAccounts = !!props.accounts?.length;
-  const fields = Number(hasAccounts) + Number(!props.hideRange);
-  const grid = GRID_BY_FIELDS[fields];
   const [accountId, setAccountId] = React.useState(
     props.defaultAccountId ?? null,
   );
-  const [range, setRange] = React.useState<{ from?: string; to?: string }>({
-    from: props.defaultFrom,
-    to: props.defaultTo,
+  const rangeState = useReconciliationRange({
+    from: props.defaultFrom || undefined,
+    to: props.defaultTo || undefined,
   });
+  // Phạm vi cố định thì không gửi khoảng ngày
+  const range: V2DateRange = props.hideRange ? {} : rangeState.range;
+  const missingRange = !props.hideRange && (!range.from || !range.to);
+
+  const account = hasAccounts && (
+    <div className="min-w-0 md:min-w-56 md:flex-1">
+      <V2Combobox
+        aria-label={k("export.account")}
+        placeholder={`${k("export.account")}: ${k("export.allAccounts")}`}
+        options={props.accounts!}
+        value={accountId}
+        onValueChange={setAccountId}
+        clearable
+      />
+    </div>
+  );
 
   return (
     <div className="flex flex-col gap-4">
       <section className="flex flex-col gap-2">
         <V2Text weight="medium">{k("export.title")}</V2Text>
         <V2Text color="muted">{k("export.hint")}</V2Text>
-        <div className={grid}>
-          {hasAccounts && (
-            <V2Combobox
-              aria-label={k("export.account")}
-              placeholder={`${k("export.account")}: ${k("export.allAccounts")}`}
-              options={props.accounts!}
-              value={accountId}
-              onValueChange={setAccountId}
-              clearable
-            />
-          )}
-          {!props.hideRange && (
-            <V2DateRangePicker
-              aria-label={k("export.range")}
-              value={range}
-              onValueChange={setRange}
-            />
+        <div className="flex flex-col gap-2 md:flex-row md:flex-wrap md:items-center">
+          {props.hideRange ? (
+            account
+          ) : (
+            <ReconciliationRangeField state={rangeState}>
+              {account}
+            </ReconciliationRangeField>
           )}
           <V2Button
             variant="outline"
-            className="min-h-11 md:min-h-9"
+            className="min-h-11 md:min-h-9 md:shrink-0"
             isLoading={props.exporting}
-            disabled={
-              (!props.hideRange && (!range.from || !range.to)) ||
-              props.exporting
-            }
+            disabled={missingRange || props.exporting}
             onClick={() =>
               props.onExport({
                 accountId,
@@ -79,6 +76,16 @@ export const ReconciliationFileStep: React.FC<ReconciliationFileStepProps> = (
             {k("export.action")}
           </V2Button>
         </div>
+        {!props.hideRange && (
+          <V2Text variant="caption" color="muted">
+            {missingRange
+              ? k("export.rangeMissing")
+              : k("export.rangeHint", {
+                  from: formatDisplayDate(range.from),
+                  to: formatDisplayDate(range.to),
+                })}
+          </V2Text>
+        )}
       </section>
       {props.canUpload && (
         <section className="flex flex-col gap-2">

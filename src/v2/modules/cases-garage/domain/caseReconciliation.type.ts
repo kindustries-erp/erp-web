@@ -49,8 +49,8 @@ export interface GarageReconApiChange {
   warning?: { message: string; hint: string } | null;
 }
 
-/** Sheet của file đối chiếu PDV. */
-export type GarageReconSheet = "RECON" | "INVOICE";
+/** Sheet của file đối soát PDV: WORK là "Đối soát"; RECON, INVOICE là hai sheet của file cũ. */
+export type GarageReconSheet = "WORK" | "RECON" | "INVOICE";
 
 export interface GarageReconApiReviewRow {
   id: string;

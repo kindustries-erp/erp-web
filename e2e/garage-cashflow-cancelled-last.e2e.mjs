@@ -130,8 +130,8 @@ const heads = (await page.locator("thead th").allInnerTexts())
   .map((x) => x.trim().toLowerCase())
   .filter((x) => x && x !== "#");
 check(
-  "B1 Sau STT là Trạng thái, Mã phiếu, Ngày, Loại",
-  ["trạng thái", "mã phiếu", "ngày", "loại"].every((h, i) => heads[i] === h),
+  "B1 Sau STT là Trạng thái, Loại, Mã phiếu, Ngày",
+  ["trạng thái", "loại", "mã phiếu", "ngày"].every((h, i) => heads[i] === h),
   heads.slice(0, 4).join(", "),
 );
 const dateCell = page

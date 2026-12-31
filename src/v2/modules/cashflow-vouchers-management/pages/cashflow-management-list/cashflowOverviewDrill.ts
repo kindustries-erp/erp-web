@@ -5,10 +5,9 @@ import type {
 import {
   NumberFilterOperator,
   V2_BLANK_VALUE,
-  type V2DateRange,
   type V2TableQuery,
 } from "@/v2/shared/types/v2-table";
-import { v2MonthRange } from "@/v2/shared/utils/v2Period";
+import { withV2MonthFilter } from "@/v2/shared/utils/v2MonthFilter";
 import type { CashflowManagementTab } from "./cashflowManagementList.config";
 
 type Drill = (
@@ -25,7 +24,8 @@ export const buildCashflowOverviewHandlers = (
   tabs: readonly CashflowManagementTab[],
   drill: Drill,
   openVoucher: (id: string) => void,
-  period: V2DateRange,
+  /** Điều kiện ngày của kỳ đang xem (`v2PeriodDateRanges`) */
+  inPeriod: V2TableQuery["dateRanges"],
 ): CashflowOverviewHandlers => {
   const open = (
     source: CashflowMoneySource | undefined,
@@ -35,14 +35,12 @@ export const buildCashflowOverviewHandlers = (
     const tab = source ? tabs.find((x) => x.sourceType === source) : tabs[0];
     if (tab) drill(tab.key, query, { [tab.accountParam]: accountId });
   };
-  const inPeriod = { transDate: period };
   const purposeFilter = (purpose: string | null) => ({
     cashflowPurpose: [purpose ?? V2_BLANK_VALUE],
   });
 
   return {
-    onOpenMonth: (month) =>
-      open(undefined, { dateRanges: { transDate: v2MonthRange(month) } }),
+    onOpenMonth: (month) => open(undefined, withV2MonthFilter({}, month)),
     onOpenPurpose: (direction, purpose) =>
       open(undefined, {
         dateRanges: inPeriod,

@@ -58,6 +58,7 @@ export * from "./v2-combobox";
 export * from "./v2-multi-combobox";
 export * from "./v2-multi-select";
 export * from "./v2-date-picker";
+export * from "./v2-month-picker";
 export * from "./v2-empty-state";
 export * from "./v2-file-upload";
 export * from "./v2-pending-files-field";

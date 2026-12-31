@@ -23,17 +23,18 @@ const show = (key: string, over: Partial<InvoicePartnerLine>) =>
   );
 
 describe("cột bảng kê HHDV của trang", () => {
-  it("thêm đối tác, MST, trạng thái, chi nhánh; bảng trong drawer giữ nguyên", () => {
+  it("thêm Kỳ, đối tác, MST, trạng thái, chi nhánh; bảng trong drawer giữ nguyên", () => {
     const drawer = buildInvoicePartnerLineColumns(t, vi.fn()).map((c) => c.key);
     const page = columns.map((c) => c.key);
-    expect(page.slice(0, 4)).toEqual([
+    expect(page.slice(0, 5)).toEqual([
+      "periodDate",
       "invoiceDate",
       "invoiceNo",
       "partner",
       "taxCode",
     ]);
     expect(page.slice(-2)).toEqual(["taxInvoiceStatus", "branchIds"]);
-    expect(page.filter((key) => !drawer.includes(key))).toHaveLength(4);
+    expect(page.filter((key) => !drawer.includes(key))).toHaveLength(5);
   });
 
   it("tên cột đối tác theo chiều hóa đơn", () => {
@@ -60,9 +61,9 @@ describe("cột bảng kê HHDV của trang", () => {
     expect(screen.getByText("—")).toBeInTheDocument();
   });
 
-  it("bảng theo mặt hàng có ngày hóa đơn gần nhất để lọc theo kỳ", () => {
-    expect(buildInvoicePageItemColumns(t).map((c) => c.key)).toContain(
-      "invoiceDate",
+  it("bảng theo mặt hàng có Kỳ và ngày hóa đơn gần nhất để lọc", () => {
+    expect(buildInvoicePageItemColumns(t).map((c) => c.key)).toEqual(
+      expect.arrayContaining(["periodDate", "invoiceDate"]),
     );
   });
 });

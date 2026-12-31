@@ -9,7 +9,6 @@ import { headerFilter } from "@/v2/shared/components/organisms/v2-standard-table
 import {
   CashflowKind,
   CashflowOverdueBucket,
-  cashflowKind,
   cashflowOverdueDays,
 } from "../../../domain/rules/cashflowStatus.rule";
 import {
@@ -18,6 +17,7 @@ import {
 } from "../../../domain/types/cashflowVoucher.types";
 import { CashflowStatusBadge } from "../../molecules/cashflow-status-badge";
 import { buildCashflowAmountColumns } from "./cashflowTable.amounts";
+import { buildCashflowKindColumn } from "./cashflowTable.kind";
 import {
   buildCashflowTextColumns,
   type CashflowContentFormatter,
@@ -67,6 +67,11 @@ export const buildCashflowColumns = (
         />
       ),
     },
+    // Thu / Chi / Dự thu / Dự chi; lọc và sắp theo cột tính `cashflowKind` của API
+    buildCashflowKindColumn(t, {
+      key: "cashflowKind",
+      kinds: Object.values(CashflowKind),
+    }),
     {
       key: "voucherCode",
       ...headerFilter(t(k("fields.voucherCode"), "Mã phiếu")),
@@ -94,33 +99,6 @@ export const buildCashflowColumns = (
           inline
         />
       ),
-    },
-    {
-      // Thu / Chi / Dự thu / Dự chi; lọc và sắp theo cột tính `cashflowKind` của API
-      key: "cashflowKind",
-      ...headerFilter.select(
-        t(k("fields.voucherType"), "Loại"),
-        opt("kind", Object.values(CashflowKind)),
-      ),
-      size: 90,
-      mobileSlot: "hidden",
-      accessor: cashflowKind,
-      cell: (row) => {
-        const kind = cashflowKind(row);
-        const expected =
-          kind === CashflowKind.EXPECTED_RECEIPT ||
-          kind === CashflowKind.EXPECTED_PAYMENT;
-        return (
-          <V2Text
-            as="span"
-            weight={expected ? undefined : "medium"}
-            color={row.voucherType === "PAYMENT" ? "destructive" : "success"}
-            className={expected ? "italic opacity-80" : undefined}
-          >
-            {t(k(`kind.${kind}`), kind)}
-          </V2Text>
-        );
-      },
     },
     ...buildCashflowAmountColumns(t),
   ];

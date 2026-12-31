@@ -1,3 +1,4 @@
+import * as React from "react";
 import type { V2ModuleTab } from "@/v2/shared/components";
 import {
   InvoicePartnerLinesNotes,
@@ -21,13 +22,16 @@ import {
   type InvoiceLineGroup,
 } from "../domain/invoiceView.rule";
 import { useInvoiceLinesExport } from "../drawers/panels/useInvoiceLinesExport";
+import {
+  useInvoiceMonthDefault,
+  type InvoiceMonthDefault,
+} from "../hooks/useInvoiceMonthDefault";
 import { useTabUrlFilter } from "../hooks/useTabUrlFilter";
 import { buildInvoiceItemsTab } from "./invoiceItemsTab";
 import { INVOICE_DEFAULT_PINNED_FILTERS } from "./InvoiceShapePage.constants";
 import type { InvoiceShapePageState } from "./InvoiceShapePage.hook";
 
 const K = "v2.invoices.lineViews";
-const PAGE_SIZE = 20;
 
 type PageState = Pick<
   InvoiceShapePageState,
@@ -44,6 +48,7 @@ const buildLinesTab = (
   { t, openDetail, branchOptions, branchMap }: PageState,
   direction: InvoiceDirection,
   { filter: group, setFilter }: LineGroupState,
+  { initialQuery, rememberQuery, resetKey }: InvoiceMonthDefault,
 ): V2ModuleTab<InvoicePartnerLine> => ({
   key: invoiceViewTabKey(direction, "lines"),
   groupWith: invoiceViewTabKey(direction, "invoices"),
@@ -52,9 +57,10 @@ const buildLinesTab = (
       ? t(`${K}.linesIn`, "Bảng kê HHDV mua vào")
       : t(`${K}.linesOut`, "Bảng kê HHDV bán ra"),
   kind: "list",
-  resetKey: group,
-  initialQuery: { pageSize: PAGE_SIZE },
+  resetKey,
+  initialQuery,
   useData: (tableQuery) => {
+    React.useEffect(() => rememberQuery(tableQuery), [tableQuery]);
     const query = withInvoiceLineGroup(tableQuery, group);
     const result = usePartnerLinesQuery({ direction }, query);
     const excel = useInvoiceLinesExport({ direction }, query);
@@ -131,11 +137,15 @@ export function useInvoiceLinesTabs(
     invoiceViewTabKey("OUT", "lines"),
     parseInvoiceLineGroup,
   );
+  const inLines = useInvoiceMonthDefault("IN", "lines", inGroup.filter);
+  const outLines = useInvoiceMonthDefault("OUT", "lines", outGroup.filter);
+  const inItems = useInvoiceMonthDefault("IN", "items");
+  const outItems = useInvoiceMonthDefault("OUT", "items");
   // V2ModulePage chỉ nhận một kiểu dòng cho mọi tab
   return [
-    buildLinesTab(state, "IN", inGroup),
-    buildInvoiceItemsTab(state.t, "IN"),
-    buildLinesTab(state, "OUT", outGroup),
-    buildInvoiceItemsTab(state.t, "OUT"),
+    buildLinesTab(state, "IN", inGroup, inLines),
+    buildInvoiceItemsTab(state.t, "IN", inItems),
+    buildLinesTab(state, "OUT", outGroup, outLines),
+    buildInvoiceItemsTab(state.t, "OUT", outItems),
   ] as unknown as V2ModuleTab<InvoiceRow>[];
 }

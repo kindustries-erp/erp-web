@@ -11,7 +11,7 @@ export interface ReconciliationFileStepProps {
   /** Ẩn khoảng ngày (phạm vi đã cố định, vd. một PDV); nút tải luôn bấm được. */
   hideRange?: boolean;
   defaultAccountId?: string | null;
-  /** Khoảng ngày mặc định, `yyyy-MM-dd`. */
+  /** Khoảng ngày mặc định, `yyyy-MM-dd`; trọn một tháng thì mở ở Theo tháng, còn lại mở ở Tùy chỉnh. */
   defaultFrom: string;
   defaultTo: string;
   /** Có quyền sửa mới được upload. */

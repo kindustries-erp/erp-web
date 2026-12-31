@@ -21,7 +21,7 @@ export interface GarageCashflowHeaderActionsProps {
   /** `expected`: phiếu dự thu/dự chi (status EXPECTED, chưa phát sinh tiền). */
   openCreate: (voucherType: "RECEIPT" | "PAYMENT", expected?: boolean) => void;
   openExport: () => void;
-  /** Mục tầng ghép gắn thêm vào nhóm Tra cứu (ví dụ Đối chiếu thu chi), hiện ở mọi tab thu chi. */
+  /** Mục tầng ghép gắn thêm vào nhóm Tra cứu (ví dụ Đối soát thu chi & hóa đơn), hiện ở mọi tab thu chi. */
   lookupItems?: V2DropdownItem[];
   onReload?: () => void;
   isReloading?: boolean;

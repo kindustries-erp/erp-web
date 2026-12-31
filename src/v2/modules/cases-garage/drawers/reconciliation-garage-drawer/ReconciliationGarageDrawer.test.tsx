@@ -66,7 +66,7 @@ describe("ReconciliationGarageDrawer", () => {
     });
     renderDrawer({ caseId: "c1", caseCode: "GR-PDV-1" });
     expect(
-      screen.getAllByText("Đối chiếu thu chi GR-PDV-1").length,
+      screen.getAllByText("Đối soát phiếu GR-PDV-1").length,
     ).toBeGreaterThan(0);
     expect(screen.queryByText("Kỳ phiếu dịch vụ")).toBeNull();
   });
@@ -99,9 +99,9 @@ describe("ReconciliationGarageDrawer", () => {
       0,
     );
     fireEvent.click(apply()!);
-    expect(
-      screen.getAllByText("Áp dụng file đối chiếu").length,
-    ).toBeGreaterThan(0);
+    expect(screen.getAllByText("Áp dụng file đối soát").length).toBeGreaterThan(
+      0,
+    );
     expect(port.apply).not.toHaveBeenCalled();
   });
 });

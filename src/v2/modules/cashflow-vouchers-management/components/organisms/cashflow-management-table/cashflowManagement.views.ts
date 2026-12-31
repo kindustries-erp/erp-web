@@ -18,6 +18,7 @@ export const isCashflowManagementView = (
 /** Cột hiện của từng chế độ, đúng thứ tự. Khóa của nguồn kia (sao kê / sổ quỹ) tự bỏ qua. */
 const VISIBLE: Partial<Record<CashflowManagementView, readonly string[]>> = {
   [CashflowManagementView.OVERVIEW]: [
+    "voucherType",
     "transDate",
     "bankCode",
     "accountNumber",
@@ -30,6 +31,7 @@ const VISIBLE: Partial<Record<CashflowManagementView, readonly string[]>> = {
     "cashflowPurpose",
   ],
   [CashflowManagementView.RECONCILE]: [
+    "voucherType",
     "transDate",
     "accountNumber",
     "accountName",

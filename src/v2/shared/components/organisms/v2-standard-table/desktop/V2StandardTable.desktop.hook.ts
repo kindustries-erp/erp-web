@@ -167,6 +167,7 @@ export function useV2DesktopTable<T>(props: V2StandardTableProps<T>) {
     config: toolbarConfig?.filterPanel,
     columns: editorColumns,
     views,
+    dateRanges: state.query.dateRanges,
   });
   const filterPresets = useV2FilterPresets({
     tableId,

@@ -5,6 +5,10 @@ import {
   type GarageCaseEntryLineDraft,
 } from "./garageCaseEntryLines.helper";
 import {
+  computeGarageCasePayers,
+  type GarageCasePayerFigures,
+} from "./garageCaseEntryPayers.helper";
+import {
   garageCaseQuoteDiscountAmount,
   type GarageCaseQuoteDraft,
 } from "./garageCaseEntryQuote.helper";
@@ -25,7 +29,20 @@ export interface GarageCaseInvoiceSplit {
   penalty: number;
 }
 
-/** Tính tách Thành tiền trước thuế / Tiền thuế / Thành tiền sau thuế cho Khách hàng và Bảo hiểm. */
+const partyTotals = ({
+  preTax,
+  tax,
+  total,
+}: GarageCasePayerFigures): GarageCaseInvoicePartyTotals => ({
+  preTax,
+  tax,
+  afterTax: total,
+});
+
+/**
+ * Tính tách Thành tiền trước thuế / Tiền thuế / Thành tiền sau thuế cho Khách hàng và Bảo hiểm. Có bảo hiểm thì dùng
+ * chung `computeGarageCasePayers` với khung Bảo hiểm trả / Khách hàng trả để hai chỗ luôn khớp nhau.
+ */
 export function computeGarageCaseInvoiceSplit(
   record: GarageCaseDetail,
   quote: GarageCaseQuoteDraft,
@@ -62,23 +79,13 @@ export function computeGarageCaseInvoiceSplit(
     };
   }
 
-  const s = computeGarageCaseEntrySummary(
-    record,
+  const payers = computeGarageCasePayers(
+    computeGarageCaseEntrySummary(record, quote, preTaxAmount, linesWithTax),
     quote,
-    preTaxAmount,
-    linesWithTax,
   );
   return {
-    customer: {
-      preTax: s.customerPreTax,
-      tax: s.customerTax,
-      afterTax: s.customerAfterTax,
-    },
-    insurer: {
-      preTax: s.insurerPreTax,
-      tax: s.insurerTax,
-      afterTax: s.insurerAfterTax,
-    },
+    customer: partyTotals(payers.customer),
+    insurer: partyTotals(payers.insurer),
     deductible,
     penalty,
   };
@@ -114,8 +121,8 @@ export function applyGarageCaseLinesChange(
 
 /**
  * Phần `wantsInvoice` cần gửi. Đã lưu lựa chọn thì chỉ gửi khi đổi. Chưa lưu: gửi khi khác giá trị lúc mở form hoặc
- * khác giá trị sẽ suy ra từ các dòng mới, và gửi khi phiếu ERP bật xe bảo hiểm. Phiếu KGara chỉ xét vế khác dòng,
- * vì gửi `quote` sẽ khóa báo giá khỏi đồng bộ.
+ * khác giá trị sẽ suy ra từ các dòng mới, và luôn gửi khi là xe bảo hiểm. Phiếu KGara không phải xe bảo hiểm chỉ xét
+ * vế khác dòng, vì gửi `quote` sẽ khóa báo giá khỏi đồng bộ.
  */
 export function buildGarageCaseInvoicePatch(
   record: GarageCaseDetail | undefined,
@@ -130,12 +137,10 @@ export function buildGarageCaseInvoicePatch(
       ? wantsInvoice !== stored
       : wantsInvoice !== derived ||
         (record?.origin !== "KGARA_SYNC" && wantsInvoice !== before);
-  // Xe bảo hiểm: server chỉ tính thuế phần chia BH/khách khi `wantsInvoice` đã lưu là true (không tự suy từ dòng),
-  // trong khi UI khóa "Xuất hóa đơn" ở trạng thái bật. Phiếu ERP chưa lưu lựa chọn thì gửi rõ để số sau khi lưu khớp lúc nhập.
+  // Xe bảo hiểm: server chỉ tính thuế phần chia BH/khách và cho tạo hóa đơn nháp khi `wantsInvoice` đã lưu là true
+  // (không tự suy từ dòng), trong khi UI khóa "Xuất hóa đơn" ở trạng thái bật nên người dùng không tự bật lại được.
+  // Chưa lưu lựa chọn thì gửi rõ, kể cả phiếu KGara.
   const insuranceNeedsFlag =
-    stored === null &&
-    wantsInvoice &&
-    Boolean(draft.quote.isInsuranceVehicle) &&
-    record?.origin !== "KGARA_SYNC";
+    stored === null && wantsInvoice && Boolean(draft.quote.isInsuranceVehicle);
   return changed || insuranceNeedsFlag ? { wantsInvoice } : {};
 }

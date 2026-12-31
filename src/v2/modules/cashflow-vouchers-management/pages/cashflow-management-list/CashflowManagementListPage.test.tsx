@@ -54,6 +54,8 @@ import {
   cashflowOverviewFixture,
   type CashflowAnswer,
 } from "@/v2/core/cashflow-vouchers";
+import { currentV2Month } from "@/v2/shared/utils/v2MonthFilter";
+import { v2MonthRange } from "@/v2/shared/utils/v2Period";
 import { CashflowManagementListPage } from "./CashflowManagementListPage";
 
 const renderPage = () =>
@@ -139,6 +141,26 @@ describe("CashflowManagementListPage", () => {
     });
   });
 
+  it("mở bảng thì lọc Kỳ tháng này; URL đã có bộ lọc thì giữ nguyên", async () => {
+    allow("bank_statements");
+    window.history.replaceState({}, "", "/cashflow-management?tab=bank");
+    const { unmount } = renderPage();
+    await waitFor(() => expect(api.list).toHaveBeenCalled());
+    expect(api.list.mock.calls[0][0].dateRanges).toEqual({
+      periodDate: v2MonthRange(currentV2Month()),
+    });
+    unmount();
+    api.list.mockClear();
+    window.history.replaceState(
+      {},
+      "",
+      "/cashflow-management?tab=bank&bank.q=coc",
+    );
+    renderPage();
+    await waitFor(() => expect(api.list).toHaveBeenCalled());
+    expect(api.list.mock.calls[0][0].dateRanges).toEqual({});
+  });
+
   it("bảng mở ở Tổng quan, bốn bộ lọc nằm ngay trên bảng", async () => {
     allow("bank_statements");
     window.history.replaceState({}, "", "/cashflow-management?tab=bank");
@@ -152,7 +174,7 @@ describe("CashflowManagementListPage", () => {
         .getAllByTestId(/^pinned-filter-/)
         .map((el) => el.getAttribute("data-testid")),
     ).toEqual([
-      "pinned-filter-transDate",
+      "pinned-filter-periodDate",
       "pinned-filter-cashflowPurpose",
       "pinned-filter-netoffStatus",
     ]);

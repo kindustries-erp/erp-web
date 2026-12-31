@@ -1,3 +1,4 @@
+import * as React from "react";
 import { ArrowDownLeft, ArrowUpRight, LayoutGrid } from "lucide-react";
 import { V2_PERIOD_PARAM, type V2ModuleTab } from "@/v2/shared/components";
 import type { V2StatsResponse } from "@/v2/shared/types/v2-stats";
@@ -58,11 +59,12 @@ const buildListTab = (
     onDownloadPdf,
     setDeleteTarget,
     openConfig,
-    listResetKey,
+    monthDefaults,
   } = state;
 
   const listFilter = listFilters[direction];
   const view = views[direction];
+  const { initialQuery, rememberQuery, resetKey } = monthDefaults[direction];
 
   const columns = buildInvoiceColumns(
     view,
@@ -107,9 +109,10 @@ const buildListTab = (
     tone: direction === "IN" ? "warning" : "success",
     ...buildInvoiceDirectionChipStats(direction, stats, t),
     kind: "list",
-    resetKey: `${listFilter}:${listResetKey(direction.toLowerCase())}`,
-    initialQuery: { pageSize: 20 },
+    resetKey,
+    initialQuery,
     useData: (query) => {
+      React.useEffect(() => rememberQuery(query), [query]);
       const { excluded, ...data } = useInvoiceList(
         direction,
         listFilter,

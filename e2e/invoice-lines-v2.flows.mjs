@@ -24,10 +24,10 @@ const lookup = {
       id: "period",
       col: 1,
       lane: "acc",
-      title: "Chọn khoảng ngày",
+      title: "Chọn Kỳ",
       result: "Mọi số chỉ tính trong tháng này",
       detail:
-        "Cột Ngày HĐ gần nhất nằm cuối bảng. Lọc cột này thì số lượng, đơn giá bình quân và thành tiền được tính lại theo khoảng ngày đã chọn.",
+        "Bảng mở sẵn ở tháng này. Đổi Kỳ thì số lượng, đơn giá bình quân và thành tiền được tính lại theo tháng đã chọn. Cần khoảng ngày khác thì lọc ở cột Ngày HĐ gần nhất, cuối bảng.",
     },
     {
       id: "item",
@@ -80,7 +80,7 @@ const lookup = {
       items: [
         "Tổng thấp hơn trang cũ: hóa đơn bị thay thế hoặc đã hủy không được cộng. Theo dòng hàng ghi rõ đã loại bao nhiêu dòng, bao nhiêu tiền.",
         "Chỉ xem dòng chiết khấu: ở Theo dòng hàng, mở Bộ lọc cạnh ô tìm kiếm rồi chọn Chiết khấu.",
-        "Xuất Excel từ Theo mặt hàng chỉ lấy theo khoảng ngày, không theo ô tìm kiếm. Muốn file theo tìm kiếm thì xuất từ Theo dòng hàng.",
+        "Xuất Excel từ Theo mặt hàng chỉ lấy theo Kỳ và khoảng ngày, không theo ô tìm kiếm. Muốn file theo tìm kiếm thì xuất từ Theo dòng hàng.",
         "Một file tối đa 30.000 dòng. Nhiều hơn thì thu hẹp khoảng ngày.",
       ],
     },

@@ -4,6 +4,7 @@ import type { InvoiceRow, InvoiceView } from "../../../domain/invoice.types";
 /** Thứ tự chung của mọi cột; cột đang ẩn khi bật lại vẫn nằm đúng chỗ. */
 const BASE_ORDER = [
   "invoiceDate",
+  "periodDate",
   "invoiceNo",
   "serialNo",
   "partner",

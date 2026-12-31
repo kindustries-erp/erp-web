@@ -17,6 +17,7 @@ import { resolveInvoiceBranchLabels } from "../../../domain/invoiceLookup.rule";
 import { InvoiceCopyCell } from "../../molecules/invoice-copy-cell";
 import { InvoiceTaxStatusBadge } from "../../molecules/invoice-tax-status-badge";
 import { getTaxStatusOptions } from "../invoice-table/invoiceColumns.helper";
+import { invoicePeriodColumn } from "../invoice-table/invoiceColumns.period";
 import type { InvoiceTranslateFn } from "../invoice-table/invoiceShape.columns";
 import { buildInvoicePartnerItemColumns } from "./invoicePartnerItems.columns";
 import { buildInvoicePartnerLineColumns } from "./invoicePartnerLines.columns";
@@ -122,6 +123,7 @@ export const buildInvoicePageLineColumns = (
     branchMap,
   }: InvoicePageLineColumnsOptions,
 ): V2Column<InvoicePartnerLine>[] => [
+  invoicePeriodColumn(t),
   ...widen(buildInvoicePartnerLineColumns(t, onOpenInvoice)).flatMap(
     (column) =>
       column.key === "invoiceNo"
@@ -162,6 +164,7 @@ export const buildInvoicePageLineColumns = (
 export const buildInvoicePageItemColumns = (
   t: InvoiceTranslateFn,
 ): V2Column<InvoicePartnerItem>[] => [
+  invoicePeriodColumn(t),
   ...widen(buildInvoicePartnerItemColumns(t)),
   {
     key: "invoiceDate",

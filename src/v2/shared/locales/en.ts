@@ -577,6 +577,7 @@ export const v2En: V2Dictionary = {
       pickTime: "Pick a time",
       pickDate: "Pick a date",
       pickDateRange: "Pick a date range",
+      pickMonth: "Pick a month",
       clearDate: "Clear date",
       copy: "Copy",
       copied: "Copied",
