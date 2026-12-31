@@ -342,7 +342,7 @@ describe("useGarageCasePrint Quyết toán lệnh", () => {
   it.each([true, false])(
     "in được với xe bảo hiểm = %s, khung in dựng mẫu Quyết toán lệnh",
     (isInsuranceVehicle) => {
-      const saved = printCase();
+      const saved = { ...printCase(), defaultVatRate: 8 };
       saved.quoteDetail = { ...saved.quoteDetail!, isInsuranceVehicle };
       const { result } = renderHook(() => useGarageCasePrint(saved));
       act(() => result.current.print(GarageCasePrintKind.INSURANCE_SETTLEMENT));
@@ -354,6 +354,28 @@ describe("useGarageCasePrint Quyết toán lệnh", () => {
       ).toBeTruthy();
     },
   );
+});
+
+describe("useGarageCasePrint chưa tải được thuế suất VAT", () => {
+  it("phiếu bảo hiểm cần mức mặc định thì báo lỗi, không in; có mức thì in", () => {
+    handlePrint.mockClear();
+    showToast.mockClear();
+    const saved = printCase();
+    saved.quoteDetail = { ...saved.quoteDetail!, isInsuranceVehicle: true };
+    const { result, rerender } = renderHook(
+      ({ rate }: { rate: number | null }) =>
+        useGarageCasePrint({ ...saved, defaultVatRate: rate }),
+      { initialProps: { rate: null as number | null } },
+    );
+    act(() => result.current.print(GarageCasePrintKind.REPAIR_QUOTE));
+    expect(handlePrint).not.toHaveBeenCalled();
+    expect(showToast).toHaveBeenCalledWith(
+      expect.objectContaining({ variant: "destructive" }),
+    );
+    rerender({ rate: 8 });
+    act(() => result.current.print(GarageCasePrintKind.REPAIR_QUOTE));
+    expect(handlePrint).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe("useGarageCasePrint Lệnh sửa chữa", () => {

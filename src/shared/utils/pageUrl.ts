@@ -97,6 +97,7 @@ export const ALL_PAGE_KEYS: PageKey[] = [
   "cashflow-garage",
   "cashflow-management",
   "vehicle-check-settings",
+  "vat-rate-settings",
   "garage-customer-profiles",
   "garage-customer-care",
 ];

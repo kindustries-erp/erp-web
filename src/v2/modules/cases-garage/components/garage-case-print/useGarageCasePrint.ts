@@ -5,6 +5,7 @@ import {
   GarageCaseLineSet,
   GarageCasePrintKind,
   isGarageCasePrintExcel,
+  isGarageCaseVatRateMissing,
   type GarageCaseDetail,
   type GarageCaseEntryDraft,
   type GarageCaseInvoiceLine,
@@ -58,6 +59,8 @@ export function useGarageCasePrint(
     t(`v2.garageCaseInvoiceLines.lineSet.${key}`, fallback);
   const record =
     saved && draft ? buildGarageCaseDraftPreview(saved, draft) : saved;
+  const recordRef = React.useRef(record);
+  recordRef.current = record;
   const printRef = React.useRef<HTMLDivElement>(null);
   const pending = React.useRef(false);
   // Mỗi lần bấm là một yêu cầu mới (object mới) để in lại cùng loại vẫn kích hoạt effect.
@@ -168,6 +171,18 @@ export function useGarageCasePrint(
   const print = React.useCallback(
     (next: GarageCasePrintKind, target?: GarageCaseDetail) => {
       const source = target ?? saved;
+      const sheet = target ?? recordRef.current;
+      if (
+        !isGarageCasePrintExcel(next) &&
+        sheet &&
+        isGarageCaseVatRateMissing(sheet)
+      )
+        return showError(
+          t(
+            "v2.garageCasePrint.menu.missingVatRate",
+            "Chưa tải được thuế suất VAT nên chưa in được. Hãy thử lại sau ít giây.",
+          ),
+        );
       if (source?.separateInvoiceLines && LINE_SET_KINDS.has(next)) {
         setChoice({ kind: next, source });
         return;
@@ -178,7 +193,7 @@ export function useGarageCasePrint(
       }
       if (source?.id) void exportExcel(next, source);
     },
-    [saved, exportExcel],
+    [saved, exportExcel, t],
   );
 
   return {

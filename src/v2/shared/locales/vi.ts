@@ -122,6 +122,7 @@ export const v2Vi = {
         settingsCashFund: "Danh mục Quỹ",
         sysTags: "Quản lý thẻ",
         customFields: "Trường tùy chỉnh",
+        vatRateSettings: "Thuế suất VAT",
         vehicleCheckSettings: "Cấu hình tiếp nhận xe",
         garageItems: "Danh mục hàng Garage",
         // v2-module:items-garage:locale-vi

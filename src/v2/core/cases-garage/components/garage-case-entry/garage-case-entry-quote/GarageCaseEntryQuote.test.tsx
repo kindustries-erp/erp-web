@@ -201,6 +201,18 @@ describe("GarageCaseEntryQuote", () => {
     expect(rate.value).toBe("");
   });
 
+  it("ô % không có nút máy tính để nhường chỗ cho ô tiền", () => {
+    render(<Editing onChange={vi.fn()} />);
+    const cell = (name: string) => screen.getByLabelText(name).parentElement!;
+    expect(
+      cell("Hoa hồng MG").querySelector('[data-testid="v2-number-calc-btn"]'),
+    ).not.toBeNull();
+    const row = cell("Hoa hồng MG (%)");
+    expect(
+      row.querySelectorAll('[data-testid="v2-number-calc-btn"]'),
+    ).toHaveLength(1);
+  });
+
   it("Chiết khấu: gõ số tiền thì hiển thị % tương ứng theo thành tiền trước thuế", () => {
     const onChange = vi.fn();
     render(<Editing onChange={onChange} />);

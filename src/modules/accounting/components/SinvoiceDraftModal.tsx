@@ -9,6 +9,7 @@ import {
   inputCls,
   selectCls,
 } from "@/shared/components/DrawerModal";
+import { useDefaultVatRate } from "@/v2/modules/vat-rate-settings";
 import { useV2CompanyProfile } from "@/v2/modules/company-profile-management";
 import { extractApiError } from "@/shared/utils/apiError";
 import {
@@ -38,9 +39,7 @@ function emptySalesInvoiceForm(): CreateArSalesInvoiceDto {
     exchange_rate: 1,
     reference_no: "",
     description: "",
-    lines: [
-      { line_no: 1, description: "", quantity: 1, unit_price: 0, tax_rate: 10 },
-    ],
+    lines: [{ line_no: 1, description: "", quantity: 1, unit_price: 0 }],
   };
 }
 
@@ -109,10 +108,21 @@ export function SinvoiceDraftModal({
   subtitle = "Chỉ lưu nháp nội bộ theo surface Viettel v2.49, không ký và không phát hành",
 }: SinvoiceDraftModalProps) {
   const { data: companyProfile } = useV2CompanyProfile();
-  const [form, setForm] = useState<CreateArSalesInvoiceWithViettelDto>(() => ({
-    ...emptySalesInvoiceForm(),
-    ...initialForm,
-  }));
+  const defaultVatRate = useDefaultVatRate();
+  const [rawForm, setForm] = useState<CreateArSalesInvoiceWithViettelDto>(
+    () => ({ ...emptySalesInvoiceForm(), ...initialForm }),
+  );
+  // Dòng chưa nhập thuế suất thì theo mức mặc định đang cài ở Thuế suất VAT.
+  const form = useMemo(
+    () => ({
+      ...rawForm,
+      lines: rawForm.lines.map((line) => ({
+        ...line,
+        tax_rate: line.tax_rate ?? defaultVatRate ?? undefined,
+      })),
+    }),
+    [rawForm, defaultVatRate],
+  );
   const [partners, setPartners] = useState<BusinessPartner[]>([]);
   const [partnersLoading, setPartnersLoading] = useState(false);
   const [templates, setTemplates] = useState<ViettelTemplate[]>([]);
@@ -182,7 +192,6 @@ export function SinvoiceDraftModal({
           description: "",
           quantity: 1,
           unit_price: 0,
-          tax_rate: 10,
         },
       ],
     }));
@@ -208,6 +217,11 @@ export function SinvoiceDraftModal({
       setError(
         "Khách hàng có MST nhưng thiếu địa chỉ. Vui lòng cập nhật địa chỉ khách hàng trước khi lưu nháp.",
       );
+      return;
+    }
+
+    if (form.lines.some((line) => line.tax_rate === undefined)) {
+      setError("Chưa tải được thuế suất VAT mặc định. Hãy nhập thuế suất.");
       return;
     }
 
@@ -453,7 +467,7 @@ export function SinvoiceDraftModal({
                     className={inputCls}
                     type="number"
                     min="0"
-                    value={line.tax_rate ?? 0}
+                    value={line.tax_rate ?? ""}
                     onChange={(e) =>
                       updateLine(index, { tax_rate: Number(e.target.value) })
                     }

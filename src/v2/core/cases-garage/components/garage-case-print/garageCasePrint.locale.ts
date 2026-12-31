@@ -12,6 +12,8 @@ export const garageCasePrintLocale: V2ModuleLocale = {
       expectedProfit: "Lợi nhuận dự kiến",
       repairQuoteExcel: "Xuất Excel báo giá",
       excelFailed: "Không xuất được file Excel",
+      missingVatRate:
+        "Chưa tải được thuế suất VAT nên chưa in được. Hãy thử lại sau ít giây.",
       repairOrder: "Lệnh sửa chữa",
       insuranceSettlement: "Quyết toán lệnh",
       insuranceSettlementExcel: "Xuất Excel quyết toán",
@@ -177,6 +179,8 @@ export const garageCasePrintLocale: V2ModuleLocale = {
       expectedProfit: "Expected profit",
       repairQuoteExcel: "Export quote to Excel",
       excelFailed: "Could not export the Excel file",
+      missingVatRate:
+        "VAT rate not loaded, so printing is unavailable. Try again in a few seconds.",
       repairOrder: "Repair order",
       insuranceSettlement: "Settlement",
       insuranceSettlementExcel: "Export settlement to Excel",

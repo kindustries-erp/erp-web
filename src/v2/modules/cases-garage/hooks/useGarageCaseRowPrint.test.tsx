@@ -9,11 +9,15 @@ import {
 } from "@/v2/core/cases-garage/components/garage-case-quote/mocks/garageQuote.fixture";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
+import { vatRateSettingsApi } from "@/v2/modules/vat-rate-settings/api/vatRateSettingsApi";
 import { casesApi } from "../api/casesApi";
 import { useGarageCaseRowPrint } from "./useGarageCaseRowPrint";
 
 const handlePrint = vi.hoisted(() => vi.fn());
 vi.mock("react-to-print", () => ({ useReactToPrint: () => handlePrint }));
+vi.mock("@/v2/modules/vat-rate-settings/api/vatRateSettingsApi", () => ({
+  vatRateSettingsApi: { list: vi.fn() },
+}));
 vi.mock("../api/casesApi", () => ({ casesApi: { detail: vi.fn() } }));
 vi.mock("@/v2/shared/hooks/useV2HasPermission", () => ({
   useV2HasPermission: vi.fn(),
@@ -37,10 +41,15 @@ const printRow = async (kind: GarageCasePrintKind) => {
     ),
   });
   await act(() => result.current.printRow({ id: "case-1" } as never, kind));
+  return result.current.printer;
 };
 
 beforeEach(() => {
   handlePrint.mockReset();
+  vi.mocked(vatRateSettingsApi.list).mockResolvedValue([
+    { id: "a", rate: 8, effectiveFrom: "2025-07-01" },
+    { id: "b", rate: 10, effectiveFrom: "2027-01-01" },
+  ]);
   showToast.mockReset();
   useV2ToastStore.setState({ showToast } as never);
   vi.mocked(useV2HasPermission).mockReturnValue(true);
@@ -63,6 +72,22 @@ describe("useGarageCaseRowPrint", () => {
     await printRow(PROFIT);
     expect(handlePrint).not.toHaveBeenCalled();
     expect(window.location.search).toBe("?tab=cases");
+    expect(showToast).toHaveBeenCalledWith(
+      expect.objectContaining({ variant: "destructive" }),
+    );
+  });
+
+  it("bản in nhận thuế suất đang cài theo ngày hoàn thành; chưa tải được mức thuế thì không in", async () => {
+    vi.mocked(casesApi.detail).mockResolvedValue({
+      ...recordWith(0),
+      completedAt: "2027-01-05T03:00:00Z",
+    });
+    const printer = await printRow(GarageCasePrintKind.REPAIR_QUOTE);
+    expect(printer.record?.defaultVatRate).toBe(10);
+    handlePrint.mockReset();
+    vi.mocked(vatRateSettingsApi.list).mockRejectedValue(new Error("lỗi"));
+    await printRow(GarageCasePrintKind.REPAIR_QUOTE);
+    expect(handlePrint).not.toHaveBeenCalled();
     expect(showToast).toHaveBeenCalledWith(
       expect.objectContaining({ variant: "destructive" }),
     );

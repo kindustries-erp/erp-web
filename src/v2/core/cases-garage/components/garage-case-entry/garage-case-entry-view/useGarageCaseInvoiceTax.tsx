@@ -50,7 +50,9 @@ export function useGarageCaseInvoiceTax(
     },
     modal: pending && (
       <GarageCaseInvoiceTaxModal
-        initialRate={garageCaseCommonTaxRate(lines)}
+        initialRate={
+          garageCaseCommonTaxRate(lines) ?? record.defaultVatRate ?? null
+        }
         totalOf={totalOf}
         onClose={() => setPending(null)}
         onConfirm={(rate) => {

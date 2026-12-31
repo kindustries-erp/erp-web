@@ -71,6 +71,15 @@ export const settingsGuideVi = {
       "Chỉ cấp đúng quyền cần cho công việc.",
     ],
   },
+  "vat-rate-settings": {
+    purpose:
+      "Cài mức thuế VAT mặc định theo ngày, dùng cho phiếu dịch vụ và hóa đơn chưa ghi VAT.",
+    steps: [
+      "Bấm “Thêm mức thuế”, chọn thuế suất và ngày bắt đầu áp dụng.",
+      "Kiểm tra cột Tình trạng để biết mức đang áp dụng.",
+    ],
+    notes: ["Dòng đã nhập thuế suất thì giữ nguyên, không theo mức mặc định."],
+  },
   "vehicle-check-settings": {
     purpose:
       "Quy định nội dung phiếu kiểm tra khi nhận xe vào xưởng. Chỉ admin dùng được.",

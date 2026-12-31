@@ -147,6 +147,7 @@
     "e2e:garage-cases-oj-tab": "node e2e/garage-cases-oj-tab.e2e.mjs",
     "e2e:garage-cases-default-filter": "node e2e/garage-cases-default-filter.e2e.mjs",
     "e2e:garage-case-payers": "node e2e/garage-case-payers.e2e.mjs",
+    "e2e:vat-rate-settings": "node e2e/vat-rate-settings.e2e.mjs",
     "e2e:garage-case-internal-payment": "node e2e/garage-case-internal-payment.e2e.mjs",
     "e2e:garage-cases-pinned-filters": "node e2e/garage-cases-pinned-filters.e2e.mjs",
     "e2e:garage-kgara-sync-off": "node e2e/garage-kgara-sync-off.e2e.mjs",

@@ -49,6 +49,7 @@ export const navEn = {
     reportJournal: "General Journal",
     catalog: "General Settings",
     customFields: "Custom Fields",
+    vatRateSettings: "VAT rates",
     vehicleCheckSettings: "Vehicle reception settings",
     catalogFunds: "Cash Funds",
     catalogBank: "Bank Accounts",

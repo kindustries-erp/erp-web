@@ -28,6 +28,7 @@ import { useGarageCaseDrawerHistory } from "../hooks/useGarageCaseDrawerHistory"
 import { useGarageCaseDrawerView } from "../hooks/useGarageCaseDrawerView";
 import { useGarageCaseProfitPrint } from "../hooks/useGarageCaseProfitPrint";
 import { useGarageCaseSelection } from "../hooks/useGarageCaseSelection";
+import { useGarageCaseVatRecord } from "../hooks/useGarageCaseVatRecord";
 import { useGarageCaseStatusChange } from "../hooks/useGarageCaseStatusChange";
 import type { GarageCaseDrawerTab } from "../hooks/useGarageCaseOpenParam";
 import {
@@ -82,17 +83,21 @@ export function CasesGarageDetailDrawer({
   const view = useGarageCaseDrawerView(caseId, openTab);
   const selection = useGarageCaseDocumentSelection(caseId);
   const detail = useCaseDetailQuery(caseId);
+  const saved = useGarageCaseVatRecord(detail.data);
   const grossProfit = useCaseGrossProfitQuery(caseId);
   const selectCase = useGarageCaseSelection(caseId, view);
   const { form, entry, onRevert, save, invoiceWarning, ...edit } =
     useGarageCaseEntryEdit({
       caseId,
-      record: detail.data,
+      record: saved,
       openEdit,
       onStart: () => {
         view.setSection(GarageCaseDrawerSection.DETAIL);
       },
     });
+  // Đang sửa ngày hoàn thành thì mức VAT mặc định theo ngày đang nhập.
+  const editedDay = entry?.draft.header.completedAt;
+  const record = useGarageCaseVatRecord(detail.data, editedDay);
   const invoiceLines = useGarageCaseInvoiceLines(detail.data);
   const sync = useGarageCaseKgaraSync(caseId, detail.data);
   const { statusChange, completionPrompt } = useGarageCaseStatusChange(
@@ -116,10 +121,10 @@ export function CasesGarageDetailDrawer({
     failed: Boolean(grossProfit.error),
   };
   // Đang sửa thì in từ bản nháp (chưa cần lưu).
-  const printer = useGarageCasePrint(detail.data, entry?.draft);
+  const printer = useGarageCasePrint(record, entry?.draft);
   const { onPrint, internalPrint } = useGarageCaseProfitPrint({
     caseId,
-    record: detail.data,
+    record,
     draft: entry?.draft,
     edit,
     save,
@@ -154,13 +159,11 @@ export function CasesGarageDetailDrawer({
       <CasesGarageDrawer
         open
         onClose={onClose}
-        caseRecord={detail.data}
-        miniView={
-          detail.data ? buildGarageCaseMiniView(detail.data) : undefined
-        }
+        caseRecord={record}
+        miniView={record ? buildGarageCaseMiniView(record) : undefined}
         loading={detail.isPending}
         error={
-          detail.error && !detail.data
+          detail.error && !record
             ? extractV2ApiError(
                 detail.error,
                 t(
@@ -181,21 +184,19 @@ export function CasesGarageDetailDrawer({
         sync={sync}
         statusChange={statusChange}
         entryProgress={
-          detail.data
-            ? buildGarageCaseEntryProgress(detail.data, entry)
-            : undefined
+          record ? buildGarageCaseEntryProgress(record, entry) : undefined
         }
         print={{ onPrint }}
         onOpenLinkedDocs={() => setLinkedDocsOpen(true)}
         onClone={onClone}
         onReconcile={
           onReconcile &&
-          (() => onReconcile({ caseId, caseCode: detail.data?.caseCode }))
+          (() => onReconcile({ caseId, caseCode: record?.caseCode }))
         }
         linkedDocsCount={badges?.documents}
         panels={buildGarageCaseDrawerPanels({
           caseId,
-          record: detail.data,
+          record,
           history,
           historyFailed,
           onOpenDocument: selection.open,
@@ -211,9 +212,9 @@ export function CasesGarageDetailDrawer({
           InvoicePicker,
         })}
         financialsRightPanel={
-          detail.data && (
+          record && (
             <GarageCaseFinancialsSidePanel
-              record={detail.data}
+              record={record}
               performance={performance}
             />
           )
@@ -224,12 +225,12 @@ export function CasesGarageDetailDrawer({
       <V2TraceabilityDrawer
         open={linkedDocsOpen}
         onClose={() => setLinkedDocsOpen(false)}
-        docCode={detail.data?.caseCode}
+        docCode={record?.caseCode}
         count={badges?.documents}
         miniView={
-          detail.data
+          record
             ? buildGarageCaseTraceabilityMiniView(
-                detail.data,
+                record,
                 t("v2.traceability.drawerTitle", "Chứng từ liên kết"),
               )
             : undefined

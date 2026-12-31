@@ -36,7 +36,7 @@ export type {
 /**
  * Phiếu dịch vụ trong một màn hình: hàng đầu (biển số, khách, bảo hiểm), bên trái là Hạng mục và Xuất hóa đơn, bên
  * phải là Thông tin báo giá kèm tổng tiền. Ô ít nhập ở drawer "Thông tin khác", giá vốn ở modal "Nội bộ". Cửa sổ đủ
- * lớn thì chỉ bảng và cột báo giá cuộn; còn lại cuộn cả trang.
+ * lớn thì chỉ bảng hạng mục cuộn riêng, phần còn lại cuộn chung ở thân drawer; cửa sổ nhỏ thì cuộn cả trang.
  */
 export function GarageCaseEntryView({
   record,
@@ -92,7 +92,7 @@ export function GarageCaseEntryView({
 
   return (
     <div
-      className={cn("flex min-w-0 flex-col", fixed && "min-h-0 flex-1")}
+      className={cn("flex min-w-0 flex-col", fixed && "flex-1")}
       data-testid="garage-case-entry-view"
       data-layout={fixed ? "fixed" : "scroll"}
     >
@@ -108,25 +108,21 @@ export function GarageCaseEntryView({
       <div
         className={cn(
           "flex min-w-0 flex-col gap-x-3 xl:flex-row",
-          fixed && "min-h-0 flex-1",
+          fixed && "flex-1",
         )}
       >
-        <div
-          className={cn(
-            "flex min-w-0 flex-col xl:flex-1",
-            fixed && "min-h-0 overflow-y-auto scrollbar-thin",
-          )}
-        >
+        <div className="flex min-w-0 flex-col xl:flex-1">
           <DrawerSection
             collapsible
             sectionKey="lines"
             fillHeight={fixed}
-            // Mở phần xuất hóa đơn thì cột trái cuộn, bảng không bị ép còn một dòng.
+            // basis-0 (0px): số dòng không đẩy cao phiếu, bảng lấp chiều cao còn lại rồi tự cuộn; min-h giữ bảng không
+            // bị ép còn một dòng khi mở phần xuất hóa đơn.
             className={
               fixed
                 ? wantsInvoice
-                  ? "min-h-[26rem]"
-                  : "min-h-[18rem]"
+                  ? "min-h-[26rem] basis-0"
+                  : "min-h-[18rem] basis-0"
                 : undefined
             }
             title={
@@ -175,12 +171,7 @@ export function GarageCaseEntryView({
             {invoiceExtra}
           </GarageCaseEntryInvoiceSection>
         </div>
-        <div
-          className={cn(
-            "min-w-0 xl:w-[22rem] xl:flex-none",
-            fixed && "min-h-0 overflow-y-auto scrollbar-thin",
-          )}
-        >
+        <div className="min-w-0 xl:w-[23rem] xl:flex-none">
           <DrawerSection
             collapsible
             sectionKey="quote"

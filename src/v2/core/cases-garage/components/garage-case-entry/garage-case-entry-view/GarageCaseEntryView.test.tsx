@@ -107,6 +107,17 @@ describe("GarageCaseEntryView", () => {
     expect(root().dataset.layout).toBe("scroll");
   });
 
+  it("bố cục cố định: chỉ bảng hạng mục cuộn riêng, hai cột không tự cuộn", () => {
+    render(<GarageCaseEntryView record={record} />);
+    resize(1440, 900);
+    const scrollers = [...root().querySelectorAll("div")].filter((el) =>
+      /(^|\s)overflow(-y)?-(auto|scroll)(\s|$)/.test(el.className),
+    );
+    expect(scrollers).toEqual([
+      section("lines").querySelector("table")!.parentElement,
+    ]);
+  });
+
   it("màn chính không hiện giá vốn, GCN; nút Nội bộ mở modal để xem", () => {
     render(<GarageCaseEntryView record={record} />);
     expect(screen.queryByText("Giá vốn")).toBeNull();
