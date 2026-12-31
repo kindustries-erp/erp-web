@@ -68,7 +68,7 @@ describe("applyCashflowViewLayout", () => {
     expect(
       applyCashflowViewLayout(columns, CashflowManagementView.ALL_COLUMNS),
     ).toEqual(columns);
-    expect(columns).toHaveLength(17);
+    expect(columns).toHaveLength(18);
   });
 
   it.each(["BANK", "CASH"] as const)(

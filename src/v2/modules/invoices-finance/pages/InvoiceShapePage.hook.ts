@@ -23,6 +23,7 @@ import { useInvoiceBranchesQuery } from "../api/queries/useInvoiceBranchesQuery"
 import { useInvoiceDetailQuery } from "../api/queries/useInvoiceDetailQuery";
 import { DETAIL_PREFIX } from "../components/organisms/invoice-shape-overlays";
 import { useInvoiceListFilter } from "../hooks/useInvoiceListFilter";
+import { useInvoiceMonthDefault } from "../hooks/useInvoiceMonthDefault";
 import { getViewModes, invoiceTableId } from "./InvoiceShapePage.constants";
 import { useInvoicePageActions } from "./useInvoicePageActions";
 
@@ -103,6 +104,18 @@ export const useInvoiceShapePage = () => {
   };
 
   const tabDrill = useV2TabDrill();
+  const monthDefaults = {
+    IN: useInvoiceMonthDefault(
+      "IN",
+      "invoices",
+      `${inFilter.listFilter}:${tabDrill.resetKeyOf("in")}`,
+    ),
+    OUT: useInvoiceMonthDefault(
+      "OUT",
+      "invoices",
+      `${outFilter.listFilter}:${tabDrill.resetKeyOf("out")}`,
+    ),
+  };
   /** Từ tab Tổng quan sang danh sách đã lọc sẵn */
   const openList = (
     direction: InvoiceDirection,
@@ -145,7 +158,7 @@ export const useInvoiceShapePage = () => {
     changeListFilter,
     openDetail,
     openList,
-    listResetKey: tabDrill.resetKeyOf,
+    monthDefaults,
     detailMode,
     detailTab,
     invoice: detail.data,

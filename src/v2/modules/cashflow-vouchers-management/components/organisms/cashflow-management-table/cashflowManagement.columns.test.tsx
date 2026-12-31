@@ -37,6 +37,7 @@ describe("buildCashflowManagementColumns", () => {
     const list = cols();
     expect(list.map((c) => c.key)).toEqual([
       "transDate",
+      "periodDate",
       "bankCode",
       "accountNumber",
       "referenceNumber",

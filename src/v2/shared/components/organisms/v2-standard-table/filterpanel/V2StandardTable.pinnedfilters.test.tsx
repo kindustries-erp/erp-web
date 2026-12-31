@@ -127,6 +127,40 @@ describe("bộ lọc ghim của V2StandardTable", () => {
     expect(name).toHaveTextContent("Alpha");
   });
 
+  it.each([
+    ["máy tính", V2StandardTableDesktop],
+    ["điện thoại", V2StandardTableMobile],
+  ])(
+    "%s: bộ lọc ngày đang áp dụng mà chưa ghim vẫn hiện, gỡ thì mất, không đổi danh sách ghim",
+    (_, Component) => {
+      mockViewport(Component === V2StandardTableMobile);
+      const { storage } = setup(
+        { customViews: [], pinnedFilters: ["name"] },
+        {
+          initialQuery: {
+            columnFilters: { code: ["HD-002"] },
+            dateRanges: { createdAt: { from: "2026-12-01" } },
+          },
+        },
+        Component as typeof V2StandardTableDesktop,
+      );
+      expect(pinnedKeys()).toEqual(["createdAt", "name"]);
+      fireEvent.click(
+        within(screen.getByTestId("pinned-filter-createdAt")).getByRole(
+          "button",
+          { name: "Gỡ bộ lọc: Ngày" },
+        ),
+      );
+      expect(pinnedKeys()).toEqual(["name"]);
+      expect(storage.save).not.toHaveBeenCalledWith(
+        "t-test",
+        expect.objectContaining({
+          pinnedFilters: expect.arrayContaining(["createdAt"]),
+        }),
+      );
+    },
+  );
+
   it("chọn giá trị trong popup rồi Áp dụng thì bảng lọc ngay", async () => {
     setup({ customViews: [], pinnedFilters: ["code"] });
     const pinned = screen.getByTestId("pinned-filter-code");

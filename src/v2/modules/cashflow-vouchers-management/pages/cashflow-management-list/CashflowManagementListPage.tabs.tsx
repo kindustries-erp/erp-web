@@ -42,10 +42,14 @@ export interface CashflowManagementTabsContext {
   accountOf: (tab: CashflowManagementTab) => string | null;
   /** Đổi giá trị thì bảng của tab được dựng lại. */
   resetKeyOf: (tab: CashflowManagementTab) => string;
+  /** Bộ lọc lúc mở bảng: Kỳ tháng này, trừ khi URL đã có bộ lọc. */
+  initialQueryOf: (
+    tab: CashflowManagementTab,
+  ) => Partial<V2TableQuery> | undefined;
   selectAccount: (tab: CashflowManagementTab, id: string | null) => void;
   openDetail: (id: string) => void;
   onListError: (error: unknown) => void;
-  /** Báo truy vấn hiện tại của bảng để drawer xuất "Theo filter hiện tại" dùng lại. */
+  /** Báo truy vấn hiện tại của bảng: nhớ Kỳ đang chọn, drawer xuất "Theo filter hiện tại" dùng lại. */
   onQueryChange?: (tab: CashflowManagementTab, query: V2TableQuery) => void;
   stats?: V2StatsResponse;
 }
@@ -62,6 +66,7 @@ export function buildCashflowManagementTabs({
   onCompare,
   accountOf,
   resetKeyOf,
+  initialQueryOf,
   selectAccount,
   openDetail,
   onListError,
@@ -82,6 +87,7 @@ export function buildCashflowManagementTabs({
       ...buildCashflowTabChipStats(tab.sourceType, stats, t),
       kind: "list",
       resetKey: resetKeyOf(tab),
+      initialQuery: initialQueryOf(tab),
       table: {
         tableId: tab.tableId,
         columns: columnsBySource[tab.sourceType],

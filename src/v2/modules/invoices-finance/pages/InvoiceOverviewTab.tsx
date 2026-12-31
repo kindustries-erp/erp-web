@@ -6,7 +6,10 @@ import {
 } from "@/v2/core/invoices";
 import { useV2PeriodBar } from "@/v2/shared/components";
 import type { V2TableQuery } from "@/v2/shared/types/v2-table";
-import { v2MonthRange } from "@/v2/shared/utils/v2Period";
+import {
+  v2PeriodDateRanges,
+  withV2MonthFilter,
+} from "@/v2/shared/utils/v2MonthFilter";
 import { useInvoiceDashboardQuery } from "../api/queries/useInvoiceDashboardQuery";
 
 export interface InvoiceOverviewTabProps {
@@ -43,14 +46,12 @@ export const InvoiceOverviewTab: React.FC<InvoiceOverviewTabProps> = ({
       range={range}
       onPeriodChange={setPeriod}
       onOpenMonth={(direction, month) =>
-        onOpenList(direction, {
-          dateRanges: { invoiceDate: v2MonthRange(month) },
-        })
+        onOpenList(direction, withV2MonthFilter({}, month))
       }
       onOpenPartner={(direction, partner) =>
         onOpenList(direction, {
           ...partnerQuery(partner),
-          dateRanges: { invoiceDate: { from: range.from, to: range.to } },
+          dateRanges: v2PeriodDateRanges(period, range, "invoiceDate"),
         })
       }
     />

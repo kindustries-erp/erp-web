@@ -93,10 +93,11 @@ const mask = () =>
       [role="combobox"][aria-label^="Tài khoản"][data-e2e-chosen] span,
       [data-v2-combobox-panel] { filter: blur(6px) !important; }`,
   });
-const open = async (url, pin) => {
+const open = async (url, pin, { rows = true } = {}) => {
   await page.goto(`${WEB}${url}`, { waitUntil: "domcontentloaded" });
   await pinned(pin).waitFor();
-  await page.locator("main tbody tr td:nth-child(3)").first().waitFor();
+  if (rows)
+    await page.locator("main tbody tr td:nth-child(3)").first().waitFor();
   await mask();
 };
 const viewButton = () =>
@@ -126,7 +127,7 @@ try {
   page.on("pageerror", (e) => errors.push(e.message));
 
   // A. Sao kê
-  await open("/cashflow-management?tab=bank", "transDate");
+  await open("/cashflow-management?tab=bank", "periodDate");
   const overview = await headers();
   check(
     "Mở lần đầu: Tổng quan, 9 cột",
@@ -136,13 +137,13 @@ try {
     overview.join(", "),
   );
   check(
-    "Hàng bộ lọc: tài khoản, Ngày, Mục đích, Cấn trừ",
+    "Hàng bộ lọc: tài khoản, Kỳ, Mục đích, Cấn trừ",
     (await account().isVisible()) &&
-      (await pins()).join() === "transDate,cashflowPurpose,netoffStatus",
+      (await pins()).join() === "periodDate,cashflowPurpose,netoffStatus",
   );
   const [box, first] = await Promise.all([
     account().boundingBox(),
-    pinned("transDate").boundingBox(),
+    pinned("periodDate").boundingBox(),
   ]);
   check(
     "Ô tài khoản cùng hàng, cùng chiều cao với các bộ lọc",
@@ -212,11 +213,14 @@ try {
       new URL(page.url()).searchParams.get("bankAccount") === chosen,
   );
   await pickView(ALL_VIEW);
-  check("Tất cả cột: đủ 17 cột", (await headers()).length === 17);
+  check(
+    "Tất cả cột: đủ 17 cột, cột Kỳ ẩn sẵn",
+    (await headers()).length === 17,
+  );
 
   await open(
     `/cashflow-management?tab=bank&bankAccount=${accountId}`,
-    "transDate",
+    "periodDate",
   );
   await page.waitForFunction(
     () =>
@@ -226,7 +230,7 @@ try {
   );
   check("Link cũ có bankAccount: ô tài khoản hiện đúng tên", true);
 
-  await open("/cashflow-management?tab=cash", "transDate");
+  await open("/cashflow-management?tab=cash", "periodDate", { rows: false }); // tháng này có thể chưa có giao dịch tiền mặt
   check(
     "Sổ quỹ: ô Sổ quỹ, vẫn ở Tổng quan dù Sao kê đã đổi",
     (await page.getByRole("combobox", { name: "Sổ quỹ" }).isVisible()) &&
@@ -258,16 +262,16 @@ try {
       !old.includes("số dư"),
   );
   check(
-    "Bộ lọc đã bỏ ghim không tự ghim lại",
-    (await pins()).join() === "transDate",
+    "Bộ lọc đã bỏ ghim không tự ghim lại; Kỳ đang lọc thì vẫn hiện",
+    (await pins()).join() === "transDate,periodDate",
   );
 
   // B. Hóa đơn
   part = "B";
-  await open("/invoices-finance?tab=in", "invoiceDate");
+  await open("/invoices-finance?tab=in", "periodDate");
   check(
-    "Theo hóa đơn: Ngày lập, Trạng thái HĐ, Hạch toán",
-    (await pins()).join() === "invoiceDate,taxInvoiceStatus,posting",
+    "Theo hóa đơn: Kỳ, Trạng thái HĐ, Hạch toán",
+    (await pins()).join() === "periodDate,taxInvoiceStatus,posting",
   );
   const tab = (name) => page.getByRole("tab", { name, exact: true });
   const [t1, p1] = await Promise.all([
@@ -288,8 +292,8 @@ try {
     [pinned("taxInvoiceStatus"), "Chọn trạng thái"],
   ]);
   for (const [name, key, want, node] of [
-    ["Theo dòng hàng", "in-lines", "invoiceDate,taxInvoiceStatus", "lines"],
-    ["Theo mặt hàng", "in-items", "invoiceDate", "items"],
+    ["Theo dòng hàng", "in-lines", "periodDate,taxInvoiceStatus", "lines"],
+    ["Theo mặt hàng", "in-items", "periodDate", "items"],
   ]) {
     await tab(name).click();
     await page.waitForFunction(
@@ -314,18 +318,19 @@ try {
       await page
         .getByText(/^Tổng đã loại/)
         .last()
-        .waitFor();
+        .waitFor({ timeout: 4000 })
+        .catch(() => {}); // tháng không có hóa đơn bị loại thì không có ghi chú
     await maskNotes();
     await flow.shot(page, "B", node, [[tab(name), `Bấm ${name}`]]);
   }
-  await open("/invoices-finance?tab=out", "invoiceDate");
+  await open("/invoices-finance?tab=out", "periodDate");
   check("Hóa đơn bán ra cũng có hàng bộ lọc", (await pins()).length === 3);
 
   // Điện thoại
   await page.setViewportSize({ width: 390, height: 844 });
   for (const [url, pin, last] of [
-    ["/cashflow-management?tab=bank", "transDate", "transDate"],
-    ["/invoices-finance?tab=in", "invoiceDate", "posting"],
+    ["/cashflow-management?tab=bank", "periodDate", "periodDate"],
+    ["/invoices-finance?tab=in", "periodDate", "posting"],
   ]) {
     await page.goto(`${WEB}${url}`, { waitUntil: "domcontentloaded" });
     await pinned(pin).waitFor();

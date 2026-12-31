@@ -25,6 +25,7 @@ import {
   invoiceStatusOf,
 } from "@/v2/core/cashflow-vouchers";
 import { buildCashflowInvoiceColumns } from "./cashflowManagement.invoiceColumns";
+import { V2_PERIOD_DATE_KEY } from "@/v2/shared/utils/v2MonthFilter";
 
 type Translate = (key: string, fallback?: string) => string;
 
@@ -100,6 +101,14 @@ export const buildCashflowManagementColumns = (
       cell: (row) => (
         <V2TableDateCell date={row.transDate} timeFallback={row.transactedAt} />
       ),
+    },
+    {
+      key: V2_PERIOD_DATE_KEY,
+      ...headerFilter.month(t(k("periodDate"))),
+      size: 120,
+      mobileSlot: "hidden",
+      defaultHidden: true,
+      cell: (row) => <V2TableDateCell date={row.transDate} />,
     },
     ...accountColumns,
     {

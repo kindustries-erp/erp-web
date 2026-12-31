@@ -23,6 +23,8 @@ interface Props {
   onChange: (range: V2DateRange | null) => void;
   /** Gọi sau khi chọn một tháng (đóng popup) */
   onPicked?: () => void;
+  /** Có nút xóa lọc khi đã chọn tháng */
+  clearable?: boolean;
 }
 
 const MONTHS = Array.from({ length: 12 }, (_, index) => index + 1);
@@ -39,7 +41,12 @@ const wholeMonthOf = (value?: V2DateRange): string | null => {
 };
 
 /** Chọn một tháng của một năm; khoảng ngày gửi đi luôn từ ngày 1 đến ngày cuối tháng. */
-export const V2MonthSlot: React.FC<Props> = ({ value, onChange, onPicked }) => {
+export const V2MonthSlot: React.FC<Props> = ({
+  value,
+  onChange,
+  onPicked,
+  clearable = true,
+}) => {
   const { t } = useV2Translation();
   const timezone = useV2UiSettingsStore((state) => state.timezone);
   const current = currentV2Period(
@@ -115,7 +122,7 @@ export const V2MonthSlot: React.FC<Props> = ({ value, onChange, onPicked }) => {
           choice(monthKey(year, month), t(`v2.table.monthNames.${month}`)),
         )}
       </div>
-      {Boolean(value?.from || value?.to) && (
+      {clearable && Boolean(value?.from || value?.to) && (
         <V2Button
           type="button"
           variant="ghost"

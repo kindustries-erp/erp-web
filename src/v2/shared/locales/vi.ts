@@ -575,6 +575,7 @@ export const v2Vi = {
       pickTime: "Chọn giờ",
       pickDate: "Chọn ngày",
       pickDateRange: "Chọn khoảng ngày",
+      pickMonth: "Chọn tháng",
       clearDate: "Xóa ngày",
       copy: "Sao chép",
       copied: "Đã sao chép",

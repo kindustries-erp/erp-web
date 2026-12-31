@@ -101,6 +101,7 @@ export const cashflowManagementEn: typeof cashflowManagementVi = {
   },
   columns: {
     transDate: "Date",
+    periodDate: "Period",
     account: "Account / cash book",
     bankCode: "Bank code",
     accountNumber: "Account number",

@@ -99,6 +99,7 @@ export const cashflowManagementVi = {
   },
   columns: {
     transDate: "Ngày",
+    periodDate: "Kỳ",
     account: "Tài khoản / sổ quỹ",
     bankCode: "Mã ngân hàng",
     accountNumber: "Số tài khoản",
