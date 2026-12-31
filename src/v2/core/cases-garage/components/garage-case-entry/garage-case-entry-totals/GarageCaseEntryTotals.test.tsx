@@ -74,7 +74,9 @@ describe("GarageCaseEntryTotals", () => {
     );
     expect(wrap).toHaveTextContent("3.079.000");
     const customer = screen.getByTestId("garage-case-entry-customer-pays");
-    expect(customer).toHaveTextContent("-1.000.000");
+    expect(customer).toHaveTextContent("Trừ: Nội bộ thanh toán(3)1.000.000");
+    expect(customer).toHaveTextContent("Trước thuế= (1) + (2) - (3)");
+    expect(customer).toHaveTextContent("(1) + (2) - (3) + (4)540.000");
     expect(customer).toHaveTextContent("540.000");
     // Nhập phần khách thực trả 700.000: miễn thường và chế tài cộng lại thành 1.700.000.
     type("Khách hàng trả", "700000");
@@ -97,7 +99,8 @@ describe("GarageCaseEntryTotals", () => {
       { preTaxAmount: 3_250_000, linesWithTax: 3_510_000 },
     );
     const customer = screen.getByTestId("garage-case-entry-customer-pays");
-    expect(customer).toHaveTextContent("-1.000.000");
+    expect(customer).toHaveTextContent("Trừ: Nội bộ thanh toán(2)1.000.000");
+    expect(customer).toHaveTextContent("(1) - (2) + (3)2.079.000");
     expect(customer).toHaveTextContent("2.079.000");
     expect(wrap).toHaveTextContent("3.079.000");
     cleanup();

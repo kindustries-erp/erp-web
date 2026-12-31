@@ -111,7 +111,7 @@ export const garageCaseEntryLocale: V2ModuleLocale = {
         "Phần khách trả đã lưu nằm ngoài Miễn thường và Chế tài (trước thuế)",
       insurerTotal: "Tổng bảo hiểm trả",
       customerTotal: "Tổng khách hàng trả",
-      internal: "Nội bộ thanh toán",
+      internal: "Trừ: Nội bộ thanh toán",
       beforeInternal: "Trước thuế, chưa trừ",
     },
     internal: {
@@ -314,7 +314,7 @@ export const garageCaseEntryLocale: V2ModuleLocale = {
         "Saved customer share outside the deductible and penalty (before tax)",
       insurerTotal: "Total insurer pays",
       customerTotal: "Total customer pays",
-      internal: "Internal payment",
+      internal: "Less: internal payment",
       beforeInternal: "Before tax, before deduction",
     },
     internal: {

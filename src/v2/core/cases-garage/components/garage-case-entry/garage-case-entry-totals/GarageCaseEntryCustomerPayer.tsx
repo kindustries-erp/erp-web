@@ -28,8 +28,9 @@ export function GarageCaseEntryCustomerPayer({
           value: formatQuoteNumber(s.afterDiscount),
         },
         {
-          label: k("payers.internal", "Nội bộ thanh toán"),
-          value: `-${formatQuoteNumber(s.internalPaid)}`,
+          label: k("payers.internal", "Trừ: Nội bộ thanh toán"),
+          value: formatQuoteNumber(s.internalPaid),
+          subtract: true,
         },
         ...(hasTax
           ? [

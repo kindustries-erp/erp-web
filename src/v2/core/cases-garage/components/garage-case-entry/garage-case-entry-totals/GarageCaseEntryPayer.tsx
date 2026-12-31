@@ -9,6 +9,8 @@ export interface GarageCaseEntryPayerItem {
   value: React.ReactNode;
   /** Dòng cộng dồn các khoản phía trên: không đánh số, ghi công thức cạnh nhãn. */
   subtotal?: boolean;
+  /** Khoản trừ: số hiện dương, công thức ghi dấu trừ. */
+  subtract?: boolean;
 }
 
 export interface GarageCaseEntryPayerProps {
@@ -20,8 +22,13 @@ export interface GarageCaseEntryPayerProps {
   "data-testid"?: string;
 }
 
-const formula = (count: number) =>
-  Array.from({ length: count }, (_, i) => `(${i + 1})`).join(" + ");
+const formula = (items: readonly GarageCaseEntryPayerItem[]) =>
+  items
+    .filter((item) => !item.subtotal)
+    .map((item, i) =>
+      i ? `${item.subtract ? " - " : " + "}(${i + 1})` : `(${i + 1})`,
+    )
+    .join("");
 
 /** Khung của một bên trả: từng khoản có số thứ tự, dòng tổng ghi công thức theo các số đó. */
 export function GarageCaseEntryPayer({
@@ -32,9 +39,6 @@ export function GarageCaseEntryPayer({
   total,
   "data-testid": testId,
 }: GarageCaseEntryPayerProps) {
-  const numberedUntil = (index: number) =>
-    items.slice(0, index + 1).filter((item) => !item.subtotal).length;
-
   return (
     <V2Stack
       as="section"
@@ -46,13 +50,17 @@ export function GarageCaseEntryPayer({
         {title}
       </V2Text>
       {items.map(({ label, hint, value, subtotal }, index) => {
-        const count = numberedUntil(index);
+        const above = items.slice(0, index + 1);
         return (
           <GarageCaseEntryTotalsRow
             key={label}
             label={label}
             hint={hint}
-            note={subtotal ? `= ${formula(count)}` : `(${count})`}
+            note={
+              subtotal
+                ? `= ${formula(above)}`
+                : `(${above.filter((item) => !item.subtotal).length})`
+            }
             value={value}
           />
         );
@@ -61,7 +69,7 @@ export function GarageCaseEntryPayer({
         strong
         label={totalLabel}
         hint={totalHint}
-        note={formula(numberedUntil(items.length - 1))}
+        note={formula(items)}
         value={formatQuoteNumber(total)}
       />
     </V2Stack>
