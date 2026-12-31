@@ -31,6 +31,8 @@ Project đã cung cấp sẵn bộ component `Dialog` chuẩn:
 
 Mọi modal trong hệ thống đều thừa hưởng hoặc tùy biến dựa trên tokens sau (đồng bộ chuẩn với các popup/popover trong hệ thống):
 
+> Hai mục dưới đây là chuẩn của Dialog V1. Modal V2 dùng token riêng, xem mục "Modal V2".
+
 ### Overlay (nền mờ nhẹ nhàng + blur nhẹ)
 Được tích hợp sẵn trong `<DialogContent>`, áp dụng:
 `bg-slate-900/20 backdrop-blur-[2px]`
@@ -43,6 +45,21 @@ className={cn(
   "shadow-[0_24px_48px_-12px_rgba(15,23,42,0.22),0_4px_16px_rgba(15,23,42,0.08)] duration-150",
 )}
 ```
+
+### Modal V2: lớp phủ và bóng theo theme
+
+`DialogContent` và `V2Modal` đã gắn sẵn các class dưới đây (`@/v2/shared/ui/floating-surface`). Không tự đặt màu lớp phủ hay bóng ở từng modal.
+
+| Class | Token | Ghi chú |
+| :--- | :--- | :--- |
+| `MODAL_OVERLAY_CLASS` | `--modal-overlay-bg` | Sáng 32%, tối 60%, màu theo theme. Không blur |
+| `MODAL_SHADOW_CLASS` | `--modal-shadow` | Đậm hơn bóng drawer; theme tối có vòng sáng 1px |
+| `MODAL_SURFACE_CLASS` | `--drawer-bg` + `--modal-shadow` | Mặt nổi của `V2Modal` |
+
+- Modal dùng `MODAL_*`, drawer dùng `FLOATING_*`. Không đổi `--overlay-bg` để chỉnh lớp phủ modal, vì token đó thuộc về drawer (sáng 20%, tối 45%).
+- Đổi token phải sửa **cả hai nơi**: `src/v2/shared/styles/v2-theme.css` (chỉ nạp ở route `/v2/...`) và `src/styles/themes/*.css` (nạp ở app chính, nơi chạy phần lớn màn V2). Thiếu một nơi thì modal rơi về giá trị dự phòng của theme sáng.
+- Modal mở trên drawer truyền `className="z-[700]"` và `overlayClassName="z-[699]"` để lớp phủ che cả drawer.
+- Khi máy tính fx-570ES đang mở, `V2Modal` tự vẽ lớp phủ tại chỗ. Ở theme Modern, lớp này chỉ kín vùng nội dung, không phủ sidebar và topbar. Không đưa nó ra portal vì ở `z-[699]` nó sẽ che máy tính.
 
 ---
 
@@ -329,7 +346,7 @@ graph TD
 ```
 
 ### 9.1. Tầng UI Primitive: `@/v2/shared/ui/dialog`
-- Đóng gói `@radix-ui/react-dialog` kết hợp với HSL CSS variables (`--modal-bg`, `--glass-blur`, `--popup-border`, `shadow-2xl`).
+- Đóng gói `@radix-ui/react-dialog` kết hợp với HSL CSS variables (`--modal-bg`, `--modal-overlay-bg`, `--modal-shadow`, `--popup-border`).
 - Cung cấp: `Dialog`, `DialogTrigger`, `DialogPortal`, `DialogOverlay`, `DialogContent`, `DialogHeader`, `DialogFooter`, `DialogTitle`, `DialogDescription`, `DialogClose`.
 
 ### 9.2. Base Standard Modal: `V2Modal`

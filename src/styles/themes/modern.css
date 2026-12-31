@@ -52,6 +52,11 @@
     0 20px 48px -12px rgba(15, 23, 42, 0.16), 0 4px 16px rgba(15, 23, 42, 0.06);
 
   --modal-bg: #ffffff;
+  --modal-overlay-bg: rgba(32, 33, 36, 0.32);
+  --overlay-bg: rgba(32, 33, 36, 0.2);
+  --modal-shadow:
+    0 24px 64px -12px rgba(15, 23, 42, 0.32),
+    0 8px 24px -8px rgba(15, 23, 42, 0.18), 0 0 0 1px rgba(15, 23, 42, 0.06);
   --tooltip-bg: #ffffff;
   --tooltip-fg: #1f1f1f;
   --tooltip-border: rgba(0, 0, 0, 0.1);
@@ -183,6 +188,11 @@
   --popup-shadow:
     0 24px 48px -8px rgba(0, 0, 0, 0.8), 0 8px 24px -4px rgba(0, 0, 0, 0.5);
   --modal-bg: #1e1f20;
+  --modal-overlay-bg: rgba(0, 0, 0, 0.6);
+  --overlay-bg: rgba(0, 0, 0, 0.45);
+  --modal-shadow:
+    0 32px 72px -12px rgba(0, 0, 0, 0.75), 0 12px 28px -8px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(255, 255, 255, 0.1);
   --tooltip-bg: #282a2c;
   --tooltip-fg: #e3e3e3;
   --tooltip-border: rgba(255, 255, 255, 0.12);

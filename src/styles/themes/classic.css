@@ -164,6 +164,11 @@
 
   /* ── Modals & Tooltips ── */
   --modal-bg: #161a21;
+  --modal-overlay-bg: rgba(5, 7, 11, 0.6);
+  --overlay-bg: rgba(5, 7, 11, 0.45);
+  --modal-shadow:
+    0 32px 72px -12px rgba(0, 0, 0, 0.75), 0 12px 28px -8px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(255, 255, 255, 0.1);
   --tooltip-bg: #252b34;
   --tooltip-fg: rgba(255, 255, 255, 0.95);
   --tooltip-border: rgba(255, 255, 255, 0.12);

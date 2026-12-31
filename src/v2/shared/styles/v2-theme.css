@@ -70,6 +70,12 @@
   --popup-shadow:
     0 16px 40px -8px rgba(15, 23, 42, 0.18), 0 4px 12px rgba(15, 23, 42, 0.08);
   --modal-bg: #f6f8fc;
+  /* Lớp phủ: --overlay-bg cho drawer (Sheet), nhạt hơn --modal-overlay-bg cho modal (Dialog) */
+  --modal-overlay-bg: rgba(15, 23, 42, 0.32);
+  --overlay-bg: rgba(15, 23, 42, 0.2);
+  --modal-shadow:
+    0 24px 64px -12px rgba(15, 23, 42, 0.32),
+    0 8px 24px -8px rgba(15, 23, 42, 0.18), 0 0 0 1px rgba(15, 23, 42, 0.06);
   --tooltip-bg: #ffffff;
   --tooltip-fg: #0f172a;
   --tooltip-border: rgba(15, 23, 42, 0.12);
@@ -86,12 +92,10 @@
   --table-glass-saturate: 200%;
 
   /* ── Drawers ── */
-  /* Overlay tắt. Khôi phục: --overlay-bg rgba(15,23,42,0.2), --overlay-blur 1px */
-  --overlay-bg: transparent;
-  --overlay-blur: 0px;
   --drawer-bg: #ffffff;
   --drawer-shadow:
-    0 0 32px rgba(15, 23, 42, 0.18), 0 0 0 1px rgba(15, 23, 42, 0.06);
+    -24px 0 64px -12px rgba(15, 23, 42, 0.28), 0 0 32px rgba(15, 23, 42, 0.18),
+    0 0 0 1px rgba(15, 23, 42, 0.06);
   --drawer-border: rgba(255, 255, 255, 0.65);
   --drawer-header-bg: #f6f8fc;
   --drawer-header-scrolled-bg: #f6f8fc;
@@ -168,7 +172,8 @@
   --drawer-section-blur: 0px;
   --drawer-bg: #ffffff;
   --drawer-shadow:
-    0 0 32px rgba(15, 23, 42, 0.18), 0 0 0 1px rgba(15, 23, 42, 0.06);
+    -24px 0 64px -12px rgba(15, 23, 42, 0.28), 0 0 32px rgba(15, 23, 42, 0.18),
+    0 0 0 1px rgba(15, 23, 42, 0.06);
 
   /* ── Kanban & Drag-and-Drop Tokens (Classic Light) ── */
   --kanban-lane-bg: rgba(241, 245, 249, 0.65);
@@ -315,6 +320,11 @@
 
   /* ── Modals & Tooltips ── */
   --modal-bg: #161a21;
+  --modal-overlay-bg: rgba(5, 7, 11, 0.6);
+  --overlay-bg: rgba(5, 7, 11, 0.45);
+  --modal-shadow:
+    0 32px 72px -12px rgba(0, 0, 0, 0.75), 0 12px 28px -8px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(255, 255, 255, 0.1);
   --tooltip-bg: #252b34;
   --tooltip-fg: rgba(255, 255, 255, 0.95);
   --tooltip-border: rgba(255, 255, 255, 0.12);
@@ -332,7 +342,8 @@
   /* ── Drawer frosted glass & overlay (V2 Standard Drawer) ── */
   --drawer-bg: #1a1e26;
   --drawer-shadow:
-    0 0 40px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.08);
+    -28px 0 72px -12px rgba(0, 0, 0, 0.7), 0 0 40px rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(255, 255, 255, 0.1);
   --drawer-border: rgba(255, 255, 255, 0.08);
   --drawer-header-bg: #181c24;
   --drawer-header-scrolled-bg: #181c24;
@@ -688,6 +699,11 @@
   --popup-shadow:
     0 24px 48px -8px rgba(0, 0, 0, 0.8), 0 8px 24px -4px rgba(0, 0, 0, 0.5);
   --modal-bg: #1c1c1c;
+  --modal-overlay-bg: rgba(0, 0, 0, 0.6);
+  --overlay-bg: rgba(0, 0, 0, 0.45);
+  --modal-shadow:
+    0 32px 72px -12px rgba(0, 0, 0, 0.75), 0 12px 28px -8px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(255, 255, 255, 0.1);
   --tooltip-bg: #2d2d2d;
   --tooltip-fg: #f4f4f5;
   --tooltip-border: rgba(255, 255, 255, 0.12);
@@ -706,7 +722,8 @@
   --drawer-overlay-bg: rgba(0, 0, 0, 0.65);
   --drawer-bg: #1e1e1e;
   --drawer-shadow:
-    0 0 40px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.08);
+    -28px 0 72px -12px rgba(0, 0, 0, 0.7), 0 0 40px rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(255, 255, 255, 0.1);
   --drawer-border: rgba(255, 255, 255, 0.08);
   --drawer-header-bg: #1c1c1c;
   --drawer-header-scrolled-bg: #1c1c1c;
@@ -819,6 +836,11 @@
   --popup-shadow:
     0 24px 48px -8px rgba(0, 0, 0, 0.8), 0 8px 24px -4px rgba(0, 0, 0, 0.5);
   --modal-bg: #12151e;
+  --modal-overlay-bg: rgba(4, 6, 14, 0.6);
+  --overlay-bg: rgba(4, 6, 14, 0.45);
+  --modal-shadow:
+    0 32px 72px -12px rgba(0, 0, 0, 0.75), 0 12px 28px -8px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(255, 255, 255, 0.1);
   --tooltip-bg: #212634;
   --tooltip-fg: #f4f5f7;
   --tooltip-border: rgba(255, 255, 255, 0.12);
@@ -834,7 +856,8 @@
 
   --drawer-bg: #161922;
   --drawer-shadow:
-    0 0 40px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.08);
+    -28px 0 72px -12px rgba(0, 0, 0, 0.7), 0 0 40px rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(255, 255, 255, 0.1);
   --drawer-border: rgba(255, 255, 255, 0.08);
   --drawer-header-bg: #141721;
   --drawer-header-scrolled-bg: #141721;
@@ -914,6 +937,11 @@
   --popup-shadow:
     0 20px 48px -12px rgba(15, 23, 42, 0.16), 0 4px 16px rgba(15, 23, 42, 0.06);
   --modal-bg: #ffffff;
+  --modal-overlay-bg: rgba(32, 33, 36, 0.32);
+  --overlay-bg: rgba(32, 33, 36, 0.2);
+  --modal-shadow:
+    0 24px 64px -12px rgba(15, 23, 42, 0.32),
+    0 8px 24px -8px rgba(15, 23, 42, 0.18), 0 0 0 1px rgba(15, 23, 42, 0.06);
   --tooltip-bg: #ffffff;
   --tooltip-fg: #1f1f1f;
   --tooltip-border: rgba(0, 0, 0, 0.1);
@@ -1000,6 +1028,11 @@
   --popup-shadow:
     0 24px 48px -8px rgba(0, 0, 0, 0.8), 0 8px 24px -4px rgba(0, 0, 0, 0.5);
   --modal-bg: #1e1f20;
+  --modal-overlay-bg: rgba(0, 0, 0, 0.6);
+  --overlay-bg: rgba(0, 0, 0, 0.45);
+  --modal-shadow:
+    0 32px 72px -12px rgba(0, 0, 0, 0.75), 0 12px 28px -8px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(255, 255, 255, 0.1);
   --tooltip-bg: #282a2c;
   --tooltip-fg: #e3e3e3;
   --tooltip-border: rgba(255, 255, 255, 0.12);
