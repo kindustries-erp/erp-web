@@ -78,31 +78,39 @@ describe("V2SearchInput", () => {
     expect(screen.getByRole("tooltip")).toHaveTextContent(fullPlaceholder);
   });
 
-  it("shows shortcut badge when empty and swaps to clear button when typed", () => {
+  it("ghi phím tắt trong tooltip, ô trống không có nhãn phím", () => {
+    vi.spyOn(useViewportModule, "useViewport").mockReturnValue({
+      width: 1280,
+      height: 800,
+      isMobile: false,
+      isTablet: false,
+      isDesktop: true,
+    });
     const ref = { current: null } as React.RefObject<HTMLInputElement>;
-    const { rerender } = render(
+    render(
       <V2SearchInput
-        value=""
         onChange={vi.fn()}
+        placeholder="Tìm phiếu"
         inputRef={ref}
         shortcutKeys={["Ctrl", "F"]}
       />,
     );
     expect(ref.current).toBe(box());
-    expect(screen.getByText("Ctrl")).toBeInTheDocument();
-    expect(screen.getByText("F")).toBeInTheDocument();
-
-    rerender(
-      <V2SearchInput
-        value="abc"
-        onChange={vi.fn()}
-        inputRef={ref}
-        shortcutKeys={["Ctrl", "F"]}
-      />,
-    );
+    expect(box()).toHaveAttribute("aria-keyshortcuts", "Control+F Meta+F");
     expect(screen.queryByText("Ctrl")).not.toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "Xóa tìm kiếm" }),
-    ).toBeInTheDocument();
+    fireEvent.focus(box());
+    expect(screen.getByRole("tooltip")).toHaveTextContent("Tìm phiếu (Ctrl F)");
+  });
+
+  it("rộng cố định, không giãn khi focus; className đổi được độ rộng", () => {
+    const { container, rerender } = render(
+      <V2SearchInput onChange={vi.fn()} />,
+    );
+    const root = container.firstElementChild;
+    expect(root).toHaveClass("sm:w-40");
+    expect(root?.className).not.toMatch(/focus-within:w-|transition/);
+    rerender(<V2SearchInput onChange={vi.fn()} className="sm:w-full" />);
+    expect(root).toHaveClass("sm:w-full");
+    expect(root).not.toHaveClass("sm:w-40");
   });
 });

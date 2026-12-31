@@ -82,6 +82,7 @@ export function GarageWorkshopAddVehicleModal(
       <V2Stack gap="md" data-testid="workshop-add-modal">
         <DrawerField label={t(k("plate"), "Biển số")}>
           <V2SearchInput
+            className="sm:w-full"
             value={props.search}
             onChange={props.onSearchChange}
             debounceMs={300}

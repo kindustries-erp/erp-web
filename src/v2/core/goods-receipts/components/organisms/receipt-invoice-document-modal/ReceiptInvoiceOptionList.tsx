@@ -50,7 +50,7 @@ export function ReceiptInvoiceOptionList({
         onChange={onSearch}
         placeholder={t(`${P}.search`, "Tìm số hóa đơn...")}
         showTooltip={false}
-        className="sm:w-full lg:w-full sm:focus-within:w-full"
+        className="sm:w-full"
       />
       {items.length === 0 ? (
         <V2Text variant="body-sm" className="py-6 text-center text-muted-fg">

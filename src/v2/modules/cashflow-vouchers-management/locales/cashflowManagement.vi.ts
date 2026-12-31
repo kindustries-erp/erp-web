@@ -25,6 +25,7 @@ export const cashflowManagementVi = {
   },
   filter: {
     bankAccount: "Tài khoản ngân hàng",
+    bankAccountShort: "Tài khoản",
     cashBook: "Sổ quỹ",
     all: "Tất cả",
   },

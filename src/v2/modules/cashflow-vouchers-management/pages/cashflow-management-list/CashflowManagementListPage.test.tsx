@@ -168,7 +168,7 @@ describe("CashflowManagementListPage", () => {
     await waitFor(() => expect(api.list).toHaveBeenCalled());
     expect(
       screen.getByRole("combobox", { name: /Tài khoản ngân hàng/ }),
-    ).toHaveTextContent("Tài khoản ngân hàng: Tất cả");
+    ).toHaveTextContent("Tài khoản: Tất cả");
     expect(
       screen
         .getAllByTestId(/^pinned-filter-/)

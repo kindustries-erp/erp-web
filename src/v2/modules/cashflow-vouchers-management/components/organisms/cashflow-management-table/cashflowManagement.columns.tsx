@@ -102,10 +102,15 @@ export const buildCashflowManagementColumns = (
     {
       key: "transDate",
       ...headerFilter.date(t(k("transDate"))),
-      size: 120,
+      size: 160,
+      align: TableColumnAlign.RIGHT,
       mobileSlot: "subtitle",
       cell: (row) => (
-        <V2TableDateCell date={row.transDate} timeFallback={row.transactedAt} />
+        <V2TableDateCell
+          date={row.transDate}
+          timeFallback={row.transactedAt}
+          inline
+        />
       ),
     },
     {
@@ -120,7 +125,7 @@ export const buildCashflowManagementColumns = (
     {
       key: "referenceNumber",
       ...headerFilter(t(k("referenceNumber"))),
-      size: 160,
+      size: 208,
       mobileSlot: "title",
       cell: (row) => (
         <V2TableText

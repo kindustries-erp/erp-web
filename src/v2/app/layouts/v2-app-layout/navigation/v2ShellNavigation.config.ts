@@ -370,6 +370,8 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
             hiddenWhenBranchRestricted: V2ErpResource.INVOICES,
             labelKey: "v2.nav.items.erpInvoices",
             fallback: "Hóa đơn",
+            adminLabelKey: "v2.nav.items.erpInvoicesLegacy",
+            adminFallback: "Hóa đơn (legacy)",
             icon: ReceiptText,
             href: "/erp-invoices",
             permission: {
@@ -382,7 +384,7 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
             isV2: true,
             hiddenWhenBranchRestricted: V2ErpResource.INVOICES,
             labelKey: "v2.nav.items.invoicesV2",
-            fallback: "Hóa đơn điện tử",
+            fallback: "Hóa đơn",
             icon: ReceiptText,
             href: "/invoices-finance",
             adminOnly: true,

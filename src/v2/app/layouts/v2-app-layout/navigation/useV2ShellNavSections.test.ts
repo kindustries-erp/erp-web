@@ -139,8 +139,11 @@ describe("useV2ShellNavSections", () => {
   });
 
   it.each([
-    ["user@example.com", ["Khách hàng", "Nhật ký hoạt động"]],
-    ["admin@liouni.com", ["Khách hàng (cũ)", "Nhật ký hoạt động (cũ)"]],
+    ["user@example.com", ["Khách hàng", "Nhật ký hoạt động", "Hóa đơn"]],
+    [
+      "admin@liouni.com",
+      ["Khách hàng (cũ)", "Nhật ký hoạt động (cũ)", "Hóa đơn (legacy)"],
+    ],
   ])("trang cũ trùng tên trang V2, %s thấy nhãn %j", (email, labels) => {
     mockAuthState.employee = { email };
     mockAuthState.effectivePermissions = [
@@ -151,9 +154,11 @@ describe("useV2ShellNavSections", () => {
       .flatMap((s) => s.items)
       .flatMap((i) => [i, ...(i.children ?? [])]);
     const labelOf = (id: string) => all.find((i) => i.id === id)?.label;
-    expect([labelOf("erp-customers"), labelOf("erp-activity-logs")]).toEqual(
-      labels,
-    );
+    expect([
+      labelOf("erp-customers"),
+      labelOf("erp-activity-logs"),
+      labelOf("erp-invoices"),
+    ]).toEqual(labels);
     expect(all.filter((i) => /\(v2\)/i.test(String(i.label)))).toEqual([]);
   });
 

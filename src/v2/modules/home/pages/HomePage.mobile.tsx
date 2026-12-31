@@ -41,6 +41,7 @@ export const HomePageMobile: React.FC<HomePageProps> = (props) => {
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
       <V2SearchInput
+        className="sm:w-full"
         value={search}
         onChange={setSearch}
         placeholder={t("v2.home.search", "Tìm trang")}

@@ -42,7 +42,7 @@ export const V2Fx570TapeLogToolbar: React.FC<V2Fx570TapeLogToolbarProps> = ({
           "v2.fx570Calculator.searchHistory",
           "Tìm log / lịch sử...",
         )}
-        className="flex-1 w-full sm:w-full lg:w-full sm:focus-within:w-full"
+        className="flex-1 w-full sm:w-full"
         inputClassName="h-7 text-[11px] bg-muted border-transparent"
       />
       <div className="flex items-center gap-0.5 shrink-0">

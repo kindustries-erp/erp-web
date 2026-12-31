@@ -7,7 +7,6 @@ import {
 } from "@/v2/shared/components/molecules/v2-tab-bar";
 import { useV2PageTabs } from "@/v2/shared/components/molecules/v2-tab-panel";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
-import { useViewport } from "@/v2/shared/hooks/useViewport";
 import {
   invoiceViewTabKey,
   type InvoiceViewKind,
@@ -22,6 +21,7 @@ export interface InvoiceViewSwitchProps {
 
 /**
  * Nút ba nấc ở đầu tab mua vào / bán ra: theo hóa đơn, theo dòng hàng, theo mặt hàng.
+ * Chỉ nấc đang chọn có chữ, hai nấc kia còn biểu tượng (tên ở tooltip).
  * Kiểu nút giống bộ chọn Garage/OJ của trang Phiếu dịch vụ. Mỗi nấc là một tab riêng trên URL nhưng dùng chung một chip của trang (`groupWith`).
  */
 export const InvoiceViewSwitch: React.FC<InvoiceViewSwitchProps> = ({
@@ -30,20 +30,19 @@ export const InvoiceViewSwitch: React.FC<InvoiceViewSwitchProps> = ({
   children,
 }) => {
   const { t } = useV2Translation();
-  const { isMobile } = useViewport();
   const page = useV2PageTabs();
   if (!page?.selectTab) return <>{children}</>;
   const tab = (kind: InvoiceViewKind, label: string, icon: LucideIcon) => ({
     key: invoiceViewTabKey(direction, kind),
     label,
-    // Điện thoại bỏ biểu tượng để đủ ba nút trong màn hình
-    icon: isMobile ? undefined : icon,
+    icon,
     alwaysShowIcon: true,
   });
   return (
     <div className="flex items-center gap-2">
       <V2TabBar
         variant={V2TabBarVariant.SUB}
+        activeLabelOnly
         ariaLabel={t("v2.invoices.lineViews.label", "Cách xem hóa đơn")}
         activeTabKey={invoiceViewTabKey(direction, view)}
         onTabChange={page.selectTab}
