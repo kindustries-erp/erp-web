@@ -7,6 +7,7 @@ import {
 } from "@/v2/core/cases-garage";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useV2MiniViewStore } from "@/v2/shared/stores/useV2MiniViewStore";
+import type { V2FetchOptionsParams } from "@/v2/shared/types/v2-table";
 import { casesApi } from "../api/casesApi";
 import { useCaseConfigOptionsQuery } from "../api/queries/useCaseConfigOptionsQuery";
 import { GarageCasePaymentDetails } from "../components/garage-case-payment-details";
@@ -138,18 +139,14 @@ export function useGarageCasesListColumns({
   );
 
   const fetchOptions = React.useCallback(
-    (opts: {
-      columnKey: string;
-      search: string;
-      pageParam: number;
-      filtersStr?: string;
-    }) =>
+    (opts: V2FetchOptionsParams) =>
       casesApi.columnOptions({
         column: opts.columnKey,
         search: opts.search,
         page: opts.pageParam,
         pageSize: OPTIONS_PAGE_SIZE,
         filters: opts.filtersStr,
+        tableSearch: opts.tableSearch,
         caseSource,
       }),
     [caseSource],

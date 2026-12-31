@@ -35,6 +35,8 @@ export interface V2TableState {
   /** Gỡ mọi điều kiện của cột, kèm các khóa lọc phụ truyền thêm (`linkedFilterKeys`). */
   clearColumn: (columnKey: string, ...linkedKeys: string[]) => void;
   resetAll: () => void;
+  /** Gỡ mọi bộ lọc cột, giữ từ khóa tìm kiếm và sắp xếp. */
+  clearFilters: () => void;
   /** Thay toàn bộ điều kiện và sắp xếp bằng `next`, về trang 1, giữ pageSize */
   applyQuery: (next: Partial<V2TableQuery>) => void;
 }
@@ -157,6 +159,17 @@ export const useV2TableState = ({
     [patch],
   );
 
+  const clearFilters = useCallback(
+    () =>
+      patch(() => ({
+        columnFilters: {},
+        columnSearch: {},
+        columnOperators: {},
+        dateRanges: {},
+      })),
+    [patch],
+  );
+
   const applyQuery = useCallback(
     (next: Partial<V2TableQuery>) =>
       setQuery((current) => ({
@@ -191,6 +204,7 @@ export const useV2TableState = ({
     setSearch,
     clearColumn,
     resetAll,
+    clearFilters,
     applyQuery,
   };
 };

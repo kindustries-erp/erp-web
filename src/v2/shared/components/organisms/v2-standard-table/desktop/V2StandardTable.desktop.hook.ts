@@ -72,6 +72,7 @@ export function useV2DesktopTable<T>(props: V2StandardTableProps<T>) {
     columnsByKey,
     fetchOptionsForKey,
     filtersStrFor: view.filtersStrFor,
+    tableSearch: state.query.search,
   });
   const scroll = useV2TableScroll(view.rows.length, loading, state.query.page);
   const summaryValues = useV2TableSummary({

@@ -23,4 +23,10 @@ describe("V2FilterChip", () => {
     fireEvent.click(screen.getByRole("button", { name: "Gỡ bộ lọc: Ngày HĐ" }));
     expect(onRemove).toHaveBeenCalledTimes(1);
   });
+
+  it("không có onClick thì phần chữ không phải là nút", () => {
+    render(<V2FilterChip label="Kỳ" summary="12/2026" onRemove={vi.fn()} />);
+    expect(screen.getAllByRole("button")).toHaveLength(1);
+    expect(screen.getByText("Kỳ: 12/2026")).toBeInTheDocument();
+  });
 });

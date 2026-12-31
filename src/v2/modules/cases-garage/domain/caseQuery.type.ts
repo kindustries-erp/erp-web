@@ -42,6 +42,8 @@ export interface CaseColumnOptionsParams {
   pageSize?: number;
   /** JSON bộ lọc của các cột khác. */
   filters?: string;
+  /** Từ khóa ô tìm kiếm của bảng: chỉ gợi ý giá trị của phiếu khớp từ khóa. */
+  tableSearch?: string;
   caseSource?: GarageCaseSource;
 }
 

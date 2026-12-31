@@ -5,6 +5,7 @@ import {
 } from "@/v2/shared/components/molecules/v2-table-pagination";
 import { V2TableContextMenu } from "@/v2/shared/components/molecules/v2-table-row-actions";
 import { cn } from "@/v2/shared/utils/cn";
+import { V2TableEmptyNotice } from "../empty";
 import { V2TableGrid } from "../grid/V2StandardTable.grid";
 import { V2TableFilterDrawer } from "../filterpanel/filterdrawer";
 import { V2TablePinnedFilters } from "../filterpanel/V2StandardTable.pinnedfilters";
@@ -91,7 +92,7 @@ export function V2StandardTableDesktop<T>(props: V2StandardTableProps<T>) {
           <div
             ref={scroll.scrollRef}
             className={cn(
-              "relative flex min-h-0 w-full flex-1 flex-col overflow-auto [overflow-anchor:none] rounded-xl border border-border/20 dark:border-transparent bg-surface [box-shadow:var(--panel-shadow)] transition-shadow duration-150",
+              "relative [container-type:inline-size] flex min-h-0 w-full flex-1 flex-col overflow-auto [overflow-anchor:none] rounded-xl border border-border/20 dark:border-transparent bg-surface [box-shadow:var(--panel-shadow)] transition-shadow duration-150",
               scroll.isScrolledTop &&
                 "shadow-[inset_0_4px_6px_-2px_rgba(0,0,0,0.05)]",
               scroll.isScrolledBottom &&
@@ -112,6 +113,15 @@ export function V2StandardTableDesktop<T>(props: V2StandardTableProps<T>) {
               layoutKey={layoutKey}
               loading={loading}
               emptyLabel={emptyLabel}
+              emptyContent={
+                <V2TableEmptyNotice
+                  columns={columns}
+                  state={state}
+                  filters={filters}
+                  filterGroup={props.toolbar?.filterGroup}
+                  emptyLabel={emptyLabel}
+                />
+              }
               loadingLabel={loadingLabel}
               menuRowKey={menuRowKey}
               rowActions={rowActions}

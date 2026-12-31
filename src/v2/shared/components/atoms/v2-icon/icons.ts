@@ -40,6 +40,7 @@ export {
   Paperclip,
   Mail,
   Search,
+  SearchX,
   Bell,
   ChevronLeft,
   ChevronRight,

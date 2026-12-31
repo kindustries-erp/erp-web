@@ -4,7 +4,6 @@ import {
   V2TablePaginationVariant,
 } from "@/v2/shared/components/molecules/v2-table-pagination";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
-import { V2Text } from "@/v2/shared/components/atoms/v2-text";
 import { V2SelectionSummary } from "@/v2/shared/components/molecules/v2-selection-summary";
 import { useV2SelectionSummaryModel } from "../hooks/V2StandardTable.selectionSummary";
 import { cn } from "@/v2/shared/utils/cn";
@@ -15,6 +14,7 @@ import { resolveMobileSlots } from "./V2StandardTable.mobile-slots";
 import { V2StandardTableMobileCard } from "./V2StandardTable.mobile-card";
 import { V2StandardTableMobileToolbar } from "./V2StandardTable.mobile-toolbar";
 import { V2TableSearchFilterSheet } from "./V2TableSearchFilterSheet";
+import { V2TableEmptyNotice } from "../empty";
 import { V2TableSkeletonCards } from "../skeleton";
 import { useV2ToolbarPortal } from "@/v2/shared/components/molecules/v2-tab-panel";
 import { useV2HeaderFilters } from "../hooks/V2StandardTable.filter.hook";
@@ -38,6 +38,7 @@ export function V2StandardTableMobile<T>(props: V2StandardTableProps<T>) {
     columnsByKey,
     fetchOptionsForKey,
     filtersStrFor: view.filtersStrFor,
+    tableSearch: state.query.search,
   });
   const canFilter = (column: V2Column<T>) =>
     Boolean(column.filter && view.fetchOptionsFor(column));
@@ -120,14 +121,15 @@ export function V2StandardTableMobile<T>(props: V2StandardTableProps<T>) {
             loadingLabel={t("v2.table.loading", "Đang tải dữ liệu...")}
           />
         ) : view.rows.length === 0 ? (
-          <V2Text
-            as="p"
-            variant="body-sm"
-            color="muted"
-            className="py-10 text-center"
-          >
-            {props.emptyLabel ?? t("v2.table.empty", "Không có dữ liệu")}
-          </V2Text>
+          <V2TableEmptyNotice
+            columns={columns}
+            state={state}
+            filters={filters}
+            filterGroup={props.toolbar?.filterGroup}
+            emptyLabel={
+              props.emptyLabel ?? t("v2.table.empty", "Không có dữ liệu")
+            }
+          />
         ) : (
           <ul className={cn("flex flex-col gap-2", loading && "opacity-60")}>
             {view.rows.map((row, rowIndex) => {

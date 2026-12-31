@@ -157,4 +157,28 @@ describe("useV2TableState", () => {
     expect(result.current.query.columnFilters).toEqual({});
     expect(result.current.activeFilterCount).toBe(0);
   });
+
+  it("clearFilters drops column filters but keeps the keyword, sort and page size", () => {
+    const { result } = setup();
+    act(() => result.current.setSearch("30A"));
+    act(() => result.current.setSort("code", TableSortState.DESC));
+    act(() => result.current.setColumnFilter("code", ["A"]));
+    act(() =>
+      result.current.setDateRange("createdAt", {
+        from: "2026-12-01",
+        to: "2026-12-31",
+      }),
+    );
+    act(() => result.current.setPage(3));
+    act(() => result.current.clearFilters());
+    expect(result.current.activeFilterCount).toBe(0);
+    expect(result.current.query).toMatchObject({
+      search: "30A",
+      page: 1,
+      pageSize: 20,
+      columnFilters: {},
+      dateRanges: {},
+      sorts: [{ columnKey: "code", direction: TableSortState.DESC }],
+    });
+  });
 });
