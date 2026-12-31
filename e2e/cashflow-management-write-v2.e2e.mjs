@@ -592,9 +592,7 @@ try {
   await step("C4 xuất Excel Theo filter hiện tại", page, async () => {
     await page.goto(`${PAGE_URL}?tab=bank`, { waitUntil: "domcontentloaded" });
     await page.getByRole("tab", { name: /Sao kê ngân hàng/ }).click();
-    const box = page
-      .getByPlaceholder("Tìm diễn giải, mã giao dịch, đối tác")
-      .first();
+    const box = page.getByPlaceholder(/^Tìm số tiền, số hóa đơn/).first();
     const listed = page.waitForResponse(
       (r) =>
         new URL(r.url()).pathname === BASE &&

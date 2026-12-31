@@ -19,6 +19,7 @@ import {
   Paperclip,
   Mail,
   PackageCheck,
+  Percent,
   Receipt,
   ReceiptText,
   ClipboardList,
@@ -957,6 +958,17 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
             icon: Sliders,
             href: "/custom-fields",
             permission: CUSTOM_FIELDS_PERMS,
+          },
+          {
+            id: "vat-rate-settings",
+            labelKey: "v2.nav.items.vatRateSettings",
+            fallback: "Thuế suất VAT",
+            icon: Percent,
+            href: "/vat-rate-settings",
+            permission: {
+              collection: V2ErpResource.COMPANY_PROFILE,
+              action: V2ErpAction.READ,
+            },
           },
           {
             id: "vehicle-check-settings",

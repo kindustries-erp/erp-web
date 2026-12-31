@@ -152,20 +152,24 @@ await section("A", async () => {
 });
 
 await section("B", async () => {
-  const all = await get(LINES, { direction: "OUT", pageSize: "1" });
   const res = await open(
     "out-lines",
     "/invoices/lines",
     "&out-lines.status=discount",
   );
+  // Bộ lọc nhanh trên URL không thay Kỳ: bảng vẫn mở ở tháng này nên số đối chiếu cũng tính trong tháng
+  const month = { date_ranges: res.params.get("date_ranges") };
+  const all = await get(LINES, { direction: "OUT", pageSize: "1", ...month });
   const goods = await get(LINES, {
     direction: "OUT",
     pageSize: "1",
+    ...month,
     column_filters: '{"lineGroup":["GOODS"]}',
   });
   check(
-    "B1 lọc Chiết khấu ra đúng dòng chiết khấu; cộng Hàng hóa bằng tất cả",
-    res.body.pagination.total > 0 &&
+    "B1 mở ở tháng này, lọc Chiết khấu ra đúng dòng chiết khấu; cộng Hàng hóa bằng tất cả",
+    month.date_ranges?.includes("periodDate") &&
+      res.body.pagination.total > 0 &&
       res.body.pagination.total + goods.pagination.total ===
         all.pagination.total,
     `${res.body.pagination.total} + ${goods.pagination.total} = ${all.pagination.total}`,

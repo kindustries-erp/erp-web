@@ -69,6 +69,7 @@ export interface GarageCaseQuotePayload {
   assessorName?: string | null;
   brokerCommissionAmount?: number | null;
   brokerName?: string | null;
+  /** Nội bộ thanh toán; có gửi (kể cả không đổi) thì server trừ vào phần khách trả và tính lại phiếu. */
   generalCommissionAmount?: number | null;
   externalPartsCost?: number | null;
   outsourceLaborCost?: number | null;

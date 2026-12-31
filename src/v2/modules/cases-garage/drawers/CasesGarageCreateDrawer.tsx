@@ -18,6 +18,7 @@ import {
   GarageCaseManagementPanel,
   GarageCaseOwnerFields,
 } from "../components/garage-case-side-panel";
+import { useGarageCaseVatRecord } from "../hooks/useGarageCaseVatRecord";
 import { useGarageCaseCreate } from "../hooks/useGarageCaseCreate";
 import { buildGarageCaseEntryProgress } from "./GarageCaseDetailDrawer.helper";
 
@@ -60,8 +61,12 @@ export function CasesGarageCreateDrawer({
 }: CasesGarageCreateDrawerProps) {
   const { t } = useV2Translation();
   const c = useGarageCaseCreate(fromReception, onCreated, cloneFrom, branchId);
+  const record = useGarageCaseVatRecord(
+    NEW_RECORD,
+    c.form?.draft.header.completedAt,
+  );
   const title = t("v2.garageCasesPage.create.title", "Phiếu dịch vụ mới");
-  const printer = useGarageCasePrint(NEW_RECORD, c.form?.draft);
+  const printer = useGarageCasePrint(record, c.form?.draft);
   // Thêm mã hàng ngay trong phiếu: lưu xong thì điền mã vào dòng trống cuối (hoặc dòng mới).
   const quickItem = useGarageItemQuickCreate((item) =>
     c.form?.onLinesChange(
@@ -69,7 +74,7 @@ export function CasesGarageCreateDrawer({
         c.form.draft.lines,
         item,
         `item-${Date.now()}`,
-        garageCaseNewLineTaxRate(c.form.draft, NEW_RECORD),
+        garageCaseNewLineTaxRate(c.form.draft, record),
       ),
     ),
   );
@@ -119,7 +124,7 @@ export function CasesGarageCreateDrawer({
         }}
         print={c.form ? { onPrint: printer.print } : undefined}
         entryProgress={
-          c.form ? buildGarageCaseEntryProgress(NEW_RECORD, c.form) : undefined
+          c.form ? buildGarageCaseEntryProgress(record, c.form) : undefined
         }
         panels={{
           entry: c.form ? (
@@ -128,12 +133,12 @@ export function CasesGarageCreateDrawer({
               data-testid="case-garage-create-drawer"
             >
               <GarageCaseEntryView
-                record={NEW_RECORD}
+                record={record}
                 form={c.form}
                 excludeHeaderKeys={GARAGE_CASE_GENERAL_HEADER_KEYS}
                 quoteExtra={
                   <GarageCaseOwnerFields
-                    record={NEW_RECORD}
+                    record={record}
                     config={configForm}
                     header={{
                       draft: c.form.draft.header,
@@ -143,7 +148,7 @@ export function CasesGarageCreateDrawer({
                 }
                 moreExtra={
                   <GarageCaseManagementPanel
-                    record={NEW_RECORD}
+                    record={record}
                     createConfig={{
                       caseCode: c.caseCode,
                       onCaseCodeChange: c.setCaseCode,

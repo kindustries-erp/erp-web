@@ -49,6 +49,7 @@ export const navVi = {
     reportJournal: "Nhật ký chung",
     catalog: "Thiết lập chung",
     customFields: "Trường tùy chỉnh",
+    vatRateSettings: "Thuế suất VAT",
     vehicleCheckSettings: "Cấu hình tiếp nhận xe",
     catalogFunds: "Quỹ tiền mặt",
     catalogBank: "Tài khoản ngân hàng",

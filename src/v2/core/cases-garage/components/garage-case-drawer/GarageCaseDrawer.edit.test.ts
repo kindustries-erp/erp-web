@@ -144,7 +144,7 @@ describe("buildGarageCaseDrawerActions: đối chiếu thu chi", () => {
     const args = [undefined, undefined, 0, undefined, undefined] as const;
     const actions =
       buildGarageCaseDrawerActions(t, edit, false, ...args, onReconcile) ?? [];
-    actions.find((a) => a.label === "Đối chiếu thu chi")?.onClick?.();
+    actions.find((a) => a.label === "Đối soát thu chi & hóa đơn")?.onClick?.();
     expect(onReconcile).toHaveBeenCalled();
     const editing =
       buildGarageCaseDrawerActions(
@@ -154,7 +154,9 @@ describe("buildGarageCaseDrawerActions: đối chiếu thu chi", () => {
         ...args,
         onReconcile,
       ) ?? [];
-    expect(editing.some((a) => a.label === "Đối chiếu thu chi")).toBe(false);
+    expect(editing.some((a) => a.label === "Đối soát thu chi & hóa đơn")).toBe(
+      false,
+    );
   });
 });
 

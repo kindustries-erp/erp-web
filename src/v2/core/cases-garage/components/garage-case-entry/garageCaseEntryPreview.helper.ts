@@ -26,6 +26,8 @@ import {
   GARAGE_CASE_QUOTE_FIELDS,
   garageCaseQuoteDiscountAmount,
 } from "./garageCaseEntryQuote.helper";
+import { computeGarageCaseEntrySummary } from "./garageCaseEntrySummary.helper";
+import { garageCaseInternalPaid } from "./garageCaseInternalPayment.helper";
 
 const r2 = (value: number) => Math.round(value * 100) / 100;
 const text = (value: string) => value.trim() || null;
@@ -115,7 +117,9 @@ export function buildGarageCaseDraftPreview(
   const withTax = r2(amounts.reduce((s, a) => s + a.withTax, 0));
   const discount = garageCaseQuoteDiscountAmount(draft.quote, preTax) ?? 0;
   const afterDiscount = r2(preTax - discount);
-  const total = preTax > 0 ? r2((withTax * afterDiscount) / preTax) : withTax;
+  // Số phải thu: nội bộ thanh toán trừ trước thuế, không nằm trong tổng này (như server lưu).
+  const collectable = r2(afterDiscount - garageCaseInternalPaid(draft.quote));
+  const total = preTax > 0 ? r2((withTax * collectable) / preTax) : withTax;
 
   const quoteValues = Object.fromEntries(
     GARAGE_CASE_QUOTE_FIELDS.map(({ key }) => {
@@ -129,6 +133,7 @@ export function buildGarageCaseDraftPreview(
     // SĐT in lấy theo đầu phiếu đang nhập.
     customerPhone: null,
     isInsuranceVehicle: draft.quote.isInsuranceVehicle,
+    internalPaymentApplied: draft.quote.internalPaymentApplied,
     discountAmount: discount,
     preTaxAmount: preTax,
     goodsTotalAmount: afterDiscount,
@@ -137,12 +142,18 @@ export function buildGarageCaseDraftPreview(
     totalPayableAmount: total,
   };
 
+  const payers = draft.quote.isInsuranceVehicle
+    ? computeGarageCaseEntrySummary(record, draft.quote, preTax, withTax)
+    : { customerAfterTax: total, insurerAfterTax: 0 };
+
   return {
     ...record,
     ...headerValues,
     services,
     quoteDetail,
-    vatAmount: r2(total - afterDiscount),
+    customerReceivableAmount: payers.customerAfterTax,
+    insurerReceivableAmount: payers.insurerAfterTax,
+    vatAmount: r2(total - collectable),
     totalAmountWithTax: total,
   } as GarageCaseDetail;
 }

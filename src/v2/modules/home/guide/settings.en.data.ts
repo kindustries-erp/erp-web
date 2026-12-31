@@ -73,6 +73,15 @@ export const settingsGuideEn = {
       "Give only the access the job needs.",
     ],
   },
+  "vat-rate-settings": {
+    purpose:
+      "Sets the default VAT rate by date for service orders and invoices without VAT.",
+    steps: [
+      "Click “Add rate”, then pick the rate and its start date.",
+      "Check the Status column to see which rate is in effect.",
+    ],
+    notes: ["Lines that already have a tax rate keep it."],
+  },
   "vehicle-check-settings": {
     purpose:
       "Sets the checklist used when a vehicle enters the workshop. Admins only.",

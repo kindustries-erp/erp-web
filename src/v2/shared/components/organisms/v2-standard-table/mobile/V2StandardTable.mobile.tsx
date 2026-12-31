@@ -64,6 +64,7 @@ export function V2StandardTableMobile<T>(props: V2StandardTableProps<T>) {
     config: toolbarConfig?.filterPanel,
     columns: columns.filter(canFilter),
     views,
+    dateRanges: state.query.dateRanges,
   });
   const slots = React.useMemo(() => resolveMobileSlots(columns), [columns]);
   const selected = React.useMemo(

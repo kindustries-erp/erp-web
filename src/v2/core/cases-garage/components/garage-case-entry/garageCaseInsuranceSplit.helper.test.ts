@@ -10,6 +10,7 @@ import {
 } from "./garageCaseEntryQuote.helper";
 import {
   computeGarageCaseInsuranceFigures,
+  isGarageCaseVatRateMissing,
   resolveGarageCaseInsuranceSplitWithTax,
 } from "./garageCaseInsuranceSplit.helper";
 
@@ -50,8 +51,37 @@ describe("resolveGarageCaseInsuranceSplitWithTax", () => {
 });
 
 describe("computeGarageCaseInsuranceFigures", () => {
-  it("NATIVE có hóa đơn, dòng không VAT: tính thuế 8%", () => {
+  it("dòng không VAT thì theo thuế suất đang cài của phiếu", () => {
+    const record = { ...gr0032("NATIVE", true), defaultVatRate: 10 };
+    const f = computeGarageCaseInsuranceFigures(
+      record,
+      createGarageCaseQuoteDraft(record),
+      PRE_TAX,
+      PRE_TAX,
+    );
+    expect(f).toMatchObject({
+      ratePercent: 10,
+      totalWithTax: 24_194_005,
+      missingVatRate: false,
+    });
+  });
+
+  it("chưa tải được thuế suất thì báo thiếu, chỉ với phiếu thật sự cần mức mặc định", () => {
     const record = gr0032("NATIVE", true);
+    expect(isGarageCaseVatRateMissing(record)).toBe(true);
+    expect(isGarageCaseVatRateMissing({ ...record, defaultVatRate: 0 })).toBe(
+      false,
+    );
+    expect(
+      isGarageCaseVatRateMissing({
+        ...record,
+        quoteDetail: { ...record.quoteDetail, isInsuranceVehicle: false },
+      } as never),
+    ).toBe(false);
+  });
+
+  it("NATIVE có hóa đơn, dòng không VAT: tính thuế 8%", () => {
+    const record = { ...gr0032("NATIVE", true), defaultVatRate: 8 };
     const f = computeGarageCaseInsuranceFigures(
       record,
       createGarageCaseQuoteDraft(record),

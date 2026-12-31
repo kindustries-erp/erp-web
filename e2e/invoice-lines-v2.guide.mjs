@@ -149,9 +149,12 @@ export async function captureInvoiceLinesGuide({
       content: "table tbody,table tfoot,[data-che]{filter:blur(8px)!important}",
     });
     await page.waitForTimeout(2500);
-    await seen(page.getByText(/^Tổng đã loại/)).evaluate((node) =>
-      node.setAttribute("data-che", ""),
-    );
+    // Tháng không có hóa đơn bị loại thì không có dòng này
+    await page
+      .getByText(/^Tổng đã loại/)
+      .evaluateAll((nodes) =>
+        nodes.forEach((node) => node.setAttribute("data-che", "")),
+      );
     await flow.shot(page, "A", "switch", [
       [view("Theo mặt hàng"), "Bấm Theo mặt hàng"],
     ]);
@@ -159,25 +162,27 @@ export async function captureInvoiceLinesGuide({
     await row("Lọc dầu").waitFor();
     await blur.evaluate((node) => node.remove());
 
-    const head = seen(
-      page.locator("table thead th").filter({ hasText: "Ngày HĐ gần nhất" }),
-    );
-    await head.scrollIntoViewIfNeeded();
-    await head.getByRole("button").first().click();
-    const thisMonth = page.getByRole("button", {
-      name: "Tháng này",
-      exact: true,
-    });
+    const period = seen(page.getByTestId("pinned-filter-periodDate"));
+    await period.getByRole("button").first().click();
+    const thisMonth = page
+      .locator("[data-radix-popper-content-wrapper]")
+      .last()
+      .getByRole("button", {
+        name: `Tháng ${new Date().getMonth() + 1}`,
+        exact: true,
+      });
     await thisMonth.waitFor();
     await flow.shot(page, "A", "period", [
-      [head, "Bấm tiêu đề cột Ngày HĐ gần nhất"],
-      [thisMonth, "Bấm Tháng này"],
+      [period, "Bấm Kỳ"],
+      [thisMonth, "Chọn tháng cần xem"],
     ]);
-    await thisMonth.click();
     await page.keyboard.press("Escape");
 
     await search().fill("lọc dầu");
     await row("Lọc gió").waitFor({ state: "detached" });
+    await row("Lọc dầu")
+      .getByText("3.240.000", { exact: true })
+      .scrollIntoViewIfNeeded();
     await flow.shot(page, "A", "item", [
       [search(), "Gõ tên hàng"],
       [row("Lọc dầu").getByText("35", { exact: true }), "Đọc số lượng"],

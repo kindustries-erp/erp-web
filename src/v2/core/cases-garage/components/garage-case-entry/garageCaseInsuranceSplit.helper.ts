@@ -1,17 +1,18 @@
 import type { GarageCaseDetail } from "../../cases";
 import {
+  createGarageCaseQuoteDraft,
   garageCaseQuoteDiscountAmount,
   garageCaseQuoteRateBase,
   type GarageCaseQuoteDraft,
 } from "./garageCaseEntryQuote.helper";
+import { sumGarageEntryLinesTotals } from "./garageCaseEntryLines.helper";
 import {
   garageCaseUnassignedAmount,
   resolveGarageCaseLinesWithTax,
   usesSavedKgaraAmounts,
 } from "./garageCaseKgaraPricing.helper";
 
-/** Thuế suất mặc định (%) khi tính thuế phần chia bảo hiểm mà các dòng không có VAT (khớp erp-api). */
-export const GARAGE_CASE_DEFAULT_INSURANCE_VAT_RATE = 8;
+import { garageCaseInternalPaid } from "./garageCaseInternalPayment.helper";
 
 const r2 = (value: number) => Math.round((value + Number.EPSILON) * 100) / 100;
 const amount = (value: string | number | null) =>
@@ -28,9 +29,14 @@ export interface GarageCaseInsuranceFigures {
   withTax: boolean;
   /** Thuế suất áp dụng (%), 0 khi không tính thuế. */
   ratePercent: number;
+  /** Phải dùng thuế suất mặc định nhưng chưa có (chưa tải được cài đặt): các số có thuế đang thiếu thuế. */
+  missingVatRate: boolean;
   afterDiscount: number;
   deductions: number;
   afterPenalty: number;
+  /** Nội bộ thanh toán đã trừ khỏi phần khách trả trước thuế (không có thuế). */
+  internalPaid: number;
+  /** Số phải thu: bảo hiểm và khách, không gồm nội bộ thanh toán. */
   totalWithTax: number;
   insurer: number;
   customer: number;
@@ -38,8 +44,9 @@ export interface GarageCaseInsuranceFigures {
 
 /**
  * Phân bổ tiền xe bảo hiểm (cùng công thức `priceNativeQuote` của erp-api):
- * tổng = (1) sau chiết khấu × (1 + thuế), BH trả = (3) sau chế tài × (1 + thuế), khách trả phần còn lại.
- * Thuế theo VAT bình quân của dòng; dòng không có VAT thì 8%. Phiếu KGara chưa đổi gì thì giữ số đang lưu, đang
+ * tổng phải thu = (sau chiết khấu − nội bộ thanh toán) × (1 + thuế), BH trả = sau chế tài × (1 + thuế), khách trả
+ * phần còn lại.
+ * Thuế theo VAT bình quân của dòng; dòng không có VAT thì theo `record.defaultVatRate` (cài đặt Thuế suất VAT). Phiếu KGara chưa đổi gì thì giữ số đang lưu, đang
  * sửa tiền thì tính lại như server sẽ tính khi lưu.
  */
 export function computeGarageCaseInsuranceFigures(
@@ -53,7 +60,9 @@ export function computeGarageCaseInsuranceFigures(
   const deductions =
     amount(values.deductibleAmount) + amount(values.penaltyAmount);
   const afterPenalty = garageCaseQuoteRateBase(values, preTaxAmount);
-  const base = { afterDiscount, deductions, afterPenalty };
+  const internalPaid = garageCaseInternalPaid(values);
+  const collectable = r2(afterDiscount - internalPaid);
+  const base = { afterDiscount, deductions, afterPenalty, internalPaid };
 
   if (usesSavedKgaraAmounts(record, values, preTaxAmount, linesWithTax)) {
     const totalWithTax = record.totalAmountWithTax ?? 0;
@@ -63,8 +72,9 @@ export function computeGarageCaseInsuranceFigures(
     return {
       ...base,
       fromKgara: true,
-      withTax: totalWithTax > afterDiscount,
+      withTax: totalWithTax > collectable,
       ratePercent: 0,
+      missingVatRate: false,
       totalWithTax,
       insurer,
       customer,
@@ -85,19 +95,30 @@ export function computeGarageCaseInsuranceFigures(
     ? 1
     : lineRatio > 1
       ? lineRatio
-      : 1 + GARAGE_CASE_DEFAULT_INSURANCE_VAT_RATE / 100;
-  const totalWithTax = r2(afterDiscount * ratio);
+      : 1 + (record.defaultVatRate ?? 0) / 100;
+  const totalWithTax = Math.max(r2(collectable * ratio), 0);
   const insurer = r2(afterPenalty * ratio);
   return {
     ...base,
     fromKgara: false,
     withTax,
     ratePercent: r2((ratio - 1) * 100),
+    missingVatRate:
+      withTax && lineRatio <= 1 && (record.defaultVatRate ?? null) === null,
     totalWithTax,
     insurer,
     customer: Math.max(
       0,
-      r2(totalWithTax - insurer - garageCaseUnassignedAmount(record)),
+      r2(totalWithTax - insurer - garageCaseUnassignedAmount(record, values)),
     ),
   };
+}
+
+/** Bản in của phiếu cần thuế suất mặc định mà chưa có: không được in vì tiền thuế sẽ ra 0. */
+export function isGarageCaseVatRateMissing(record: GarageCaseDetail): boolean {
+  const values = createGarageCaseQuoteDraft(record);
+  if (!values.isInsuranceVehicle) return false;
+  const { beforeTax, withTax } = sumGarageEntryLinesTotals(record.services);
+  return computeGarageCaseInsuranceFigures(record, values, beforeTax, withTax)
+    .missingVatRate;
 }

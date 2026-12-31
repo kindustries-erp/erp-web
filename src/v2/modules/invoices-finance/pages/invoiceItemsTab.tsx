@@ -1,3 +1,4 @@
+import * as React from "react";
 import type { V2ModuleTab } from "@/v2/shared/components";
 import {
   buildInvoicePageItemColumns,
@@ -17,6 +18,7 @@ import {
   toItemsExportQuery,
 } from "../domain/invoiceView.rule";
 import { useInvoiceLinesExport } from "../drawers/panels/useInvoiceLinesExport";
+import type { InvoiceMonthDefault } from "../hooks/useInvoiceMonthDefault";
 import { INVOICE_DEFAULT_PINNED_FILTERS } from "./InvoiceShapePage.constants";
 import type { InvoiceShapePageState } from "./InvoiceShapePage.hook";
 
@@ -26,6 +28,7 @@ const K = "v2.invoices.lineViews";
 export const buildInvoiceItemsTab = (
   t: InvoiceShapePageState["t"],
   direction: InvoiceDirection,
+  { initialQuery, rememberQuery, resetKey }: InvoiceMonthDefault,
 ): V2ModuleTab<InvoicePartnerItem> => ({
   key: invoiceViewTabKey(direction, "items"),
   groupWith: invoiceViewTabKey(direction, "invoices"),
@@ -34,8 +37,10 @@ export const buildInvoiceItemsTab = (
       ? t(`${K}.itemsIn`, "Mặt hàng mua vào")
       : t(`${K}.itemsOut`, "Mặt hàng bán ra"),
   kind: "list",
-  initialQuery: { pageSize: 20 },
+  resetKey,
+  initialQuery,
   useData: (query) => {
+    React.useEffect(() => rememberQuery(query), [query]);
     const result = usePartnerItemsQuery({ direction }, query);
     const excel = useInvoiceLinesExport(
       { direction },
@@ -53,7 +58,7 @@ export const buildInvoiceItemsTab = (
             excel={excel}
             hint={t(
               `${K}.exportItemsHint`,
-              "Theo khoảng ngày hóa đơn đang lọc, không theo tìm kiếm và bộ lọc khác",
+              "Theo Kỳ và ngày hóa đơn đang lọc, không theo tìm kiếm và bộ lọc khác",
             )}
           />
         </InvoiceViewSwitch>

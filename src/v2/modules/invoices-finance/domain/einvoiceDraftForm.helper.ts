@@ -1,9 +1,14 @@
+import { VAT_PERCENT_RATES } from "@/v2/core/vat-rates";
 import type { ManualEinvoice } from "./einvoiceDraft.type";
 
 /** Giá trị ô thuế suất "Không chịu thuế". */
 export const NO_TAX = "NONE";
-export const EINVOICE_TAX_OPTIONS = ["10", "8", "5", "0", NO_TAX] as const;
-const DEFAULT_TAX = "8";
+export const EINVOICE_TAX_OPTIONS = [
+  ...[...VAT_PERCENT_RATES].reverse().map(String),
+  NO_TAX,
+];
+/** Dòng chưa chọn thuế: `fillEinvoiceDefaultTax` điền mức mặc định đang cài. */
+const UNSET_TAX = "";
 const TAX_CODE = /^(\d{10}(-\d{3})?|\d{12})$/;
 const ID_NUMBER = /^\d{9,12}$/;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -40,7 +45,7 @@ export const emptyEinvoiceLine = (): EinvoiceDraftFormLine => ({
   unitName: "",
   quantity: 1,
   unitPrice: null,
-  taxRate: DEFAULT_TAX,
+  taxRate: UNSET_TAX,
   itemCode: null,
 });
 
@@ -69,6 +74,20 @@ export function toEinvoiceForm(
       : [emptyEinvoiceLine()],
   };
 }
+
+/** Điền thuế suất mặc định đang cài vào dòng chưa chọn; chưa tải được cài đặt thì để trống. */
+export const fillEinvoiceDefaultTax = (
+  form: EinvoiceDraftForm,
+  defaultRate: number | null,
+): EinvoiceDraftForm =>
+  defaultRate === null
+    ? form
+    : {
+        ...form,
+        lines: form.lines.map((l) =>
+          l.taxRate === UNSET_TAX ? { ...l, taxRate: String(defaultRate) } : l,
+        ),
+      };
 
 /** Làm tròn đồng từng dòng như backend: thành tiền rồi tới thuế. */
 export function einvoiceLineAmounts(l: EinvoiceDraftFormLine) {
@@ -105,6 +124,7 @@ export function validateEinvoiceForm(
     if (!line.itemName.trim()) errors[`line:${line.key}`] = "lineName";
     else if (einvoiceLineAmounts(line).beforeTax <= 0)
       errors[`line:${line.key}`] = "lineAmount";
+    else if (line.taxRate === UNSET_TAX) errors[`line:${line.key}`] = "lineTax";
   return errors;
 }
 

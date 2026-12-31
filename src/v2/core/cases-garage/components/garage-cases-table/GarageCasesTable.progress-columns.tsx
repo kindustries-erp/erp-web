@@ -124,7 +124,7 @@ export function buildGarageCaseProgressColumns({
       (row) => (
         <GarageCaseAmountNote
           noteKey="unassignedCommissionNote"
-          noteFallback="HH chung chưa phân bên {{amount}}"
+          noteFallback="Nội bộ thanh toán chưa phân bên {{amount}}"
           noteAmount={row.unassignedCommissionAmount}
         >
           <GarageCaseProgressCell

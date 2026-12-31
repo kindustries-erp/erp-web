@@ -21,7 +21,7 @@ const HISTORY_LIMIT = 20;
 const blobGet = (url: string) =>
   v2HttpClient.get<Blob>(url, { responseType: "blob" }).catch(readBlobError);
 
-/** Đối chiếu thu chi phiếu dịch vụ bằng file Excel. Không gửi chi nhánh: garage coi chi nhánh là field tùy chọn. */
+/** Đối soát phiếu dịch vụ bằng file Excel. Không gửi chi nhánh: garage coi chi nhánh là field tùy chọn. */
 export const reconciliationGarageApi = {
   exportFile: async (scope: GarageReconScope) => {
     const body =
@@ -37,7 +37,7 @@ export const reconciliationGarageApi = {
       blob: res.data,
       fileName: fileNameOf(
         res.headers?.["content-disposition"],
-        "doi-chieu-pdv.xlsx",
+        "doi-soat-pdv.xlsx",
       ),
     };
   },

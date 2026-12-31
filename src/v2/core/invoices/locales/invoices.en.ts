@@ -41,6 +41,7 @@ export const invoicesEn = {
     serialNo: "Serial no.",
     invoiceNoSerial: "Invoice / Serial no.",
     invoiceDate: "Invoice date",
+    periodDate: "Period",
     partner: "Partner",
     taxCode: "Tax ID",
     grossAmount: "Goods amount",
@@ -364,7 +365,7 @@ export const invoicesEn = {
     search: "Search invoice no., partner, tax code, item code, description...",
     exportLinesHint: "Uses the current search and filters",
     exportItemsHint:
-      "Uses the invoice date range only, not the search or other filters",
+      "Uses the period and invoice date filters only, not the search or other filters",
     seller: "Seller",
     buyer: "Buyer",
     lastInvoiceDate: "Latest invoice",

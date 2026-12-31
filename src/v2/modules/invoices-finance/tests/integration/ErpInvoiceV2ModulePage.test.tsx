@@ -63,7 +63,7 @@ describe("InvoiceShape page (parity smoke test)", () => {
     const params = new URLSearchParams(window.location.search);
     expect(params.get("tab")).toBe("out");
     expect(params.get("out.cf")).toBe("taxCode:0100");
-    expect(params.get("out.dr")).toBe("invoiceDate:2026-11-01,2026-11-30");
+    expect(params.get("out.dr")).toBe("periodDate:2026-11-01,2026-11-30");
   });
 
   it("loads a list tab on demand, shows rows and the tax filter group in the view popover", async () => {

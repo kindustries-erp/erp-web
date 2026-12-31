@@ -3,6 +3,7 @@ import {
   NO_TAX,
   einvoiceFormTotals,
   emptyEinvoiceLine,
+  fillEinvoiceDefaultTax,
   toEinvoiceForm,
   toManualEinvoice,
   validateEinvoiceForm,
@@ -13,6 +14,7 @@ const line = (over = {}) => ({
   itemName: "Tư vấn",
   quantity: 2,
   unitPrice: 500_000,
+  taxRate: "8",
   ...over,
 });
 const form = (over = {}) => ({
@@ -49,6 +51,17 @@ describe("einvoiceDraftForm.helper", () => {
       [`line:${zero.key}`]: "lineAmount",
     });
     expect(validateEinvoiceForm(form())).toEqual({});
+  });
+
+  it("dòng chưa chọn thuế: theo mức đang cài, chưa tải được mức thì báo lỗi chứ không ngầm lấy 0%", () => {
+    const unset = line({ taxRate: "" });
+    const draft = form({ lines: [unset, line({ taxRate: NO_TAX })] });
+    expect(
+      fillEinvoiceDefaultTax(draft, 10).lines.map((l) => l.taxRate),
+    ).toEqual(["10", NO_TAX]);
+    expect(validateEinvoiceForm(fillEinvoiceDefaultTax(draft, null))).toEqual({
+      [`line:${unset.key}`]: "lineTax",
+    });
   });
 
   it("có MST thì bỏ CCCD, ô trống gửi null", () => {

@@ -173,6 +173,83 @@ describe("useGarageCaseEntryEdit", () => {
     );
   });
 
+  describe("Nội bộ thanh toán của phiếu cũ", () => {
+    const old = (patch: Parameters<typeof caseDetail>[0] = {}) =>
+      caseDetail({
+        customerPhone: "0912345678",
+        services: [caseLine({ id: "a", taxRate: null })],
+        quoteDetail: quoteDetail({
+          wantsInvoice: true,
+          generalCommissionAmount: 100_000,
+        }),
+        ...patch,
+      });
+    const open = (record: ReturnType<typeof caseDetail>) =>
+      renderHook(() =>
+        useGarageCaseEntryEdit({
+          caseId: "case-1",
+          record,
+          onStart: vi.fn(),
+        }),
+      ).result;
+
+    it("chưa đổi ô nào vẫn lưu được để tính lại, đóng thì không hỏi", async () => {
+      const result = open(old());
+      expect(result.current.dirty).toBe(false);
+      expect(result.current.saveDisabled).toBe(false);
+      await act(async () => result.current.onSave());
+      expect(mocks.saveEntry).toHaveBeenCalledWith(
+        expect.objectContaining({
+          quote: { generalCommissionAmount: 100_000 },
+        }),
+      );
+    });
+
+    it("đã tính theo cách mới, hoặc đã hoàn thành và có thu tiền: không gửi lại", () => {
+      const applied = old({
+        quoteDetail: quoteDetail({
+          wantsInvoice: true,
+          generalCommissionAmount: 100_000,
+          internalPaymentApplied: true,
+        }),
+      });
+      expect(open(applied).current.saveDisabled).toBe(true);
+      const collected = old({
+        origin: "NATIVE",
+        status: "COMPLETED",
+        paidAmount: 50_000,
+      });
+      expect(open(collected).current.saveDisabled).toBe(true);
+    });
+
+    it("phiếu đã có hóa đơn: hỏi trước, chọn Xem lại thì không lưu", async () => {
+      const result = open(old({ linkedInvoiceOutCount: 1 }));
+      act(() => result.current.onSave());
+      expect(result.current.invoiceWarning.open).toBe(true);
+      await act(async () => result.current.invoiceWarning.onCancel());
+      expect(mocks.saveEntry).not.toHaveBeenCalled();
+      expect(result.current.invoiceWarning.open).toBe(false);
+      act(() => result.current.onSave());
+      await act(async () => result.current.invoiceWarning.onConfirm());
+      expect(mocks.saveEntry).toHaveBeenCalledTimes(1);
+    });
+
+    it("lớn hơn phần khách trả thì không cho lưu", async () => {
+      const result = open(old());
+      act(() =>
+        result.current.entry?.onQuoteChange({
+          ...result.current.entry.draft.quote,
+          generalCommissionAmount: 9_000_000,
+        }),
+      );
+      await act(async () => result.current.onSave());
+      expect(mocks.saveEntry).not.toHaveBeenCalled();
+      expect(result.current.entry?.errors?.quote).toEqual([
+        "generalCommissionAmount",
+      ]);
+    });
+  });
+
   it("bản nháp sai thì không gửi, báo lỗi theo ô", async () => {
     const { result } = setup();
     act(() =>

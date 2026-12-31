@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { ExternalLink } from "lucide-react";
+import { useDefaultVatRate } from "@/v2/modules/vat-rate-settings";
 import { V2Button } from "@/v2/shared/components/atoms/v2-button";
 import { V2Input } from "@/v2/shared/components/atoms/v2-input";
 import { V2Stack } from "@/v2/shared/components/atoms/v2-stack";
@@ -22,6 +23,7 @@ import {
 } from "../../../domain/einvoiceDraft.type";
 import {
   einvoiceFormTotals,
+  fillEinvoiceDefaultTax,
   toEinvoiceForm,
   toManualEinvoice,
   validateEinvoiceForm,
@@ -50,7 +52,8 @@ export function EinvoiceDraftFormModal({
   const { t } = useV2Translation();
   const tr = (key: string, options?: Record<string, unknown>) =>
     t(`v2.einvoiceDrafts.${key}`, options);
-  const [form, setForm] = useState(() => toEinvoiceForm(draft?.manual));
+  const [rawForm, setForm] = useState(() => toEinvoiceForm(draft?.manual));
+  const form = fillEinvoiceDefaultTax(rawForm, useDefaultVatRate());
   const [checked, setChecked] = useState(false);
   const [error, setError] = useState<string>();
   /** Giữ nguyên suốt lần mở form để bấm lại không tạo nháp thứ hai. */

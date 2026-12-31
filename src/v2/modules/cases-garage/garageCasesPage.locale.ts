@@ -56,6 +56,13 @@ export const garageCasesPageLocale: V2ModuleLocale = {
         confirm: "Bỏ thay đổi",
         cancel: "Tiếp tục sửa",
       },
+      invoiceWarning: {
+        title: "Phiếu đã có hóa đơn",
+        message:
+          "Lưu phiếu sẽ đổi số tiền khách trả vì Nội bộ thanh toán, có thể lệch với hóa đơn đã gắn. Hóa đơn không tự sửa theo.",
+        confirm: "Vẫn lưu",
+        cancel: "Xem lại",
+      },
     },
     workflowGuide: "Sơ đồ quy trình",
     actions: {
@@ -162,6 +169,13 @@ export const garageCasesPageLocale: V2ModuleLocale = {
           "This case has unsaved changes. Opening another case discards them.",
         confirm: "Discard changes",
         cancel: "Keep editing",
+      },
+      invoiceWarning: {
+        title: "This case already has an invoice",
+        message:
+          "Saving changes the customer amount because of the internal payment, so it may no longer match the linked invoice. The invoice is not updated.",
+        confirm: "Save anyway",
+        cancel: "Go back",
       },
     },
     workflowGuide: "Workflow guide",

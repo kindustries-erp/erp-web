@@ -122,6 +122,7 @@ export const v2En: V2Dictionary = {
         settingsCashFund: "Cash Funds",
         sysTags: "Tags",
         customFields: "Custom Fields",
+        vatRateSettings: "VAT rates",
         vehicleCheckSettings: "Vehicle reception settings",
         garageItems: "Garage items",
         // v2-module:items-garage:locale-en
@@ -576,6 +577,7 @@ export const v2En: V2Dictionary = {
       pickTime: "Pick a time",
       pickDate: "Pick a date",
       pickDateRange: "Pick a date range",
+      pickMonth: "Pick a month",
       clearDate: "Clear date",
       copy: "Copy",
       copied: "Copied",

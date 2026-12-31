@@ -7,6 +7,8 @@ import {
 import { V2StandardDrawer } from "@/v2/shared/components";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import { currentV2Month } from "@/v2/shared/utils/v2MonthFilter";
+import { v2MonthRange } from "@/v2/shared/utils/v2Period";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { buildGarageReconReviewView } from "../../domain/garageReconReview.columns";
 import {
@@ -25,11 +27,7 @@ export interface ReconciliationGarageDrawerProps {
   onClose: () => void;
 }
 
-const pad = (n: number) => String(n).padStart(2, "0");
-const toDay = (date: Date) =>
-  `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-
-/** Đối chiếu thu chi phiếu dịch vụ bằng file Excel: tải file, điền, tải lên, tạo phiếu. */
+/** Đối soát phiếu dịch vụ bằng file Excel: tải file, điền, tải lên, tạo phiếu. */
 export function ReconciliationGarageDrawer({
   target,
   onClose,
@@ -43,7 +41,7 @@ export function ReconciliationGarageDrawer({
     collection: V2ErpResource.GARAGE_CASHFLOW,
     action: V2ErpAction.CREATE,
   });
-  const today = new Date();
+  const month = v2MonthRange(currentV2Month());
   const close = () => {
     state.reset();
     onClose();
@@ -87,8 +85,8 @@ export function ReconciliationGarageDrawer({
         canUpdate={canUpdate}
         hideRange={Boolean(caseId)}
         reviewView={reviewView}
-        defaultFrom={toDay(new Date(today.getFullYear(), today.getMonth(), 1))}
-        defaultTo={toDay(today)}
+        defaultFrom={month.from}
+        defaultTo={month.to}
       />
     </V2StandardDrawer>
   );

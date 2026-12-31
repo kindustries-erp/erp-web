@@ -17,7 +17,7 @@ describe("useGarageReconcileLookup", () => {
     permission.value = true;
   });
 
-  it("có quyền: có mục Đối chiếu thu chi, bấm mở drawer theo kỳ", () => {
+  it("có quyền: có mục Đối soát thu chi & hóa đơn, bấm mở drawer theo kỳ", () => {
     const { result } = renderHook(() => useGarageReconcileLookup());
     expect(result.current.lookupItems.map((i) => i.key)).toEqual(["reconcile"]);
     act(() => result.current.lookupItems[0].onClick?.());

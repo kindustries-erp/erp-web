@@ -217,6 +217,7 @@ export function GarageCaseEntryInsurance({
           {!savedAmounts && (
             <GarageCaseInsuranceSplitToggle
               checked={figures.withTax}
+              defaultVatRate={record.defaultVatRate}
               editable={editable}
               onChange={(checked) => change("insuranceSplitWithTax", checked)}
             />

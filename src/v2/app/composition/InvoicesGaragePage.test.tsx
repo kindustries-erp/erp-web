@@ -103,9 +103,11 @@ describe("Tab Hóa đơn nháp của /invoices-finance", () => {
               items: [manualRow, garageRow],
               pagination: { page: 1, pageSize: 20, total: 2 },
             }
-          : url.endsWith("/einvoice-drafts")
-            ? { items: [], extraData: { availableRoles: [], portalUrl: "" } }
-            : { items: [], pagination: { total: 0 } },
+          : url.endsWith("/vat-rate-settings")
+            ? { data: [{ id: "a", rate: 8, effectiveFrom: "2025-07-01" }] }
+            : url.endsWith("/einvoice-drafts")
+              ? { items: [], extraData: { availableRoles: [], portalUrl: "" } }
+              : { items: [], pagination: { total: 0 } },
       })) as never);
     post = vi
       .spyOn(v2HttpClient, "post")

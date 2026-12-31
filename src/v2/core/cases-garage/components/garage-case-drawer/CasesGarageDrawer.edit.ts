@@ -134,7 +134,7 @@ export function buildGarageCaseDrawerActions(
     actions.push({
       label: t(
         "v2.garageCases.caseDrawer.reconcilePayments",
-        "Đối chiếu thu chi",
+        "Đối soát thu chi & hóa đơn",
       ),
       variant: "outline",
       align: "left",

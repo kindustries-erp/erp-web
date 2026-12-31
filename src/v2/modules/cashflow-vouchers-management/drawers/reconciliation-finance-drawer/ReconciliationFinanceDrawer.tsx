@@ -5,6 +5,8 @@ import {
 } from "@/v2/core/reconciliation";
 import { V2StandardDrawer } from "@/v2/shared/components";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import { currentV2Month } from "@/v2/shared/utils/v2MonthFilter";
+import { v2MonthRange } from "@/v2/shared/utils/v2Period";
 import "../../cashflowManagement.locale";
 import type { CashflowSourceType } from "../../api/dtos/cashflowManagement.dto";
 import { useCashflowAccountRowsQuery } from "../../api/queries/useCashflowManagementQueries";
@@ -19,10 +21,6 @@ export interface ReconciliationFinanceDrawerProps {
   canUpdate: boolean;
   onClose: () => void;
 }
-
-const pad = (n: number) => String(n).padStart(2, "0");
-const toDay = (date: Date) =>
-  `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 
 /** Đối chiếu sao kê/sổ quỹ với số đang cấn bằng file Excel. */
 export const ReconciliationFinanceDrawer: React.FC<
@@ -44,7 +42,7 @@ export const ReconciliationFinanceDrawer: React.FC<
       })),
     [accounts.data],
   );
-  const today = new Date();
+  const month = v2MonthRange(currentV2Month());
   const close = () => {
     state.reset();
     onClose();
@@ -79,8 +77,8 @@ export const ReconciliationFinanceDrawer: React.FC<
         canUpdate={canUpdate}
         accounts={options}
         defaultAccountId={defaultAccountId}
-        defaultFrom={toDay(new Date(today.getFullYear(), today.getMonth(), 1))}
-        defaultTo={toDay(today)}
+        defaultFrom={month.from}
+        defaultTo={month.to}
       />
     </V2StandardDrawer>
   );

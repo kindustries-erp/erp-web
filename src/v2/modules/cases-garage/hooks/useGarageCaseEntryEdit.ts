@@ -3,6 +3,7 @@ import {
   activeGarageCaseLines,
   applyGarageCaseLinesChange,
   buildGarageCaseEntrySavePlan,
+  buildGarageCaseUserPlan,
   createGarageCaseEntryDraft,
   createGarageCaseLineDraft,
   createNewGarageCaseLineDraft,
@@ -30,6 +31,10 @@ import {
 } from "../api/queries/useCaseEntryMutations";
 import { GARAGE_CASE_ENTRY_FAILED_KEYS } from "./garageCaseEntrySave.config";
 import { useGarageCaseConfigEdit } from "./useGarageCaseConfigEdit";
+import {
+  needsGarageCaseInvoiceWarning,
+  useGarageCaseInvoiceWarning,
+} from "./useGarageCaseInvoiceWarning";
 
 interface Session {
   caseId: string;
@@ -67,6 +72,7 @@ export function useGarageCaseEntryEdit(input: EntryEditInput) {
     ...config
   } = useGarageCaseConfigEdit(input);
   const mutations = useCaseEntryMutations(caseId);
+  const { ask, invoiceWarning } = useGarageCaseInvoiceWarning();
   const seq = React.useRef(0);
   const [stored, setStored] = React.useState<Session | null>(null);
 
@@ -106,18 +112,29 @@ export function useGarageCaseEntryEdit(input: EntryEditInput) {
   const statusDirty = Boolean(
     active && record && active.status !== record.status,
   );
-  const dirty =
+  // Phiếu cũ còn Nội bộ thanh toán chưa trừ: lưu được dù chưa đổi ô nào, nhưng đóng lại thì không hỏi bỏ thay đổi.
+  const canSave =
     Boolean(plan && !isGarageCaseEntryPlanEmpty(plan)) || statusDirty;
+  const userPlan = React.useMemo(
+    () =>
+      draft && record
+        ? buildGarageCaseUserPlan(record, draft, configPayload)
+        : null,
+    [draft, record, configPayload],
+  );
+  const changed = Boolean(userPlan && !isGarageCaseEntryPlanEmpty(userPlan));
+  const dirty = changed || statusDirty || config.dirty;
   const update = (patch: Partial<Session>) =>
     setStored((current) => current && { ...current, ...patch });
 
   /** Lưu cả phiên; true khi đã lưu xong và dữ liệu phiếu đã tải lại. */
   const save = async (): Promise<boolean> => {
-    if (!plan || !draft || !dirty || mutations.saving) return false;
+    if (!plan || !userPlan || !draft || !record || !canSave || mutations.saving)
+      return false;
     const errors = validateGarageCaseEntryDraft(
       draft,
       record,
-      isGarageCaseEntryPlanPriced(plan),
+      isGarageCaseEntryPlanPriced(userPlan),
     );
     update({ errors });
     if (errors) {
@@ -136,6 +153,8 @@ export function useGarageCaseEntryEdit(input: EntryEditInput) {
       );
       return false;
     }
+    if (needsGarageCaseInvoiceWarning(record, draft.quote) && !(await ask()))
+      return false;
     try {
       if (!isGarageCaseEntryPlanEmpty(plan)) {
         await mutations.saveEntry(plan);
@@ -188,7 +207,9 @@ export function useGarageCaseEntryEdit(input: EntryEditInput) {
 
   return {
     ...config,
-    dirty: dirty || config.dirty,
+    dirty,
+    saveDisabled: !canSave,
+    invoiceWarning,
     saving: mutations.saving,
     onSave: () => void save(),
     save,

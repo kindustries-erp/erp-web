@@ -142,6 +142,7 @@ export const HOME_LANES: HomeLaneDef[] = [
       { id: "users-management", column: "setup", row: 1 },
       { id: "permission", column: "request", row: 1 },
       { id: "vehicle-check-settings", column: "process", row: 1 },
+      { id: "vat-rate-settings", column: "setup", row: 2 },
       { id: "email-inbox", column: "result", row: 1 },
       {
         id: "erp-activity-logs",

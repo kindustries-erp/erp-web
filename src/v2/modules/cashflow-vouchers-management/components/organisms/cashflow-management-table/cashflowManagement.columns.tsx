@@ -12,8 +12,10 @@ import {
 import { formatAmount } from "@/v2/shared/utils/v2TableFormat";
 import {
   buildCashflowAmountColumns,
+  buildCashflowKindColumn,
   CASHFLOW_CLASSIFICATION_VALUES,
   CASHFLOW_PURPOSE_VALUES,
+  CashflowKind,
 } from "@/v2/core/cashflow-vouchers";
 import { describeSuggestedAccounting } from "@/v2/core/posting-rules";
 import type {
@@ -25,6 +27,7 @@ import {
   invoiceStatusOf,
 } from "@/v2/core/cashflow-vouchers";
 import { buildCashflowInvoiceColumns } from "./cashflowManagement.invoiceColumns";
+import { V2_PERIOD_DATE_KEY } from "@/v2/shared/utils/v2MonthFilter";
 
 type Translate = (key: string, fallback?: string) => string;
 
@@ -92,6 +95,10 @@ export const buildCashflowManagementColumns = (
         ];
 
   return [
+    buildCashflowKindColumn(t, {
+      key: "voucherType",
+      kinds: [CashflowKind.RECEIPT, CashflowKind.PAYMENT],
+    }),
     {
       key: "transDate",
       ...headerFilter.date(t(k("transDate"))),
@@ -100,6 +107,14 @@ export const buildCashflowManagementColumns = (
       cell: (row) => (
         <V2TableDateCell date={row.transDate} timeFallback={row.transactedAt} />
       ),
+    },
+    {
+      key: V2_PERIOD_DATE_KEY,
+      ...headerFilter.month(t(k("periodDate"))),
+      size: 120,
+      mobileSlot: "hidden",
+      defaultHidden: true,
+      cell: (row) => <V2TableDateCell date={row.transDate} />,
     },
     ...accountColumns,
     {

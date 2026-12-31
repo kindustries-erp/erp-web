@@ -122,6 +122,7 @@ export const v2Vi = {
         settingsCashFund: "Danh mục Quỹ",
         sysTags: "Quản lý thẻ",
         customFields: "Trường tùy chỉnh",
+        vatRateSettings: "Thuế suất VAT",
         vehicleCheckSettings: "Cấu hình tiếp nhận xe",
         garageItems: "Danh mục hàng Garage",
         // v2-module:items-garage:locale-vi
@@ -574,6 +575,7 @@ export const v2Vi = {
       pickTime: "Chọn giờ",
       pickDate: "Chọn ngày",
       pickDateRange: "Chọn khoảng ngày",
+      pickMonth: "Chọn tháng",
       clearDate: "Xóa ngày",
       copy: "Sao chép",
       copied: "Đã sao chép",

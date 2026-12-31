@@ -147,6 +147,8 @@
     "e2e:garage-cases-oj-tab": "node e2e/garage-cases-oj-tab.e2e.mjs",
     "e2e:garage-cases-default-filter": "node e2e/garage-cases-default-filter.e2e.mjs",
     "e2e:garage-case-payers": "node e2e/garage-case-payers.e2e.mjs",
+    "e2e:vat-rate-settings": "node e2e/vat-rate-settings.e2e.mjs",
+    "e2e:garage-case-internal-payment": "node e2e/garage-case-internal-payment.e2e.mjs",
     "e2e:garage-cases-pinned-filters": "node e2e/garage-cases-pinned-filters.e2e.mjs",
     "e2e:garage-kgara-sync-off": "node e2e/garage-kgara-sync-off.e2e.mjs",
     "e2e:posting-flow-finance": "node e2e/posting-flow-finance.e2e.mjs",
@@ -157,7 +159,9 @@
     "e2e:spreadsheet-personal": "node e2e/spreadsheet-personal.e2e.mjs",
     "e2e:v2-filter-drawer": "node e2e/v2-filter-drawer.e2e.mjs",
     "e2e:v2-search-filter-clarity": "node e2e/v2-search-filter-clarity.e2e.mjs",
-    "e2e:statement-invoice-filter-row": "node e2e/statement-invoice-filter-row.e2e.mjs"
+    "e2e:statement-invoice-filter-row": "node e2e/statement-invoice-filter-row.e2e.mjs",
+    "e2e:period-filter-finance": "node e2e/period-filter-finance.e2e.mjs",
+    "e2e:cashflow-kind-column": "node e2e/cashflow-kind-column.e2e.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

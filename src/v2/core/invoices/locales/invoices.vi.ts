@@ -40,6 +40,7 @@ export const invoicesVi = {
     serialNo: "Ký hiệu HĐ",
     invoiceNoSerial: "Số / Ký hiệu HĐ",
     invoiceDate: "Ngày lập",
+    periodDate: "Kỳ",
     partner: "Đối tác",
     taxCode: "MST",
     grossAmount: "Tiền hàng",
@@ -358,7 +359,7 @@ export const invoicesVi = {
     search: "Tìm số HĐ, đối tác, MST, mã hàng, diễn giải...",
     exportLinesHint: "Theo tìm kiếm và bộ lọc đang xem",
     exportItemsHint:
-      "Theo khoảng ngày hóa đơn đang lọc, không theo tìm kiếm và bộ lọc khác",
+      "Theo Kỳ và ngày hóa đơn đang lọc, không theo tìm kiếm và bộ lọc khác",
     seller: "Bên bán",
     buyer: "Bên mua",
     lastInvoiceDate: "Ngày HĐ gần nhất",

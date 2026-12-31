@@ -36,7 +36,9 @@ describe("buildCashflowManagementColumns", () => {
   it("khóa cột trùng khóa API, một cột Số tiền có tổng thu − chi", () => {
     const list = cols();
     expect(list.map((c) => c.key)).toEqual([
+      "voucherType",
       "transDate",
+      "periodDate",
       "bankCode",
       "accountNumber",
       "referenceNumber",
@@ -60,6 +62,21 @@ describe("buildCashflowManagementColumns", () => {
     expect(list.find((c) => c.key === "bankCode")?.filter).toBeDefined();
     expect(list.find((c) => c.key === "accountNumber")?.filter).toBeDefined();
     expect(list.find((c) => c.key === "branchIds")?.filter).toBeUndefined();
+  });
+
+  it("cột Loại đứng đầu ở cả hai nguồn, chỉ lọc Thu và Chi", () => {
+    for (const sourceType of ["BANK", "CASH"] as const) {
+      const first = buildCashflowManagementColumns(t, {
+        sourceType,
+        openDetail: vi.fn(),
+        branchOptions: [],
+      })[0]!;
+      expect(first.key).toBe("voucherType");
+      expect(first.filter?.filterOptions?.map((o) => o.value)).toEqual([
+        "RECEIPT",
+        "PAYMENT",
+      ]);
+    }
   });
 
   it("tab CASH giữ cột accountName (Sổ quỹ) kèm filter", () => {

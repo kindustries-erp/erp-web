@@ -7,6 +7,8 @@ export * from "./garageCaseEntryPrevious.helper";
 export * from "./garageCaseEntryQuote.helper";
 export * from "./garageCaseEntryInvoice.helper";
 export * from "./garageCaseEntryTax.helper";
+export * from "./garageCaseInternalPayment.helper";
+export { isGarageCaseVatRateMissing } from "./garageCaseInsuranceSplit.helper";
 export { refreshStaleKgaraQuote } from "./garageCaseKgaraPricing.helper";
 export * from "./garage-case-entry-header";
 export * from "./garage-case-entry-lines";

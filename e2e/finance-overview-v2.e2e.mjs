@@ -177,8 +177,8 @@ const desktop = async () => {
     const tab = param(page, "tab");
     const range = param(page, `${tab}.dr`) ?? "";
     check(
-      "H3 lọc trọn một tháng theo ngày hóa đơn",
-      /^invoiceDate:\d{4}-\d\d-01,\d{4}-\d\d-(2[89]|3[01])$/.test(range),
+      "H3 mở bảng với Kỳ của tháng đã bấm",
+      /^periodDate:\d{4}-\d\d-01,\d{4}-\d\d-(2[89]|3[01])$/.test(range),
       page.url(),
     );
   });
@@ -222,8 +222,8 @@ const desktop = async () => {
     await clickMonth(page, 0, 0.93);
     await page.waitForFunction(() => location.search.includes("tab=bank"));
     check(
-      "D3 bấm tháng lọc trọn tháng",
-      /^transDate:\d{4}-\d\d-01,/.test(param(page, "bank.dr") ?? ""),
+      "D3 mở bảng với Kỳ của tháng đã bấm",
+      /^periodDate:\d{4}-\d\d-01,/.test(param(page, "bank.dr") ?? ""),
       page.url(),
     );
     const account = cash.accounts.find((a) => a.balance !== 0);

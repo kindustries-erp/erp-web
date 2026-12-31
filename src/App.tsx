@@ -127,6 +127,11 @@ const GarageCasesV2Page = lazy(() =>
   })),
 );
 
+const VatRateSettingsV2Page = lazy(() =>
+  import("@/v2/modules/vat-rate-settings").then((m) => ({
+    default: m.VatRateSettingsPage,
+  })),
+);
 const VehicleCheckSettingsV2Page = lazy(() =>
   import("@/v2/modules/vehicle-receptions-garage").then((m) => ({
     default: m.VehicleCheckSettingsPage,
@@ -648,6 +653,7 @@ const PAGE_COMPONENTS: Partial<Record<PageKey, React.ElementType>> = {
   "cases-garage": () => <GarageCasesV2Page />,
   "garage-opex": () => <GarageOpexRoute redirect={redirectGarageOpex} />,
   "cashflow-garage": () => <GarageCashflowV2Page />,
+  "vat-rate-settings": VatRateSettingsV2Page,
   "vehicle-check-settings": () =>
     adminOnly(<VehicleCheckSettingsV2Page />, GARAGE_V2_TEST_EMAILS),
   // Mở theo quyền garage_customers:read; trang tự chặn bằng V2PermissionGate

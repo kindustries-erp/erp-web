@@ -34,11 +34,11 @@ describe("tab Thu chi", () => {
     expect(getRowClassName?.(row("PAID"), 1)).toBeUndefined();
   });
 
-  it("cả hai chế độ xem mở đầu bằng Trạng thái, Mã phiếu, Ngày", () => {
+  it("cả hai chế độ xem mở đầu bằng Trạng thái, Loại, Mã phiếu", () => {
     const items = vouchersTable().toolbar?.viewModes?.items ?? [];
     expect(items.map((v) => v.columns?.order?.slice(0, 3))).toEqual([
-      ["status", "voucherCode", "transDate"],
-      ["status", "voucherCode", "transDate"],
+      ["status", "cashflowKind", "voucherCode"],
+      ["status", "cashflowKind", "voucherCode"],
     ]);
   });
 });

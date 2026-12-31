@@ -66,15 +66,15 @@ describe("buildCashflowColumns", () => {
     expect(amountCol?.filter?.valueType).toBe("number");
   });
 
-  it("Trạng thái, Mã phiếu, Ngày đứng đầu; ngày và giờ trên một dòng", () => {
+  it("Trạng thái, Loại, Mã phiếu, Ngày đứng đầu; ngày và giờ trên một dòng", () => {
     const cols = buildCashflowColumns(t, { openDetail: vi.fn() });
     expect(cols.slice(0, 4).map((c) => [c.key, c.size])).toEqual([
       ["status", 120],
+      ["cashflowKind", 90],
       ["voucherCode", 220],
       ["transDate", 160],
-      ["cashflowKind", 90],
     ]);
-    expect(cols[2].align).toBe("right");
+    expect(cols[3].align).toBe("right");
     const created = { ...row, createdAt: "2026-11-30T08:45:00Z" };
     const { container } = render(<>{cellOf("transDate", created)}</>);
     expect(container.textContent).toMatch(/^30\/11\/2026 \d{2}:\d{2}$/);

@@ -21,10 +21,15 @@ import {
   createNewGarageCaseLineDraft,
   isBlankGarageCaseLine,
   createGarageCaseLineDraft,
+  sumGarageEntryLinesBeforeTax,
   validateGarageCaseLineDrafts,
   type GarageCaseEntryLineDraft,
 } from "./garageCaseEntryLines.helper";
 import { findGarageCaseTaxErrorLines } from "./garageCaseEntryTax.helper";
+import {
+  isGarageCaseInternalOverLimit,
+  startGarageCaseInternalPayment,
+} from "./garageCaseInternalPayment.helper";
 import {
   buildGarageCaseQuotePayload,
   createEmptyGarageCaseQuoteDraft,
@@ -55,7 +60,10 @@ export function createGarageCaseEntryDraft(
 ): GarageCaseEntryDraft {
   return {
     header: createGarageCaseHeaderDraft(record),
-    quote: createGarageCaseQuoteDraft(record),
+    quote: startGarageCaseInternalPayment(
+      record,
+      createGarageCaseQuoteDraft(record),
+    ),
     lines: activeGarageCaseLines(record.services).map((line) =>
       createGarageCaseLineDraft(line, record.origin),
     ),
@@ -94,6 +102,22 @@ export const isGarageCaseEntryPlanPriced = (plan: GarageCaseEntrySavePlan) =>
   plan.removedLineIds.length > 0 ||
   plan.changedLines.length > 0 ||
   plan.addedLines.length > 0;
+
+/**
+ * Phần người dùng tự đổi, bỏ phần gửi lại Nội bộ thanh toán của phiếu cũ: để biết có phải hỏi khi đóng và có phải kiểm
+ * tra thuế suất hay không.
+ */
+export const buildGarageCaseUserPlan = (
+  record: GarageCaseDetail,
+  draft: GarageCaseEntryDraft,
+  config?: GarageCaseConfigPayload,
+): GarageCaseEntrySavePlan => {
+  const internalPaymentApplied = Boolean(
+    record.quoteDetail?.internalPaymentApplied,
+  );
+  const quote = { ...draft.quote, internalPaymentApplied };
+  return buildGarageCaseEntrySavePlan(record, { ...draft, quote }, config);
+};
 
 export const isGarageCaseEntryPlanEmpty = (plan: GarageCaseEntrySavePlan) =>
   !plan.header && !plan.config && !isGarageCaseEntryPlanPriced(plan);
@@ -139,11 +163,21 @@ export function buildGarageCaseCreatePayload(
  */
 export function validateGarageCaseEntryDraft(
   draft: GarageCaseEntryDraft,
-  record?: Pick<GarageCaseDetail, "origin">,
+  record?: Pick<GarageCaseDetail, "origin"> &
+    Partial<Pick<GarageCaseDetail, "services">>,
   checkTax = true,
 ): GarageCaseEntryErrors | null {
   const header = validateGarageCaseHeaderDraft(draft.header, record);
   const quote = validateGarageCaseQuoteDraft(draft.quote);
+  const preTaxAmount = sumGarageEntryLinesBeforeTax(
+    record?.services,
+    draft.lines,
+  );
+  if (
+    !quote.includes("generalCommissionAmount") &&
+    isGarageCaseInternalOverLimit(draft.quote, preTaxAmount)
+  )
+    quote.push("generalCommissionAmount");
   const lines = validateGarageCaseLineDrafts(draft.lines);
   const taxLines = checkTax ? findGarageCaseTaxErrorLines(draft, record) : [];
   return header.length || quote.length || lines.length || taxLines.length

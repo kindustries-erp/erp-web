@@ -13,6 +13,8 @@ requireEnv();
 const { state, check } = makeChecker();
 const { browser, page } = await openBrowser({
   email: process.env.E2E_ADMIN_EMAIL ?? "ai-test-admin@example.com",
+  // Web dev chạy http theo IP Tailscale: Chrome chỉ cho dùng clipboard khi coi nguồn này là an toàn
+  args: [`--unsafely-treat-insecure-origin-as-secure=${WEB}`],
 });
 await page
   .context()

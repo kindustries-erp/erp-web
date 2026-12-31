@@ -8,6 +8,9 @@ import { formatAmount } from "@/v2/shared/utils/v2TableFormat";
 
 type Translate = (key: string, options?: Record<string, unknown>) => string;
 
+/** Ô tiền: hiện có dấu phân cách hàng nghìn. */
+const MONEY_CELLS = new Set(["amount", "debtAmount"]);
+
 const ISO_DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 /** Ô của dòng file: tiền định dạng, ngày ISO thành dd/MM/yyyy, rỗng thành "". */
@@ -16,7 +19,7 @@ export function formatGarageReconCell(
   value: string | number | null | undefined,
 ): string {
   if (value === null || value === undefined || value === "") return "";
-  if (key === "amount" && value !== "" && !Number.isNaN(Number(value))) {
+  if (MONEY_CELLS.has(key) && !Number.isNaN(Number(value))) {
     return formatAmount(Number(value));
   }
   const day = key === "date" ? ISO_DAY.exec(String(value)) : null;
@@ -50,20 +53,23 @@ export function buildGarageReconReviewColumns(
     ...extra,
   });
   return [
+    col("category", 150),
+    col("debtAmount", 140, { align: TableColumnAlign.RIGHT }),
     col("voucherCode", 150, { mobileSlot: "title" }),
+    col("date", 100),
+    col("amount", 130, { align: TableColumnAlign.RIGHT, mobileSlot: "meta" }),
+    col("method", 130),
+    col("managementCode", 150),
     col("invoice", 220, {
       accessor: invoiceOf,
       cell: invoiceOf,
     }),
+    col("note", 200),
+    // Chỉ file tải từ bản cũ có các cột này.
     col("type", 70),
-    col("date", 100),
     col("payer", 80),
-    col("amount", 130, { align: TableColumnAlign.RIGHT, mobileSlot: "meta" }),
-    col("method", 130),
     col("content", 180),
     col("status", 120),
-    col("managementCode", 150),
-    col("note", 200),
   ];
 }
 
