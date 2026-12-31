@@ -49,6 +49,7 @@ export const SavedSpreadsheetsDrawer: React.FC<
       >
         <div className="space-y-4">
           <V2SearchInput
+            className="sm:w-full"
             value={state.search}
             onChange={state.setSearch}
             placeholder={t(

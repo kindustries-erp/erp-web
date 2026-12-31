@@ -29,6 +29,7 @@ export const TabBarPillViewDesktop: React.FC<TabBarPillViewProps> = ({
   listClassName,
   ariaLabel,
   stretch,
+  activeLabelOnly,
 }) => {
   const { t } = useV2Translation();
   const [isDraggingTabs, setIsDraggingTabs] = React.useState(false);
@@ -82,6 +83,7 @@ export const TabBarPillViewDesktop: React.FC<TabBarPillViewProps> = ({
             compact={v === V2TabBarVariant.HEADER ? compact : false}
             tooltipSide={tooltipSide}
             stretch={stretch}
+            activeLabelOnly={activeLabelOnly}
           />
           {v === V2TabBarVariant.HEADER &&
             index === lastPinnedIndex &&

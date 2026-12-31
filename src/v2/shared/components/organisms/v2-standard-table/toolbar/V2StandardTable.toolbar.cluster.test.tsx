@@ -129,7 +129,7 @@ describe("V2TableToolbarCluster", () => {
     expect(onOpenTableSettings).toHaveBeenCalledTimes(1);
   });
 
-  it("renders searchbox with expanded desktop width and placeholder", () => {
+  it("ô tìm kiếm rộng cố định 160px, không giãn khi focus", () => {
     const placeholder =
       "Tìm theo tên tệp, định dạng, người tải lên, chứng từ...";
     render(
@@ -141,8 +141,8 @@ describe("V2TableToolbarCluster", () => {
     );
     const input = screen.getByRole("textbox", { name: placeholder });
     expect(input).toHaveAttribute("placeholder", placeholder);
-    expect(input.parentElement?.className).toContain("sm:w-64");
-    expect(input.parentElement?.className).toContain("sm:focus-within:w-80");
+    expect(input.parentElement?.className).toContain("sm:w-40");
+    expect(input.parentElement?.className).not.toContain("focus-within:w-");
   });
 
   it("focuses the search input when pressing Ctrl+F", () => {

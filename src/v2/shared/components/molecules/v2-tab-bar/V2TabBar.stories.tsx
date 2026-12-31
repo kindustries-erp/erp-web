@@ -80,6 +80,18 @@ export const SubStretch = () => {
     </div>
   );
 };
+export const SubActiveLabelOnly = () => {
+  const [active, setActive] = useState("detail");
+  return (
+    <V2TabBar
+      variant={V2TabBarVariant.SUB}
+      activeLabelOnly
+      tabs={TABS.filter((tab) => !tab.disabled)}
+      activeTabKey={active}
+      onTabChange={setActive}
+    />
+  );
+};
 export const ButtonGroup = () => (
   <Demo variant={V2TabBarVariant.BUTTON_GROUP} />
 );

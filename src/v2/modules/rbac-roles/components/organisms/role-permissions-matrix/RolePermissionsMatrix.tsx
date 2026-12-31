@@ -113,6 +113,7 @@ export function RolePermissionsMatrix({
       ) : (
         <div className="space-y-2.5">
           <V2SearchInput
+            className="sm:w-72"
             value={searchQuery}
             onChange={setSearchQuery}
             debounceMs={150}

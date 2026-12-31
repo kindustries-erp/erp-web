@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   caseDetail,
   caseLine,
+  caseLineOf,
   quoteDetail,
 } from "../garage-case-quote/mocks/garageQuote.fixture";
 import {
@@ -12,7 +13,11 @@ import {
   isGarageCaseEntryPlanEmpty,
   type GarageCaseEntryDraft,
 } from "./garageCaseEntryDraft.helper";
-import { applyGarageCaseLinesChange } from "./garageCaseEntryInvoice.helper";
+import {
+  applyGarageCaseLinesChange,
+  computeGarageCaseInvoiceSplit,
+} from "./garageCaseEntryInvoice.helper";
+import { createGarageCaseQuoteDraft } from "./garageCaseEntryQuote.helper";
 
 const withTax = (draft: GarageCaseEntryDraft, taxRate: number | null) =>
   applyGarageCaseLinesChange(
@@ -114,15 +119,72 @@ describe("gửi wantsInvoice khi lưu", () => {
     });
   });
 
-  it("phiếu KGara bật xe bảo hiểm: không tự gửi wantsInvoice", () => {
+  it("phiếu KGara bật xe bảo hiểm: gửi wantsInvoice true", () => {
     const record = recordOf("KGARA_SYNC", 8);
     const draft = createGarageCaseEntryDraft(record);
     const insured = {
       ...draft,
       quote: { ...draft.quote, isInsuranceVehicle: true },
     };
-    expect(
-      buildGarageCaseEntrySavePlan(record, insured).quote?.wantsInvoice,
-    ).toBeUndefined();
+    expect(buildGarageCaseEntrySavePlan(record, insured).quote).toMatchObject({
+      isInsuranceVehicle: true,
+      wantsInvoice: true,
+    });
   });
+
+  it("phiếu KGara đang là xe bảo hiểm, dòng có thuế, chưa lưu lựa chọn: bấm Lưu là gửi true; đã lưu thì thôi", () => {
+    const insuredRecord = (wantsInvoice?: boolean) =>
+      caseDetail({
+        origin: "KGARA_SYNC",
+        services: [caseLine({ taxRate: 8 })],
+        quoteDetail: quoteDetail({ isInsuranceVehicle: true, wantsInvoice }),
+      });
+    const plan = (record: ReturnType<typeof insuredRecord>) =>
+      buildGarageCaseEntrySavePlan(record, createGarageCaseEntryDraft(record));
+    expect(plan(insuredRecord()).quote).toEqual({ wantsInvoice: true });
+    expect(isGarageCaseEntryPlanEmpty(plan(insuredRecord(true)))).toBe(true);
+  });
+});
+
+describe("tách tiền hóa đơn khách hàng và bảo hiểm", () => {
+  const PRE_TAX = 10_850_000;
+  const WITH_TAX = 11_718_000;
+  const expected = {
+    customer: { preTax: 4_679_500, tax: 374_360, afterTax: 5_053_860 },
+    insurer: { preTax: 5_085_500, tax: 406_840, afterTax: 5_492_340 },
+  };
+
+  it.each(["KGARA_SYNC", "NATIVE"] as const)(
+    "%s: thuế chia theo phần của từng bên, không dồn hết sang khách",
+    (origin) => {
+      const record = caseDetail({
+        origin,
+        services: [caseLineOf(PRE_TAX, 8)],
+        totalAmountWithTax: 10_546_200,
+        vatAmount: 781_200,
+        insurerReceivableAmount: 5_492_340,
+        customerReceivableAmount: 5_053_860,
+        quoteDetail: quoteDetail({
+          isInsuranceVehicle: true,
+          wantsInvoice: true,
+          preTaxAmount: PRE_TAX,
+          goodsTotalAmount: 9_765_000,
+          discountRate: 10,
+          discountAmount: 1_085_000,
+          deductibleAmount: 2_500_000,
+          penaltyAmount: 2_179_500,
+          generalCommissionAmount: 0,
+        }),
+      });
+      expect(
+        computeGarageCaseInvoiceSplit(
+          record,
+          createGarageCaseQuoteDraft(record),
+          PRE_TAX,
+          WITH_TAX,
+          true,
+        ),
+      ).toMatchObject(expected);
+    },
+  );
 });

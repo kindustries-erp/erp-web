@@ -1,6 +1,6 @@
 export const invoicesVi = {
   page: {
-    title: "Hóa đơn điện tử",
+    title: "Hóa đơn",
     description: "Quản lý hóa đơn mua vào, bán ra và tổng quan thuế",
   },
   tabs: {

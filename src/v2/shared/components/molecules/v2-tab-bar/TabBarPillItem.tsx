@@ -20,20 +20,18 @@ import {
 } from "./TabBarPillItem.helper";
 import {
   V2TabBarVariant,
+  type TabBarPillDisplayProps,
   type V2TabBarPillVariant,
   type V2TabItemData,
 } from "./V2TabBar.type";
 
-interface TabBarPillItemProps {
+interface TabBarPillItemProps extends TabBarPillDisplayProps {
   tab: V2TabItemData;
   isActive: boolean;
   variant: V2TabBarPillVariant;
   onSelect: (key: string) => void;
   onClose?: (key: string) => void;
   onContextMenu?: (key: string, event: React.MouseEvent) => void;
-  compact?: boolean;
-  tooltipSide?: V2PopoverSide | `${V2PopoverSide}`;
-  stretch?: boolean;
   forceActiveBg?: boolean;
 }
 
@@ -48,12 +46,16 @@ export const TabBarPillItem: React.FC<TabBarPillItemProps> = ({
   tooltipSide = V2PopoverSide.TOP,
   stretch = false,
   forceActiveBg = false,
+  activeLabelOnly = false,
 }) => {
   const { t } = useV2Translation();
   const tabKey = (tab.key ?? tab.id) || "";
+  const labelText = typeof tab.label === "string" ? tab.label : undefined;
   const isHeader = variant === V2TabBarVariant.HEADER;
   const isSub = variant === V2TabBarVariant.SUB;
   const isPinned = isHeader && Boolean(tab.isPinned);
+  const iconOnly =
+    isPinned || (isSub && activeLabelOnly && !isActive && Boolean(tab.icon));
   const canClose =
     isHeader && Boolean(onClose) && tab.isClosable !== false && !isPinned;
 
@@ -65,9 +67,7 @@ export const TabBarPillItem: React.FC<TabBarPillItemProps> = ({
       size={isSub ? "pill-sm" : "xs"}
       disabled={tab.disabled}
       aria-selected={isActive}
-      aria-label={
-        isPinned && typeof tab.label === "string" ? tab.label : undefined
-      }
+      aria-label={iconOnly ? labelText : undefined}
       data-active={isActive ? "true" : "false"}
       data-pinned={isPinned ? "true" : undefined}
       data-state={isActive ? "active" : "inactive"}
@@ -96,9 +96,9 @@ export const TabBarPillItem: React.FC<TabBarPillItemProps> = ({
         tab={tab}
         variant={variant}
         isActive={isActive}
-        isPinned={isPinned}
+        isPinned={iconOnly}
       />
-      {isPinned ? (
+      {iconOnly ? (
         <span className="sr-only">{tab.label}</span>
       ) : (
         <V2Text
@@ -148,8 +148,8 @@ export const TabBarPillItem: React.FC<TabBarPillItemProps> = ({
           role="button"
           tabIndex={-1}
           aria-label={t("v2.tabBar.closeTab", {
-            name: typeof tab.label === "string" ? tab.label : tabKey,
-            defaultValue: `Đóng tab ${typeof tab.label === "string" ? tab.label : tabKey}`,
+            name: labelText ?? tabKey,
+            defaultValue: `Đóng tab ${labelText ?? tabKey}`,
           })}
           onClick={(e) => {
             e.stopPropagation();
@@ -168,7 +168,7 @@ export const TabBarPillItem: React.FC<TabBarPillItemProps> = ({
     </V2Button>
   );
 
-  return isPinned && tab.label ? (
+  return iconOnly && tab.label ? (
     <AppTooltip content={tab.label} side={tooltipSide}>
       {buttonNode}
     </AppTooltip>

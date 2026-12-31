@@ -78,7 +78,7 @@ export const HomeToolbar: React.FC<HomeToolbarProps> = ({
         ariaLabel={t("v2.home.flowsLabel", "Luồng:")}
         extra={
           <div className="flex items-center gap-2.5">
-            <div className="min-w-[220px]">
+            <div className="w-40">
               <V2SearchInput
                 value={search}
                 onChange={onSearchChange}

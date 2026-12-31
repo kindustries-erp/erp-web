@@ -161,7 +161,8 @@
     "e2e:v2-search-filter-clarity": "node e2e/v2-search-filter-clarity.e2e.mjs",
     "e2e:statement-invoice-filter-row": "node e2e/statement-invoice-filter-row.e2e.mjs",
     "e2e:period-filter-finance": "node e2e/period-filter-finance.e2e.mjs",
-    "e2e:cashflow-kind-column": "node e2e/cashflow-kind-column.e2e.mjs"
+    "e2e:cashflow-kind-column": "node e2e/cashflow-kind-column.e2e.mjs",
+    "e2e:toolbar-compact-v2": "node e2e/toolbar-compact-v2.e2e.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

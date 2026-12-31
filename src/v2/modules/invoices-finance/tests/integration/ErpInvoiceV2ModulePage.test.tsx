@@ -50,7 +50,7 @@ describe("InvoiceShape page (parity smoke test)", () => {
   it("opens on the dashboard with KPIs and charts", async () => {
     renderPage();
     expect(
-      screen.getByRole("heading", { name: "Hóa đơn điện tử" }),
+      screen.getByRole("heading", { name: "Hóa đơn" }),
     ).toBeInTheDocument();
     expect(await screen.findByText("Bán ra (trước thuế)")).toBeInTheDocument();
     expect(screen.getAllByTestId("chart")).toHaveLength(2);
@@ -127,8 +127,6 @@ describe("InvoiceShape page (parity smoke test)", () => {
     permission.allowed = false;
     renderPage();
     expect(screen.getByTestId("v2-forbidden-state")).toBeInTheDocument();
-    expect(
-      screen.queryByRole("heading", { name: "Hóa đơn điện tử" }),
-    ).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Hóa đơn" })).toBeNull();
   });
 });

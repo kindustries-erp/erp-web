@@ -208,7 +208,9 @@ export function useV2AdaptedTabs(): {
       case "spreadsheet-personal":
         return t("nav.items.spreadsheetPersonal", "Bảng tính cá nhân");
       case "erp-invoices":
-        return t("nav.items.invoices", "Hóa đơn");
+        return isAdminEmail
+          ? t("nav.items.erpInvoicesLegacy", "Hóa đơn (legacy)")
+          : t("nav.items.invoices", "Hóa đơn");
       case "invoice-debts":
         return t("nav.items.debts", "Công nợ");
       case "opex":
@@ -269,7 +271,7 @@ export function useV2AdaptedTabs(): {
       case "suppliers-v2":
         return t("nav.items.suppliersV2", "Nhà cung cấp");
       case "invoices-finance":
-        return t("nav.items.invoicesV2", "Hóa đơn điện tử");
+        return t("nav.items.invoicesV2", "Hóa đơn");
       case "audit-logs-v2":
         return t("nav.items.auditLogsV2", "Nhật ký hoạt động");
       case "admin-dashboard-v2":

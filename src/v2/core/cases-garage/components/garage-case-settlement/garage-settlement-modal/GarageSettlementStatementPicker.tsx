@@ -80,7 +80,7 @@ export function GarageSettlementStatementPicker({
   return (
     <V2Stack gap="xs" data-testid="settlement-statements">
       <V2SearchInput
-        className="sm:w-full sm:focus-within:w-full lg:w-full"
+        className="sm:w-full"
         showTooltip={false}
         value={query.search}
         placeholder={k("statementSearch")}

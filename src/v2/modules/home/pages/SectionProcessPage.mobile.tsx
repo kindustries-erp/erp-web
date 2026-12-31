@@ -54,6 +54,7 @@ export const SectionProcessPageMobile: React.FC<
           icon={<ListChecks className="h-3.5 w-3.5" />}
         />
         <V2SearchInput
+          className="sm:w-full"
           value={search}
           onChange={setSearch}
           placeholder={t("v2.home.process.searchPlaceholder")}
