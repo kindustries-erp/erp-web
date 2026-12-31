@@ -5,6 +5,10 @@ import {
   createGarageCaseQuoteDraft,
   type GarageCaseQuoteDraft,
 } from "./garageCaseEntryQuote.helper";
+import {
+  garageCaseInternalPaid,
+  savedGarageCaseInternalPaid,
+} from "./garageCaseInternalPayment.helper";
 
 const r2 = (value: number) => Math.round((value + Number.EPSILON) * 100) / 100;
 const num = (value: unknown) => Number(value ?? 0) || 0;
@@ -34,6 +38,7 @@ export function usesSavedKgaraAmounts(
     values.isInsuranceVehicle !== saved.isInsuranceVehicle ||
     values.wantsInvoice !== saved.wantsInvoice ||
     values.insuranceSplitWithTax !== saved.insuranceSplitWithTax ||
+    garageCaseInternalPaid(values) !== savedGarageCaseInternalPaid(record) ||
     MONEY_KEYS.some((key) => num(values[key]) !== num(saved[key]))
   )
     return false;
@@ -90,8 +95,14 @@ export function resolveGarageCaseLinesWithTax(
   return r2(preTaxAmount * (1 + rate));
 }
 
-/** Hoa hồng chung KGara đã trừ khỏi phần khách trả: giữ khoản trừ (khớp `unassignedBySource` của erp-api). */
-export function garageCaseUnassignedAmount(record: GarageCaseDetail): number {
+/**
+ * Phần tổng KGara không chia cho bên nào (thường là hoa hồng chung đã trừ khỏi phần khách trả): giữ khoản trừ, khớp
+ * `unassignedBySource` của erp-api. Phiếu theo cách Nội bộ thanh toán đã trừ chính khoản đó thì không trừ lần hai.
+ */
+export function garageCaseUnassignedAmount(
+  record: GarageCaseDetail,
+  values?: Pick<GarageCaseQuoteDraft, "internalPaymentApplied">,
+): number {
   if (record.origin !== "KGARA_SYNC") return 0;
   const customer = sourceAmount(record, "customerReceivableAmount");
   if (customer === null || customer === undefined) return 0;
@@ -99,10 +110,18 @@ export function garageCaseUnassignedAmount(record: GarageCaseDetail): number {
     num(sourceAmount(record, "totalAmountWithTax")) -
     num(customer) -
     num(sourceAmount(record, "insurerReceivableAmount"));
-  return gap > 1 ? gap : 0;
+  if (gap <= 1) return 0;
+  const sourceQuote = (record.sourceValues?.quoteDetail ??
+    record.quoteDetail) as GarageCaseDetail["quoteDetail"];
+  const applied = values
+    ? values.internalPaymentApplied
+    : record.quoteDetail?.internalPaymentApplied;
+  const isGeneral =
+    Math.abs(gap - num(sourceQuote?.generalCommissionAmount)) <= 1;
+  return applied && isGeneral ? 0 : gap;
 }
 
-/** Tổng thanh toán của xe không bảo hiểm: chiết khấu cả phiếu chia đều theo tỷ lệ dòng. */
+/** Số phải thu của xe không bảo hiểm: chiết khấu cả phiếu và nội bộ thanh toán chia đều theo tỷ lệ dòng. */
 export function computeGarageCaseUninsuredTotal(
   record: GarageCaseDetail,
   values: GarageCaseQuoteDraft,
@@ -124,8 +143,9 @@ export function computeGarageCaseUninsuredTotal(
     preTaxAmount,
     linesWithTax,
   );
+  const collectable = afterDiscount - garageCaseInternalPaid(values);
   return preTaxAmount > 0
-    ? r2((withTax * afterDiscount) / preTaxAmount)
+    ? Math.max(r2((withTax * collectable) / preTaxAmount), 0)
     : withTax;
 }
 
@@ -162,6 +182,7 @@ export function refreshStaleKgaraQuote(
   const touched =
     next.isInsuranceVehicle !== previous.isInsuranceVehicle ||
     next.wantsInvoice !== previous.wantsInvoice ||
+    garageCaseInternalPaid(next) !== garageCaseInternalPaid(previous) ||
     MONEY_KEYS.some((key) => num(next[key]) !== num(previous[key]));
   return touched && hasStaleKgaraSplit(record)
     ? { ...next, insuranceSplitWithTax: true }

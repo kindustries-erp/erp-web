@@ -119,11 +119,11 @@ describe("GarageCaseEntryView", () => {
     expect(modal.getByText("Phụ tùng ngoài phiếu")).toBeTruthy();
   });
 
-  it("xe thường vẫn có đủ hoa hồng KH, MG, GĐV, người môi giới và giám định viên", () => {
+  it("xe thường vẫn có đủ nội bộ thanh toán, hoa hồng MG, GĐV, người môi giới và giám định viên", () => {
     render(<GarageCaseEntryView record={record} form={formOf()} />);
     const quote = within(section("quote"));
     for (const label of [
-      "Hoa hồng KH",
+      "Nội bộ thanh toán",
       "Hoa hồng MG",
       "Hoa hồng GĐV",
       "Người môi giới",

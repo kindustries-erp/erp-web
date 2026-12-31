@@ -51,6 +51,35 @@ describe("GarageCaseEntryQuote", () => {
     expect(screen.queryByRole("textbox")).toBeNull();
   });
 
+  it("nội bộ thanh toán: vượt phần khách trả thì báo ngay, hợp lệ lại thì hết đỏ dù lần Lưu trước báo lỗi", () => {
+    const draft = createGarageCaseQuoteDraft(native);
+    const view = (generalCommissionAmount: number) => (
+      <GarageCaseEntryQuote
+        record={native}
+        draft={{
+          ...draft,
+          generalCommissionAmount,
+          internalPaymentApplied: true,
+        }}
+        errors={["generalCommissionAmount"]}
+        preTaxAmount={1_000_000}
+        onChange={vi.fn()}
+      />
+    );
+    const box = () =>
+      screen.getByRole("textbox", { name: "Nội bộ thanh toán" });
+    const { rerender } = render(view(950_001));
+    expect(
+      screen.getByText(
+        "Không được lớn hơn phần khách trả trước thuế (950.000 đ)",
+      ),
+    ).toBeInTheDocument();
+    expect(box()).toHaveAttribute("aria-invalid", "true");
+    rerender(view(950_000));
+    expect(box()).not.toHaveAttribute("aria-invalid");
+    expect(screen.queryByText(/Không được lớn hơn/)).toBeNull();
+  });
+
   it("xe không bảo hiểm ẩn ô BH trả; bật công tắc thì hiện", () => {
     const onChange = vi.fn();
     render(<Editing onChange={onChange} />);

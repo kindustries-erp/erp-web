@@ -91,7 +91,7 @@ export const traceabilityLocaleEn: V2ModuleLocale["en"] = {
     detailInsurancePenalty: "Ins. penalty",
     detailCommissionInsurer: "Ins. commission",
     detailCommissionBroker: "Broker comm.",
-    detailCommissionGeneral: "General comm.",
+    detailCommissionGeneral: "Internal payment",
     detailNote: "Note",
     detailSerial: "Serial",
     detailDocNo: "Doc no.",

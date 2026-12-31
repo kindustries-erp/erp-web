@@ -39,6 +39,7 @@ import {
 import { buildGarageCaseDrawerPanels } from "./GarageCaseDetailDrawer.panels";
 import { GarageCaseDiscardConfirm } from "./GarageCaseDiscardConfirm";
 import { GarageCaseDocumentOverlay } from "./GarageCaseDocumentOverlay";
+import { GarageCaseInvoiceWarningConfirm } from "./GarageCaseInvoiceWarningConfirm";
 
 export interface CasesGarageDetailDrawerProps {
   caseId: string;
@@ -83,14 +84,15 @@ export function CasesGarageDetailDrawer({
   const detail = useCaseDetailQuery(caseId);
   const grossProfit = useCaseGrossProfitQuery(caseId);
   const selectCase = useGarageCaseSelection(caseId, view);
-  const { form, entry, onRevert, save, ...edit } = useGarageCaseEntryEdit({
-    caseId,
-    record: detail.data,
-    openEdit,
-    onStart: () => {
-      view.setSection(GarageCaseDrawerSection.DETAIL);
-    },
-  });
+  const { form, entry, onRevert, save, invoiceWarning, ...edit } =
+    useGarageCaseEntryEdit({
+      caseId,
+      record: detail.data,
+      openEdit,
+      onStart: () => {
+        view.setSection(GarageCaseDrawerSection.DETAIL);
+      },
+    });
   const invoiceLines = useGarageCaseInvoiceLines(detail.data);
   const sync = useGarageCaseKgaraSync(caseId, detail.data);
   const { statusChange, completionPrompt } = useGarageCaseStatusChange(
@@ -143,6 +145,7 @@ export function CasesGarageDetailDrawer({
         onConfirm={guard.confirm}
         onCancel={guard.dismiss}
       />
+      <GarageCaseInvoiceWarningConfirm {...invoiceWarning} />
       <GarageCaseDocumentOverlay
         document={selection.document}
         onClose={selection.close}

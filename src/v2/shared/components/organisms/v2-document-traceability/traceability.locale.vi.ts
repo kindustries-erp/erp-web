@@ -89,7 +89,7 @@ export const traceabilityLocaleVi: V2ModuleLocale["vi"] = {
     detailInsurancePenalty: "Chế tài BH",
     detailCommissionInsurer: "HH bảo hiểm",
     detailCommissionBroker: "HH môi giới",
-    detailCommissionGeneral: "HH chung",
+    detailCommissionGeneral: "Nội bộ thanh toán",
     detailNote: "Ghi chú",
     detailSerial: "Ký hiệu",
     detailDocNo: "Số chứng từ",

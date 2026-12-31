@@ -89,7 +89,10 @@ export interface GarageCaseQuoteDetail {
   deductibleAmount: number | null;
   penaltyAmount: number | null;
   afterPenaltyAmount: number | null;
+  /** Nội bộ thanh toán (trước đây là Hoa hồng KH): tiền xưởng chịu thay khách. */
   generalCommissionAmount: number | null;
+  /** Đã trừ Nội bộ thanh toán vào phần khách trả; thiếu là phiếu cũ chưa lưu lại. */
+  internalPaymentApplied?: boolean;
   insurerCommissionAmount: number | null;
   assessorName: string | null;
   brokerCommissionAmount: number | null;

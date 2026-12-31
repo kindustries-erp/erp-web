@@ -74,6 +74,8 @@ export function buildGarageInvoiceQuotePrint(
     totals: {
       subtotal,
       discount,
+      // Dòng hóa đơn đã là số khách trả.
+      internalPaid: 0,
       vat: r2(total - (subtotal - discount)),
       total,
       ...garageWholePayment(

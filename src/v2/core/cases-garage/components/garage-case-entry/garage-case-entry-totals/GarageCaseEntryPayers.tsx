@@ -151,11 +151,24 @@ export function GarageCaseEntryPayers({
                 },
               ]
             : []),
+          ...(s.internalPaid > 0
+            ? [
+                {
+                  label: k("payers.internal", "Nội bộ thanh toán"),
+                  value: `-${formatQuoteNumber(s.internalPaid)}`,
+                },
+              ]
+            : []),
           {
             label: preTaxLabel,
             subtotal: true,
+            // Số nhập là phần khách thực trả: cộng lại nội bộ thanh toán để ra miễn thường và chế tài.
             value: amount(customerLabel, customer.preTax, undefined, (next) =>
-              applyCustomerPreTaxChange(splitBase, next, ...split),
+              applyCustomerPreTaxChange(
+                splitBase,
+                (next ?? 0) + s.internalPaid,
+                ...split,
+              ),
             ),
           },
           ...tax(customer.tax),
@@ -163,7 +176,7 @@ export function GarageCaseEntryPayers({
         totalLabel={k("payers.customerTotal", "Tổng khách hàng trả")}
         totalHint={k(
           "summaryFormulas.customer",
-          "Tổng thanh toán − Bảo hiểm trả",
+          "Tổng thanh toán − Bảo hiểm trả − Nội bộ thanh toán",
         )}
         total={customer.total}
       />

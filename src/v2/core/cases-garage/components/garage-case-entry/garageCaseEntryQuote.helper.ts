@@ -1,6 +1,7 @@
 import { formatFullCurrency } from "@/v2/shared/utils/formatFullCurrency";
 import type { GarageCaseDetail, GarageCaseQuotePayload } from "../../cases";
 import { resolveGarageCaseWantsInvoice } from "./garageCaseEntryInvoice.helper";
+import { garageCaseInternalPaid } from "./garageCaseInternalPayment.helper";
 
 export type GarageCaseQuoteKey = keyof GarageCaseQuotePayload;
 /** Field bật/tắt, có điều khiển riêng ngoài lưới ô nhập. */
@@ -86,6 +87,8 @@ export type GarageCaseQuoteDraft = {
   wantsInvoice: boolean;
   /** Tính thuế phần chia BH/khách; `null` là chưa chọn (theo `wantsInvoice`). */
   insuranceSplitWithTax: boolean | null;
+  /** Nội bộ thanh toán có trừ vào phần khách trả; phiếu cũ chưa lưu lại thì không. */
+  internalPaymentApplied: boolean;
 } & {
   [K in GarageCaseQuoteField["key"]]: string | number | null;
 };
@@ -98,6 +101,7 @@ export function createEmptyGarageCaseQuoteDraft(): GarageCaseQuoteDraft {
     isInsuranceVehicle: false,
     wantsInvoice: false,
     insuranceSplitWithTax: null,
+    internalPaymentApplied: true,
   };
   for (const f of GARAGE_CASE_QUOTE_FIELDS)
     draft[f.key] = isText(f) ? "" : null;
@@ -115,6 +119,7 @@ export function createGarageCaseQuoteDraft(
   draft.wantsInvoice = resolveGarageCaseWantsInvoice(record);
   const quote = record.quoteDetail;
   if (!quote) return draft;
+  draft.internalPaymentApplied = Boolean(quote.internalPaymentApplied);
   const values = draft as Record<string, unknown>;
   for (const f of GARAGE_CASE_QUOTE_FIELDS) {
     const value = (quote as unknown as Record<string, unknown>)[f.key];
@@ -140,6 +145,7 @@ export function applyGarageCaseQuoteChange(
   }
   const next = { ...draft, [key]: value } as GarageCaseQuoteDraft;
   if (key === "isInsuranceVehicle" && value === true) next.wantsInvoice = true;
+  if (key === "generalCommissionAmount") next.internalPaymentApplied = true;
   if (key === "discountRate" && value !== null) next.discountAmount = null;
   if (key === "discountAmount" && value !== null) next.discountRate = null;
   return next;
@@ -218,6 +224,9 @@ export function buildGarageCaseQuotePayload(
     const value = toPayloadValue(current[key]);
     if (value !== toPayloadValue(baseline[key])) payload[key] = value;
   }
+  // Phiếu cũ: gửi lại số đang có (dù không đổi) để server trừ vào phần khách trả.
+  if (garageCaseInternalPaid(current) !== garageCaseInternalPaid(baseline))
+    payload.generalCommissionAmount = current.generalCommissionAmount;
   return Object.keys(payload).length
     ? (payload as GarageCaseQuotePayload)
     : undefined;

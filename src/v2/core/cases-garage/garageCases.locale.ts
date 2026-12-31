@@ -23,12 +23,13 @@ export const garageCasesLocale: V2ModuleLocale = {
         vat: "Thuế VAT",
         customerPay: "Khách hàng trả",
         insurerPay: "Bảo hiểm trả",
-        unassignedCommission: "HH chung chưa phân bên",
+        unassignedCommission: "Nội bộ thanh toán chưa phân bên",
         totalReceivable: "Tổng phải thu",
         commissionTitle: "Hoa hồng ghi trên báo giá",
         assessor: "Giám định viên",
         broker: "Môi giới",
-        generalCommission: "Hoa hồng chung",
+        internalPaid: "Nội bộ thanh toán",
+        generalCommission: "Nội bộ thanh toán",
         commissionTotal: "Tổng hoa hồng",
       },
       cost: {
@@ -39,7 +40,7 @@ export const garageCasesLocale: V2ModuleLocale = {
         commission: "Hoa hồng (1543)",
         assessorCommission: "HH giám định viên (1543)",
         brokerCommission: "HH môi giới (1543)",
-        generalCommission: "HH chung (chưa vào phải trả)",
+        generalCommission: "Nội bộ thanh toán (không vào phải trả)",
         other: "Khác",
         unreconciled: "Chênh lệch so với sổ",
         total: "Tổng chi phí",
@@ -95,7 +96,7 @@ export const garageCasesLocale: V2ModuleLocale = {
       },
       COMMISSION_DUPLICATE: {
         label: "Nghi trùng hoa hồng",
-        hint: "HH chung bằng đúng HH giám định viên hoặc môi giới, có thể một khoản bị nhập hai lần.",
+        hint: "Nội bộ thanh toán bằng đúng HH giám định viên hoặc môi giới, có thể một khoản bị nhập hai lần.",
       },
       COMMISSION_LEDGER_MISMATCH: {
         label: "Lệch hoa hồng trên sổ",
@@ -103,7 +104,7 @@ export const garageCasesLocale: V2ModuleLocale = {
       },
       SUPPORT_PENDING: {
         label: "Xưởng hỗ trợ khách, chờ xử lý",
-        hint: "Phiếu hoàn thành từ 01/07/2026 có HH chung: khoản xưởng hỗ trợ khách, khách không trả nhưng hóa đơn đã gồm khoản này. Công nợ khách đang tính dư đúng số đó, chờ kế toán chọn cách xử lý.",
+        hint: "Phiếu hoàn thành từ 01/07/2026 có Nội bộ thanh toán: khoản xưởng hỗ trợ khách, khách không trả nhưng hóa đơn đã gồm khoản này. Công nợ khách đang tính dư đúng số đó, chờ kế toán chọn cách xử lý.",
       },
       SUSPECT_DUPLICATE_RECEIPT: {
         label: "Nghi thu trùng",
@@ -274,7 +275,7 @@ export const garageCasesLocale: V2ModuleLocale = {
       costProgress: "Tổng phải trả",
       remainingPayable: "Còn phải trả",
       supplierExcessNote: "Chi vượt NCC {{amount}}",
-      unassignedCommissionNote: "HH chung chưa phân bên {{amount}}",
+      unassignedCommissionNote: "Nội bộ thanh toán chưa phân bên {{amount}}",
     },
     cells: {
       copyPlate: "Sao chép biển số",
@@ -599,12 +600,13 @@ export const garageCasesLocale: V2ModuleLocale = {
         vat: "VAT",
         customerPay: "Paid by customer",
         insurerPay: "Paid by insurer",
-        unassignedCommission: "General commission, payer not assigned",
+        unassignedCommission: "Internal payment, payer not assigned",
         totalReceivable: "Total receivable",
         commissionTitle: "Commission on the quotation",
         assessor: "Assessor",
         broker: "Broker",
-        generalCommission: "General commission",
+        internalPaid: "Internal payment",
+        generalCommission: "Internal payment",
         commissionTotal: "Total commission",
       },
       cost: {
@@ -615,7 +617,7 @@ export const garageCasesLocale: V2ModuleLocale = {
         commission: "Commission (1543)",
         assessorCommission: "Assessor commission (1543)",
         brokerCommission: "Broker commission (1543)",
-        generalCommission: "General commission (not payable yet)",
+        generalCommission: "Internal payment (not payable yet)",
         other: "Other",
         unreconciled: "Difference from ledger",
         total: "Total cost",
@@ -671,7 +673,7 @@ export const garageCasesLocale: V2ModuleLocale = {
       },
       COMMISSION_DUPLICATE: {
         label: "Possible duplicate commission",
-        hint: "General commission equals the assessor or broker commission; one amount may be entered twice.",
+        hint: "Internal payment equals the assessor or broker commission; one amount may be entered twice.",
       },
       COMMISSION_LEDGER_MISMATCH: {
         label: "Commission ledger mismatch",
@@ -679,7 +681,7 @@ export const garageCasesLocale: V2ModuleLocale = {
       },
       SUPPORT_PENDING: {
         label: "Workshop support, pending",
-        hint: "Completed from 1 July 2026 with a general commission: the workshop supports the customer, who does not pay it, but the invoice includes it. The customer receivable is overstated by that amount until accounting decides how to handle it.",
+        hint: "Completed from 1 July 2026 with an internal payment: the workshop supports the customer, who does not pay it, but the invoice includes it. The customer receivable is overstated by that amount until accounting decides how to handle it.",
       },
       SUSPECT_DUPLICATE_RECEIPT: {
         label: "Possible duplicate receipt",
@@ -850,7 +852,7 @@ export const garageCasesLocale: V2ModuleLocale = {
       costProgress: "Total payable",
       remainingPayable: "Remaining payable",
       supplierExcessNote: "Above supplier share {{amount}}",
-      unassignedCommissionNote: "Unassigned general commission {{amount}}",
+      unassignedCommissionNote: "Unassigned internal payment {{amount}}",
     },
     cells: {
       copyPlate: "Copy plate",

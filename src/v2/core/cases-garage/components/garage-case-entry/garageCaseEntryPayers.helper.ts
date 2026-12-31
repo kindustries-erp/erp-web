@@ -34,12 +34,15 @@ export function computeGarageCasePayers(
   s: GarageCaseSummaryFigures,
   values: Pick<GarageCaseQuoteDraft, "deductibleAmount" | "penaltyAmount">,
 ): GarageCasePayersFigures {
-  const ratio =
-    s.afterDiscount > 0 ? Math.max(s.totalWithTax / s.afterDiscount, 1) : 1;
+  const collectable = s.afterDiscount - s.internalPaid;
+  const ratio = collectable > 0 ? Math.max(s.totalWithTax / collectable, 1) : 1;
   const taxOf = (total: number, tax: number) =>
     s.fromKgara ? total - total / ratio : tax;
+  /** Các khoản khách chịu sau khi trừ nội bộ thanh toán. */
   const deductions =
-    amount(values.deductibleAmount) + amount(values.penaltyAmount);
+    amount(values.deductibleAmount) +
+    amount(values.penaltyAmount) -
+    s.internalPaid;
   const customer = payer(
     s.customerAfterTax,
     taxOf(s.customerAfterTax, s.customerTax),
