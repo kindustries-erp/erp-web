@@ -17,6 +17,8 @@ export interface V2TableBodyRowsProps<T> {
   colSpan: number;
   loading: boolean;
   emptyLabel: string;
+  /** Nội dung thay `emptyLabel` khi bảng 0 dòng; luôn nằm giữa phần đang nhìn thấy của bảng */
+  emptyContent?: React.ReactNode;
   loadingLabel: string;
   menuRowKey: string | null;
   rowActions?: (row: T) => V2RowActionGroup[];
@@ -41,6 +43,7 @@ export function V2TableBodyRows<T>({
   colSpan,
   loading,
   emptyLabel,
+  emptyContent,
   loadingLabel,
   menuRowKey,
   rowActions,
@@ -69,9 +72,18 @@ export function V2TableBodyRows<T>({
         <TableRow className="hover:bg-transparent">
           <TableCell
             colSpan={colSpan}
-            className="h-24 text-center text-xs text-muted-fg"
+            className={cn(
+              "h-24 text-center text-xs text-muted-fg",
+              emptyContent && "p-0",
+            )}
           >
-            {emptyLabel}
+            {emptyContent ? (
+              <div className="sticky left-0 w-[100cqw] max-w-full">
+                {emptyContent}
+              </div>
+            ) : (
+              emptyLabel
+            )}
           </TableCell>
         </TableRow>
       </TableBody>

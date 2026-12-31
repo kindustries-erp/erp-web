@@ -164,6 +164,9 @@ try {
   });
 
   await step("B1 lọc Chưa link", page, async () => {
+    // Cột hóa đơn nằm ở chế độ Đối soát hóa đơn (KINDU-6917)
+    await page.getByRole("button", { name: "Chế độ xem", exact: true }).click();
+    await page.getByText("Đối soát hóa đơn", { exact: true }).last().click();
     const header = page.locator("thead th", { hasText: "Liên kết HĐ" });
     await header.scrollIntoViewIfNeeded();
     await header.getByRole("button").last().click();
@@ -180,7 +183,7 @@ try {
   });
 
   await step("C1 gắn hóa đơn gợi ý", page, async () => {
-    const box = page.getByPlaceholder("Tìm diễn giải, mã giao dịch, đối tác");
+    const box = page.getByPlaceholder(/^Tìm số tiền, số hóa đơn/);
     const wait = listResponse(
       page,
       (u) => u.searchParams.get("search") === target.referenceNumber,
@@ -268,7 +271,7 @@ try {
   await step("C2 bảng hiện hóa đơn đã link", page, async () => {
     await page.goto(`${PAGE_URL}?tab=bank`, { waitUntil: "domcontentloaded" });
     await page.locator("tbody tr").first().waitFor();
-    const box = page.getByPlaceholder("Tìm diễn giải, mã giao dịch, đối tác");
+    const box = page.getByPlaceholder(/^Tìm số tiền, số hóa đơn/);
     await box.first().fill(target.referenceNumber);
     await row.getByText("Đã link").waitFor();
     check("C2 bảng hiện hóa đơn đã link", true);

@@ -4,6 +4,8 @@ import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { v2HttpClient } from "@/v2/shared/api/v2HttpClient";
 import { createInitialQuery } from "@/v2/shared/components/organisms/v2-standard-table";
+import { buildInvoiceColumns } from "@/v2/core/invoices";
+import { INVOICE_DEFAULT_PINNED_FILTERS } from "./InvoiceShapePage.constants";
 import { useInvoiceLinesTabs } from "./useInvoiceLinesTabs";
 
 vi.mock("@/v2/shared/api/v2HttpClient", () => ({
@@ -47,6 +49,35 @@ describe("useInvoiceLinesTabs", () => {
       ["out-items", "out"],
     ]);
   });
+
+  it("bộ lọc ghim sẵn đều là cột lọc được của bảng", () => {
+    const { tabs } = setup();
+    const pinned = tabs.map((tab) => {
+      if (tab.kind !== "list") throw new Error("phải là tab bảng");
+      const keys = tab.table.toolbar?.filterPanel?.defaultPinnedKeys ?? [];
+      const columns = tab.table.columns as { key: string; filter?: unknown }[];
+      for (const key of keys)
+        expect(columns.find((c) => c.key === key)?.filter).toBeDefined();
+      return keys;
+    });
+    expect(pinned).toEqual([
+      ["invoiceDate", "taxInvoiceStatus"],
+      ["invoiceDate"],
+      ["invoiceDate", "taxInvoiceStatus"],
+      ["invoiceDate"],
+    ]);
+  });
+
+  it.each(["IN", "OUT"] as const)(
+    "bảng theo hóa đơn %s: bộ lọc ghim sẵn đều lọc được ở mọi chế độ xem",
+    (direction) => {
+      for (const view of ["overview", "audit", "tax"] as const) {
+        const columns = buildInvoiceColumns(view, openDetail, direction);
+        for (const key of INVOICE_DEFAULT_PINNED_FILTERS.invoices)
+          expect(columns.find((c) => c.key === key)?.filter).toBeDefined();
+      }
+    },
+  );
 
   it("bảng theo dòng lấy mọi đối tác, đúng chiều và bộ lọc nhanh trên URL", async () => {
     window.history.replaceState(

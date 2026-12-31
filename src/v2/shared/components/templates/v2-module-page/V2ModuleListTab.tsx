@@ -60,6 +60,7 @@ export function V2ModuleListTab<T>({
       columns={columns}
       toolbar={toolbar}
       toolbarExtra={data.note ?? tab.table.toolbarExtra}
+      toolbarNote={data.footnote ?? tab.table.toolbarNote}
       initialQuery={initialQuery}
       onQueryChange={setQuery}
       items={data.items}

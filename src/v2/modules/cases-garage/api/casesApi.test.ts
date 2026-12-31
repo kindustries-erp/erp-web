@@ -115,4 +115,14 @@ describe("casesApi", () => {
       BRANCH,
     );
   });
+
+  it("columnOptions gửi từ khóa của bảng qua tableSearch", async () => {
+    get.mockResolvedValue({
+      data: { items: [], pagination: { total: 0, next: null } },
+    } as never);
+    await casesApi.columnOptions({ column: "statusName", tableSearch: "30A" });
+    expect(get).toHaveBeenCalledWith(`${BASE}/column-options`, {
+      params: { column: "statusName", tableSearch: "30A" },
+    });
+  });
 });

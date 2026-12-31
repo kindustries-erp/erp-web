@@ -63,6 +63,8 @@ export interface V2FetchOptionsParams {
   search: string;
   pageParam: number;
   filtersStr?: string;
+  /** Từ khóa ô tìm kiếm của bảng; API có hỗ trợ thì chỉ trả giá trị nằm trong kết quả tìm */
+  tableSearch?: string;
 }
 
 export interface V2FetchOptionsResult {

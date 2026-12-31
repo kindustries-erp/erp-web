@@ -28,6 +28,7 @@ import {
   type CashflowManagementPanel,
   useCashflowManagementTableConfig,
 } from "./useCashflowManagementTableConfig";
+import { useCashflowManagementViews } from "./useCashflowManagementViews";
 import { useCashflowManagementDrawerState } from "./useCashflowManagementDrawerState";
 
 export type { CashflowManagementPanel } from "./useCashflowManagementTableConfig";
@@ -63,8 +64,13 @@ export function useCashflowManagementListPage() {
     },
     [],
   );
+  const { views, viewModesOf } = useCashflowManagementViews();
   const { columnsBySource, rowActionsBySource } =
-    useCashflowManagementTableConfig({ openDetail, openPanel: setPanel });
+    useCashflowManagementTableConfig({
+      openDetail,
+      openPanel: setPanel,
+      views,
+    });
   const onListError = React.useCallback(
     (error: unknown) =>
       showToast({
@@ -101,6 +107,7 @@ export function useCashflowManagementListPage() {
     tabs: allowedTabs,
     columnsBySource,
     rowActionsBySource,
+    viewModesOf,
     selectedKeysBySource,
     onSelectionChange,
     onCompare: setCompareIds,

@@ -56,6 +56,7 @@ export const V2SearchInput: React.FC<V2SearchInputProps> = ({
           }
           className={cn(
             "h-8 pl-8 text-sm",
+            draft.trim() !== "" && "border-primary/50 bg-primary/5",
             draft === "" && shortcutKeys?.length ? "pr-14" : "pr-8",
             inputClassName,
           )}

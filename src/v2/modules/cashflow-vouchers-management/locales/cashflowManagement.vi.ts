@@ -18,6 +18,11 @@ export const cashflowManagementVi = {
       cashGroup: "Tổng hợp sổ quỹ",
     },
   },
+  views: {
+    overview: "Tổng quan",
+    reconcile: "Đối soát hóa đơn",
+    all_columns: "Tất cả cột",
+  },
   filter: {
     bankAccount: "Tài khoản ngân hàng",
     cashBook: "Sổ quỹ",
@@ -104,7 +109,7 @@ export const cashflowManagementVi = {
     partner: "Đối tác",
     classification: "Phân loại",
     purpose: "Mục đích",
-    hasInvoice: "Hóa đơn",
+    hasInvoice: "Tình trạng HĐ",
     invoice: "Hóa đơn",
     linkStatus: "Liên kết HĐ",
     netoffStatus: "Cấn trừ",

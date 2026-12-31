@@ -47,6 +47,10 @@ description: Module tri thức Sao kê & sổ quỹ V2 trong erp-web (src/v2/mod
 - Phân loại / Mục đích chỉ phục vụ báo cáo; nhập sao kê không tự phân loại.
 - "Đã link" gồm link V2 (`LINK`) và cấn trừ V1 (`NET_OFF`, chỉ đọc). Link không trừ công nợ, không sinh bút toán.
 
+- Chế độ xem và hàng bộ lọc (2026-12-31, KINDU-6917): bảng Sao kê và Sổ quỹ có ba chế độ `CashflowManagementView` (Tổng quan, Đối soát hóa đơn, Tất cả cột) ở `cashflowManagement.views.ts`. `applyCashflowViewLayout` đặt thứ tự và `defaultHidden`, item dropdown mang `columns` rỗng nên "Đặt lại cột" về đúng chế độ đang chọn. Thêm cột mới phải khai vào đây.
+- Chế độ ban đầu (`useCashflowManagementViews`): đã chọn thì theo lựa chọn; chưa chọn mà đã tự ẩn hoặc sắp cột thì Tất cả cột; còn lại là Tổng quan. Mỗi tab nhớ riêng.
+- Ghim sẵn Ngày, Mục đích, Cấn trừ (`cashflowManagementList.toolbar.ts`). Ô tài khoản/sổ quỹ không phải cột nên nằm ở `toolbarExtra` đầu hàng, không còn trong ngăn Bộ lọc. Gợi ý trong popup lọc chưa theo tài khoản đang chọn vì API chưa nhận tham số.
+
 ## Cấn trừ và đối chiếu (API `/api/v2/netoff-flow-finance`)
 
 - Mục "Cấn trừ hóa đơn" trong drawer (cần `INVOICES:READ`): `NetoffPanel` của `core/netoff`; module chỉ nối API (`cashflowNetoffApi`, `useCashflowNetoff`). Cấn trừ trừ công nợ thật, khác mục liên kết. Drawer hóa đơn dùng cùng panel với `perspective="target"` (hóa đơn chọn dòng tiền); thêm chữ đổi nghĩa thì khai ở `netoffText.hook.ts`.
@@ -62,6 +66,7 @@ description: Module tri thức Sao kê & sổ quỹ V2 trong erp-web (src/v2/mod
 ## 4. Kiểm tra
 
 - Unit: `bunx vitest run src/v2/modules/cashflow-vouchers-management src/v2/core/cashflow-vouchers`
+- E2E: `bun run e2e:statement-invoice-filter-row` (chế độ xem, hàng bộ lọc; chung với Hóa đơn, không sửa chứng từ)
 - E2E: `bun run e2e:cashflow-netoff-v2` (cấn trừ, đối chiếu, hoàn tác, 390px; CÓ GHI DB và R2)
 - E2E: `bun run e2e:cashflow-management-v2` (xem, sửa nhãn, link) và `bun run e2e:cashflow-management-write-v2` (CÓ GHI DB: nhập tay BANK/CASH, file mẫu, xem tệp, kiểm tra, import, kiểm tra lại ra trùng, lịch sử, hoàn tác lô, khoảng thiếu sao kê, xuất Excel hai chế độ, mobile 390×844; 25/25 PASS ngày 2026-12-18 trên `erp_demo`). Xem skill `erp-e2e-playwright`.
 

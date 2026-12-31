@@ -20,6 +20,11 @@ export const cashflowManagementEn: typeof cashflowManagementVi = {
       cashGroup: "Cash book summary",
     },
   },
+  views: {
+    overview: "Overview",
+    reconcile: "Invoice reconciliation",
+    all_columns: "All columns",
+  },
   filter: {
     bankAccount: "Bank account",
     cashBook: "Cash book",
@@ -106,7 +111,7 @@ export const cashflowManagementEn: typeof cashflowManagementVi = {
     partner: "Partner",
     classification: "Classification",
     purpose: "Purpose",
-    hasInvoice: "Invoice",
+    hasInvoice: "Invoice status",
     invoice: "Invoice",
     linkStatus: "Invoice link",
     netoffStatus: "Netoff",
