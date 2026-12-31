@@ -70,7 +70,7 @@ export function GarageDebtInvoicePickList({
         value={query.search}
         placeholder={t(`${KEY}.search`)}
         showTooltip={false}
-        className="sm:w-full lg:w-full sm:focus-within:w-full"
+        className="sm:w-full"
         onChange={(search) => onQueryChange({ ...query, search, page: 1 })}
       />
       {rows.length > 0 && (

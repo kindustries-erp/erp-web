@@ -118,7 +118,7 @@ export const V2_ROUTES: V2RouteDef[] = [
   {
     id: "invoices",
     path: "/v2/invoices",
-    title: "Hóa đơn điện tử",
+    title: "Hóa đơn",
     permission: {
       collection: V2ErpResource.INVOICES,
       action: V2ErpAction.READ,

@@ -108,7 +108,7 @@ export const NAV_DEFS: RawNavDef[] = [
     id: "invoices",
     sectionId: "accounting",
     labelKey: "v2.nav.items.erpInvoices",
-    fallback: "Hóa đơn điện tử",
+    fallback: "Hóa đơn",
     icon: ReceiptText,
     href: "/v2/invoices",
   },

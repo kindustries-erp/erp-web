@@ -1,6 +1,6 @@
 export const invoicesEn = {
   page: {
-    title: "E-Invoices",
+    title: "Invoices",
     description: "Manage purchase and sales invoices and tax overview",
   },
   tabs: {

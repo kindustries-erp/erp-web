@@ -2,7 +2,6 @@ import * as React from "react";
 import { Search, X } from "lucide-react";
 import { AppTooltip } from "@/v2/shared/components/atoms/v2-tooltip";
 import { V2Button } from "@/v2/shared/components/atoms/v2-button";
-import { V2Kbd } from "@/v2/shared/components/atoms/v2-kbd";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { Input } from "@/v2/shared/ui";
 import { cn } from "@/v2/shared/utils/cn";
@@ -28,19 +27,18 @@ export const V2SearchInput: React.FC<V2SearchInputProps> = ({
   });
   const label = placeholder ?? t("v2.table.search", "Tìm kiếm...");
 
+  const tooltip = shortcutKeys?.length
+    ? `${label} (${shortcutKeys.join(" ")})`
+    : label;
+
   return (
     <AppTooltip
-      content={label}
+      content={tooltip}
       side="bottom"
       disabled={!showTooltip || !label}
       triggerOnFocus={draft === ""}
     >
-      <div
-        className={cn(
-          "relative w-full sm:w-64 lg:w-72 sm:focus-within:w-80 transition-[width] duration-200",
-          className,
-        )}
-      >
+      <div className={cn("relative w-full sm:w-40", className)}>
         <Search
           aria-hidden
           className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
@@ -55,9 +53,8 @@ export const V2SearchInput: React.FC<V2SearchInputProps> = ({
             shortcutKeys?.length ? "Control+F Meta+F" : undefined
           }
           className={cn(
-            "h-8 pl-8 text-sm",
+            "h-8 pl-8 pr-8 text-ellipsis text-sm",
             draft.trim() !== "" && "border-primary/50 bg-primary/5",
-            draft === "" && shortcutKeys?.length ? "pr-14" : "pr-8",
             inputClassName,
           )}
           onChange={(event) => setDraft(event.target.value)}
@@ -66,13 +63,6 @@ export const V2SearchInput: React.FC<V2SearchInputProps> = ({
             if (event.key === "Escape") commit("");
           }}
         />
-        {draft === "" && shortcutKeys && shortcutKeys.length > 0 && (
-          <V2Kbd
-            keys={shortcutKeys}
-            aria-hidden
-            className="pointer-events-none absolute right-2 top-1/2 hidden -translate-y-1/2 sm:inline-flex"
-          />
-        )}
         {draft !== "" && (
           <V2Button
             variant="ghost"

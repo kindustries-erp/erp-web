@@ -147,6 +147,8 @@ export interface V2TabBarProps extends Omit<
   ariaLabel?: string;
   /** Chỉ với V2TabBarVariant.SUB: các tab chia đều toàn bộ chiều ngang */
   stretch?: boolean;
+  /** Chỉ với V2TabBarVariant.SUB: tab không chọn chỉ còn biểu tượng (tên ở tooltip và aria-label); tab thiếu `icon` vẫn hiện chữ */
+  activeLabelOnly?: boolean;
   /** Mật độ hiển thị cho tab STATUS_CHIP: 'compact' (mặc định) hoặc 'comfortable' */
   density?: "compact" | "comfortable";
   /** Kiểu chỉ báo chân thẻ: 'active-bar' (thanh gạch chân tab active tím) hoặc 'progress' (thanh hairline progress bar) */
@@ -159,7 +161,15 @@ export interface V2TabBarProps extends Omit<
   tooltipSide?: V2PopoverSide | `${V2PopoverSide}`;
 }
 
-export interface TabBarPillViewProps {
+/** Thuộc tính hiển thị thanh pill truyền nguyên xuống từng tab */
+export interface TabBarPillDisplayProps {
+  compact?: boolean;
+  tooltipSide?: V2PopoverSide | `${V2PopoverSide}`;
+  stretch?: boolean;
+  activeLabelOnly?: boolean;
+}
+
+export interface TabBarPillViewProps extends TabBarPillDisplayProps {
   tabs: V2TabItemData[];
   variant: V2TabBarPillVariant;
   activeKey: string;
@@ -167,12 +177,9 @@ export interface TabBarPillViewProps {
   onTabClose?: (key: string) => void;
   onTabContextMenu?: (key: string, event: React.MouseEvent) => void;
   onTabsReorder?: (newTabs: V2TabItemData[]) => void;
-  compact?: boolean;
   transparent?: boolean;
-  tooltipSide?: V2PopoverSide | `${V2PopoverSide}`;
   extra?: React.ReactNode;
   className?: string;
   listClassName?: string;
   ariaLabel?: string;
-  stretch?: boolean;
 }

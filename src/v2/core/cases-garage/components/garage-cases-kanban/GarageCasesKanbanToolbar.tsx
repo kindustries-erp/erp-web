@@ -71,7 +71,7 @@ export const GarageCasesKanbanToolbar: React.FC<
             "Tìm số phiếu, xe...",
           )}
           debounceMs={150}
-          className="w-48 sm:w-64"
+          className="w-40"
         />
       </div>
     </div>

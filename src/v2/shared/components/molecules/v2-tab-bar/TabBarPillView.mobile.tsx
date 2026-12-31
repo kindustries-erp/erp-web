@@ -26,6 +26,7 @@ export const TabBarPillViewMobile: React.FC<TabBarPillViewProps> = ({
   listClassName,
   ariaLabel,
   stretch,
+  activeLabelOnly,
 }) => {
   const { t } = useV2Translation();
   const subContainerRef = React.useRef<HTMLDivElement>(null);
@@ -66,6 +67,7 @@ export const TabBarPillViewMobile: React.FC<TabBarPillViewProps> = ({
           compact={v === V2TabBarVariant.HEADER ? compact : false}
           tooltipSide={tooltipSide}
           stretch={stretch}
+          activeLabelOnly={activeLabelOnly}
         />
       );
     });

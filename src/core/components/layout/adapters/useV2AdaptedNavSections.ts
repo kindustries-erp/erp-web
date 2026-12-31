@@ -632,7 +632,9 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
       if (canReadInvoices) {
         items.push({
           id: "erp-invoices",
-          label: t("nav.items.invoices", "Hóa đơn"),
+          label: isAdminEmail
+            ? t("nav.items.erpInvoicesLegacy", "Hóa đơn (legacy)")
+            : t("nav.items.invoices", "Hóa đơn"),
           icon: ReceiptText,
           href: "/erp-invoices",
         });
@@ -640,7 +642,7 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
           items.push({
             id: "invoices-finance",
             isV2: true,
-            label: t("nav.items.invoicesV2", "Hóa đơn điện tử"),
+            label: t("nav.items.invoicesV2", "Hóa đơn"),
             icon: ReceiptText,
             href: "/invoices-finance",
           });

@@ -44,7 +44,7 @@ export function GarageWorkshopFilters({
           k("searchPlaceholder"),
           "Tìm biển số, mã phiếu, khách, người làm",
         )}
-        className={isDesktop ? "w-52 lg:w-64" : "w-full"}
+        className={isDesktop ? "w-40" : "w-full sm:w-full"}
       />
       {showScope ? (
         <V2Combobox

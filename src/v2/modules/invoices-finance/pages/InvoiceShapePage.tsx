@@ -62,7 +62,7 @@ const InvoiceShapeContent: React.FC<InvoicesFinancePageProps> = ({
 
   return (
     <V2ModulePage<InvoiceRow>
-      title={t("v2.invoices.page.title", "Hóa đơn điện tử")}
+      title={t("v2.invoices.page.title", "Hóa đơn")}
       description={t(
         "v2.invoices.page.description",
         "Quản lý hóa đơn mua vào, bán ra và tổng quan thuế",

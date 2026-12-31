@@ -13,7 +13,12 @@ import {
 } from "@/v2/shared/components";
 
 /** Trang cũ trùng tên với trang V2 mà chỉ quản trị viên thấy. */
-const LEGACY_IDS = ["erp-customers", "erp-suppliers", "erp-activity-logs"];
+const LEGACY_IDS = [
+  "erp-customers",
+  "erp-suppliers",
+  "erp-activity-logs",
+  "erp-invoices",
+];
 
 function findNavChild(
   items: V2SidebarItem[] | undefined,
@@ -481,10 +486,11 @@ describe("useV2AdaptedNavSections - V2 items visibility for admin@liouni.com", (
       "Khách hàng",
       "Nhà cung cấp",
       "Nhật ký hoạt động",
+      "Hóa đơn",
     ]);
   });
 
-  it('quản trị viên thấy trang V2 không hậu tố, trang cũ trùng tên ghi "(cũ)"', () => {
+  it('quản trị viên thấy trang V2 không hậu tố, trang cũ trùng tên ghi "(cũ)" hoặc "(legacy)"', () => {
     mockEmployeeEmail = "admin@liouni.com";
     vi.mocked(useHasPermission).mockReturnValue(true);
 
@@ -506,7 +512,7 @@ describe("useV2AdaptedNavSections - V2 items visibility for admin@liouni.com", (
     expect(suppliersV2?.href).toBe("/suppliers-v2");
 
     expect(invoicesV2).toBeDefined();
-    expect(invoicesV2?.label).toBe("Hóa đơn điện tử");
+    expect(invoicesV2?.label).toBe("Hóa đơn");
     expect(invoicesV2?.href).toBe("/invoices-finance");
 
     expect(auditLogsV2).toBeDefined();
@@ -521,6 +527,7 @@ describe("useV2AdaptedNavSections - V2 items visibility for admin@liouni.com", (
       "Khách hàng (cũ)",
       "Nhà cung cấp (cũ)",
       "Nhật ký hoạt động (cũ)",
+      "Hóa đơn (legacy)",
     ]);
 
     const garageCasesV2 = findNavChild(allItems, "cases-garage");

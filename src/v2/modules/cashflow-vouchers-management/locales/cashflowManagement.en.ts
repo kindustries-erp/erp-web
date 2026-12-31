@@ -27,6 +27,7 @@ export const cashflowManagementEn: typeof cashflowManagementVi = {
   },
   filter: {
     bankAccount: "Bank account",
+    bankAccountShort: "Account",
     cashBook: "Cash book",
     all: "All",
   },

@@ -17,9 +17,13 @@ export const CashflowManagementAccountFilter: React.FC<
 > = ({ sourceType, value, onChange }) => {
   const { t } = useV2Translation();
   const { data = [], isFetching } = useCashflowAccountOptionsQuery(sourceType);
+  const isBank = sourceType === "BANK";
   const label = t(
-    `v2.cashflowManagement.filter.${sourceType === "BANK" ? "bankAccount" : "cashBook"}`,
+    `v2.cashflowManagement.filter.${isBank ? "bankAccount" : "cashBook"}`,
   );
+  const shortLabel = isBank
+    ? t("v2.cashflowManagement.filter.bankAccountShort")
+    : label;
 
   return (
     <V2Combobox
@@ -28,10 +32,10 @@ export const CashflowManagementAccountFilter: React.FC<
       value={value}
       onValueChange={onChange}
       loading={isFetching}
-      placeholder={`${label}: ${t("v2.cashflowManagement.filter.all")}`}
+      placeholder={`${shortLabel}: ${t("v2.cashflowManagement.filter.all")}`}
       clearable
       className={cn(
-        "w-64 [&_[role=combobox]]:h-8 [&_[role=combobox]]:rounded-lg [&_[role=combobox]]:bg-surface [&_[role=combobox]_span]:text-xs",
+        "w-40 [&_[role=combobox]]:h-8 [&_[role=combobox]]:rounded-lg [&_[role=combobox]]:bg-surface [&_[role=combobox]_span]:text-xs",
         value &&
           "[&_[role=combobox]]:border-primary/40 [&_[role=combobox]]:bg-primary/5",
       )}

@@ -17,7 +17,7 @@ export function GarageWarehouseFilter({
       keys={config.keys}
       includeAll
       clearable
-      className="h-8 w-56"
+      className="h-8 w-40"
       value={value}
       label={t("v2.stockWarehouses.warehouse", "Kho")}
       placeholder={t("v2.stockWarehouses.all", "Tất cả kho")}

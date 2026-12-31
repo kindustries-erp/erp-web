@@ -66,7 +66,7 @@ export const InvoiceVoucherLinks: React.FC<InvoiceVoucherLinksProps> = ({
       {canLink && (
         <div className="flex flex-col gap-2">
           <V2SearchInput
-            className="sm:w-full sm:focus-within:w-full lg:w-full"
+            className="sm:w-full"
             inputClassName="h-11 text-[16px] sm:h-9 sm:text-sm"
             value={search}
             placeholder={k("search")}
