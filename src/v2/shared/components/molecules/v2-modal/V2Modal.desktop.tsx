@@ -9,8 +9,8 @@ import {
 } from "@/v2/shared/ui/dialog";
 import { cn } from "@/v2/shared/utils/cn";
 import {
-  FLOATING_OVERLAY_CLASS,
-  FLOATING_SURFACE_CLASS,
+  MODAL_OVERLAY_CLASS,
+  MODAL_SURFACE_CLASS,
 } from "@/v2/shared/ui/floating-surface";
 import { useV2ModalFloatingToolBridge } from "./useV2ModalFloatingToolBridge";
 import type { V2ModalProps, V2ModalSize } from "./V2Modal.type";
@@ -69,7 +69,7 @@ export const V2ModalDesktop: React.FC<V2ModalProps> = ({
           }}
           className={cn(
             "fixed inset-0 z-50",
-            FLOATING_OVERLAY_CLASS,
+            MODAL_OVERLAY_CLASS,
             overlayClassName,
           )}
         />
@@ -84,7 +84,7 @@ export const V2ModalDesktop: React.FC<V2ModalProps> = ({
         onPointerDownOutside={handleOutsideEvent}
         onFocusOutside={handleOutsideEvent}
         className={cn(
-          FLOATING_SURFACE_CLASS,
+          MODAL_SURFACE_CLASS,
           "max-h-[85vh] flex flex-col p-0 overflow-hidden",
           SIZE_CLASSES[size],
           className,

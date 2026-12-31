@@ -25,7 +25,11 @@ describe("V2Modal overlayClassName", () => {
         body
       </V2Modal>,
     );
-    expect(document.querySelector(".z-\\[699\\]")).not.toBeNull();
+    const overlay = document.querySelector(".z-\\[699\\]");
+    expect(overlay).not.toBeNull();
+    expect(overlay?.className).toContain("--modal-overlay-bg");
+    expect(overlay?.className).not.toContain("backdrop-blur");
+    expect(screen.getByRole("dialog").className).toContain("--modal-shadow");
   });
 
   it("nhả FocusScope khi fx-570ES đang mở để vẫn nhập liệu được trên máy tính mà không đóng modal", () => {
@@ -47,6 +51,10 @@ describe("V2Modal overlayClassName", () => {
       </>,
     );
 
+    const backdrop = document.querySelector(
+      "[data-v2-modal-floating-backdrop]",
+    );
+    expect(backdrop?.className).toContain("--modal-overlay-bg");
     expect(document.body.style.pointerEvents).not.toBe("none");
     const calcInput = screen.getByTestId("fx570-outside-input");
     fireEvent.pointerDown(calcInput);

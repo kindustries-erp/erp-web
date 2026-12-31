@@ -52,6 +52,7 @@ export const V2StandardDrawerDesktop: React.FC<V2StandardDrawerProps> = (
         open={props.open}
         modal={props.modal}
         hideOverlay={h.isPinned}
+        isOverlayTransparent={h.isUnderlying}
         preventOutsideClose={h.isPinned}
         disableEscapeDismiss
         isMinimized={h.isMinimized}

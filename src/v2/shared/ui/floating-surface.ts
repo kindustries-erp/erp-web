@@ -14,9 +14,20 @@ export const TABLE_HEADER_GLASS_CLASS =
 export const TABLE_FOOTER_GLASS_CLASS =
   "bg-[var(--table-glass-footer-bg,rgba(244,246,248,0.7))] backdrop-blur-[var(--table-glass-blur,16px)] backdrop-saturate-[var(--table-glass-saturate,200%)]";
 
-/** Lớp phủ nền dùng chung. Giá trị trong suốt, không blur (token trong v2-theme.css) */
+/** Lớp phủ nền của drawer (Sheet): màu theo theme, nhạt hơn modal, không blur để nhẹ GPU */
 export const FLOATING_OVERLAY_CLASS =
-  "bg-[var(--overlay-bg,transparent)] backdrop-blur-[var(--overlay-blur,0px)]";
+  "bg-[var(--overlay-bg,rgba(15,23,42,0.2))]";
+
+/** Lớp phủ nền của modal (Dialog): chỉ phủ màu theo theme, không blur để nhẹ GPU */
+export const MODAL_OVERLAY_CLASS =
+  "bg-[var(--modal-overlay-bg,rgba(15,23,42,0.32))]";
+
+/** Bóng nổi của modal, đậm hơn bóng drawer */
+export const MODAL_SHADOW_CLASS =
+  "shadow-[var(--modal-shadow,0_24px_64px_-12px_rgba(15,23,42,0.32))]";
+
+/** Mặt nổi của V2Modal: nền như drawer, bóng riêng của modal */
+export const MODAL_SURFACE_CLASS = `bg-[var(--drawer-bg,#ffffff)] ${MODAL_SHADOW_CLASS}`;
 
 /** Bộ lọc hiệu ứng kính mờ chuẩn V2 (blur 16px + saturate 180% + contrast 102%) */
 export const GLASS_BACKDROP_FILTER_CLASS =
