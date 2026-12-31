@@ -177,7 +177,7 @@ export function GarageCaseEntryView({
         </div>
         <div
           className={cn(
-            "min-w-0 xl:w-[22rem] xl:flex-none",
+            "min-w-0 xl:w-[23rem] xl:flex-none",
             fixed && "min-h-0 overflow-y-auto scrollbar-thin",
           )}
         >
