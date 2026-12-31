@@ -12,6 +12,7 @@ export interface UseSpreadsheetNoteOpsParams {
   updateActiveSheet: (
     updater: (sheet: SpreadsheetSheet) => SpreadsheetSheet,
   ) => void;
+  onPivotLocked?: () => void;
 }
 
 /** Ghi chú của ô đang chọn: mở hộp sửa (menu, Shift+F2), lưu, xóa. */
@@ -19,6 +20,7 @@ export function useSpreadsheetNoteOps({
   activeSheet,
   selection,
   updateActiveSheet,
+  onPivotLocked,
 }: UseSpreadsheetNoteOpsParams) {
   const [editorAddr, setEditorAddr] = React.useState<string | null>(null);
   const activeAddr = formatCellAddress(
@@ -28,8 +30,8 @@ export function useSpreadsheetNoteOps({
   const activeNote = activeSheet.cells[activeAddr]?.note ?? "";
 
   const openEditor = React.useCallback(
-    () => setEditorAddr(activeAddr),
-    [activeAddr],
+    () => (activeSheet.pivot ? onPivotLocked?.() : setEditorAddr(activeAddr)),
+    [activeAddr, activeSheet.pivot, onPivotLocked],
   );
   const closeEditor = React.useCallback(() => setEditorAddr(null), []);
 

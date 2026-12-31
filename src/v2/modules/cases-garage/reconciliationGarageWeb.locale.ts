@@ -64,6 +64,17 @@ export const reconciliationGarageWebLocale = {
       totalIn: "Tổng thu",
       totalOut: "Tổng chi",
       total: "Tổng",
+      workbook: "Mở thành bảng tính",
+      workbookTitle: "Mở thành Bảng tính cá nhân?",
+      workbookMessage:
+        "Hệ thống chép các hàng đang hiện (theo bộ lọc) và ô đã điền sang một bảng tính mới của riêng bạn. Đây là bản sao: sửa ở đó không đổi số liệu đối soát.",
+      workbookConfirm: "Tạo bảng tính",
+      workbookOpened: "Đã tạo bảng tính và mở ở tab mới",
+      workbookBlocked:
+        "Đã tạo bảng tính. Trình duyệt chặn tab mới, mở ở Bảng tính cá nhân, Tệp, Danh sách đã lưu.",
+      workbookError: "Không tạo được bảng tính",
+      workbookTooLong:
+        "Sheet {{sheets}} dài hơn 5.000 dòng. Lọc bớt hoặc chọn kỳ ngắn hơn rồi thử lại.",
     },
   },
   en: {
@@ -130,6 +141,17 @@ export const reconciliationGarageWebLocale = {
       totalIn: "Total in",
       totalOut: "Total out",
       total: "Total",
+      workbook: "Open as spreadsheet",
+      workbookTitle: "Open as a personal spreadsheet?",
+      workbookMessage:
+        "The rows shown (with current filters) and your filled cells are copied to a new spreadsheet only you can see. It is a copy: editing it does not change the reconciliation data.",
+      workbookConfirm: "Create spreadsheet",
+      workbookOpened: "Spreadsheet created and opened in a new tab",
+      workbookBlocked:
+        "Spreadsheet created. The browser blocked the new tab; open it from Personal spreadsheets, File, Saved list.",
+      workbookError: "Could not create the spreadsheet",
+      workbookTooLong:
+        "Sheet {{sheets}} has more than 5,000 rows. Filter it or choose a shorter period and try again.",
     },
   },
 };

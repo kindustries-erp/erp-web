@@ -226,11 +226,12 @@ export function sortSheetByColumn(
     rowsWithData.push({ rowIdx: r, sortKey, data: rowData });
   }
 
+  const collator = new Intl.Collator("vi");
   rowsWithData.sort((a, b) => {
     const cmp =
       typeof a.sortKey === "number" && typeof b.sortKey === "number"
         ? a.sortKey - b.sortKey
-        : String(a.sortKey).localeCompare(String(b.sortKey), "vi");
+        : collator.compare(String(a.sortKey), String(b.sortKey));
     return direction === "asc" ? cmp : -cmp;
   });
 

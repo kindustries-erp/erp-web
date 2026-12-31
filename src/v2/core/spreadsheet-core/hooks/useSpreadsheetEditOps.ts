@@ -27,6 +27,7 @@ export interface UseSpreadsheetEditOpsParams {
   updateActiveSheet: (
     updater: (sheet: SpreadsheetSheet) => SpreadsheetSheet,
   ) => void;
+  onPivotLocked?: () => void;
 }
 
 /** Gom các thao tác sửa kiểu Excel (chèn/xóa dòng cột, fill handle, Ctrl+Enter, tìm/thay thế) để trang chỉ ghép một hook. */

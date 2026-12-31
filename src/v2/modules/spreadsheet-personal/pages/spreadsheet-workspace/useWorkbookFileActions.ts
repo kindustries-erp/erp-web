@@ -1,6 +1,8 @@
 import * as React from "react";
-import toast from "react-hot-toast";
 import {
+  SPREADSHEET_MAX_COLS,
+  SPREADSHEET_MAX_ROWS,
+  SPREADSHEET_MAX_SHEETS,
   downloadWorkbookFallback,
   importWorkbookFromFile,
   createDefaultSheet,
@@ -10,6 +12,7 @@ import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { spreadsheetPersonalApi } from "../../api/spreadsheetPersonalApi";
 import { useSpreadsheetPersonalMutations } from "../../api/useSpreadsheetPersonalQueries";
 import { SPREADSHEET_STALE_CODE } from "../../api/spreadsheetPersonalApi.types";
+import { notify } from "../../utils/notify";
 
 type SpreadsheetState = ReturnType<typeof useSpreadsheetState>;
 
@@ -64,7 +67,7 @@ export function useWorkbookFileActions(
         if (saved?.updatedAt) sync?.setBaseUpdatedAt(saved.updatedAt);
         state.markSaved();
         setSaveConflict(false);
-        toast.success(
+        notify.success(
           t("v2.spreadsheet.toast.savedSuccess", "Đã lưu bảng tính cá nhân"),
         );
       } catch (error) {
@@ -73,7 +76,7 @@ export function useWorkbookFileActions(
           sync?.refresh();
           return;
         }
-        toast.error(
+        notify.error(
           t("v2.spreadsheet.toast.saveFailed", "Lưu bảng tính thất bại"),
         );
       }
@@ -84,7 +87,7 @@ export function useWorkbookFileActions(
   const handleExportExcel = React.useCallback(async () => {
     setIsExporting(true);
     const done = () =>
-      toast.success(
+      notify.success(
         t("v2.spreadsheet.toast.exportedSuccess", "Đã xuất file Excel (.xlsx)"),
       );
     try {
@@ -116,12 +119,27 @@ export function useWorkbookFileActions(
           title: imported.title,
           sheets: imported.sheets,
           activeSheetId: imported.sheets[0].id,
+          dirty: true,
         });
-        toast.success(
+        notify.success(
           t("v2.spreadsheet.toast.importedSuccess", "Đã nhập dữ liệu từ file"),
         );
+        const { rows, cols, sheets } = imported.dropped;
+        if (rows || cols || sheets) {
+          notify.warning(
+            t("v2.spreadsheet.toast.importTruncated", { rows, cols, sheets }),
+            {
+              description: t("v2.spreadsheet.toast.importLimits", {
+                maxRows: SPREADSHEET_MAX_ROWS.toLocaleString("vi-VN"),
+                maxCols: SPREADSHEET_MAX_COLS,
+                maxSheets: SPREADSHEET_MAX_SHEETS,
+              }),
+              duration: 15_000,
+            },
+          );
+        }
       } catch {
-        toast.error(
+        notify.error(
           t(
             "v2.spreadsheet.toast.importFailed",
             "Không đọc được file Excel/CSV",

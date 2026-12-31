@@ -1,12 +1,16 @@
 import * as React from "react";
 import {
   EMPTY_SHEET_VIEW,
-  applySheetView,
+  type SheetGridColumn,
   type SheetGridEdit,
 } from "@/v2/core/reconciliation";
 import { useViewport } from "@/v2/shared/hooks/useViewport";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
-import type { GarageReconWebView } from "../../domain/garageReconWeb.type";
+import type {
+  GarageReconSheetKey,
+  GarageReconWebSheet,
+  GarageReconWebView,
+} from "../../domain/garageReconWeb.type";
 import { computeGarageRecon } from "../../domain/garageReconWebCalc.rule";
 import {
   addDraftRow,
@@ -16,9 +20,9 @@ import {
   setDraftCell,
 } from "../../domain/garageReconWebDraft.rule";
 import {
-  filterByVerdict,
   linkTarget,
   sheetTotals,
+  shownRecords,
   toGridColumns,
   visibleSheets,
 } from "../../domain/garageReconWebSheet.rule";
@@ -57,23 +61,19 @@ export function useGarageReconWorkspace(
   const sheets = visibleSheets(view);
   const sheet = sheets.find((s) => s.key === ui.sheet) ?? sheets[0];
   const { key } = sheet;
-  const columns = toGridColumns(
-    key,
-    sheet.columns,
-    width >= WIDE_SCREEN,
-    (c) => (c.key === "upload" ? k("page.uploadColumn") : c.header),
-  );
+  const columnsOf = (target: GarageReconWebSheet) =>
+    toGridColumns(target.key, target.columns, width >= WIDE_SCREEN, (c) =>
+      c.key === "upload" ? k("page.uploadColumn") : c.header,
+    );
+  const columns = columnsOf(sheet);
   const gridView = ui.views[key] ?? EMPTY_SHEET_VIEW;
   const drafts = new Set(draft.draft.map((d) => d.id));
   const records = computed[key] ?? [];
-  const rows = applySheetView(
-    key === "work"
-      ? filterByVerdict(records, ui.verdict, (id) => drafts.has(id))
-      : records,
-    columns,
-    gridView,
-    ui.query,
-  );
+  const rowsOf = (target: GarageReconSheetKey, cols: SheetGridColumn[]) =>
+    shownRecords(target, computed[target] ?? [], cols, ui, (id) =>
+      drafts.has(id),
+    );
+  const rows = rowsOf(key, columns);
   const cells = createGarageReconCells({
     view,
     computed,
@@ -124,6 +124,17 @@ export function useGarageReconWorkspace(
     filled: countFilledRows(draft.draft),
     ...cells,
     edit,
+    /** Mọi sheet đúng như đang lọc, kèm ô đã điền, để chép sang bảng tính. */
+    workbookSheets: () =>
+      sheets.map((s) => {
+        const cols = columnsOf(s);
+        return {
+          key: s.key,
+          label: s.label,
+          columns: cols,
+          rows: rowsOf(s.key, cols),
+        };
+      }),
     openLink: (rowId: string, column: string) => {
       const value = records.find((r) => r.id === rowId)?.cells[column];
       const target = linkTarget(computed, column, String(value ?? ""));

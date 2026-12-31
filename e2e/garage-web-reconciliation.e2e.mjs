@@ -197,7 +197,7 @@ try {
   await press("ControlOrMeta+d");
   const filledDown = await until(insurer, source);
   const stats = await sheet.getByText(/^Tổng: /).innerText();
-  await flow.shot(sheet, "A", "fill", [
+  await flow.shot(sheet, "A", "sheet", [
     [
       cell(insurer, "newDate"),
       "Shift+bấm chọn vùng, Ctrl+D chép hàng trên xuống",
@@ -206,7 +206,7 @@ try {
   await press("ControlOrMeta+z");
   flow.check(
     "A",
-    "Ctrl+D chép xuống, góc dưới hiện số ô và tổng; Ctrl+Z hoàn tác",
+    "Ctrl+D chép xuống, thanh dưới hiện số ô và tổng; Ctrl+Z hoàn tác",
     filledDown &&
       stats.includes(vnd(due.customer * 2)) &&
       (await until(insurer, blank)),
@@ -219,6 +219,70 @@ try {
       () =>
         document.activeElement?.getAttribute("aria-label") === "Tìm kiếm...",
     ),
+  );
+  // ---------- A. Thao tác như Bảng tính ----------
+  const amountOf = (line) =>
+    cell(line, "newAmount")
+      .innerText()
+      .then((text) => text.trim());
+  const settles = async (line, wanted) => {
+    for (let i = 0; i < 30; i++) {
+      if ((await amountOf(line)) === wanted) return true;
+      await sheet.waitForTimeout(100);
+    }
+    return false;
+  };
+  const undoButton = sheet.getByRole("button", { name: /^Hoàn tác/ });
+  const empty = await amountOf(insurer);
+  await cell(customer, "newAmount").click();
+  const letter = await sheet.locator("[data-selection-ref]").innerText();
+  await sheet.locator("[data-fill-handle]").hover();
+  await sheet.mouse.down();
+  await cell(insurer, "newAmount").hover();
+  await sheet.mouse.up();
+  const dragged = await settles(insurer, vnd(due.customer));
+  await flow.shot(sheet, "A", "sheet", [
+    [
+      cell(insurer, "newAmount"),
+      "Kéo nút vuông ở góc ô để chép xuống như Bảng tính",
+    ],
+  ]);
+  await undoButton.click();
+  flow.check(
+    "A",
+    "Kéo nút góc ô chép số xuống hàng dưới, nút Hoàn tác trả lại",
+    dragged && (await settles(insurer, empty)),
+    letter,
+  );
+  const bar = sheet.getByRole("textbox", { name: "Nội dung ô" });
+  await cell(insurer, "newAmount").click();
+  await bar.fill("=1200000+300000");
+  await flow.shot(sheet, "A", "sheet", [
+    [bar, "Gõ phép tính vào thanh nhập, Enter để lấy kết quả"],
+  ]);
+  await bar.press("Enter");
+  const summed = await settles(insurer, "1.500.000");
+  await undoButton.click();
+  flow.check(
+    "A",
+    "Thanh nhập nhận phép tính =1200000+300000 ra 1.500.000",
+    summed && (await settles(insurer, empty)),
+  );
+  await cell(insurer, "verdict").click({ button: "right" });
+  const items = ["Cắt", "Dán", "Chép xuống", "Xóa nội dung"];
+  const locked = await Promise.all(
+    items.map((name) =>
+      sheet.getByRole("menuitem", { name: new RegExp(name) }).isDisabled(),
+    ),
+  );
+  await press("Escape");
+  await sheet.locator('[data-col-header="1"]').click();
+  const wholeColumn = await sheet.locator("[data-selection-ref]").innerText();
+  flow.check(
+    "A",
+    "Chuột phải ở ô chỉ xem: khóa Cắt, Dán, Chép xuống, Xóa; bấm chữ B chọn cả cột",
+    locked.every(Boolean) && /^B1:B\d+$/.test(wholeColumn),
+    `${locked.join()} ${wholeColumn}`,
   );
   await saved();
   flow.check(
@@ -269,6 +333,60 @@ try {
     (await cell(insurer, "note").innerText()).trim() === "" &&
       (await verdict(customer)) === "Khớp",
   );
+
+  // ---------- C. Mở thành bảng tính ----------
+  const toWorkbook = sheet.getByRole("button", { name: "Mở thành bảng tính" });
+  await flow.shot(sheet, "C", "copy", [
+    [toWorkbook, "Bấm Mở thành bảng tính rồi Tạo bảng tính"],
+  ]);
+  const shown = await sheet.locator("[data-row-header]").count();
+  const totals = await sheet.locator("thead").innerText();
+  await toWorkbook.click();
+  const copying = responded(sheet, "POST", "/spreadsheet-personal");
+  const workbookTab = sheet.context().waitForEvent("page");
+  await sheet.getByRole("button", { name: "Tạo bảng tính" }).click();
+  const copied = await copying;
+  const workbookId = (await copied.json()).id;
+  const workbook = await workbookTab;
+  workbook.setDefaultTimeout(25000);
+  await workbook.setViewportSize({ width: 1440, height: 900 });
+  await workbook.locator('[data-cell="A1"]').waitFor();
+  const stored = (
+    await call("GET", `/api/v2/spreadsheet-personal/${workbookId}`)
+  ).body;
+  const first = (stored.data ?? stored).sheets[0];
+  const amountCol = Object.keys(first.cells)
+    .find((ref) => first.cells[ref].raw === "Phải thu / phải trả")
+    ?.replace(/\d+/, "");
+  const amounts = Object.entries(first.cells)
+    .filter(([ref]) => new RegExp(`^${amountCol}(?!1$)\\d+$`).test(ref))
+    .map(([, value]) => Number(value.raw));
+  const copiedRows = Object.keys(first.cells).filter((ref) =>
+    /^B(?!1$)\d+$/.test(ref),
+  ).length;
+  const copiedSum = amounts.reduce((a, b) => a + b, 0);
+  flow.check(
+    "C",
+    "Bảng tính mới đủ sáu sheet, cùng số hàng và tổng phải thu với trang đối soát",
+    (stored.data ?? stored).sheets.length === 6 &&
+      copiedRows === shown &&
+      totals.includes(vnd(copiedSum)),
+    `${copiedRows}/${shown} hàng, tổng ${vnd(copiedSum)}`,
+  );
+  await workbook.locator(`[data-cell="B2"]`).click();
+  await workbook.getByRole("button", { name: "Tạo Pivot" }).click();
+  await workbook.locator("[data-pivot-panel]").waitFor();
+  await flow.shot(workbook, "C", "pivot", [
+    [workbook.locator("[data-pivot-panel]"), "Chọn cột để tổng hợp"],
+  ]);
+  flow.check(
+    "C",
+    "Lập được pivot từ bản sao; nháp đối soát không đổi",
+    (await check.count()) === 1 && (await verdict(customer)) === "Khớp",
+  );
+  await workbook.close({ runBeforeUnload: false });
+  for (const path of [workbookId, `${workbookId}/permanent`])
+    await call("DELETE", `/api/v2/spreadsheet-personal/${path}`);
 
   // ---------- A. Xem trước, chặn khi số liệu đổi ----------
   await flow.shot(sheet, "A", "check", [[check, "Bấm Kiểm tra"]]);

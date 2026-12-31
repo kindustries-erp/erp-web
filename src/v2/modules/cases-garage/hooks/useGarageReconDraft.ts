@@ -36,6 +36,8 @@ export function useGarageReconDraft(view: GarageReconWebView) {
   const running = React.useRef<Promise<boolean> | null>(null);
   const past = React.useRef<GarageReconDraftRow[][]>([]);
   const future = React.useRef<GarageReconDraftRow[][]>([]);
+  /** Số bước còn hoàn tác, làm lại được; để bật tắt hai nút. */
+  const [steps, setSteps] = React.useState({ undo: 0, redo: 0 });
   const { mutateAsync } = useMutation({
     mutationFn: (rows: GarageReconDraftRow[]) =>
       garageReconWebApi.saveDraft(view.id, version.current, rows),
@@ -74,6 +76,7 @@ export function useGarageReconDraft(view: GarageReconWebView) {
       latest.current = next;
       dirty.current = true;
       setDraft(next);
+      setSteps({ undo: past.current.length, redo: future.current.length });
       if (blocked.current) return;
       setStatus("saving");
       clearTimeout(timer.current);
@@ -123,6 +126,8 @@ export function useGarageReconDraft(view: GarageReconWebView) {
     change,
     undo,
     redo,
+    canUndo: steps.undo > 0,
+    canRedo: steps.redo > 0,
     flush,
     getVersion: () => version.current,
   };

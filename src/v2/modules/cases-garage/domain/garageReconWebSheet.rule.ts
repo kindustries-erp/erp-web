@@ -1,4 +1,6 @@
 import {
+  EMPTY_SHEET_VIEW,
+  applySheetView,
   sumSheetRows,
   type SheetGridBadge,
   type SheetGridColumn,
@@ -16,6 +18,7 @@ import {
   isOpenVerdict,
   isReceivable,
 } from "./garageReconWebCalc.rule";
+import type { GarageReconUiState } from "./garageReconUi.type";
 
 export type GarageReconVerdictFilter = "all" | "open" | "matched";
 
@@ -83,6 +86,22 @@ export const filterByVerdict = (
             r.groupVerdict,
           ),
       );
+
+/** Hàng của một sheet sau khi tìm, lọc và sắp xếp theo trang đang xem. */
+export function shownRecords(
+  sheet: GarageReconSheetKey,
+  records: GarageReconRecord[],
+  columns: SheetGridColumn[],
+  ui: Pick<GarageReconUiState, "query" | "verdict" | "views">,
+  hasDraft: (id: string) => boolean,
+): GarageReconRecord[] {
+  return applySheetView(
+    sheet === "work" ? filterByVerdict(records, ui.verdict, hasDraft) : records,
+    columns,
+    ui.views[sheet] ?? EMPTY_SHEET_VIEW,
+    ui.query,
+  );
+}
 
 const CANCELLED = "Đã hủy";
 

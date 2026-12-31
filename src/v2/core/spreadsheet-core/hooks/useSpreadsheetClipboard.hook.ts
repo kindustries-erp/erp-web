@@ -1,5 +1,7 @@
 import * as React from "react";
 import {
+  SPREADSHEET_MAX_COLS,
+  SPREADSHEET_MAX_ROWS,
   formatCellAddress,
   normalizeSelectionRange,
   parseSmartNumber,
@@ -58,18 +60,25 @@ export function useSpreadsheetClipboard({
       updateActiveSheet((sheet) => {
         const nextCells = { ...sheet.cells };
         const neededRows = Math.min(
-          500,
+          SPREADSHEET_MAX_ROWS,
           Math.max(sheet.rowCount, minRow + lines.length),
         );
         let neededCols = sheet.colCount;
 
         lines.forEach((line, rOffset) => {
           const cols = line.split("\t");
-          neededCols = Math.min(52, Math.max(neededCols, minCol + cols.length));
+          neededCols = Math.min(
+            SPREADSHEET_MAX_COLS,
+            Math.max(neededCols, minCol + cols.length),
+          );
           cols.forEach((rawText, cOffset) => {
             const targetRow = minRow + rOffset;
             const targetCol = minCol + cOffset;
-            if (targetRow >= 500 || targetCol >= 52) return;
+            if (
+              targetRow >= SPREADSHEET_MAX_ROWS ||
+              targetCol >= SPREADSHEET_MAX_COLS
+            )
+              return;
             const addr = formatCellAddress(targetRow, targetCol);
             const internalCell = internal?.rows[rOffset]?.[cOffset];
 
@@ -117,11 +126,11 @@ export function useSpreadsheetClipboard({
         };
       });
 
-      if (numericCount > 0) {
+      if (numericCount > 0 && !activeSheet.pivot) {
         onPasteNumericCount?.(numericCount);
       }
     },
-    [onPasteNumericCount, selection, updateActiveSheet],
+    [activeSheet.pivot, onPasteNumericCount, selection, updateActiveSheet],
   );
 
   /** Dán giá trị (Ctrl+Shift+V): bỏ công thức và style nguồn, giữ định dạng ô đích. */

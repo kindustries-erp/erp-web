@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { SheetGridColumn } from "../types/sheetGrid.types";
 import {
+  cellInputText,
+  hasEditableCell,
   planClear,
+  planFillTo,
   planFill,
   planInput,
   planPaste,
@@ -113,8 +116,26 @@ describe("sheetSelection.rule", () => {
     );
     expect(selectionStats(context, range(0, 0, 2, 1))).toEqual({
       count: 5,
+      numericCount: 2,
       sum: 1520,
+      avg: 760,
     });
     expect(selectionStats(context, singleCell({ row: 0, col: 1 }))).toBeNull();
+  });
+
+  it("kéo nút góc: lặp vùng nguồn, giữ nguyên nguồn, bỏ qua ô chỉ xem", () => {
+    const plan = planFillTo(context, range(0, 0, 0, 1), range(0, 0, 2, 1));
+    expect(plan.edits).toEqual([
+      { rowId: "b", key: "amount", value: 1500 },
+      { rowId: "c", key: "amount", value: 1500 },
+    ]);
+    expect(plan.skipped).toBe(2);
+  });
+
+  it("chữ lên thanh nhập và vùng có ô điền được", () => {
+    expect(cellInputText(context, { row: 0, col: 1 })).toBe("1500");
+    expect(cellInputText(context, { row: 0, col: 2 })).toBe("31/12/2026");
+    expect(hasEditableCell(context, range(0, 0, 2, 0))).toBe(false);
+    expect(hasEditableCell(context, range(0, 0, 2, 1))).toBe(true);
   });
 });

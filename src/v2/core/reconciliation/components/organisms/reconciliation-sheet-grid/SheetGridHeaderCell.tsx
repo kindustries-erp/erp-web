@@ -57,7 +57,7 @@ export const SheetGridHeaderCell: React.FC<SheetGridHeaderCellProps> = ({
           size="xs"
           title={header}
           aria-label={k("sheetGrid.columnMenu", { name: header })}
-          className="h-7 w-full min-w-0 justify-between gap-1 px-0 hover:bg-transparent"
+          className="h-6 w-full min-w-0 justify-between gap-1 px-0 hover:bg-transparent"
         >
           <V2Text
             as="span"

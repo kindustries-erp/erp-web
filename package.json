@@ -158,6 +158,8 @@
     "e2e:cashflow-question": "node e2e/cashflow-question.e2e.mjs",
     "e2e:role-templates-menu": "node e2e/role-templates-menu.e2e.mjs",
     "e2e:spreadsheet-personal": "node e2e/spreadsheet-personal.e2e.mjs",
+    "e2e:spreadsheet-personal-large": "node e2e/spreadsheet-personal-large.e2e.mjs",
+    "e2e:spreadsheet-personal-pivot": "node e2e/spreadsheet-personal-pivot.e2e.mjs",
     "e2e:v2-filter-drawer": "node e2e/v2-filter-drawer.e2e.mjs",
     "e2e:v2-search-filter-clarity": "node e2e/v2-search-filter-clarity.e2e.mjs",
     "e2e:statement-invoice-filter-row": "node e2e/statement-invoice-filter-row.e2e.mjs",

@@ -1,6 +1,13 @@
 import type * as React from "react";
-import { Plus, RefreshCw, X } from "lucide-react";
-import { ReconciliationSheetShortcuts } from "@/v2/core/reconciliation";
+import { Plus, Redo2, RefreshCw, Undo2, X } from "lucide-react";
+import {
+  ReconciliationSheetShortcuts,
+  useReconciliationText,
+} from "@/v2/core/reconciliation";
+import {
+  SpreadsheetCommandBar,
+  SpreadsheetToolbarButton,
+} from "@/v2/core/spreadsheet-core";
 import {
   V2Button,
   V2Combobox,
@@ -8,11 +15,13 @@ import {
   V2Text,
 } from "@/v2/shared/components";
 import type { GarageReconVerdictFilter } from "../../domain/garageReconWebSheet.rule";
-import type { GarageReconDraftStatus } from "../../hooks/useGarageReconDraft";
+import type { GarageReconDraftStatus as DraftState } from "../../hooks/useGarageReconDraft";
 import type {
   GarageReconUiState,
   SetGarageReconUi,
 } from "../../domain/garageReconUi.type";
+
+import { GarageReconDraftStatus } from "./GarageReconDraftStatus";
 
 export interface GarageReconToolbarProps {
   title: string;
@@ -26,10 +35,18 @@ export interface GarageReconToolbarProps {
   canFill: boolean;
   /** Số hàng đã điền. */
   filled: number;
-  draftStatus: GarageReconDraftStatus;
+  draftStatus: DraftState;
   savedAt: string | null;
   onSaveDraft: () => void;
+  canUndo: boolean;
+  canRedo: boolean;
+  onUndo: () => void;
+  onRedo: () => void;
+  /** Ô địa chỉ và ô nhập của lưới. */
+  formula: React.ReactNode;
   onAddRow: () => void;
+  /** Nút chép số liệu sang Bảng tính cá nhân. */
+  workbook?: React.ReactNode;
   refreshing: boolean;
   checking: boolean;
   onRefresh: () => void;
@@ -40,53 +57,41 @@ export interface GarageReconToolbarProps {
 
 const VERDICTS: GarageReconVerdictFilter[] = ["all", "open", "matched"];
 
-const DraftStatus: React.FC<
-  Pick<GarageReconToolbarProps, "draftStatus" | "savedAt" | "onSaveDraft" | "k">
-> = ({ draftStatus, savedAt, onSaveDraft, k }) => {
-  if (draftStatus === "clean" || draftStatus === "conflict") return null;
-  const time = savedAt
-    ? new Date(savedAt).toLocaleTimeString("vi-VN", {
-        hour: "2-digit",
-        minute: "2-digit",
-      })
-    : "";
-  return (
-    <div role="status" className="flex items-center gap-2">
-      <V2Text
-        variant="body-sm"
-        color="muted"
-        className={draftStatus === "error" ? "text-destructive" : undefined}
-      >
-        {draftStatus === "saving"
-          ? k("page.saving")
-          : draftStatus === "saved"
-            ? k("page.saved", { time })
-            : k("page.saveError")}
-      </V2Text>
-      {draftStatus === "error" && (
-        <V2Button size="sm" variant="outline" onClick={onSaveDraft}>
-          {k("page.saveRetry")}
-        </V2Button>
-      )}
-    </div>
-  );
-};
-
-/** Thanh trên của trang đối soát: tìm, lọc, trạng thái nháp và các lệnh. */
+/** Khối lệnh hai dòng như Bảng tính cá nhân: tên kỳ, tìm, lọc, nháp, các lệnh; dưới là thanh nhập. */
 export const GarageReconToolbar: React.FC<GarageReconToolbarProps> = (
   props,
 ) => {
   const { ui, setUi, canFill, filled, k } = props;
-  return (
-    <header className="flex flex-wrap items-center gap-2 border-b border-border px-3 py-2">
-      <div className="mr-2 min-w-0">
-        <V2Text as="h1" weight="semibold" truncate>
-          {props.title}
-        </V2Text>
-        <V2Text variant="caption" color="muted" truncate>
-          {props.subtitle}
-        </V2Text>
-      </div>
+  const text = useReconciliationText();
+  const start = (
+    <div className="min-w-0 max-w-[45vw] md:max-w-xs">
+      <V2Text as="h1" variant="body-sm" weight="semibold" truncate>
+        {props.title}
+      </V2Text>
+      <V2Text variant="caption" color="muted" truncate title={props.subtitle}>
+        {props.subtitle}
+      </V2Text>
+    </div>
+  );
+  const toolbar = (
+    <div className="flex w-max flex-nowrap items-center gap-2">
+      {canFill && (
+        <div className="flex items-center gap-0.5">
+          <SpreadsheetToolbarButton
+            label={text("sheetGrid.undo")}
+            icon={<Undo2 className="h-3.5 w-3.5" />}
+            disabled={!props.canUndo}
+            onClick={props.onUndo}
+          />
+          <SpreadsheetToolbarButton
+            label={text("sheetGrid.redo")}
+            icon={<Redo2 className="h-3.5 w-3.5" />}
+            disabled={!props.canRedo}
+            onClick={props.onRedo}
+          />
+          <ReconciliationSheetShortcuts />
+        </div>
+      )}
       <V2SearchInput
         inputRef={props.searchRef}
         value={ui.query}
@@ -107,49 +112,64 @@ export const GarageReconToolbar: React.FC<GarageReconToolbarProps> = (
           }
         />
       )}
-      <div className="flex flex-wrap items-center gap-2 md:ml-auto">
-        <DraftStatus {...props} />
-        {canFill && <ReconciliationSheetShortcuts />}
-        {canFill && (
-          <V2Button
-            size="sm"
-            variant="outline"
-            onClick={props.onAddRow}
-            leftIcon={<Plus className="h-4 w-4" />}
-          >
-            {k("page.addRow")}
-          </V2Button>
-        )}
+      {canFill && (
         <V2Button
           size="sm"
           variant="outline"
-          isLoading={props.refreshing}
-          disabled={props.refreshing || props.checking}
-          onClick={props.onRefresh}
-          leftIcon={<RefreshCw className="h-4 w-4" />}
+          onClick={props.onAddRow}
+          leftIcon={<Plus className="h-4 w-4" />}
         >
-          {k("page.refresh")}
+          {k("page.addRow")}
         </V2Button>
-        {canFill && (
-          <V2Button
-            size="sm"
-            isLoading={props.checking}
-            disabled={!filled || props.checking || props.refreshing}
-            onClick={props.onCheck}
-          >
-            {k("page.check", { count: filled })}
-          </V2Button>
-        )}
+      )}
+      <V2Button
+        size="sm"
+        variant="outline"
+        isLoading={props.refreshing}
+        disabled={props.refreshing || props.checking}
+        onClick={props.onRefresh}
+        leftIcon={<RefreshCw className="h-4 w-4" />}
+      >
+        {k("page.refresh")}
+      </V2Button>
+      {props.workbook}
+    </div>
+  );
+  const end = (
+    <>
+      <GarageReconDraftStatus
+        draftStatus={props.draftStatus}
+        savedAt={props.savedAt}
+        onSaveDraft={props.onSaveDraft}
+        k={k}
+      />
+      {canFill && (
         <V2Button
           size="sm"
-          variant="ghost"
-          onClick={props.onClose}
-          leftIcon={<X className="h-4 w-4" />}
+          isLoading={props.checking}
+          disabled={!filled || props.checking || props.refreshing}
+          onClick={props.onCheck}
         >
-          {k("page.close")}
+          {k("page.check", { count: filled })}
         </V2Button>
-      </div>
-    </header>
+      )}
+      <V2Button
+        size="sm"
+        variant="ghost"
+        onClick={props.onClose}
+        leftIcon={<X className="h-4 w-4" />}
+      >
+        {k("page.close")}
+      </V2Button>
+    </>
+  );
+  return (
+    <SpreadsheetCommandBar
+      start={start}
+      toolbar={toolbar}
+      end={end}
+      formula={props.formula}
+    />
   );
 };
 GarageReconToolbar.displayName = "GarageReconToolbar";

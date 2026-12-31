@@ -1,3 +1,4 @@
+import { SPREADSHEET_TONE as TONE } from "@/v2/core/spreadsheet-core";
 import { cn } from "@/v2/shared/utils/cn";
 import type { SheetGridColumn } from "../../../domain/types/sheetGrid.types";
 
@@ -13,8 +14,6 @@ export const sheetAlignClass = (column: SheetGridColumn) =>
 const FILL = "bg-[color-mix(in_srgb,var(--warn-fg)_10%,var(--surface))]";
 const FILLED = "bg-[color-mix(in_srgb,var(--warn-fg)_32%,var(--surface))]";
 const HIGHLIGHT = "bg-[color-mix(in_srgb,var(--primary)_14%,var(--surface))]";
-const SELECTED =
-  "shadow-[inset_0_0_0_999px_color-mix(in_srgb,var(--primary)_18%,transparent)]";
 const CALC = "bg-[color-mix(in_srgb,var(--foreground)_4%,var(--surface))]";
 
 export const sheetCellClass = (
@@ -26,12 +25,11 @@ export const sheetCellClass = (
     filled: boolean;
     highlighted: boolean;
     editing: boolean;
-    selected: boolean;
     active: boolean;
   },
 ) =>
   cn(
-    "h-[34px] overflow-hidden border-b border-r border-border px-2 align-middle",
+    "h-7 overflow-hidden border-b border-r border-border px-2 align-middle",
     sheetAlignClass(column),
     state.filled
       ? FILLED
@@ -42,11 +40,9 @@ export const sheetCellClass = (
           : column.tone === "calc" || column.tone === "total"
             ? CALC
             : "bg-[var(--surface)]",
-    state.pinned && "sticky z-[1]",
+    state.pinned ? "sticky z-[1]" : "relative",
     state.lastPinned && "border-r-2",
-    // Phủ màu lên nền sẵn có để vẫn phân biệt ô vàng khi đang chọn.
-    state.selected && !state.active && SELECTED,
-    state.active && "ring-2 ring-inset ring-primary",
+    state.active && "outline outline-2 -outline-offset-2 outline-primary",
     state.editing && "p-0",
   );
 
@@ -56,8 +52,15 @@ export const sheetHeadClass = (
   lastPinned: boolean,
 ) =>
   cn(
-    "sticky h-[34px] overflow-hidden border-b border-r border-border bg-[color-mix(in_srgb,var(--foreground)_8%,var(--surface))] px-2 font-semibold",
+    "sticky h-7 overflow-hidden border-b border-r border-border bg-[color-mix(in_srgb,var(--foreground)_8%,var(--surface))] px-2 font-semibold",
     sheetAlignClass(column),
     pinned ? "z-[3]" : "z-[2]",
     lastPinned && "border-r-2",
+  );
+
+/** Chữ cột A, B, C và số dòng; cùng kiểu với lưới Bảng tính cá nhân. */
+export const sheetRulerClass = (inSelection: boolean) =>
+  cn(
+    "sticky h-7 select-none border-b border-r border-border p-0 text-center text-[11px] font-semibold",
+    inSelection ? TONE.headerActive : "bg-muted text-muted-foreground",
   );

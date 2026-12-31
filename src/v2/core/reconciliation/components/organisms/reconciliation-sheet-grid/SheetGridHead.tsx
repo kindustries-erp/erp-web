@@ -1,10 +1,14 @@
 import type * as React from "react";
+import type { NormalizedRange } from "@/v2/core/spreadsheet-core";
 import { V2Text } from "@/v2/shared/components";
+import { cn } from "@/v2/shared/utils/cn";
 import { formatSheetCell } from "../../../domain/rules/sheetGrid.rule";
-import { SHEET_ROW_HEIGHT } from "./useSheetGridSelection";
 import type { ReconciliationSheetGridProps } from "./ReconciliationSheetGrid.type";
-import { sheetHeadClass } from "./SheetGrid.styles";
+import { sheetHeadClass, sheetRulerClass } from "./SheetGrid.styles";
 import { SheetGridHeaderCell } from "./SheetGridHeaderCell";
+import { SheetGridLetterRow } from "./SheetGridLetterRow";
+import { SHEET_ROW_HEIGHT } from "./sheetGridMetrics";
+import type { SheetGridWidths } from "./useSheetGridWidths";
 
 export interface SheetGridHeadProps extends Pick<
   ReconciliationSheetGridProps,
@@ -12,9 +16,11 @@ export interface SheetGridHeadProps extends Pick<
 > {
   offsets: Record<string, number>;
   lastPinnedKey?: string;
+  range: NormalizedRange | null;
+  widths: SheetGridWidths;
 }
 
-/** Hàng tổng rồi tới tên cột, dính trên khi cuộn. */
+/** Hàng chữ cột, hàng tổng rồi tới tên cột, dính trên khi cuộn. */
 export const SheetGridHead: React.FC<SheetGridHeadProps> = ({
   columns,
   totals = [],
@@ -22,19 +28,35 @@ export const SheetGridHead: React.FC<SheetGridHeadProps> = ({
   onViewChange,
   offsets,
   lastPinnedKey,
+  range,
+  widths,
 }) => {
   // Nhãn tổng nằm ở cột chữ đầu tiên đủ rộng, sau cột STT.
   const labelKey = columns.find((c) => c.format === "text" && !c.sum)?.key;
   const cell = (key: string, row: number) => ({
-    top: row * SHEET_ROW_HEIGHT,
+    top: (row + 1) * SHEET_ROW_HEIGHT,
     left: offsets[key],
   });
   const head = (column: SheetGridHeadProps["columns"][number]) =>
     sheetHeadClass(column, column.key in offsets, column.key === lastPinnedKey);
+  const blank = (row: number) => (
+    <th
+      aria-hidden
+      style={{ top: (row + 1) * SHEET_ROW_HEIGHT }}
+      className={cn(sheetRulerClass(false), "left-0 z-[4]")}
+    />
+  );
   return (
     <thead>
+      <SheetGridLetterRow
+        columns={columns}
+        offsets={offsets}
+        range={range}
+        widths={widths}
+      />
       {totals.map((total, i) => (
         <tr key={total.label}>
+          {blank(i)}
           {columns.map((c) => (
             <th key={c.key} style={cell(c.key, i)} className={head(c)}>
               <V2Text
@@ -54,6 +76,7 @@ export const SheetGridHead: React.FC<SheetGridHeadProps> = ({
         </tr>
       ))}
       <tr>
+        {blank(totals.length)}
         {columns.map((c) => (
           <th
             key={c.key}

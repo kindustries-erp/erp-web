@@ -25,9 +25,10 @@ Chiều phụ thuộc `modules/spreadsheet-personal → core/spreadsheet-core �
   - `components/organisms/`: `spreadsheet-grid` (lưới, `spreadsheetKeymap.helper.ts` + `spreadsheetShortcutActions.ts`, cột/dòng sticky khi cố định; `useSpreadsheetHeaderDrag` click/kéo header chọn cả dòng/cột, kéo khối đã chọn để dời; `spreadsheetMergeLayout.helper.ts` vẽ ô gộp bằng rowSpan/colSpan đã trừ dòng/cột không hiện; `SpreadsheetGridCellContent` vẽ tam giác ghi chú), `spreadsheet-command-bar`, `spreadsheet-context-menu` (`V2ContextMenu` có icon + phím tắt cho ô, header cột, số dòng), `spreadsheet-find-replace`.
   - `hooks/`: state, history, clipboard (`pasteTsvText(text,{valuesOnly})`), draft (nhận prefix từ module), `useFormulaInputKeys` + `useFormulaPointKeys`, edit ops (`structure`, `visibility`, `merge`, `note`, find/replace).
   - `utils/spreadsheetTone.ts`: `TONE`/`RADIUS` (khung `rounded-xl`, control `rounded-md`), màu theo token bằng `color-mix`.
+  - `engine/pivot/` + `components/organisms/spreadsheet-pivot-panel/` + `hooks/useSpreadsheetPivotOps.ts`: pivot, xem mục 8.
 - **Module `src/v2/modules/spreadsheet-personal/`**
   - `api/spreadsheetPersonalApi.ts` (`/api/v2/spreadsheet-personal`), `useSpreadsheetPersonalQueries.ts`.
-  - `pages/spreadsheet-workspace/`: `SpreadsheetWorkspacePage` (bọc `V2PersonalScopeGate` + `V2PageLayout hideHeader`), `WorkspaceCommandBar`, `WorkbookFileMenu`, `WorkbookTitleGroup`, `useWorkbookServerSync` (`?id=`; luôn fetch, refetch khi `visibilitychange`; `resolveServerCopy` → keep/load/stale), `WorkbookSyncNotices` (banner bản mới + hộp Ghi đè), `useWorkbookFileActions` (lưu gửi `expectedUpdatedAt`, 409 `SPREADSHEET_STALE` mở hộp xung đột).
+  - `pages/spreadsheet-workspace/`: `SpreadsheetWorkspacePage` (bọc `V2PersonalScopeGate` + `V2PageLayout hideHeader`), `WorkspaceCommandBar`, `WorkspaceGrid` (nối lưới với trạng thái trang), `WorkbookFileMenu`, `WorkbookTitleGroup`, `useWorkbookServerSync` (`?id=`; luôn fetch, refetch khi `visibilitychange`; `resolveServerCopy` → keep/load/stale), `WorkbookSyncNotices` (banner bản mới + hộp Ghi đè), `useWorkbookFileActions` (lưu gửi `expectedUpdatedAt`, 409 `SPREADSHEET_STALE` mở hộp xung đột).
   - `drawers/saved-spreadsheets-drawer`.
   - `spreadsheetPersonal.config.ts`: prefix nháp `v2.spreadsheetPersonal.draft:` (đọc dự phòng key cũ `v2.personalSpreadsheets.draft:` một lần).
 
@@ -75,6 +76,8 @@ cd erp/erp-web
 bun run type:check
 bunx vitest run src/v2/core/spreadsheet-core src/v2/modules/spreadsheet-personal src/v2/shared/components/molecules/v2-context-menu
 bun run e2e:spreadsheet-personal
+bun run e2e:spreadsheet-personal-large   # 5.000 dòng: thời gian gõ, cuộn, lưu, nhập file quá dài
+bun run e2e:spreadsheet-personal-pivot   # pivot, trả về trang lưu đồ e2e/.artifacts/pivot-bang-tinh
 ```
 
 E2E (`e2e/spreadsheet-personal.e2e.mjs` + `e2e/spreadsheet-personal-ops.mjs`) kiểm:
@@ -85,3 +88,22 @@ E2E (`e2e/spreadsheet-personal.e2e.mjs` + `e2e/spreadsheet-personal-ops.mjs`) ki
 - `e2e/spreadsheet-personal-fixes.mjs`: Enter tự đóng ngoặc, `=SUM(` + Ctrl+Shift+↑, Ctrl+C/V dời công thức và Ctrl+Shift+V dán giá trị, SUBTOTAL giảm khi lọc. Chạy thêm với `E2E_WEB_URL=http://<IP LAN>:5171` để kiểm clipboard trên origin không secure.
 - `e2e/spreadsheet-personal-story7.mjs`: Alt+= khi lọc ra `SUBTOTAL(109`, hai tab cùng `?id=` (reload thấy bản mới, lưu bản cũ 409 hỏi Ghi đè), kéo header dòng 2 xuống dưới dòng 4 (`=SUM(A1:A2)` → `=SUM(A1:A4)`), Ctrl+9 / Ctrl+Shift+9 với SUBTOTAL 9 và 109, gộp G1:H2, ghi chú qua menu, lưu + tải lại còn gộp và ghi chú.
 - Dọn dữ liệu test.
+
+## 8. Pivot (2026-12-31, KINDU-7035)
+
+- **Dữ liệu**: `SpreadsheetSheet.pivot` `{ sourceSheetId, range, rows, cols, values, filters, options, collapsed }`, khớp `SpreadsheetPivotDto` của API. Trường nhận diện bằng vị trí cột kèm tên tiêu đề. Enum ở `domain/enums/pivot.enum.ts`. Giới hạn: 3 Hàng, 2 Cột, 5 Giá trị, 9 Bộ lọc.
+- **Tính**: `materializePivots(sheets, labels)` tính sheet nguồn, dựng `cells` cho sheet pivot rồi tính công thức trỏ vào pivot. Không có pivot thì chạy đường cũ. Ô pivot không vào lịch sử hoàn tác, chỉ cấu hình vào; khi lưu và xuất thì gửi kèm ô đã dựng.
+- **Mặc định khi tạo**: Hàng là cột chữ đầu tiên (không phải ngày), Giá trị là tổng cột số có tổng lớn nhất. Vùng nguồn là vùng đang quét hoặc bảng quanh ô đang đứng, tự lấy thêm dòng gõ ngay bên dưới.
+- **Chỉ xem**: `isLocked` chặn mọi thao tác sửa ở sheet pivot và báo `v2.spreadsheet.pivot.locked`. Thêm thao tác sửa mới vào lõi thì phải chặn theo cờ này. Bấm đúp số mở sheet "Chi tiết n"; "Chuyển thành bảng thường" bỏ `pivot`, giữ ô.
+- **Xóa sheet nguồn** đi qua `ws.pivot.removeSheet` (hỏi trước, pivot thành bảng thường). Chèn, xóa, dời dòng cột ở nguồn thì `remapPivotForStructure` dời vùng.
+- **Không cộng âm thầm**: ô lỗi và ô chữ trong cột giá trị được đếm và báo trên bảng cấu hình. Kết quả vượt 5.000 dòng hoặc 52 cột thì báo, không vẽ một phần.
+- File Excel xuất ra chứa kết quả của pivot, không phải PivotTable của Excel.
+
+## 9. Bảng lớn (5.000 dòng)
+
+- `SPREADSHEET_MAX_ROWS` = 5000 ở `domain/spreadsheet.constants.ts`, phải bằng hằng của API. Không viết cứng số dòng.
+- Lưới chỉ vẽ dòng đang thấy (`useGridRowWindow`, `gridRowWindow.helper`): không tìm ô bằng DOM, ô ngoài khung không tồn tại. `SpreadsheetGridRow` memo, hàm nhận qua ref `latest`.
+- `workbook-evaluator` nhớ kết quả ô thường theo chính đối tượng ô (WeakMap): luôn tạo đối tượng ô mới khi sửa, không sửa tại chỗ.
+- Nhập file vượt giới hạn: `importWorkbookFromFile` trả `dropped`, trang báo số dòng, cột, sheet đã bỏ.
+- Thông báo dùng `utils/notify.ts` (V2 toast). `react-hot-toast` không hiện gì trong shell V2.
+- Trang đối soát garage tạo bảng tính qua `POST /api/v2/spreadsheet-personal` (`GarageReconWorkbookButton`): đổi hình dạng sheet thì chạy cả test `garageReconWorkbook.rule`.

@@ -1,3 +1,5 @@
+import type * as React from "react";
+import type { SheetSelectionStats } from "../../../domain/rules/sheetSelection.rule";
 import type {
   SheetGridCellView,
   SheetGridColumn,
@@ -8,7 +10,22 @@ import type {
   SheetGridViewState,
 } from "../../../domain/types/sheetGrid.types";
 
+/** Các phần của lưới để trang tự xếp vào khung của mình. */
+export interface SheetGridParts {
+  /** Ô địa chỉ và ô nhập. */
+  formulaBar: React.ReactNode;
+  grid: React.ReactNode;
+  /** Thống kê vùng chọn, đưa vào thanh tab sheet. */
+  stats: SheetSelectionStats | null;
+}
+
 export interface ReconciliationSheetGridProps {
+  /** Đổi giá trị này (chuyển sheet) thì bỏ vùng chọn và về đầu bảng. */
+  sheetKey?: string;
+  /** Có: nhớ độ rộng cột trên máy theo khóa này. */
+  widthsKey?: string;
+  /** Không truyền thì xếp thanh nhập trên, lưới dưới. */
+  children?: (parts: SheetGridParts) => React.ReactNode;
   ariaLabel: string;
   columns: SheetGridColumn[];
   /** Hàng đã lọc và sắp xếp (`applySheetView`). */

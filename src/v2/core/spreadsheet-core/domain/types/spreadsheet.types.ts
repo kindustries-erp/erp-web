@@ -6,6 +6,8 @@ import {
   type FormulaErrorCode,
 } from "../enums/spreadsheet.enum";
 
+import type { SpreadsheetPivot } from "./pivot.types";
+
 /** Giữ tên cũ cho tương thích; giá trị là enum `SpreadsheetCellFormat`. */
 export type CellFormatType = SpreadsheetCellFormat;
 
@@ -72,6 +74,8 @@ export interface SpreadsheetSheet {
   hiddenRows?: number[];
   hiddenCols?: number[];
   merges?: SpreadsheetMerge[];
+  /** Có trường này thì sheet là pivot: `cells` do engine dựng, chỉ xem. */
+  pivot?: SpreadsheetPivot;
   cells: Record<string, CellRawData>;
 }
 

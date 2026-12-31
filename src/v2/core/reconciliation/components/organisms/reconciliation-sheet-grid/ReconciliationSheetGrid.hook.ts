@@ -1,61 +1,58 @@
 import * as React from "react";
-import type { CellCoord } from "@/v2/core/spreadsheet-core";
 import {
-  pinnedOffsets,
-  sheetWindow,
-} from "../../../domain/rules/sheetGrid.rule";
+  formatCellAddress,
+  formatSelectionRef,
+  normalizeSelectionRange,
+  useSpreadsheetFillDrag,
+} from "@/v2/core/spreadsheet-core";
+import { pinnedOffsets } from "../../../domain/rules/sheetGrid.rule";
 import {
+  cellInputText,
   clampSelection,
+  hasEditableCell,
   selectionStats,
   singleCell,
 } from "../../../domain/rules/sheetSelection.rule";
-import type { SheetGridValue } from "../../../domain/types/sheetGrid.types";
 import type {
   ReconciliationSheetGridProps,
-  SheetGridActiveCell,
   SheetGridStep,
 } from "./ReconciliationSheetGrid.type";
+import { ROW_NUMBER_WIDTH, SHEET_ROW_HEIGHT } from "./sheetGridMetrics";
+import { useSheetGridEditing } from "./useSheetGridEditing";
+import { useSheetGridEdits } from "./useSheetGridEdits";
 import { useSheetGridKeyboard } from "./useSheetGridKeyboard";
-import {
-  SHEET_ROW_HEIGHT,
-  useSheetGridSelection,
-} from "./useSheetGridSelection";
+import { useSheetGridMenu } from "./useSheetGridMenu";
+import { useSheetGridSelection } from "./useSheetGridSelection";
+import { useSheetGridViewport } from "./useSheetGridViewport";
 
-/** Khi chưa đo được khung (lần vẽ đầu). */
-const FALLBACK_HEIGHT = 720;
-const STEPS: Record<SheetGridStep, [number, number]> = {
-  up: [-1, 0],
-  down: [1, 0],
-  left: [0, -1],
-  right: [0, 1],
-};
+const ORIGIN = singleCell({ row: 0, col: 0 });
 
+/** Ghép vùng chọn, sửa ô, phím, chuột phải và nút kéo của lưới. `props.columns` đã có độ rộng người dùng chỉnh. */
 export function useReconciliationSheetGrid(
   props: ReconciliationSheetGridProps,
 ) {
-  const { rows, columns, highlightRowId } = props;
-  const scrollRef = React.useRef<HTMLDivElement>(null);
-  const [scrollTop, setScrollTop] = React.useState(0);
-  const [height, setHeight] = React.useState(FALLBACK_HEIGHT);
-  const [editing, setEditing] = React.useState<SheetGridActiveCell | null>(
-    null,
-  );
+  const { rows, columns, describeCell, highlightRowId, sheetKey } = props;
   const latest = React.useRef(props);
   React.useLayoutEffect(() => {
     latest.current = props;
   });
+  const viewport = useSheetGridViewport(rows.length);
+  const { scrollRef } = viewport;
   const grid = useSheetGridSelection(latest, scrollRef);
-  const { select, focusGrid } = grid;
+  const { select, reset, focusGrid } = grid;
+  const { editing, setEditing, open, move, actions } = useSheetGridEditing(
+    latest,
+    grid,
+  );
 
-  React.useEffect(() => {
-    const el = scrollRef.current;
-    if (!el || typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(() =>
-      setHeight(el.clientHeight || FALLBACK_HEIGHT),
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
+  React.useLayoutEffect(() => {
+    reset();
+    setEditing(null);
+    if (scrollRef.current) {
+      scrollRef.current.scrollTop = 0;
+      scrollRef.current.scrollLeft = 0;
+    }
+  }, [sheetKey, reset, setEditing, scrollRef]);
 
   // Chỉ cuộn khi đổi hàng đích, không cuộn lại mỗi lần số liệu tính lại.
   React.useEffect(() => {
@@ -65,108 +62,96 @@ export function useReconciliationSheetGrid(
     if (index < 0 || !scrollRef.current) return;
     scrollRef.current.scrollTop = Math.max(0, (index - 3) * SHEET_ROW_HEIGHT);
     select(singleCell({ row: index, col: 1 }), false);
-    // Vừa nhảy sheet thì lưới cũ đã mất con trỏ: trả về lưới để dùng phím tiếp.
+    // Vừa nhảy sheet thì con trỏ còn ở nút đã mất: trả về lưới để dùng phím tiếp.
     if (document.activeElement === document.body) focusGrid();
-  }, [highlightRowId, select, focusGrid]);
+  }, [highlightRowId, sheetKey, select, focusGrid, scrollRef]);
 
-  const open = React.useCallback(
-    ({ row, col }: CellCoord, initial?: string) => {
-      const p = latest.current;
-      const [target, column] = [p.rows[row], p.columns[col]];
-      if (!target || !column) return;
-      const cell = p.describeCell?.(target.id, column.key);
-      if (cell?.editable && p.getEditor) {
-        select(singleCell({ row, col }));
-        setEditing({ rowId: target.id, key: column.key, initial });
-      } else if (initial !== undefined) return;
-      else if (cell?.link) p.onOpenLink?.(target.id, column.key);
-      else if (cell?.removeLabel) p.onRemoveRow?.(target.id);
-    },
-    [select],
+  const selection = React.useMemo(
+    () =>
+      grid.selection && rows.length
+        ? clampSelection(grid.selection, rows.length, columns.length)
+        : null,
+    [grid.selection, rows.length, columns.length],
   );
-
-  const finish = React.useCallback(() => {
-    setEditing(null);
-    // Đợi ô nhập mất đi rồi trả con trỏ về lưới; người dùng đã bấm sang chỗ khác thì thôi.
-    requestAnimationFrame(() => {
-      if (document.activeElement === document.body) focusGrid();
-    });
-  }, [focusGrid]);
-
-  const actions = React.useMemo(
-    () => ({
-      commit: (
-        rowId: string,
-        key: string,
-        value: SheetGridValue | undefined,
-        next?: SheetGridStep,
-      ) => {
-        const from = grid.current.current?.start;
-        if (value === undefined) latest.current.onEdit?.([], 1);
-        else latest.current.onEdit?.([{ rowId, key, value }], 0);
-        if (next && from) {
-          const [dRow, dCol] = STEPS[next];
-          select(singleCell({ row: from.row + dRow, col: from.col + dCol }));
-        }
-        finish();
-      },
-      cancel: finish,
-    }),
-    [finish, grid.current, select],
+  const range = React.useMemo(
+    () => selection && normalizeSelectionRange(selection),
+    [selection],
   );
-
-  const selection = grid.selection
-    ? clampSelection(grid.selection, rows.length, columns.length)
-    : null;
+  const target = selection ?? ORIGIN;
+  const edits = useSheetGridEdits(props, target, select);
+  const fill = useSpreadsheetFillDrag(
+    React.useMemo(() => normalizeSelectionRange(target), [target]),
+    edits.fillTo,
+  );
+  const shown = React.useMemo(
+    () => (fill.target ? normalizeSelectionRange(fill.target) : range),
+    [fill.target, range],
+  );
   const keyboard = useSheetGridKeyboard({
     props,
-    grid: { ...grid, selection },
+    selection: target,
+    select,
+    edits,
     editing: editing !== null,
     onOpen: open,
   });
+  const menu = useSheetGridMenu({ props, grid, selection: target, edits });
+  const active = selection?.start;
+  const editable = (row: number, col: number) =>
+    Boolean(describeCell?.(rows[row]?.id, columns[col]?.key)?.editable);
 
   return {
     scrollRef,
     selection,
-    stats: React.useMemo(
-      () =>
-        grid.selection && rows.length
-          ? selectionStats(
-              { rows, columns },
-              clampSelection(grid.selection, rows.length, columns.length),
-            )
-          : null,
-      [grid.selection, rows, columns],
+    /** Vùng đang tô; lúc kéo nút góc là vùng sẽ chép tới. */
+    range: shown,
+    window: viewport.window,
+    offsets: React.useMemo(
+      () => pinnedOffsets(columns, ROW_NUMBER_WIDTH),
+      [columns],
     ),
-    window: sheetWindow(scrollTop, height, SHEET_ROW_HEIGHT, rows.length),
-    offsets: React.useMemo(() => pinnedOffsets(columns), [columns]),
+    stats: React.useMemo(
+      () => selection && selectionStats({ rows, columns }, selection),
+      [selection, rows, columns],
+    ),
     editing,
     actions,
+    menu,
+    fillStart:
+      !editing && selection && hasEditableCell(props, selection)
+        ? fill.start
+        : undefined,
+    input: {
+      // Đổi ô hoặc đổi nội dung thì ô nhập lấy lại chữ mới.
+      cellKey: active ? formatCellAddress(active.row, active.col) : "",
+      selectionRef: selection ? formatSelectionRef(selection) : "",
+      text: active ? cellInputText(props, active) : "",
+      editable: active ? editable(active.row, active.col) : false,
+      onCommit: (raw: string | null, step?: SheetGridStep) => {
+        if (active && raw !== null) edits.input(active, raw);
+        if (step) move(step);
+      },
+      onDone: focusGrid,
+    },
     handlers: {
       ...grid.pointer,
       ...keyboard,
-      onScroll: (event: React.UIEvent<HTMLDivElement>) =>
-        setScrollTop(event.currentTarget.scrollTop),
+      onScroll: viewport.onScroll,
+      onContextMenu: menu.onContextMenu,
+      onMouseOver: (event: React.MouseEvent) => {
+        if (!fill.active) return grid.pointer.onMouseOver(event);
+        const hit = grid.hitAt(event);
+        if (hit?.axis === "cell") fill.enter(hit.row, hit.col);
+      },
       onDoubleClick: (event: React.MouseEvent) => {
-        const cell = grid.cellAt(event);
-        const p = latest.current;
-        if (
-          cell &&
-          p.describeCell?.(p.rows[cell.row].id, p.columns[cell.col].key)
-            ?.editable
-        ) {
-          open(cell);
-        }
+        const hit = grid.hitAt(event);
+        if (hit?.axis === "cell" && editable(hit.row, hit.col)) open(hit);
       },
       onFocus: (event: React.FocusEvent) => {
         if (event.target === event.currentTarget && !grid.current.current) {
-          select(singleCell({ row: 0, col: 0 }), false);
+          select(ORIGIN, false);
         }
       },
     },
   };
 }
-
-export type SheetGridActions = ReturnType<
-  typeof useReconciliationSheetGrid
->["actions"];

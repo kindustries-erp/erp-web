@@ -1,3 +1,4 @@
+import { evaluateArithmetic } from "@/v2/core/spreadsheet-core";
 import { parseFlexibleNumber } from "@/v2/shared/utils/v2NumberParse";
 import { normalizeSearchText } from "@/v2/shared/utils/v2SearchNormalize";
 import { formatNumber } from "@/v2/shared/utils/v2TableFormat";
@@ -112,10 +113,10 @@ export function sheetWindow(
   return { start: Math.min(start, end), end };
 }
 
-/** Khoảng cách từ mép trái của từng cột ghim. */
-export function pinnedOffsets(columns: SheetGridColumn[]) {
+/** Khoảng cách từ mép trái của từng cột ghim; `start`: bề rộng cột số dòng đứng trước. */
+export function pinnedOffsets(columns: SheetGridColumn[], start = 0) {
   const offsets: Record<string, number> = {};
-  let left = 0;
+  let left = start;
   for (const c of columns) {
     if (!c.pinned) break;
     offsets[c.key] = left;
@@ -156,7 +157,10 @@ export function coerceSheetValue(
   if (!text) return null;
   if (editor.type === "date") return parseDate(text);
   if (editor.type === "money") {
-    const value = parseFlexibleNumber(text.replace(/\s*(đ|₫|vnd)$/i, ""));
+    // `=1200000+300000`: giữ kết quả, không giữ công thức.
+    const value = text.startsWith("=")
+      ? evaluateArithmetic(text)
+      : parseFlexibleNumber(text.replace(/\s*(đ|₫|vnd)$/i, ""));
     return value === null || value < 0 ? undefined : Math.round(value);
   }
   if (editor.type === "select") {

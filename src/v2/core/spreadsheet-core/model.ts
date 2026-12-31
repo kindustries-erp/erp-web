@@ -3,8 +3,11 @@
 import "./spreadsheet.locale";
 
 export * from "./domain/enums/spreadsheet.enum";
+export * from "./domain/enums/pivot.enum";
 export * from "./domain/types/spreadsheet.types";
+export * from "./domain/types/pivot.types";
 export * from "./domain/spreadsheet.constants";
+export * from "./engine/arithmetic.helper";
 export * from "./engine/cell-address";
 export * from "./engine/cell-formatter";
 export * from "./engine/formula-catalog";
@@ -20,6 +23,7 @@ export * from "./engine/spreadsheet-note.helper";
 export * from "./engine/workbook-evaluator";
 export * from "./engine/structure-ref-rewrite";
 export * from "./engine/structure-edit.helper";
+export * from "./engine/pivot";
 export * from "./engine/spreadsheet-fill.helper";
 export * from "./engine/spreadsheet-find.helper";
 export * from "./engine/spreadsheet-layout.helper";

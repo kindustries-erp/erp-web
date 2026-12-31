@@ -34,10 +34,13 @@ export interface SheetEditPlan {
   skipped: number;
 }
 
+/** Cùng dạng với thống kê của `SheetTabsBar`. */
 export interface SheetSelectionStats {
   count: number;
-  /** Tổng các ô tiền; `null` khi vùng chọn không có ô tiền. */
-  sum: number | null;
+  /** Số ô tiền; tổng và trung bình chỉ tính các ô này. */
+  numericCount: number;
+  sum: number;
+  avg: number;
 }
 
 const isBlank = (value: unknown) =>
@@ -191,6 +194,35 @@ export function planFill(
   return plan;
 }
 
+/** Kéo nút ở góc vùng chọn: lặp lại nội dung vùng nguồn cho phần mới kéo tới. */
+export function planFillTo(
+  context: SheetGridContext,
+  source: SelectionRange,
+  target: SelectionRange,
+): SheetEditPlan {
+  const { put, plan } = planner(context);
+  const from = normalizeSelectionRange(source);
+  const to = normalizeSelectionRange(target);
+  const wrap = (n: number, min: number, max: number) => {
+    const size = max - min + 1;
+    return min + ((((n - min) % size) + size) % size);
+  };
+  for (let r = to.minRow; r <= to.maxRow; r += 1) {
+    for (let c = to.minCol; c <= to.maxCol; c += 1) {
+      const inSource =
+        r >= from.minRow &&
+        r <= from.maxRow &&
+        c >= from.minCol &&
+        c <= from.maxCol;
+      if (inSource) continue;
+      const row = context.rows[wrap(r, from.minRow, from.maxRow)];
+      const { key } = context.columns[wrap(c, from.minCol, from.maxCol)];
+      put(r, c, rawText(row.cells[key]));
+    }
+  }
+  return plan;
+}
+
 /** Delete: xóa các ô điền được đang có chữ. */
 export function planClear(
   { rows, columns, describeCell }: SheetGridContext,
@@ -228,16 +260,45 @@ export function selectionStats(
   const { minRow, maxRow, minCol, maxCol } = normalizeSelectionRange(range);
   if (minRow === maxRow && minCol === maxCol) return null;
   let count = 0;
-  let sum: number | null = null;
+  let numericCount = 0;
+  let sum = 0;
   for (const row of rows.slice(minRow, maxRow + 1)) {
     for (const { key, format } of columns.slice(minCol, maxCol + 1)) {
       const value = row.cells[key];
       if (isBlank(value)) continue;
       count += 1;
       if (format === "money" && typeof value === "number") {
-        sum = (sum ?? 0) + value;
+        numericCount += 1;
+        sum += value;
       }
     }
   }
-  return count ? { count, sum } : null;
+  return count
+    ? { count, numericCount, sum, avg: numericCount ? sum / numericCount : 0 }
+    : null;
+}
+
+/** Chữ của một ô khi đưa lên thanh nhập: tiền là số trơn, ngày kiểu `dd/mm/yyyy`. */
+export function cellInputText(
+  { rows, columns }: SheetGridContext,
+  { row, col }: CellCoord,
+): string {
+  const [target, column] = [rows[row], columns[col]];
+  if (!target || !column) return "";
+  const value = target.cells[column.key];
+  return column.format !== "percent" && typeof value === "number"
+    ? String(value)
+    : formatSheetCell(value, column.format);
+}
+
+/** Vùng chọn có ô nào điền được không. */
+export function hasEditableCell(
+  { rows, columns, describeCell }: SheetGridContext,
+  range: SelectionRange,
+): boolean {
+  const { minRow, maxRow, minCol, maxCol } = normalizeSelectionRange(range);
+  const keys = columns.slice(minCol, maxCol + 1);
+  return rows
+    .slice(minRow, maxRow + 1)
+    .some((row) => keys.some((c) => describeCell?.(row.id, c.key)?.editable));
 }

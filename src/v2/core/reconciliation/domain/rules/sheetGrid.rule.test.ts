@@ -92,4 +92,12 @@ describe("sheetGrid.rule", () => {
     expect(filterSheetOptions(options, "500.000")).toHaveLength(1);
     expect(filterSheetOptions(options, "khach")).toHaveLength(2);
   });
+
+  it("ô tiền nhận phép tính số, từ chối tham chiếu ô và kết quả âm", () => {
+    const money = { type: "money" } as const;
+    expect(coerceSheetValue(money, "=1.200.000+300000")).toBe(1_500_000);
+    expect(coerceSheetValue(money, "=A1+1")).toBeUndefined();
+    expect(coerceSheetValue(money, "=1-5")).toBeUndefined();
+    expect(coerceSheetValue({ type: "text" }, "=1+1")).toBe("=1+1");
+  });
 });

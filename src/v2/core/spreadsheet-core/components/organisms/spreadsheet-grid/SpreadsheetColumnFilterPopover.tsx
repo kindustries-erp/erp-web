@@ -1,15 +1,15 @@
 import * as React from "react";
 import { ArrowDownZA, ArrowUpAZ, Filter } from "lucide-react";
-import {
-  formatCellAddress,
-  type EvaluatedCell,
-  type SpreadsheetSheet,
-} from "../../../model";
+import { type EvaluatedCell, type SpreadsheetSheet } from "../../../model";
 import { V2Button, V2Input, V2Popover, V2Text } from "@/v2/shared/components";
 import { Checkbox } from "@/v2/shared/ui";
 import { cn } from "@/v2/shared/utils/cn";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import { columnDisplayValues } from "./spreadsheetGrid.helper";
 import { SpreadsheetToolbarButton } from "../../molecules/spreadsheet-toolbar";
+
+/** Số giá trị hiện trong danh sách; còn lại tìm bằng ô tìm. */
+const MAX_SHOWN = 200;
 
 export interface SpreadsheetColumnFilterPopoverProps {
   col: number;
@@ -26,20 +26,11 @@ export const SpreadsheetColumnFilterPopover: React.FC<
   const [open, setOpen] = React.useState(false);
   const [search, setSearch] = React.useState("");
 
+  // Chỉ gom khi mở: bảng 5.000 dòng mà gom ở mọi cột mỗi lần gõ thì chậm.
   const uniqueValues = React.useMemo(() => {
-    const startRow = (sheet.filterRow ?? 0) + 1;
-    const endRow =
-      sheet.filterRowEnd !== undefined && sheet.filterRowEnd !== null
-        ? Math.min(sheet.rowCount - 1, sheet.filterRowEnd)
-        : sheet.rowCount - 1;
-    const vals = new Set<string>();
-    for (let r = startRow; r <= endRow; r += 1) {
-      const addr = formatCellAddress(r, col);
-      const disp = evalMap[addr]?.display ?? "";
-      if (disp !== "") vals.add(disp);
-    }
-    return Array.from(vals).sort((a, b) => a.localeCompare(b, "vi"));
-  }, [col, evalMap, sheet.filterRow, sheet.filterRowEnd, sheet.rowCount]);
+    if (!open) return [];
+    return columnDisplayValues(sheet, col, evalMap);
+  }, [open, col, evalMap, sheet]);
 
   const activeList = sheet.columnFilters?.[String(col)];
   const [selected, setSelected] = React.useState<Set<string>>(
@@ -111,7 +102,7 @@ export const SpreadsheetColumnFilterPopover: React.FC<
           />
 
           <div className="max-h-36 space-y-1 overflow-y-auto rounded-md border border-border p-1.5">
-            {filteredOptions.map((val) => {
+            {filteredOptions.slice(0, MAX_SHOWN).map((val) => {
               const checked = selected.has(val);
               return (
                 <V2Text
@@ -140,6 +131,13 @@ export const SpreadsheetColumnFilterPopover: React.FC<
                 </V2Text>
               );
             })}
+            {filteredOptions.length > MAX_SHOWN && (
+              <V2Text variant="caption" color="muted">
+                {t("v2.spreadsheet.filter.moreValues", {
+                  count: filteredOptions.length - MAX_SHOWN,
+                })}
+              </V2Text>
+            )}
           </div>
 
           <div className="flex items-center justify-between gap-1">

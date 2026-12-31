@@ -177,4 +177,6 @@ export enum SpreadsheetContextAction {
   UNMERGE_CELLS = "unmerge-cells",
   EDIT_NOTE = "edit-note",
   DELETE_NOTE = "delete-note",
+  CREATE_PIVOT = "create-pivot",
+  PIVOT_DRILL = "pivot-drill",
 }

@@ -7,77 +7,67 @@ import {
   type SelectionRange,
 } from "@/v2/core/spreadsheet-core";
 import {
-  planClear,
-  planFill,
-  planInput,
-  planPaste,
-  selectionToText,
   singleCell,
   toKeyboardSheet,
-  type SheetEditPlan,
 } from "../../../domain/rules/sheetSelection.rule";
 import type { ReconciliationSheetGridProps } from "./ReconciliationSheetGrid.type";
-import {
-  SHEET_ROW_HEIGHT,
-  type SheetGridSelection,
-} from "./useSheetGridSelection";
+import { SHEET_ROW_HEIGHT } from "./sheetGridMetrics";
+import type { SheetGridEdits } from "./useSheetGridEdits";
+import type { SheetGridSelection } from "./useSheetGridSelection";
 
 const NONE = () => undefined;
-const ORIGIN: SelectionRange = singleCell({ row: 0, col: 0 });
 /** Hôm nay theo giờ máy, dạng `dd/mm/yyyy`. */
 const todayText = () => new Date().toLocaleDateString("en-GB");
 
 interface Params {
   props: ReconciliationSheetGridProps;
-  grid: SheetGridSelection;
+  selection: SelectionRange;
+  select: SheetGridSelection["select"];
+  edits: SheetGridEdits;
   editing: boolean;
   /** F2 hoặc gõ chữ: mở ô điền, hoặc mở chứng từ ở ô liên kết. */
   onOpen: (cell: CellCoord, initial?: string) => void;
 }
 
 /** Phím tắt và copy/dán của lưới: dùng bộ phím của `spreadsheet-core`, chỉ nối vào các ô điền được. */
-export function useSheetGridKeyboard({ props, grid, editing, onOpen }: Params) {
-  const { rows, columns, onEdit } = props;
-  const selection = grid.selection ?? ORIGIN;
+export function useSheetGridKeyboard({
+  props,
+  selection,
+  select,
+  edits,
+  editing,
+  onOpen,
+}: Params) {
+  const { rows, columns } = props;
   const sheet = React.useMemo(
     () => toKeyboardSheet({ rows, columns }),
     [rows, columns],
   );
-  const run = ({ edits, skipped }: SheetEditPlan) => {
-    if (edits.length || skipped) onEdit?.(edits, skipped);
-  };
-  const clear = () => run(planClear(props, selection));
-  const paste = (text: string) => {
-    const { range, ...plan } = planPaste(props, selection, text);
-    run(plan);
-    grid.select(range, false);
-  };
-
   const editingAddr = editing ? "editing" : null;
   const { handleGridKeyDown } = useSpreadsheetGridKeys({
     sheet,
     selection,
     editingAddr,
-    onSelect: grid.select,
+    onSelect: select,
     onStartEdit: (addr, initial) => {
       const cell = parseCellAddress(addr);
       if (cell) onOpen(cell, initial);
     },
-    onClearRange: clear,
+    onClearRange: edits.clear,
     onUndo: props.onUndo ?? NONE,
     onRedo: props.onRedo ?? NONE,
     onSave: props.onSave ?? NONE,
-    onFillDown: () => run(planFill(props, selection, "down")),
-    onFillRight: () => run(planFill(props, selection, "right")),
-    onInsertToday: () => run(planInput(props, selection.start, todayText())),
+    onFillDown: () => edits.fill("down"),
+    onFillRight: () => edits.fill("right"),
+    onInsertToday: () => edits.input(selection.start, todayText()),
     onOpenFind: props.onFind,
   });
   const clipboard = useSpreadsheetGridClipboard({
     editingAddr,
-    onCopyText: () => selectionToText(props, selection),
-    onCutDone: clear,
-    onPasteText: paste,
-    onPasteValues: paste,
+    onCopyText: edits.copyText,
+    onCutDone: edits.clear,
+    onPasteText: edits.paste,
+    onPasteValues: edits.paste,
   });
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
@@ -94,7 +84,7 @@ export function useSheetGridKeyboard({ props, grid, editing, onOpen }: Params) {
         ...from,
         row: from.row + (event.key === "PageDown" ? page : -page),
       };
-      grid.select(event.shiftKey ? { start, end: next } : singleCell(next));
+      select(event.shiftKey ? { start, end: next } : singleCell(next));
       return;
     }
     // Hết hàng thì Tab đi tiếp ra ngoài lưới, để dùng được trang chỉ bằng bàn phím.

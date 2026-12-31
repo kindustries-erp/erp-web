@@ -5,6 +5,7 @@ import {
   V2Input,
   V2NumberInput,
 } from "@/v2/shared/components";
+import { cn } from "@/v2/shared/utils/cn";
 import {
   coerceSheetValue,
   filterSheetOptions,
@@ -25,7 +26,7 @@ export interface SheetGridCellEditorProps {
   onCancel: () => void;
 }
 
-const FIELD = "h-8 rounded-none";
+const FIELD = "h-7 rounded-none";
 
 const stepOf = (event: React.KeyboardEvent): SheetGridStep | null => {
   if (event.key === "Enter") return event.shiftKey ? "up" : "down";
@@ -45,9 +46,13 @@ export const SheetGridCellEditor: React.FC<SheetGridCellEditorProps> = ({
   onCommit,
   onCancel,
 }) => {
+  // `=` ở ô tiền: gõ phép tính bằng chữ, ghi kết quả.
+  const [formula, setFormula] = React.useState(
+    editor.type === "money" && initial === "=",
+  );
   const [draft, setDraft] = React.useState<SheetGridValue>(() => {
     if (initial === undefined) return value;
-    if (editor.type !== "money") return initial;
+    if (editor.type !== "money" || formula) return initial;
     return /\d/.test(initial) ? Number(initial) : value;
   });
   const [query, setQuery] = React.useState(initial ?? "");
@@ -93,7 +98,9 @@ export const SheetGridCellEditor: React.FC<SheetGridCellEditorProps> = ({
     );
   }
   const result = () =>
-    typedDate ? coerceSheetValue(editor, String(draft ?? "")) : draft;
+    typedDate || formula
+      ? coerceSheetValue(editor, String(draft ?? ""))
+      : draft;
   const keys = {
     autoFocus: true,
     "aria-label": ariaLabel,
@@ -105,9 +112,14 @@ export const SheetGridCellEditor: React.FC<SheetGridCellEditorProps> = ({
         finish(() => onCommit(result(), step));
       }
       if (event.key === "Escape") finish(onCancel);
+      if (event.key === "=" && editor.type === "money" && !formula) {
+        event.preventDefault();
+        setFormula(true);
+        setDraft("=");
+      }
     },
   };
-  if (editor.type === "money") {
+  if (editor.type === "money" && !formula) {
     return (
       <V2NumberInput
         {...keys}
@@ -126,7 +138,7 @@ export const SheetGridCellEditor: React.FC<SheetGridCellEditorProps> = ({
       value={String(draft ?? "")}
       onChange={(event) => setDraft(event.target.value)}
       onBlur={() => finish(() => onCommit(result()))}
-      className={FIELD}
+      className={cn(FIELD, formula && "text-right")}
     />
   );
 };

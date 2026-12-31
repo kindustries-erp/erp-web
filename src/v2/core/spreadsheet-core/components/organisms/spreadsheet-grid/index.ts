@@ -5,3 +5,9 @@ export {
   type UseSpreadsheetGridKeysParams,
 } from "./useSpreadsheetGridKeys";
 export { useSpreadsheetGridClipboard } from "./useSpreadsheetGridClipboard";
+export { useSpreadsheetFillDrag } from "./useSpreadsheetFillDrag";
+export {
+  rangeCellDecor,
+  type NormalizedRange,
+  type RangeCellDecor,
+} from "./spreadsheetGrid.helper";

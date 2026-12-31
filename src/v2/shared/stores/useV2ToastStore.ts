@@ -7,12 +7,15 @@ export interface V2Toast {
   title: string;
   description?: string;
   variant: V2ToastVariant;
+  /** Mili giây trước khi tự ẩn; không truyền thì theo mặc định của `V2Toaster`. */
+  duration?: number;
 }
 
 export interface V2ToastPayload {
   title: string;
   description?: string;
   variant?: V2ToastVariant;
+  duration?: number;
 }
 
 export interface V2ToastState {

@@ -59,7 +59,7 @@ describe("ReconciliationSheetGrid", () => {
   it("bấm chỉ chọn ô; bấm đúp, điền rồi Enter: ghi ô và xuống hàng dưới", async () => {
     const { onEdit, cell, pick, grid, at } = setup();
     pick("r0", "note");
-    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+    expect(cell("r0", "note").querySelector("input")).toBeNull();
     expect(at()).toBe("r0:note");
     fireEvent.doubleClick(cell("r0", "note"));
     const input = screen.getByRole("textbox", { name: "Ghi chú" });
@@ -135,7 +135,7 @@ describe("ReconciliationSheetGrid", () => {
     pick("r1", "code");
     press("x");
     expect(onOpenLink).not.toHaveBeenCalled();
-    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+    expect(document.querySelector("td input")).toBeNull();
     press("F2");
     expect(onOpenLink).toHaveBeenCalledWith("r1", "code");
   });
@@ -145,12 +145,21 @@ describe("ReconciliationSheetGrid", () => {
       ...r,
       cells: { ...r.cells, amount: (i + 1) * 1000 },
     }));
-    const { cell, press, pick, grid } = setup({ rows });
+    const { cell, press, pick, grid } = setup({
+      rows,
+      children: ({ formulaBar, grid: body, stats }) => (
+        <>
+          {formulaBar}
+          {body}
+          <output>{stats && `${stats.count}/${stats.sum}`}</output>
+        </>
+      ),
+    });
     pick("r0", "code");
     press("ArrowRight", { shiftKey: true });
     press("ArrowDown", { shiftKey: true });
     expect(document.querySelectorAll("td[data-selected]")).toHaveLength(4);
-    expect(screen.getByRole("status")).toHaveTextContent("Số ô: 4Tổng: 3.000");
+    expect(screen.getByRole("status")).toHaveTextContent("4/3000");
     const setData = vi.fn();
     fireEvent.copy(grid, { clipboardData: { setData } });
     expect(setData).toHaveBeenCalledWith(
@@ -226,5 +235,122 @@ describe("ReconciliationSheetGrid", () => {
   it("không còn hàng nào thì hiện thông báo", () => {
     setup({ rows: [] });
     expect(screen.getByText("Không có hàng nào")).toBeInTheDocument();
+  });
+
+  it("chữ cột, số dòng: bấm chọn cả cột, cả hàng, góc chọn cả bảng", () => {
+    const { grid } = setup();
+    const selected = () => document.querySelectorAll("td[data-selected]");
+    const tap = (selector: string) => {
+      fireEvent.mouseDown(grid.querySelector(selector)!);
+      fireEvent.mouseUp(window);
+    };
+    expect(grid.querySelector('[data-col-header="2"]')).toHaveTextContent("C");
+    tap('[data-col-header="1"]');
+    expect(selected()).toHaveLength(3);
+    expect(screen.getByText("B1:B3")).toBeInTheDocument();
+    tap('[data-row-header="1"]');
+    expect(selected()).toHaveLength(3);
+    expect(screen.getByText("A2:C2")).toBeInTheDocument();
+    tap("[data-sheet-corner]");
+    expect(selected()).toHaveLength(9);
+  });
+
+  it("thanh nhập: ô tiền nhận phép tính, Enter ghi và xuống hàng; ô chỉ xem khóa", () => {
+    const { onEdit, pick, at } = setup();
+    const bar = () => screen.getByRole("textbox", { name: "Nội dung ô" });
+    pick("r0", "code");
+    expect(bar()).toHaveAttribute("readonly");
+    expect(bar()).toHaveValue("PDV-0");
+    pick("r0", "amount");
+    fireEvent.change(bar(), { target: { value: "=1200000+300000" } });
+    fireEvent.keyDown(bar(), { key: "Enter" });
+    expect(onEdit).toHaveBeenCalledTimes(1);
+    expect(onEdit).toHaveBeenCalledWith(
+      [{ rowId: "r0", key: "amount", value: 1_500_000 }],
+      0,
+    );
+    expect(at()).toBe("r1:amount");
+    fireEvent.change(bar(), { target: { value: "9" } });
+    fireEvent.keyDown(bar(), { key: "Escape" });
+    fireEvent.blur(bar());
+    expect(onEdit).toHaveBeenCalledTimes(1);
+  });
+
+  it("gõ = ngay trong ô tiền thì tính, tham chiếu ô thì báo bỏ qua", () => {
+    const { onEdit, pick, press } = setup();
+    const type = (value: string) => {
+      pick("r0", "amount");
+      press("=");
+      const input = screen.getByRole("textbox", { name: "Số tiền" });
+      expect(input).toHaveValue("=");
+      fireEvent.change(input, { target: { value } });
+      fireEvent.keyDown(input, { key: "Enter" });
+    };
+    type("=2*50");
+    expect(onEdit).toHaveBeenLastCalledWith(
+      [{ rowId: "r0", key: "amount", value: 100 }],
+      0,
+    );
+    type("=A1+1");
+    expect(onEdit).toHaveBeenLastCalledWith([], 1);
+  });
+
+  it("kéo nút góc chép xuống; ô chỉ xem không có nút", () => {
+    const rows = makeRows(3);
+    const { onEdit, pick, cell } = setup({
+      rows: [
+        { ...rows[0], cells: { ...rows[0].cells, note: "x" } },
+        rows[1],
+        rows[2],
+      ],
+    });
+    pick("r0", "code");
+    expect(document.querySelector("[data-fill-handle]")).toBeNull();
+    pick("r0", "note");
+    fireEvent.mouseDown(document.querySelector("[data-fill-handle]")!);
+    fireEvent.mouseOver(cell("r2", "note"));
+    fireEvent.mouseUp(window);
+    expect(onEdit).toHaveBeenCalledWith(
+      [
+        { rowId: "r1", key: "note", value: "x" },
+        { rowId: "r2", key: "note", value: "x" },
+      ],
+      0,
+    );
+  });
+
+  it("chuột phải: chọn ô vừa bấm; ô chỉ xem thì khóa Cắt, Dán, Xóa", () => {
+    const { onEdit, cell, at } = setup({
+      rows: makeRows(2).map((r) => ({
+        ...r,
+        cells: { ...r.cells, note: "x" },
+      })),
+    });
+    const item = (name: RegExp) => screen.getByRole("menuitem", { name });
+    fireEvent.contextMenu(cell("r1", "code"));
+    expect(at()).toBe("r1:code");
+    expect(item(/Sao chép/)).toBeEnabled();
+    for (const name of [/Cắt/, /Dán/, /Chép xuống/, /Xóa nội dung/]) {
+      expect(item(name)).toBeDisabled();
+    }
+    fireEvent.contextMenu(cell("r1", "note"));
+    fireEvent.click(item(/Xóa nội dung/));
+    expect(onEdit).toHaveBeenCalledWith(
+      [{ rowId: "r1", key: "note", value: null }],
+      0,
+    );
+  });
+
+  it("kéo mép cột đổi độ rộng và nhớ trên máy", () => {
+    const { grid } = setup({ widthsKey: "test" });
+    const handle = grid.querySelector('[data-col-resize="amount"]')!;
+    fireEvent.mouseDown(handle, { clientX: 100 });
+    fireEvent.mouseMove(window, { clientX: 160 });
+    fireEvent.mouseUp(window);
+    expect(grid.querySelectorAll("col")[2]).toHaveStyle({ width: "160px" });
+    expect(localStorage.getItem("v2.sheetGrid.widths.test")).toBe(
+      '{"amount":160}',
+    );
+    localStorage.clear();
   });
 });

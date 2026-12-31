@@ -50,6 +50,7 @@ export function V2Toaster() {
         <ToastPrimitive.Root
           key={toast.id}
           open
+          duration={toast.duration}
           onOpenChange={(open) => {
             if (!open) dismissToast(toast.id);
           }}

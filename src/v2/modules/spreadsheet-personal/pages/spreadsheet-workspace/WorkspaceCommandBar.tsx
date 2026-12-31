@@ -1,5 +1,7 @@
 import * as React from "react";
 import {
+  SPREADSHEET_MAX_COLS,
+  SPREADSHEET_MAX_ROWS,
   FormulaBar,
   SpreadsheetEditingSource,
   SpreadsheetToolbar,
@@ -43,16 +45,23 @@ export const WorkspaceCommandBar: React.FC<{ ws: Workspace }> = ({ ws }) => {
           hasMerge={ws.edit.merge.hasMerge}
           canMerge={ws.edit.merge.canMerge}
           onToggleMerge={ws.edit.merge.toggleMerge}
+          isPivot={ws.isLocked}
+          pivotPanelOpen={ws.pivot.panelOpen}
+          onPivot={() =>
+            ws.isLocked
+              ? ws.pivot.setPanelOpen(!ws.pivot.panelOpen)
+              : ws.pivot.create()
+          }
           onAddRow={() =>
             ws.updateActiveSheet((s) => ({
               ...s,
-              rowCount: Math.min(500, s.rowCount + 10),
+              rowCount: Math.min(SPREADSHEET_MAX_ROWS, s.rowCount + 10),
             }))
           }
           onAddCol={() =>
             ws.updateActiveSheet((s) => ({
               ...s,
-              colCount: Math.min(52, s.colCount + 5),
+              colCount: Math.min(SPREADSHEET_MAX_COLS, s.colCount + 5),
             }))
           }
         />

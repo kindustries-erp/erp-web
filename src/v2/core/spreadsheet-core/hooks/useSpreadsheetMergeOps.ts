@@ -29,7 +29,8 @@ export function useSpreadsheetMergeOps({
 }: UseSpreadsheetMergeOpsParams) {
   const [confirmOpen, setConfirmOpen] = React.useState(false);
   const n = normalizeSelectionRange(selection);
-  const isMultiCell = n.minRow !== n.maxRow || n.minCol !== n.maxCol;
+  const isMultiCell =
+    !activeSheet.pivot && (n.minRow !== n.maxRow || n.minCol !== n.maxCol);
   const hasMerge = (activeSheet.merges ?? []).some(
     (m) =>
       m.row <= n.maxRow &&

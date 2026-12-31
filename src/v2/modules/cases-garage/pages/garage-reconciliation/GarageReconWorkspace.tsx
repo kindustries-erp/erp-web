@@ -4,12 +4,8 @@ import {
   ReconciliationSheetGrid,
   ReconciliationTextScope,
 } from "@/v2/core/reconciliation";
-import {
-  V2ConfirmModal,
-  V2TabBar,
-  formatDisplayDate,
-} from "@/v2/shared/components";
-import { V2TabBarVariant } from "@/v2/shared/components/molecules/v2-tab-bar";
+import { SheetTabsBar } from "@/v2/core/spreadsheet-core";
+import { V2ConfirmModal, formatDisplayDate } from "@/v2/shared/components";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { buildGarageReconReviewView } from "../../domain/garageReconReview.columns";
 import type {
@@ -22,6 +18,7 @@ import {
 } from "../../hooks/useGarageReconReview";
 import { GarageReconNotices } from "../../components/garage-recon-notices";
 import { GarageReconToolbar } from "../../components/garage-recon-toolbar";
+import { GarageReconWorkbookButton } from "../../components/garage-recon-workbook-button";
 import { useGarageReconWorkspace } from "./GarageReconWorkspace.hook";
 import type {
   GarageReconUiState,
@@ -68,57 +65,17 @@ export const GarageReconWorkspace: React.FC<GarageReconWorkspaceProps> = ({
     ? `${formatDisplayDate(view.dateFrom)} - ${formatDisplayDate(view.dateTo)}`
     : null;
   const caseCode = view.sheets.find((s) => s.key === "info")?.rows[0]?.caseCode;
+  const title = period
+    ? k("page.title")
+    : `${k("page.titleCase")} ${caseCode ?? ""}`;
   const { preview } = review;
   const searchRef = React.useRef<HTMLInputElement>(null);
 
   return (
     <ReconciliationTextScope.Provider value={GARAGE_RECON_WEB_SCOPE}>
-      <GarageReconToolbar
-        title={
-          period ? k("page.title") : `${k("page.titleCase")} ${caseCode ?? ""}`
-        }
-        subtitle={[
-          period,
-          k("page.snapshotAt", {
-            time: new Date(view.snapshotAt).toLocaleString("vi-VN", {
-              dateStyle: "short",
-              timeStyle: "short",
-            }),
-          }),
-        ]
-          .filter(Boolean)
-          .join(" · ")}
-        ui={ui}
-        setUi={setUi}
-        searchRef={searchRef}
-        showVerdict={state.sheet === "work"}
-        canFill={state.canFill}
-        filled={state.filled}
-        draftStatus={draft.status}
-        savedAt={draft.savedAt}
-        onSaveDraft={() => void draft.flush()}
-        onAddRow={state.addRow}
-        refreshing={props.refreshing}
-        checking={review.checking}
-        onRefresh={async () => {
-          if (await draft.flush()) props.onRefresh(draft.getVersion());
-        }}
-        onCheck={review.check}
-        onClose={props.onClose}
-        k={k}
-      />
-      <GarageReconNotices
-        conflict={draft.status === "conflict"}
-        onReload={props.onReload}
-        reloading={props.refreshing}
-        moved={view.moved.length}
-        isMobile={state.isMobile}
-        canUpdate={canUpdate}
-        issues={review.issues}
-        k={k}
-      />
       <ReconciliationSheetGrid
-        key={state.sheet}
+        sheetKey={state.sheet}
+        widthsKey={`garage-recon.${state.sheet}`}
         ariaLabel={state.sheets.find((s) => s.key === state.sheet)?.label ?? ""}
         columns={state.columns}
         rows={state.rows}
@@ -138,17 +95,79 @@ export const GarageReconWorkspace: React.FC<GarageReconWorkspaceProps> = ({
         onRemoveRow={state.askRemove}
         highlightRowId={ui.highlight}
         emptyLabel={k("page.empty")}
-      />
-      <footer className="shrink-0 border-t border-border px-2">
-        <V2TabBar
-          variant={V2TabBarVariant.UNDERLINE}
-          activeTabKey={state.sheet}
-          onTabChange={(key) =>
-            setUi({ sheet: key as GarageReconSheetKey, highlight: null })
-          }
-          tabs={state.sheets.map(({ key, label }) => ({ key, label }))}
-        />
-      </footer>
+      >
+        {({ formulaBar, grid, stats }) => (
+          <div className="flex min-h-0 flex-1 flex-col gap-1.5 p-1.5">
+            <GarageReconToolbar
+              title={title}
+              subtitle={[
+                period,
+                k("page.snapshotAt", {
+                  time: new Date(view.snapshotAt).toLocaleString("vi-VN", {
+                    dateStyle: "short",
+                    timeStyle: "short",
+                  }),
+                }),
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+              ui={ui}
+              setUi={setUi}
+              searchRef={searchRef}
+              showVerdict={state.sheet === "work"}
+              canFill={state.canFill}
+              filled={state.filled}
+              draftStatus={draft.status}
+              savedAt={draft.savedAt}
+              onSaveDraft={() => void draft.flush()}
+              canUndo={draft.canUndo}
+              canRedo={draft.canRedo}
+              onUndo={draft.undo}
+              onRedo={draft.redo}
+              formula={formulaBar}
+              onAddRow={state.addRow}
+              workbook={
+                <GarageReconWorkbookButton
+                  title={[title, period].filter(Boolean).join(" ")}
+                  activeKey={state.sheet}
+                  getSheets={state.workbookSheets}
+                  k={k}
+                />
+              }
+              refreshing={props.refreshing}
+              checking={review.checking}
+              onRefresh={async () => {
+                if (await draft.flush()) props.onRefresh(draft.getVersion());
+              }}
+              onCheck={review.check}
+              onClose={props.onClose}
+              k={k}
+            />
+            <GarageReconNotices
+              conflict={draft.status === "conflict"}
+              onReload={props.onReload}
+              reloading={props.refreshing}
+              moved={view.moved.length}
+              isMobile={state.isMobile}
+              canUpdate={canUpdate}
+              issues={review.issues}
+              k={k}
+            />
+            {grid}
+            <SheetTabsBar
+              sheets={state.sheets.map(({ key, label }) => ({
+                id: key,
+                name: label,
+              }))}
+              activeSheetId={state.sheet}
+              stats={stats}
+              onSelectSheet={(id) =>
+                setUi({ sheet: id as GarageReconSheetKey, highlight: null })
+              }
+            />
+          </div>
+        )}
+      </ReconciliationSheetGrid>
       <V2ConfirmModal
         open={state.removing !== null}
         variant="danger"

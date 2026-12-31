@@ -31,6 +31,40 @@ function makeKey(sheetName: string, addr: string): string {
   return `${sheetName.toLowerCase()}!${addr.toUpperCase()}`;
 }
 
+/** Ô trống dùng chung một kết quả. */
+const EMPTY_CELL: EvaluatedCell = {
+  raw: "",
+  value: null,
+  display: "",
+  isFormula: false,
+};
+/** Kết quả ô không phải công thức, theo chính đối tượng ô: sửa một ô không phải tính lại cả bảng. */
+const plainCells = new WeakMap<CellRawData, EvaluatedCell>();
+const formulaAsts = new WeakMap<CellRawData, FormulaAstNode>();
+
+function evaluatePlainCell(cell: CellRawData): EvaluatedCell {
+  const known = plainCells.get(cell);
+  if (known) return known;
+  const value = parseRawScalar(cell.raw);
+  const result: EvaluatedCell = {
+    raw: cell.raw,
+    value,
+    display: formatEvaluatedValue(value, cell.style),
+    isFormula: false,
+    style: cell.style,
+  };
+  plainCells.set(cell, result);
+  return result;
+}
+
+function astOf(cell: CellRawData): FormulaAstNode {
+  const known = formulaAsts.get(cell);
+  if (known) return known;
+  const ast = parseFormulaAst(cell.raw);
+  formulaAsts.set(cell, ast);
+  return ast;
+}
+
 function parseRawScalar(raw: string): CellScalarValue {
   if (raw === "") return null;
   if (raw.startsWith("'")) return raw.slice(1);
@@ -56,32 +90,22 @@ export function evaluateWorkbook(
 
   const cache = new Map<string, EvaluatedCell>();
   const visiting = new Set<string>();
+  /** Nhiều công thức hay đọc cùng một vùng (SUMIFS): mỗi vùng chỉ gom giá trị một lần. */
+  const ranges = new Map<string, EvalArg>();
 
   const evaluateCell = (
     sheet: SpreadsheetSheet,
     addr: string,
   ): EvaluatedCell => {
     const upperAddr = addr.toUpperCase();
+    const cellData: CellRawData | undefined = sheet.cells[upperAddr];
+    if (!cellData) return EMPTY_CELL;
+    const { raw, style } = cellData;
+    if (!raw.startsWith("=")) return evaluatePlainCell(cellData);
+
     const key = makeKey(sheet.name, upperAddr);
     const cached = cache.get(key);
     if (cached) return cached;
-
-    const cellData: CellRawData | undefined = sheet.cells[upperAddr];
-    const raw = cellData?.raw ?? "";
-    const style = cellData?.style;
-
-    if (!raw.startsWith("=")) {
-      const val = parseRawScalar(raw);
-      const result: EvaluatedCell = {
-        raw,
-        value: val,
-        display: formatEvaluatedValue(val, style),
-        isFormula: false,
-        style,
-      };
-      cache.set(key, result);
-      return result;
-    }
 
     if (visiting.has(key)) {
       return {
@@ -97,8 +121,7 @@ export function evaluateWorkbook(
     visiting.add(key);
     let result: EvaluatedCell;
     try {
-      const ast = parseFormulaAst(raw);
-      const value = evalNode(ast, sheet);
+      const value = evalNode(astOf(cellData), sheet);
       result = {
         raw,
         value,
@@ -169,6 +192,9 @@ export function evaluateWorkbook(
       return { kind: "scalar", value: cell.value };
     }
 
+    const rangeKey = `${targetSheet.id}!${[parsed.start, parsed.end].map((c) => formatCellAddress(c.row, c.col)).join(":")}`;
+    const known = ranges.get(rangeKey);
+    if (known) return known;
     const coords = expandRangeCoords(parsed.start, parsed.end);
     const values: CellScalarValue[] = coords.map((c) => {
       const addr = formatCellAddress(c.row, c.col);
@@ -176,12 +202,14 @@ export function evaluateWorkbook(
       if (cell.error) throw new FormulaEvalError(cell.error);
       return cell.value;
     });
-    return {
+    const range: EvalArg = {
       kind: "range",
       values,
       rows: Math.abs(parsed.end.row - parsed.start.row) + 1,
       cols: Math.abs(parsed.end.col - parsed.start.col) + 1,
     };
+    ranges.set(rangeKey, range);
+    return range;
   };
 
   const evalNode = (

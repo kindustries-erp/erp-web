@@ -8,9 +8,9 @@ const work = {
   lanes: [ACC, SYSTEM],
   phases: [
     { title: "Mở trang", col: 0, tools: ["Đối soát thu chi & hóa đơn"] },
-    { title: "Điền", col: 1, tools: ["Ô nền vàng"] },
-    { title: "Kiểm tra và ghi", col: 2, span: 2, tools: ["Xem trước"] },
-    { title: "Kiểm lại", col: 4, tools: ["Cùng trang"] },
+    { title: "Điền", col: 1, span: 2, tools: ["Ô nền vàng"] },
+    { title: "Kiểm tra và ghi", col: 3, span: 2, tools: ["Xem trước"] },
+    { title: "Kiểm lại", col: 5, tools: ["Cùng trang"] },
   ],
   nodes: [
     {
@@ -32,6 +32,15 @@ const work = {
         "Hạng mục chưa có phiếu thu, chi thì điền Ngày, Số tiền, Phương thức. Mã sao kê và mã hóa đơn chọn từ danh sách còn tiền, cùng đối tượng đứng trước. Bấm một lần để chọn, bấm đúp hoặc gõ thẳng để sửa.",
     },
     {
+      id: "sheet",
+      col: 2,
+      lane: "acc",
+      title: "Thao tác như Bảng tính",
+      result: "Điền nhiều ô một lúc",
+      detail:
+        "Chọn vùng rồi Ctrl+D chép xuống, hoặc kéo nút vuông ở góc ô. Ô tiền gõ được phép tính ở thanh nhập. Nút Hoàn tác ở thanh trên trả lại từng bước.",
+    },
+    {
       id: "draft",
       col: 1,
       lane: "sys",
@@ -43,7 +52,7 @@ const work = {
     },
     {
       id: "check",
-      col: 2,
+      col: 3,
       lane: "acc",
       title: "Bấm Kiểm tra, xem trước",
       result: "Thấy từng phiếu sẽ tạo",
@@ -52,7 +61,7 @@ const work = {
     },
     {
       id: "write",
-      col: 3,
+      col: 4,
       lane: "sys",
       kind: "auto",
       title: "Ghi một lần",
@@ -62,7 +71,7 @@ const work = {
     },
     {
       id: "after",
-      col: 4,
+      col: 5,
       lane: "acc",
       title: "Xem số liệu mới",
       result: "Hàng vừa ghi thành Khớp",
@@ -72,7 +81,8 @@ const work = {
   edges: [
     { from: "open", to: "fill" },
     { from: "fill", to: "draft", fromSide: "b", toSide: "t" },
-    { from: "fill", to: "check" },
+    { from: "fill", to: "sheet" },
+    { from: "sheet", to: "check" },
     { from: "check", to: "write", toSide: "l" },
     { from: "write", to: "after", toSide: "b" },
   ],
@@ -82,6 +92,8 @@ const work = {
       items: [
         "Một hạng mục trả nhiều lần: bấm Thêm hàng, chọn cùng Mã PDV, Hạng mục, Đối tượng.",
         "Dùng phím như Excel: Shift+mũi tên chọn vùng, Ctrl+C và Ctrl+V, Ctrl+D chép xuống, Ctrl+Z hoàn tác. Bấm nút bàn phím ở thanh trên để xem đủ.",
+        "Trang trông và dùng như Bảng tính cá nhân: bấm chữ cột hoặc số dòng để chọn cả cột, cả hàng; kéo nút vuông ở góc ô để chép; chuột phải có Sao chép, Cắt, Dán; kéo mép cột đổi độ rộng.",
+        "Ô tiền nhận phép tính số, ví dụ =1200000+300000. Trang lưu kết quả, không lưu phép tính, và không nhận địa chỉ ô như A1.",
         "Dán vào ô chỉ xem hoặc sai kiểu thì trang bỏ qua ô đó và báo số ô bỏ qua.",
         "Bấm mã phiếu, mã thu chi, mã sao kê hoặc mã hóa đơn để nhảy tới hàng đó ở sheet khác.",
         "Vừa có phiếu mới ở trang khác: bấm Làm mới số liệu, các ô đã điền vẫn giữ.",
@@ -118,4 +130,35 @@ const undo = {
   edges: [],
 };
 
-export const FLOWS = { A: work, B: undo };
+const copy = {
+  title: "Mở số liệu thành bảng tính",
+  lead: "Ví dụ: muốn cộng số tiền theo từng đối tượng mà không đụng tới đối soát.",
+  lanes: [ACC],
+  phases: [
+    { title: "Trang đối soát", col: 0, tools: ["Mở thành bảng tính"] },
+    { title: "Bảng tính cá nhân", col: 1, tools: ["Nút Pivot"] },
+  ],
+  nodes: [
+    {
+      id: "copy",
+      col: 0,
+      lane: "acc",
+      title: "Tạo bản sao",
+      result: "Bảng tính mới ở tab khác",
+      detail:
+        "Chép các hàng đang hiện theo bộ lọc, kèm ô đã điền. Tên bảng tính có ngày giờ tạo. Chỉ người tạo thấy.",
+    },
+    {
+      id: "pivot",
+      col: 1,
+      lane: "acc",
+      title: "Lập pivot trên bản sao",
+      result: "Tổng hợp theo cột tùy chọn",
+      detail:
+        "Sửa ở bảng tính không đổi số liệu đối soát. Cần số mới thì quay lại trang đối soát và tạo bản sao khác.",
+    },
+  ],
+  edges: [{ from: "copy", to: "pivot" }],
+};
+
+export const FLOWS = { A: work, B: undo, C: copy };

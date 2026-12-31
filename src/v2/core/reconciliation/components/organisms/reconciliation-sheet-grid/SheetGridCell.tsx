@@ -1,5 +1,9 @@
 import * as React from "react";
 import { X } from "lucide-react";
+import {
+  SPREADSHEET_RANGE_TINT,
+  type RangeCellDecor,
+} from "@/v2/core/spreadsheet-core";
 import { V2Badge, V2Button, V2Text } from "@/v2/shared/components";
 import { cn } from "@/v2/shared/utils/cn";
 import { formatSheetCell } from "../../../domain/rules/sheetGrid.rule";
@@ -9,10 +13,10 @@ import type {
   SheetGridEditor,
   SheetGridValue,
 } from "../../../domain/types/sheetGrid.types";
-import type { SheetGridActions } from "./ReconciliationSheetGrid.hook";
 import type { SheetGridActiveCell } from "./ReconciliationSheetGrid.type";
 import { SheetGridCellEditor } from "./SheetGridCellEditor";
 import { sheetCellClass } from "./SheetGrid.styles";
+import type { SheetGridActions } from "./useSheetGridEditing";
 
 export interface SheetGridCellProps {
   rowId: string;
@@ -23,6 +27,9 @@ export interface SheetGridCellProps {
   lastPinned: boolean;
   highlighted: boolean;
   selected: boolean;
+  /** Nền và viền khi nằm trong vùng chọn nhiều ô. */
+  decor?: RangeCellDecor;
+  onFillStart?: (event: React.MouseEvent) => void;
   /** Có: ô đang đứng, chuỗi này là id để trình đọc màn hình biết. */
   activeId?: string;
   /** Có: ô đang sửa. */
@@ -38,10 +45,17 @@ export const SheetGridCell: React.FC<SheetGridCellProps> = (props) => {
   const { key } = column;
   const text = formatSheetCell(value, column.format);
   const editable = Boolean(cell?.editable);
+  const active = props.activeId !== undefined;
   return (
     <td
       id={props.activeId}
-      style={props.left === undefined ? undefined : { left: props.left }}
+      style={{
+        left: props.left,
+        boxShadow: props.decor?.shadow,
+        // Phủ màu lên nền sẵn có để vẫn phân biệt ô vàng khi đang chọn.
+        backgroundImage:
+          props.decor?.inRange && !active ? SPREADSHEET_RANGE_TINT : undefined,
+      }}
       className={sheetCellClass(column, {
         pinned: props.left !== undefined,
         lastPinned: props.lastPinned,
@@ -49,8 +63,7 @@ export const SheetGridCell: React.FC<SheetGridCellProps> = (props) => {
         filled: Boolean(cell?.filled),
         highlighted: props.highlighted,
         editing: Boolean(editing),
-        selected: props.selected,
-        active: props.activeId !== undefined,
+        active,
       })}
       title={editing ? undefined : text || undefined}
       data-row={rowId}
@@ -105,6 +118,14 @@ export const SheetGridCell: React.FC<SheetGridCellProps> = (props) => {
         >
           {text || cell?.placeholder}
         </V2Text>
+      )}
+      {props.onFillStart && (
+        <div
+          aria-hidden
+          data-fill-handle="true"
+          onMouseDown={props.onFillStart}
+          className="absolute bottom-0 right-0 z-[1] h-2 w-2 cursor-crosshair border border-card bg-primary"
+        />
       )}
     </td>
   );
