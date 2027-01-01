@@ -40,6 +40,10 @@ export function changeValue(
   formatMoney: (value: number) => string,
 ): string | null {
   const raw = change[slot];
-  if (LINK_KINDS.has(change.kind)) return formatMoney(Number(raw ?? 0));
-  return change[`${slot}Label`] ?? raw;
+  const label = change[`${slot}Label`];
+  // Cấn trừ không có nhãn là số tiền; gắn chứng từ thì nhãn là mã.
+  if (label == null && LINK_KINDS.has(change.kind)) {
+    return formatMoney(Number(raw ?? 0));
+  }
+  return label ?? raw;
 }

@@ -105,12 +105,20 @@ export const MINI_VIEW_MIN_WIDTH = 280;
 export const MINI_VIEW_MAX_WIDTH = 680;
 export const MINI_VIEW_MIN_HEIGHT = 180;
 export const MINI_VIEW_MAX_HEIGHT = 640;
+/** Máy tính fx-570ES cần cao hơn để đủ bàn phím khi có thanh đích hoặc cỡ chữ lớn. */
+export const MINI_VIEW_CALCULATOR_MAX_HEIGHT = 720;
 const MINI_VIEW_MARGIN = 16;
 const TOP_NAV_CLEARANCE = 52;
 export const MINI_VIEW_UNPINNED_BASE_Z = 30;
 /** Công cụ nổi toàn cục (vd: máy tính fx-570ES) luôn nổi trên Drawer/Modal thường & TopNavBar */
 export const MINI_VIEW_FLOATING_TOOL_BASE_Z = 605;
 export const MINI_VIEW_PINNED_BASE_Z = 615;
+
+export function getMiniViewMaxHeight(docType: MiniViewDocType): number {
+  return docType === "calculator"
+    ? MINI_VIEW_CALCULATOR_MAX_HEIGHT
+    : MINI_VIEW_MAX_HEIGHT;
+}
 
 function resolveDefaultMinTop(): number {
   if (
@@ -204,6 +212,7 @@ function computeInitialPosition(
   existingCount: number,
   width: number,
   height: number | null = null,
+  maxHeight?: number,
 ) {
   const vw = typeof window !== "undefined" ? window.innerWidth : 1440;
   const vh = typeof window !== "undefined" ? window.innerHeight : 900;
@@ -214,6 +223,7 @@ function computeInitialPosition(
     y: minTop + offset,
     width,
     height,
+    maxHeight,
     viewportWidth: vw,
     viewportHeight: vh,
     minTop,
@@ -283,7 +293,12 @@ export const useV2MiniViewStore = create<MiniViewStoreState>((set, get) => ({
     ).length;
     const width = input.width ?? MINI_VIEW_DEFAULT_WIDTH;
     const height = input.height ?? null;
-    const initialBounds = computeInitialPosition(activeCount, width, height);
+    const initialBounds = computeInitialPosition(
+      activeCount,
+      width,
+      height,
+      getMiniViewMaxHeight(input.docType),
+    );
     const isPinned = input.isPinned ?? false;
 
     const merged = {
@@ -416,6 +431,7 @@ export const useV2MiniViewStore = create<MiniViewStoreState>((set, get) => ({
         y: bounds.y ?? entry.y,
         width: bounds.width ?? entry.width,
         height: bounds.height !== undefined ? bounds.height : entry.height,
+        maxHeight: getMiniViewMaxHeight(entry.docType),
       });
       return {
         entries: {

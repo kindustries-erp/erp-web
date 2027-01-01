@@ -1,3 +1,4 @@
+import { copyCells } from "./copy-cells.helper";
 import type {
   SelectionRange,
   SpreadsheetMerge,
@@ -140,7 +141,7 @@ export function mergeRange(
 ): SpreadsheetSheet {
   const b = rangeBox(range);
   if (b.minRow === b.maxRow && b.minCol === b.maxCol) return sheet;
-  const cells = { ...sheet.cells };
+  const cells = copyCells(sheet.cells);
   for (let r = b.minRow; r <= b.maxRow; r += 1) {
     for (let c = b.minCol; c <= b.maxCol; c += 1) {
       if (r === b.minRow && c === b.minCol) continue;

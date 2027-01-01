@@ -117,11 +117,20 @@ export function useV2ViewPresets({
     [],
   );
 
+  /** undefined = trả về mặc định của trang */
+  const setLeadInfoKeys = React.useCallback(
+    (leadInfoKeys: string[] | undefined) =>
+      setState((s) => ({ ...s, leadInfoKeys })),
+    [],
+  );
+
   return {
     customFilters,
     setCustomFilters,
     pinnedFilters: state.pinnedFilters,
     setPinnedFilters,
+    leadInfoKeys: state.leadInfoKeys,
+    setLeadInfoKeys,
     viewModes: viewModes
       ? {
           title: viewModes.title,

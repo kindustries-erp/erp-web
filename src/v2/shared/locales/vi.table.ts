@@ -228,6 +228,10 @@ export const v2ViTable = {
   filterTabViews: "Chế độ xem",
   viewVisibleColumnsCount: "Đang hiển thị {{visible}}/{{total}} cột",
   filterTabColumnVisibility: "Hiển thị cột",
+  leadInfoTitle: "Thông tin nổi bên trái",
+  leadInfoHint:
+    "Hiện trên mỗi dòng khi cuộn ngang. Chọn tối đa {{max}}, bỏ hết để tắt.",
+  leadInfoReset: "Về mặc định",
   filterDone: "Đóng",
   valuesCount: "{{count}} giá trị",
   paginationSheetTitle: "Phân trang dữ liệu",

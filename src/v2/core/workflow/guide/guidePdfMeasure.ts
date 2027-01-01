@@ -1,6 +1,6 @@
 import type { jsPDF } from "jspdf";
 import { GUIDE_PAGE_MM } from "./guideLayout";
-import { GUIDE_PDF_FONT } from "./guidePdfFonts";
+import { V2_PDF_FONT } from "@/v2/shared/utils/v2PdfFonts";
 import type { GuideUnit } from "./guideTypes";
 import { packGuideUnits } from "./packGuideUnits";
 
@@ -45,7 +45,7 @@ export function wrapLines(
   maxWidthMm: number,
 ): string[] {
   if (!text) return [];
-  pdf.setFont(GUIDE_PDF_FONT, style);
+  pdf.setFont(V2_PDF_FONT, style);
   pdf.setFontSize(fontSizePt);
   return pdf.splitTextToSize(text, maxWidthMm) as string[];
 }
@@ -186,7 +186,7 @@ function measureUnit(
       const numWidth = isL3 ? 10.6 : 9;
       let badgeWidth = 0;
       if (content.badge) {
-        pdf.setFont(GUIDE_PDF_FONT, "bold");
+        pdf.setFont(V2_PDF_FONT, "bold");
         pdf.setFontSize(8.2);
         badgeWidth = Math.max(7, pdf.getTextWidth(content.badge) + 3.2) + 2.1;
       }

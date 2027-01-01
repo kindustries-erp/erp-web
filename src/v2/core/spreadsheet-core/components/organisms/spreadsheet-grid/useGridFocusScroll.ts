@@ -5,6 +5,9 @@ export interface UseGridFocusScrollParams {
   editingAddr: string | null;
   activeCell: CellCoord;
   sheetId: string;
+  gridRef: React.RefObject<HTMLDivElement | null>;
+  /** Ô chưa được vẽ (bảng dài): cuộn tới dòng để ô xuất hiện. */
+  scrollToRow: (row: number) => void;
 }
 
 /** Focus đang "rơi tự do" (body) hoặc vẫn nằm trong lưới/thanh fx thì lưới được lấy lại focus. */
@@ -23,8 +26,9 @@ export function useGridFocusScroll({
   editingAddr,
   activeCell,
   sheetId,
+  gridRef,
+  scrollToRow,
 }: UseGridFocusScrollParams) {
-  const gridRef = React.useRef<HTMLDivElement>(null);
   const prevEditingRef = React.useRef(editingAddr);
   const mountedRef = React.useRef(false);
 
@@ -34,19 +38,25 @@ export function useGridFocusScroll({
     const grid = gridRef.current;
     if (!wasEditing || editingAddr !== null || !grid) return;
     if (canReclaimFocus(grid)) grid.focus({ preventScroll: true });
-  }, [editingAddr]);
+  }, [editingAddr, gridRef]);
 
+  const { row } = activeCell;
   const addr = formatCellAddress(activeCell.row, activeCell.col);
   React.useEffect(() => {
     if (!mountedRef.current) {
       mountedRef.current = true;
       return;
     }
-    const cell = gridRef.current?.querySelector<HTMLElement>(
-      `[data-cell="${addr}"]`,
-    );
-    cell?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
-  }, [addr, sheetId]);
-
-  return { gridRef };
+    const reveal = () => {
+      const cell = gridRef.current?.querySelector<HTMLElement>(
+        `[data-cell="${addr}"]`,
+      );
+      cell?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+      return Boolean(cell);
+    };
+    if (reveal()) return;
+    scrollToRow(row);
+    const frame = requestAnimationFrame(reveal);
+    return () => cancelAnimationFrame(frame);
+  }, [addr, row, sheetId, gridRef, scrollToRow]);
 }

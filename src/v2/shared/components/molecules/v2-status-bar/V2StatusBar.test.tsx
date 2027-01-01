@@ -3,7 +3,10 @@ import { render, screen, fireEvent } from "@testing-library/react";
 import React from "react";
 import { V2StatusBar } from "./V2StatusBar";
 import { useV2MiniViewStore } from "@/v2/shared/stores/useV2MiniViewStore";
-import { FX570_MINI_VIEW_INSTANCE_ID } from "@/v2/shared/utils/fx570Launcher";
+import {
+  FX570_MINI_VIEW_INSTANCE_ID,
+  openNewFx570Calculator,
+} from "@/v2/shared/utils/fx570Launcher";
 
 describe("V2StatusBar Molecule", () => {
   it("renders with 28px height, breadcrumbs and branch badge", () => {
@@ -210,5 +213,21 @@ describe("V2StatusBar Molecule", () => {
     fireEvent.click(calcBtn);
     entry = useV2MiniViewStore.getState().entries[FX570_MINI_VIEW_INSTANCE_ID];
     expect(entry?.isMinimized).toBe(false);
+  });
+
+  it("minimizes and restores every open calculator at once", () => {
+    useV2MiniViewStore.getState().resetMiniViews();
+    openNewFx570Calculator();
+    openNewFx570Calculator();
+    render(<V2StatusBar openTabCount={2} />);
+    const calcBtn = screen.getByTestId("status-bar-calculator-btn");
+    const minimized = () =>
+      Object.values(useV2MiniViewStore.getState().entries).map(
+        (e) => e.isMinimized,
+      );
+    fireEvent.click(calcBtn);
+    expect(minimized()).toEqual([true, true]);
+    fireEvent.click(calcBtn);
+    expect(minimized()).toEqual([false, false]);
   });
 });

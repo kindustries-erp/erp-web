@@ -11,6 +11,7 @@ import {
   openBrowser,
   requireEnv,
 } from "./file-attachments-helpers.mjs";
+import { findWorkingMonth } from "./e2e-working-month.mjs";
 
 requireEnv();
 const ADMIN = process.env.E2E_ADMIN_EMAIL ?? "ai-test-admin@example.com";
@@ -31,7 +32,9 @@ const fetchInvoice = async (id) => {
 const digits = (text) => (text ?? "").replace(/\D/g, "");
 const squash = (text) => (text ?? "").replace(/\s+/g, " ").trim();
 
+const working = await findWorkingMonth(call);
 const { browser, page } = await openBrowser({ email: ADMIN });
+await working.apply(page);
 const drawer = () => page.locator('[role="dialog"]').last();
 const table = (name = "Bảng kê chi tiết hàng hóa & dịch vụ") =>
   drawer().getByRole("table", { name, exact: true });

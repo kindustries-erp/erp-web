@@ -5,11 +5,10 @@ import { WorkbookFileMenu } from "./WorkbookFileMenu";
 function setup() {
   const props = {
     isSaving: false,
-    isExporting: false,
     onNew: vi.fn(),
     onOpenDrawer: vi.fn(),
     onImportFile: vi.fn(),
-    onExportExcel: vi.fn(),
+    download: <span>nút tải</span>,
     onSave: vi.fn(),
   };
   render(<WorkbookFileMenu {...props} />);
@@ -24,8 +23,10 @@ describe("WorkbookFileMenu", () => {
     expect(screen.getByText(/tạo mới|new/i)).toBeInTheDocument();
     expect(screen.getByText(/danh sách đã lưu|saved/i)).toBeInTheDocument();
     expect(screen.getByText(/nhập excel|import/i)).toBeInTheDocument();
-    fireEvent.click(screen.getByText(/xuất excel|export/i));
-    expect(props.onExportExcel).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText(/xuất excel|export/i)).toBeNull();
+    expect(screen.getByText("nút tải")).toBeInTheDocument();
+    fireEvent.click(screen.getByText(/tạo mới|new/i));
+    expect(props.onNew).toHaveBeenCalledTimes(1);
   });
 
   it("keeps Save as a separate button", () => {

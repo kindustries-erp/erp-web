@@ -16,6 +16,8 @@ import {
   RemoveFormatting,
   Scissors,
   StickyNote,
+  Table2,
+  TableProperties,
   TableCellsMerge,
   TableCellsSplit,
   Trash2,
@@ -101,6 +103,11 @@ export const CONTEXT_ITEM_DEFS: Record<Action, SpreadsheetContextItemDef> = {
     shortcut: "Shift+F2",
   },
   [Action.DELETE_NOTE]: { fallback: "Xóa ghi chú", icon: Trash2 },
+  [Action.CREATE_PIVOT]: { fallback: "Tạo Pivot từ bảng này", icon: Table2 },
+  [Action.PIVOT_DRILL]: {
+    fallback: "Xem các dòng gốc",
+    icon: TableProperties,
+  },
 };
 
 const CLIPBOARD = [Action.CUT, Action.COPY, Action.PASTE, Action.PASTE_VALUES];
@@ -127,6 +134,7 @@ export const CONTEXT_GROUPS: Record<Target, Action[][]> = {
     [Action.MERGE_CELLS, Action.UNMERGE_CELLS],
     [Action.EDIT_NOTE, Action.DELETE_NOTE],
     [...SORT, Action.FILTER_BY_VALUE],
+    [Action.CREATE_PIVOT],
   ],
   [Target.ROW_HEADER]: [
     CLIPBOARD,
@@ -140,5 +148,13 @@ export const CONTEXT_GROUPS: Record<Target, Action[][]> = {
     [Action.HIDE_COLS, Action.UNHIDE_COLS],
     CLEAR,
     SORT,
+    [Action.CREATE_PIVOT],
   ],
+};
+
+/** Sheet pivot chỉ xem: menu chỉ còn sao chép và xem dòng gốc. */
+export const PIVOT_CONTEXT_GROUPS: Record<Target, Action[][]> = {
+  [Target.CELL]: [[Action.COPY], [Action.PIVOT_DRILL]],
+  [Target.ROW_HEADER]: [[Action.COPY]],
+  [Target.COL_HEADER]: [[Action.COPY]],
 };

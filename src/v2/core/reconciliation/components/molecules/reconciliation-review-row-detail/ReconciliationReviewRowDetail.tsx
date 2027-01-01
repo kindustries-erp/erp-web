@@ -40,7 +40,7 @@ function toRows(
 /** Cột phải của drawer xem trước: ô theo file, ô trên hệ thống và thông báo của dòng đang chọn. */
 export const ReconciliationReviewRowDetail: React.FC<
   ReconciliationReviewRowDetailProps
-> = ({ row, ...format }) => {
+> = ({ row, relink, ...format }) => {
   const text = useReconciliationText();
   const empty = text("change.empty");
   if (!row) {
@@ -60,7 +60,7 @@ export const ReconciliationReviewRowDetail: React.FC<
       className="flex flex-col gap-3"
     >
       <div className="flex flex-wrap items-center gap-2">
-        <ReconciliationReviewStatusBadge status={row.status} />
+        <ReconciliationReviewStatusBadge status={row.status} relink={relink} />
         <V2Text weight="medium">{label}</V2Text>
         <V2Text variant="caption" color="muted">
           {format.sheetLabel?.(row.sheet) ?? row.sheet}

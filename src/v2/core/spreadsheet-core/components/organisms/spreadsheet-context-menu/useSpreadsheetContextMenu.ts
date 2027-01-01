@@ -7,6 +7,7 @@ import {
   type SelectionRange,
   type SpreadsheetSheet,
 } from "../../../model";
+import type { SpreadsheetPivotOps } from "../../../hooks/useSpreadsheetPivotOps";
 import type { SpreadsheetEditOps } from "../../../hooks/useSpreadsheetEditOps";
 
 export interface SpreadsheetContextMenuSource {
@@ -21,6 +22,8 @@ export interface SpreadsheetContextMenuSource {
     cutSelection: () => Promise<void>;
     pasteTsvText: (text: string, options?: { valuesOnly?: boolean }) => void;
   };
+  /** Không truyền thì mục Tạo Pivot bị tắt. */
+  pivot?: Pick<SpreadsheetPivotOps, "create" | "drill">;
   /** Trình duyệt chặn đọc clipboard: nhắc người dùng dùng Ctrl+V. */
   onPasteBlocked?: () => void;
 }
@@ -130,15 +133,25 @@ export function useSpreadsheetContextMenu(
     [Action.UNMERGE_CELLS]: edit.merge.unmergeCells,
     [Action.EDIT_NOTE]: edit.note.openEditor,
     [Action.DELETE_NOTE]: edit.note.deleteNote,
+    [Action.CREATE_PIVOT]: () => source.pivot?.create(),
+    [Action.PIVOT_DRILL]: () => source.pivot?.drill(active.row, active.col),
   };
   const disabled: Partial<Record<Action, boolean>> = {
     [Action.FILTER_BY_VALUE]: active.row <= filterRow,
     [Action.MERGE_CELLS]: !edit.merge.canMerge,
     [Action.UNMERGE_CELLS]: !edit.merge.hasMerge,
     [Action.DELETE_NOTE]: !edit.note.activeNote,
+    [Action.CREATE_PIVOT]: !source.pivot,
   };
 
-  return { ...state, open, close, actions, disabled };
+  return {
+    ...state,
+    open,
+    close,
+    actions,
+    disabled,
+    isPivot: Boolean(activeSheet.pivot),
+  };
 }
 
 export type SpreadsheetContextMenuController = ReturnType<

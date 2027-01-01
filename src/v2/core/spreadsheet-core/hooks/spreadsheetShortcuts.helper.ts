@@ -1,4 +1,5 @@
 import {
+  copyCells,
   formatCellAddress,
   hasActiveColumnFilters,
   normalizeSelectionRange,
@@ -29,7 +30,7 @@ export function fillDownSelection(
   selection: SelectionRange,
 ): SpreadsheetSheet {
   const { minRow, maxRow, minCol, maxCol } = normalizeSelectionRange(selection);
-  const nextCells = { ...sheet.cells };
+  const nextCells = copyCells(sheet.cells);
 
   if (minRow === maxRow) {
     if (minRow === 0) return sheet;
@@ -72,7 +73,7 @@ export function fillRightSelection(
   selection: SelectionRange,
 ): SpreadsheetSheet {
   const { minRow, maxRow, minCol, maxCol } = normalizeSelectionRange(selection);
-  const nextCells = { ...sheet.cells };
+  const nextCells = copyCells(sheet.cells);
 
   if (minCol === maxCol) {
     if (minCol === 0) return sheet;

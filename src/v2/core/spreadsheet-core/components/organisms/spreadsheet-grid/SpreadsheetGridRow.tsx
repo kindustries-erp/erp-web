@@ -1,8 +1,6 @@
 import * as React from "react";
 import {
-  expandSelectionToMerges,
   formatCellAddress,
-  mergeEdge,
   normalizeSelectionRange,
   SpreadsheetEditingSource,
 } from "../../../model";
@@ -14,14 +12,13 @@ import {
   type useSpreadsheetGrid,
 } from "./SpreadsheetGrid.hook";
 
-/** Chiều cao dòng (`h-7`): header cột + các dòng cố định xếp chồng theo bội số này. */
-const ROW_HEIGHT = 28;
 import {
-  clampCell,
   findHighlight,
   rangeCellDecor,
+  selectionAfterCommit,
   type FormulaHighlight,
 } from "./spreadsheetGrid.helper";
+import { GRID_ROW_HEIGHT } from "./gridRowWindow.helper";
 import { SpreadsheetGridCell } from "./SpreadsheetGridCell";
 import type { SpreadsheetFillDrag } from "./useSpreadsheetFillDrag";
 
@@ -31,15 +28,24 @@ export interface SpreadsheetGridRowProps {
   grid: ReturnType<typeof useSpreadsheetGrid>;
   fill: SpreadsheetFillDrag;
   highlights: FormulaHighlight[];
+  /** Trạng thái mới nhất của lưới, cho các hàm gắn ở ô không vẽ lại (xem `gridCellPropsEqual`). */
+  latest: React.RefObject<GridLatest>;
+}
+
+export interface GridLatest {
+  props: SpreadsheetGridProps;
+  grid: ReturnType<typeof useSpreadsheetGrid>;
+  fill: SpreadsheetFillDrag;
 }
 
 /** Một dòng của lưới: ô số dòng + các ô; ô góc dưới phải vùng chọn có fill handle. */
-export const SpreadsheetGridRow: React.FC<SpreadsheetGridRowProps> = ({
+const GridRow: React.FC<SpreadsheetGridRowProps> = ({
   row,
   props,
   grid,
   fill,
   highlights,
+  latest,
 }) => {
   const { sheet, evalMap, selection, editingAddr, editingValue } = props;
   const norm = grid.normRange;
@@ -55,13 +61,16 @@ export const SpreadsheetGridRow: React.FC<SpreadsheetGridRowProps> = ({
   );
   return (
     <tr
+      data-grid-row={row}
       className={isFrozenRow ? "sticky z-[15] bg-card" : undefined}
-      style={isFrozenRow ? { top: ROW_HEIGHT * (row + 1) } : undefined}
+      style={isFrozenRow ? { top: GRID_ROW_HEIGHT * (row + 1) } : undefined}
     >
       <td
         data-row-header={row}
         data-drop-before={rowDrop === row || undefined}
-        onMouseDown={(e) => grid.headerDrag.startRowHeader(row, e)}
+        onMouseDown={(e) =>
+          latest.current?.grid.headerDrag.startRowHeader(row, e)
+        }
         onDoubleClick={() => afterHidden && props.onUnhideAt?.("row", row - 1)}
         data-hidden-before={afterHidden || undefined}
         className={cn(
@@ -115,6 +124,7 @@ export const SpreadsheetGridRow: React.FC<SpreadsheetGridRowProps> = ({
             stickyLeft={grid.frozenLefts[col]}
             sheet={sheet}
             evalCell={evalMap[addr]}
+            note={sheet.cells[addr]?.note}
             isSelected={decor.inRange}
             rangeShadow={decor.shadow}
             isActive={
@@ -128,7 +138,7 @@ export const SpreadsheetGridRow: React.FC<SpreadsheetGridRowProps> = ({
               end.row === norm.maxRow &&
               end.col === norm.maxCol
             }
-            onFillHandleMouseDown={fill.start}
+            onFillHandleMouseDown={(e) => latest.current?.fill.start(e)}
             editingValue={editingValue}
             caretPos={props.caretPos}
             highlightColor={findHighlight(highlights, row, col)?.color}
@@ -153,37 +163,42 @@ export const SpreadsheetGridRow: React.FC<SpreadsheetGridRowProps> = ({
             }
             evalMap={evalMap}
             onMouseDown={(e) =>
-              grid.handleCellMouseDown(cellRow, col, e.shiftKey, e)
+              latest.current?.grid.handleCellMouseDown(
+                cellRow,
+                col,
+                e.shiftKey,
+                e,
+              )
             }
-            onMouseEnter={() =>
-              fill.active
-                ? fill.enter(cellRow, col)
-                : grid.handleCellMouseEnter(cellRow, col)
-            }
-            onDoubleClick={() => props.onStartEdit(addr)}
+            onMouseEnter={() => {
+              const now = latest.current;
+              if (now?.fill.active) now.fill.enter(cellRow, col);
+              else now?.grid.handleCellMouseEnter(cellRow, col);
+            }}
+            onDoubleClick={() => {
+              const now = latest.current?.props;
+              if (now?.onCellDoubleClick) now.onCellDoubleClick(cellRow, col);
+              else now?.onStartEdit(addr);
+            }}
+            groupCollapsed={props.groupToggleAt?.(cellRow, col)?.collapsed}
+            onToggleGroup={() => {
+              const now = latest.current?.props;
+              const group = now?.groupToggleAt?.(cellRow, col);
+              if (group) now?.onToggleGroup?.(group.id);
+            }}
             onChangeEditingValue={props.onChangeEditingValue}
             onCaretChange={props.onCaretChange}
             onCommitEdit={(dRow, dCol, fillSelection) => {
               props.onCommitEdit(addr, editingValue, fillSelection);
-              if (dRow || dCol) {
-                const edge = mergeEdge(
-                  sheet.merges,
-                  { row: cellRow, col },
-                  dRow ?? 0,
-                  dCol ?? 0,
-                );
-                const next = clampCell(
-                  sheet,
-                  edge.row + (dRow ?? 0),
-                  edge.col + (dCol ?? 0),
-                );
+              if (dRow || dCol)
                 props.onSelect(
-                  expandSelectionToMerges(sheet.merges, {
-                    start: next,
-                    end: next,
-                  }),
+                  selectionAfterCommit(
+                    sheet,
+                    { row: cellRow, col },
+                    dRow,
+                    dCol,
+                  ),
                 );
-              }
             }}
             onCancelEdit={props.onCancelEdit}
             onApplyFilter={props.onApplyFilter}
@@ -194,3 +209,15 @@ export const SpreadsheetGridRow: React.FC<SpreadsheetGridRowProps> = ({
     </tr>
   );
 };
+
+/** Cuộn chỉ đổi danh sách dòng: `props` của lưới vẫn là đối tượng cũ nên dòng đã vẽ được giữ nguyên. */
+export const SpreadsheetGridRow = React.memo(
+  GridRow,
+  (prev, next) =>
+    prev.row === next.row &&
+    prev.props === next.props &&
+    prev.highlights === next.highlights &&
+    prev.fill.target === next.fill.target &&
+    prev.grid.headerDrag.drop === next.grid.headerDrag.drop,
+);
+SpreadsheetGridRow.displayName = "SpreadsheetGridRow";

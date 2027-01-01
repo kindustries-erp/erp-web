@@ -1,6 +1,7 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
 import type { V2RowActionGroup } from "@/v2/shared/types/v2-table";
+import { claimEscape } from "@/v2/shared/utils/escapeLayer";
 import { V2RowActionList } from "./V2RowActionList";
 import { clampMenuPosition } from "./V2TableRowActions.helper";
 
@@ -42,17 +43,20 @@ export const V2TableContextMenu: React.FC<V2TableContextMenuProps> = ({
   React.useEffect(() => {
     if (!position) return;
     const handleKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+      if (event.key !== "Escape") return;
+      claimEscape(event);
+      onClose();
     };
     const handlePointerDown = (event: MouseEvent) => {
       if (!menuRef.current?.contains(event.target as Node)) onClose();
     };
-    document.addEventListener("keydown", handleKey);
+    // Pha capture trên window: đánh dấu trước khi drawer bên dưới nghe thấy Esc.
+    window.addEventListener("keydown", handleKey, true);
     document.addEventListener("mousedown", handlePointerDown);
     window.addEventListener("scroll", onClose, true);
     window.addEventListener("resize", onClose);
     return () => {
-      document.removeEventListener("keydown", handleKey);
+      window.removeEventListener("keydown", handleKey, true);
       document.removeEventListener("mousedown", handlePointerDown);
       window.removeEventListener("scroll", onClose, true);
       window.removeEventListener("resize", onClose);

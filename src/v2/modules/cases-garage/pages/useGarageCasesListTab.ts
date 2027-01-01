@@ -86,7 +86,7 @@ export function useGarageCasesListTab({
     canCreate: canCreateVoucher,
   } = bulkVoucher;
   const einvoice = useGarageCaseEinvoiceModal();
-  const { columns, rowActions, onRowClick, fetchOptions } =
+  const { columns, leadInfo, rowActions, onRowClick, fetchOptions } =
     useGarageCasesListColumns({
       caseSource,
       shared,
@@ -147,6 +147,7 @@ export function useGarageCasesListTab({
         columns,
         getRowKey: (row) => row.id,
         getRowClassName: getGarageCaseRowClassName,
+        leadInfo,
         rowActions,
         onRowClick,
         mode: "server",
@@ -192,6 +193,7 @@ export function useGarageCasesListTab({
       resetKey,
       t,
       columns,
+      leadInfo,
       rowActions,
       onRowClick,
       fetchOptions,

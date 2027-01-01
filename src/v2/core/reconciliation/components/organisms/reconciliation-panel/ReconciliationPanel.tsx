@@ -6,6 +6,7 @@ import {
   ReconciliationTextScope,
   useReconciliationText,
 } from "../../../hooks/useReconciliationText";
+import { toHistoryProps } from "../../../hooks/useReconciliationHistory";
 import { ReconciliationFileStep } from "../../molecules/reconciliation-file-step";
 import { ReconciliationHistory } from "../reconciliation-history";
 import { ReconciliationPreview } from "../reconciliation-preview";
@@ -96,19 +97,7 @@ const PanelBody: React.FC<ReconciliationPanelProps> = ({
           )}
         </>
       ) : (
-        <ReconciliationHistory
-          data={state.history.data}
-          loading={state.history.isLoading}
-          canRevert={canUpdate}
-          reverting={state.reverting.isPending}
-          onPageChange={state.setPage}
-          onDownload={state.download}
-          onPreviewRevert={state.previewRevert}
-          onRevert={state.revert}
-          onDiscard={state.discard}
-          discarding={state.discarding.isPending}
-          onDownloadResult={state.downloadResult}
-        />
+        <ReconciliationHistory {...toHistoryProps(state, canUpdate)} />
       )}
     </div>
   );

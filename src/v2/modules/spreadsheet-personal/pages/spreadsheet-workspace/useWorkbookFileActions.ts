@@ -1,20 +1,18 @@
 import * as React from "react";
-import toast from "react-hot-toast";
 import {
-  downloadWorkbookFallback,
+  SPREADSHEET_MAX_COLS,
+  SPREADSHEET_MAX_ROWS,
+  SPREADSHEET_MAX_SHEETS,
   importWorkbookFromFile,
   createDefaultSheet,
   type useSpreadsheetState,
 } from "@/v2/core/spreadsheet-core";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
-import { spreadsheetPersonalApi } from "../../api/spreadsheetPersonalApi";
 import { useSpreadsheetPersonalMutations } from "../../api/useSpreadsheetPersonalQueries";
 import { SPREADSHEET_STALE_CODE } from "../../api/spreadsheetPersonalApi.types";
+import { notify } from "../../utils/notify";
 
 type SpreadsheetState = ReturnType<typeof useSpreadsheetState>;
-
-const safeFileName = (title: string) =>
-  `${(title || "Bang-tinh-ca-nhan").replace(/[\\/:*?"<>|]/g, "_")}.xlsx`;
 
 export interface WorkbookSaveSync {
   baseUpdatedAt: string | null;
@@ -31,14 +29,13 @@ const isStaleWriteError = (error: unknown) => {
   );
 };
 
-/** Lưu lên server, tạo mới, nhập và xuất file Excel cho workbook đang mở. */
+/** Lưu lên server, tạo mới, nhập file Excel cho workbook đang mở. */
 export function useWorkbookFileActions(
   state: SpreadsheetState,
   sync?: WorkbookSaveSync,
 ) {
   const { t } = useV2Translation();
   const { createMutation, updateMutation } = useSpreadsheetPersonalMutations();
-  const [isExporting, setIsExporting] = React.useState(false);
   const [saveConflict, setSaveConflict] = React.useState(false);
   const untitled = t("v2.spreadsheet.page.untitled", "Bảng tính chưa đặt tên");
 
@@ -64,7 +61,7 @@ export function useWorkbookFileActions(
         if (saved?.updatedAt) sync?.setBaseUpdatedAt(saved.updatedAt);
         state.markSaved();
         setSaveConflict(false);
-        toast.success(
+        notify.success(
           t("v2.spreadsheet.toast.savedSuccess", "Đã lưu bảng tính cá nhân"),
         );
       } catch (error) {
@@ -73,39 +70,13 @@ export function useWorkbookFileActions(
           sync?.refresh();
           return;
         }
-        toast.error(
+        notify.error(
           t("v2.spreadsheet.toast.saveFailed", "Lưu bảng tính thất bại"),
         );
       }
     },
     [createMutation, state, sync, t, untitled, updateMutation],
   );
-
-  const handleExportExcel = React.useCallback(async () => {
-    setIsExporting(true);
-    const done = () =>
-      toast.success(
-        t("v2.spreadsheet.toast.exportedSuccess", "Đã xuất file Excel (.xlsx)"),
-      );
-    try {
-      const blob = await spreadsheetPersonalApi.exportWorkbookBlob(
-        state.title,
-        state.sheets,
-      );
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = safeFileName(state.title);
-      a.click();
-      URL.revokeObjectURL(url);
-      done();
-    } catch {
-      downloadWorkbookFallback(state.title, state.sheets);
-      done();
-    } finally {
-      setIsExporting(false);
-    }
-  }, [state.sheets, state.title, t]);
 
   const handleImportFile = React.useCallback(
     async (file: File) => {
@@ -116,12 +87,27 @@ export function useWorkbookFileActions(
           title: imported.title,
           sheets: imported.sheets,
           activeSheetId: imported.sheets[0].id,
+          dirty: true,
         });
-        toast.success(
+        notify.success(
           t("v2.spreadsheet.toast.importedSuccess", "Đã nhập dữ liệu từ file"),
         );
+        const { rows, cols, sheets } = imported.dropped;
+        if (rows || cols || sheets) {
+          notify.warning(
+            t("v2.spreadsheet.toast.importTruncated", { rows, cols, sheets }),
+            {
+              description: t("v2.spreadsheet.toast.importLimits", {
+                maxRows: SPREADSHEET_MAX_ROWS.toLocaleString("vi-VN"),
+                maxCols: SPREADSHEET_MAX_COLS,
+                maxSheets: SPREADSHEET_MAX_SHEETS,
+              }),
+              duration: 15_000,
+            },
+          );
+        }
       } catch {
-        toast.error(
+        notify.error(
           t(
             "v2.spreadsheet.toast.importFailed",
             "Không đọc được file Excel/CSV",
@@ -145,11 +131,9 @@ export function useWorkbookFileActions(
 
   return {
     isSaving: createMutation.isPending || updateMutation.isPending,
-    isExporting,
     handleSave,
     saveConflict,
     closeSaveConflict: () => setSaveConflict(false),
-    handleExportExcel,
     handleImportFile,
     handleNewWorkbook,
   };

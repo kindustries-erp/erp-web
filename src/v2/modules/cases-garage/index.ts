@@ -3,6 +3,7 @@ import "./garageCasesPage.locale";
 
 export * from "./pages/CasesDashboardGaragePage";
 export * from "./pages/GarageCasesPage";
+export { GarageReconciliationPage } from "./pages/garage-reconciliation";
 export * from "./domain/casesDashboard.type";
 export * from "./domain/casesDashboard.view";
 export * from "./api/casesDashboardApi";
@@ -26,10 +27,7 @@ export * from "./api/caseListParams";
 export * from "./api/queries/casesKeys";
 export * from "./hooks/useGarageCaseOpenParam";
 export * from "./hooks/useGarageCaseStatusGroup";
-export {
-  ReconciliationGarageDrawer,
-  type ReconciliationGarageTarget,
-} from "./drawers/reconciliation-garage-drawer";
+export { ReconciliationGarageDrawer } from "./drawers/reconciliation-garage-drawer";
 export {
   CasesGarageDetailDrawer,
   CasesGarageDetailDrawer as GarageCaseDetailDrawer,

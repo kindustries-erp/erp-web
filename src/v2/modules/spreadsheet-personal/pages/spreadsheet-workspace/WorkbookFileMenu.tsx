@@ -1,26 +1,19 @@
 import * as React from "react";
-import {
-  ChevronDown,
-  Download,
-  FilePlus2,
-  FolderOpen,
-  Save,
-  Upload,
-} from "lucide-react";
+import { ChevronDown, FilePlus2, FolderOpen, Save, Upload } from "lucide-react";
 import { V2Button, V2Dropdown, V2Icon } from "@/v2/shared/components";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 
 export interface WorkbookFileMenuProps {
   isSaving: boolean;
-  isExporting: boolean;
   onNew: () => void;
   onOpenDrawer: () => void;
   onImportFile: (file: File) => void;
-  onExportExcel: () => void;
+  /** Nút Tải xuống, nằm giữa Tệp và Lưu. */
+  download?: React.ReactNode;
   onSave: () => void;
 }
 
-/** Menu "Tệp" (tạo mới, mở, nhập, xuất) và nút Lưu, cuối dòng 1 của khối lệnh. */
+/** Menu "Tệp" (tạo mới, mở, nhập) và nút Lưu, cuối dòng 1 của khối lệnh. */
 export const WorkbookFileMenu: React.FC<WorkbookFileMenuProps> = (props) => {
   const { t } = useV2Translation();
   const fileInputRef = React.useRef<HTMLInputElement | null>(null);
@@ -43,12 +36,7 @@ export const WorkbookFileMenu: React.FC<WorkbookFileMenuProps> = (props) => {
       <V2Dropdown
         align="end"
         trigger={
-          <V2Button
-            variant="outline"
-            size="xs"
-            isLoading={props.isExporting}
-            className="h-8 gap-1"
-          >
+          <V2Button variant="outline" size="xs" className="h-8 gap-1">
             {t("v2.spreadsheet.action.fileMenu", "Tệp")}
             <ChevronDown className="h-3.5 w-3.5" />
           </V2Button>
@@ -72,14 +60,9 @@ export const WorkbookFileMenu: React.FC<WorkbookFileMenuProps> = (props) => {
             icon: icon(Upload),
             onClick: () => fileInputRef.current?.click(),
           },
-          {
-            key: "export",
-            label: t("v2.spreadsheet.action.exportXlsx", "Xuất Excel"),
-            icon: icon(Download),
-            onClick: props.onExportExcel,
-          },
         ]}
       />
+      {props.download}
       <V2Button
         variant="primary"
         size="xs"

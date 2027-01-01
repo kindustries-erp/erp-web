@@ -95,6 +95,37 @@ describe("caseReconciliation.rule", () => {
     expect(change.linkCode).toBe("Sao kê NH-001 · PT-01");
   });
 
+  it("đổi, gỡ chứng từ: chọn được, ghi rõ mã cũ và mã mới", () => {
+    const change = (
+      kind: "LINK_CHANGE" | "LINK_REMOVE",
+      after: string | null,
+    ) =>
+      toReconciliationChange(
+        {
+          ...base,
+          kind,
+          target: "MANAGEMENT",
+          field: "managementCode",
+          before: "NH-001",
+          after,
+          fields: null,
+          voucherCode: "PT-01",
+        },
+        fmt,
+        label,
+      );
+    expect(change("LINK_CHANGE", "NH-002")).toMatchObject({
+      selectable: true,
+      linkCode: "Sao kê NH-001 → NH-002 · PT-01",
+      beforeLabel: "NH-001",
+      afterLabel: "NH-002",
+    });
+    expect(change("LINK_REMOVE", null)).toMatchObject({
+      linkCode: "Sao kê NH-001 · PT-01",
+      afterLabel: "",
+    });
+  });
+
   it("LINK_ADD hóa đơn chọn được; dòng hóa đơn MISSING chỉ xem", () => {
     const add = toReconciliationChange(
       {

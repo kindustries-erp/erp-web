@@ -1,7 +1,6 @@
 import * as React from "react";
 import {
   applyFreezeMode,
-  evaluateWorkbook,
   formatCellAddress,
   type SpreadsheetFreezeMode,
   type CellStyle,
@@ -28,6 +27,7 @@ import {
   type BorderPreset,
 } from "./spreadsheetState.helper";
 import type { SpreadsheetDraftSnapshot } from "./useSpreadsheetDraft";
+import { usePivotWorkbook } from "./usePivotWorkbook";
 import { useSpreadsheetHistory } from "./useSpreadsheetHistory";
 
 const DEFAULT_SELECTION: SelectionRange = {
@@ -35,8 +35,16 @@ const DEFAULT_SELECTION: SelectionRange = {
   end: { row: 0, col: 0 },
 };
 
+export interface UseSpreadsheetStateOptions {
+  /** Người dùng vừa thử sửa sheet pivot (chỉ xem). */
+  onPivotLocked?: () => void;
+}
+
 /** `initial`: nháp khôi phục khi quay lại tab (xem useSpreadsheetDraft). */
-export function useSpreadsheetState(initial?: SpreadsheetDraftSnapshot | null) {
+export function useSpreadsheetState(
+  initial?: SpreadsheetDraftSnapshot | null,
+  { onPivotLocked }: UseSpreadsheetStateOptions = {},
+) {
   const [workbookId, setWorkbookId] = React.useState<string | null>(
     initial?.workbookId ?? null,
   );
@@ -44,7 +52,7 @@ export function useSpreadsheetState(initial?: SpreadsheetDraftSnapshot | null) {
     initial?.title ?? "Bảng tính chưa đặt tên",
   );
   const {
-    sheets,
+    sheets: rawSheets,
     isDirty,
     setIsDirty,
     canUndo,
@@ -58,21 +66,22 @@ export function useSpreadsheetState(initial?: SpreadsheetDraftSnapshot | null) {
     initial?.isDirty ?? false,
   );
   const [activeSheetId, setActiveSheetId] = React.useState<string>(
-    () => initial?.activeSheetId ?? sheets[0].id,
+    () => initial?.activeSheetId ?? rawSheets[0].id,
   );
   const [selection, setSelection] = React.useState<SelectionRange>(
     initial?.selection ?? DEFAULT_SELECTION,
   );
 
+  const { sheets, evaluated, pivots } = usePivotWorkbook(rawSheets);
   const activeSheet = React.useMemo(
     () => sheets.find((s) => s.id === activeSheetId) ?? sheets[0],
     [sheets, activeSheetId],
   );
 
-  const evaluated = React.useMemo(() => evaluateWorkbook(sheets), [sheets]);
   const activeEvalMap = evaluated[activeSheet.id] ?? {};
 
-  const updateActiveSheet = React.useCallback(
+  const isLocked = Boolean(activeSheet.pivot);
+  const patchActiveSheet = React.useCallback(
     (updater: (sheet: SpreadsheetSheet) => SpreadsheetSheet) => {
       commitSheets((prev) =>
         prev.map((s) => (s.id === activeSheet.id ? updater(s) : s)),
@@ -80,6 +89,20 @@ export function useSpreadsheetState(initial?: SpreadsheetDraftSnapshot | null) {
     },
     [activeSheet.id, commitSheets],
   );
+  /** Mọi thao tác sửa nội dung đi qua đây; sheet pivot do engine dựng nên không nhận. */
+  const updateActiveSheet = React.useCallback(
+    (updater: (sheet: SpreadsheetSheet) => SpreadsheetSheet) => {
+      if (isLocked) onPivotLocked?.();
+      else patchActiveSheet(updater);
+    },
+    [isLocked, onPivotLocked, patchActiveSheet],
+  );
+  /** Độ rộng cột chỉ là cách hiện nên sheet pivot cũng đổi được. */
+  const resizeCol = (col: number, width: number) =>
+    patchActiveSheet((s) => ({
+      ...s,
+      colWidths: { ...s.colWidths, [String(col)]: width },
+    }));
 
   const setCellValue = (addr: string, raw: string) =>
     updateActiveSheet((s) => updateCellInSheet(s, addr, raw));
@@ -123,12 +146,14 @@ export function useSpreadsheetState(initial?: SpreadsheetDraftSnapshot | null) {
       title: string;
       sheets: SpreadsheetSheet[];
       activeSheetId?: string | null;
+      /** Dữ liệu chưa có trên server (nhập từ file). */
+      dirty?: boolean;
     }) => {
       const safeSheets =
         data.sheets.length > 0 ? data.sheets : [createDefaultSheet(1)];
       setWorkbookId(data.id ?? null);
       setTitle(data.title);
-      resetSheets(safeSheets);
+      resetSheets(safeSheets, data.dirty);
       setActiveSheetId(data.activeSheetId || safeSheets[0].id);
       setSelection(DEFAULT_SELECTION);
     },
@@ -144,8 +169,13 @@ export function useSpreadsheetState(initial?: SpreadsheetDraftSnapshot | null) {
       setIsDirty(true);
     },
     sheets,
+    evaluated,
+    pivots,
     activeSheet,
-    activeSheetId,
+    activeSheetId: activeSheet.id,
+    isLocked,
+    onPivotLocked,
+    resizeCol,
     setActiveSheetId,
     selection,
     setSelection,

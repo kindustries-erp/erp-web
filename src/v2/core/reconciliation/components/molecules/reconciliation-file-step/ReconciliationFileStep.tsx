@@ -46,6 +46,39 @@ export const ReconciliationFileStep: React.FC<ReconciliationFileStepProps> = (
     </div>
   );
 
+  const exportButton = (
+    <V2Button
+      variant="outline"
+      className="min-h-11 md:min-h-9 md:shrink-0"
+      isLoading={props.exporting}
+      disabled={missingRange || props.exporting}
+      onClick={() =>
+        props.onExport({
+          accountId,
+          dateFrom: range.from ?? "",
+          dateTo: range.to ?? "",
+        })
+      }
+      leftIcon={<Download className="h-4 w-4" />}
+    >
+      {k("export.action")}
+    </V2Button>
+  );
+  const upload = props.canUpload && (
+    <V2FileUpload
+      accept={[".xlsx"]}
+      maxSizeBytes={MAX_SIZE_BYTES}
+      maxFiles={1}
+      disabled={props.uploading}
+      title={props.uploading ? k("upload.reading") : k("upload.drop")}
+      hint={k("upload.hint")}
+      onFilesSelected={(accepted, rejected) => {
+        if (rejected.length) props.onReject();
+        else if (accepted[0]) props.onUpload(accepted[0]);
+      }}
+    />
+  );
+
   return (
     <div className="flex flex-col gap-4">
       <section className="flex flex-col gap-2">
@@ -59,22 +92,7 @@ export const ReconciliationFileStep: React.FC<ReconciliationFileStepProps> = (
               {account}
             </ReconciliationRangeField>
           )}
-          <V2Button
-            variant="outline"
-            className="min-h-11 md:min-h-9 md:shrink-0"
-            isLoading={props.exporting}
-            disabled={missingRange || props.exporting}
-            onClick={() =>
-              props.onExport({
-                accountId,
-                dateFrom: range.from ?? "",
-                dateTo: range.to ?? "",
-              })
-            }
-          >
-            <Download aria-hidden className="h-4 w-4" />
-            {k("export.action")}
-          </V2Button>
+          {exportButton}
         </div>
         {!props.hideRange && (
           <V2Text variant="caption" color="muted">
@@ -87,21 +105,10 @@ export const ReconciliationFileStep: React.FC<ReconciliationFileStepProps> = (
           </V2Text>
         )}
       </section>
-      {props.canUpload && (
+      {upload && (
         <section className="flex flex-col gap-2">
           <V2Text weight="medium">{k("upload.title")}</V2Text>
-          <V2FileUpload
-            accept={[".xlsx"]}
-            maxSizeBytes={MAX_SIZE_BYTES}
-            maxFiles={1}
-            disabled={props.uploading}
-            title={props.uploading ? k("upload.reading") : k("upload.drop")}
-            hint={k("upload.hint")}
-            onFilesSelected={(accepted, rejected) => {
-              if (rejected.length) props.onReject();
-              else if (accepted[0]) props.onUpload(accepted[0]);
-            }}
-          />
+          {upload}
         </section>
       )}
     </div>

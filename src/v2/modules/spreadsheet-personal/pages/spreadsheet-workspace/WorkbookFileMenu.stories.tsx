@@ -15,11 +15,9 @@ const noop = () => {};
 export const Default: Story = {
   args: {
     isSaving: false,
-    isExporting: false,
     onNew: noop,
     onOpenDrawer: noop,
     onImportFile: noop,
-    onExportExcel: noop,
     onSave: noop,
   },
 };

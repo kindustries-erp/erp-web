@@ -31,12 +31,12 @@ export function useReconciliationReviewDrawer({
 }: Input) {
   const [tab, setTab] = React.useState<ReconciliationReviewTab>("all");
   const [expanded, setExpanded] = React.useState<string[]>(() =>
-    defaultExpandedGroups(review),
+    defaultExpandedGroups(review, changes),
   );
   const [activeRowId, setActiveRowId] = React.useState<string | null>(null);
   React.useEffect(() => {
     setTab("all");
-    setExpanded(defaultExpandedGroups(review));
+    setExpanded(defaultExpandedGroups(review, changes));
     setActiveRowId(null);
   }, [review]);
 
@@ -67,12 +67,12 @@ export function useReconciliationReviewDrawer({
     onSelectionChange(rowsToChangeIds(review, [...kept, ...added], changes));
   };
 
-  /** Đổi tab: tab lọc mở hết nhóm còn lại; về "Tất cả" thì chỉ mở nhóm có lỗi, cảnh báo. */
+  /** Đổi tab: tab lọc mở hết nhóm còn lại; về "Tất cả" thì chỉ mở nhóm cần xem kỹ. */
   const changeTab = (next: ReconciliationReviewTab) => {
     setTab(next);
     setExpanded(
       next === "all"
-        ? defaultExpandedGroups(review)
+        ? defaultExpandedGroups(review, changes)
         : filterReview(review, next).map((g) => g.key),
     );
   };

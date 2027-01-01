@@ -141,7 +141,6 @@ exports[`FifoUnitLedgerSection characterization > matches the baseline DOM for t
                     class="h-9 align-middle px-3 py-2 border-r border-t border-border/20 dark:border-white/[0.03] text-[11px] uppercase tracking-wider font-semibold text-center bg-slate-50 dark:bg-zinc-900/90 text-slate-600 dark:text-zinc-400 shadow-[0_1px_0_0_var(--border-light)] min-w-[100px]"
                   >
                     <div
-                      aria-controls="radix-:rp:"
                       aria-expanded="false"
                       aria-haspopup="dialog"
                       class="flex items-center gap-1 w-full cursor-pointer hover:text-foreground transition-colors group select-none justify-center"
@@ -181,7 +180,6 @@ exports[`FifoUnitLedgerSection characterization > matches the baseline DOM for t
                     class="h-9 align-middle px-3 py-2 border-r border-t border-slate-300/40 dark:border-zinc-700/40 text-[11px] uppercase tracking-wider font-semibold text-center bg-slate-50 dark:bg-zinc-900/90 text-slate-600 dark:text-zinc-400 shadow-[0_1px_0_0_var(--border-light)]"
                   >
                     <div
-                      aria-controls="radix-:rq:"
                       aria-expanded="false"
                       aria-haspopup="dialog"
                       class="flex items-center gap-1 w-full cursor-pointer hover:text-foreground transition-colors group select-none justify-center"
@@ -221,7 +219,6 @@ exports[`FifoUnitLedgerSection characterization > matches the baseline DOM for t
                     class="h-9 align-middle px-3 py-2 border-r border-t border-border/20 dark:border-white/[0.03] text-[11px] uppercase tracking-wider font-semibold text-right bg-amber-500/[0.03] dark:bg-amber-500/[0.06] text-slate-600 dark:text-zinc-400 shadow-[0_1px_0_0_var(--border-light)] w-[80px]"
                   >
                     <div
-                      aria-controls="radix-:rr:"
                       aria-expanded="false"
                       aria-haspopup="dialog"
                       class="flex items-center gap-1 w-full cursor-pointer hover:text-foreground transition-colors group select-none justify-end"
@@ -261,7 +258,6 @@ exports[`FifoUnitLedgerSection characterization > matches the baseline DOM for t
                     class="h-9 align-middle px-3 py-2 border-r border-t border-border/20 dark:border-white/[0.03] text-[11px] uppercase tracking-wider font-semibold text-right bg-amber-500/[0.03] dark:bg-amber-500/[0.06] text-slate-600 dark:text-zinc-400 shadow-[0_1px_0_0_var(--border-light)]"
                   >
                     <div
-                      aria-controls="radix-:rs:"
                       aria-expanded="false"
                       aria-haspopup="dialog"
                       class="flex items-center gap-1 w-full cursor-pointer hover:text-foreground transition-colors group select-none justify-end"
@@ -301,7 +297,6 @@ exports[`FifoUnitLedgerSection characterization > matches the baseline DOM for t
                     class="h-9 align-middle px-3 py-2 border-r border-t border-slate-300/40 dark:border-zinc-700/40 text-[11px] uppercase tracking-wider font-semibold text-right bg-amber-500/[0.03] dark:bg-amber-500/[0.06] text-slate-600 dark:text-zinc-400 shadow-[0_1px_0_0_var(--border-light)]"
                   >
                     <div
-                      aria-controls="radix-:rt:"
                       aria-expanded="false"
                       aria-haspopup="dialog"
                       class="flex items-center gap-1 w-full cursor-pointer hover:text-foreground transition-colors group select-none justify-end"
@@ -341,7 +336,6 @@ exports[`FifoUnitLedgerSection characterization > matches the baseline DOM for t
                     class="h-9 align-middle px-3 py-2 border-r border-t border-border/20 dark:border-white/[0.03] text-[11px] uppercase tracking-wider font-semibold text-right bg-emerald-500/[0.03] dark:bg-emerald-500/[0.06] text-slate-600 dark:text-zinc-400 shadow-[0_1px_0_0_var(--border-light)] w-[80px]"
                   >
                     <div
-                      aria-controls="radix-:ru:"
                       aria-expanded="false"
                       aria-haspopup="dialog"
                       class="flex items-center gap-1 w-full cursor-pointer hover:text-foreground transition-colors group select-none justify-end"
@@ -381,7 +375,6 @@ exports[`FifoUnitLedgerSection characterization > matches the baseline DOM for t
                     class="h-9 align-middle px-3 py-2 border-r border-t border-border/20 dark:border-white/[0.03] text-[11px] uppercase tracking-wider font-semibold text-right bg-emerald-500/[0.03] dark:bg-emerald-500/[0.06] text-slate-600 dark:text-zinc-400 shadow-[0_1px_0_0_var(--border-light)]"
                   >
                     <div
-                      aria-controls="radix-:rv:"
                       aria-expanded="false"
                       aria-haspopup="dialog"
                       class="flex items-center gap-1 w-full cursor-pointer hover:text-foreground transition-colors group select-none justify-end"
@@ -421,7 +414,6 @@ exports[`FifoUnitLedgerSection characterization > matches the baseline DOM for t
                     class="h-9 align-middle px-3 py-2 border-r border-t border-slate-300/40 dark:border-zinc-700/40 text-[11px] uppercase tracking-wider font-semibold text-right bg-emerald-500/[0.03] dark:bg-emerald-500/[0.06] text-slate-600 dark:text-zinc-400 shadow-[0_1px_0_0_var(--border-light)]"
                   >
                     <div
-                      aria-controls="radix-:r10:"
                       aria-expanded="false"
                       aria-haspopup="dialog"
                       class="flex items-center gap-1 w-full cursor-pointer hover:text-foreground transition-colors group select-none justify-end"
@@ -461,7 +453,6 @@ exports[`FifoUnitLedgerSection characterization > matches the baseline DOM for t
                     class="h-9 align-middle px-3 py-2 border-r border-t border-border/20 dark:border-white/[0.03] text-[11px] uppercase tracking-wider font-semibold text-right bg-slate-500/[0.02] dark:bg-zinc-500/[0.04] text-slate-600 dark:text-zinc-400 shadow-[0_1px_0_0_var(--border-light)] w-[80px]"
                   >
                     <div
-                      aria-controls="radix-:r11:"
                       aria-expanded="false"
                       aria-haspopup="dialog"
                       class="flex items-center gap-1 w-full cursor-pointer hover:text-foreground transition-colors group select-none justify-end"
@@ -501,7 +492,6 @@ exports[`FifoUnitLedgerSection characterization > matches the baseline DOM for t
                     class="h-9 align-middle px-3 py-2 border-r border-t border-slate-300/40 dark:border-zinc-700/40 text-[11px] uppercase tracking-wider font-semibold text-right bg-slate-500/[0.02] dark:bg-zinc-500/[0.04] text-slate-600 dark:text-zinc-400 shadow-[0_1px_0_0_var(--border-light)]"
                   >
                     <div
-                      aria-controls="radix-:r12:"
                       aria-expanded="false"
                       aria-haspopup="dialog"
                       class="flex items-center gap-1 w-full cursor-pointer hover:text-foreground transition-colors group select-none justify-end"
@@ -541,7 +531,6 @@ exports[`FifoUnitLedgerSection characterization > matches the baseline DOM for t
                     class="h-9 align-middle px-3 py-2 border-r border-t border-border/20 dark:border-white/[0.03] text-[11px] uppercase tracking-wider font-semibold text-right bg-purple-500/[0.03] dark:bg-purple-500/[0.06] text-slate-600 dark:text-zinc-400 shadow-[0_1px_0_0_var(--border-light)] w-[80px]"
                   >
                     <div
-                      aria-controls="radix-:r13:"
                       aria-expanded="false"
                       aria-haspopup="dialog"
                       class="flex items-center gap-1 w-full cursor-pointer hover:text-foreground transition-colors group select-none justify-end"
@@ -581,7 +570,6 @@ exports[`FifoUnitLedgerSection characterization > matches the baseline DOM for t
                     class="h-9 align-middle px-3 py-2 border-r border-t border-border/20 dark:border-white/[0.03] text-[11px] uppercase tracking-wider font-semibold text-right bg-purple-500/[0.03] dark:bg-purple-500/[0.06] text-slate-600 dark:text-zinc-400 shadow-[0_1px_0_0_var(--border-light)]"
                   >
                     <div
-                      aria-controls="radix-:r14:"
                       aria-expanded="false"
                       aria-haspopup="dialog"
                       class="flex items-center gap-1 w-full cursor-pointer hover:text-foreground transition-colors group select-none justify-end"
@@ -621,7 +609,6 @@ exports[`FifoUnitLedgerSection characterization > matches the baseline DOM for t
                     class="h-9 align-middle px-3 py-2 border-r border-t border-border/20 dark:border-white/[0.03] text-[11px] uppercase tracking-wider font-semibold text-right bg-purple-500/[0.03] dark:bg-purple-500/[0.06] text-slate-600 dark:text-zinc-400 shadow-[0_1px_0_0_var(--border-light)] min-w-[100px]"
                   >
                     <div
-                      aria-controls="radix-:r15:"
                       aria-expanded="false"
                       aria-haspopup="dialog"
                       class="flex items-center gap-1 w-full cursor-pointer hover:text-foreground transition-colors group select-none justify-end"
@@ -661,7 +648,6 @@ exports[`FifoUnitLedgerSection characterization > matches the baseline DOM for t
                     class="h-9 align-middle px-3 py-2 border-r border-t border-border/20 dark:border-white/[0.03] text-[11px] uppercase tracking-wider font-semibold text-right bg-purple-500/[0.03] dark:bg-purple-500/[0.06] text-slate-600 dark:text-zinc-400 shadow-[0_1px_0_0_var(--border-light)] min-w-[100px]"
                   >
                     <div
-                      aria-controls="radix-:r16:"
                       aria-expanded="false"
                       aria-haspopup="dialog"
                       class="flex items-center gap-1 w-full cursor-pointer hover:text-foreground transition-colors group select-none justify-end"
@@ -701,7 +687,6 @@ exports[`FifoUnitLedgerSection characterization > matches the baseline DOM for t
                     class="h-9 align-middle px-3 py-2 border-r border-t border-border/20 dark:border-white/[0.03] text-[11px] uppercase tracking-wider font-semibold text-right bg-purple-500/[0.03] dark:bg-purple-500/[0.06] text-slate-600 dark:text-zinc-400 shadow-[0_1px_0_0_var(--border-light)] min-w-[100px]"
                   >
                     <div
-                      aria-controls="radix-:r17:"
                       aria-expanded="false"
                       aria-haspopup="dialog"
                       class="flex items-center gap-1 w-full cursor-pointer hover:text-foreground transition-colors group select-none justify-end"
@@ -741,7 +726,6 @@ exports[`FifoUnitLedgerSection characterization > matches the baseline DOM for t
                     class="h-9 align-middle px-3 py-2 border-t border-border/20 dark:border-white/[0.03] text-[11px] uppercase tracking-wider font-semibold text-right bg-purple-500/[0.03] dark:bg-purple-500/[0.06] text-slate-600 dark:text-zinc-400 shadow-[0_1px_0_0_var(--border-light)] min-w-[70px]"
                   >
                     <div
-                      aria-controls="radix-:r18:"
                       aria-expanded="false"
                       aria-haspopup="dialog"
                       class="flex items-center gap-1 w-full cursor-pointer hover:text-foreground transition-colors group select-none justify-end"
@@ -1468,7 +1452,6 @@ exports[`FifoUnitLedgerSection characterization > matches the baseline DOM for t
               Hiển thị
                
               <button
-                aria-controls="radix-:r1h:"
                 aria-expanded="false"
                 aria-haspopup="dialog"
                 class="inline-flex items-center gap-1 px-2 py-[3px] border border-border/60 dark:border-white/[0.06] rounded-[6px] text-xs text-foreground bg-surface hover:bg-surface-hover dark:hover:bg-white/[0.05] cursor-pointer outline-none transition-colors shadow-2xs"

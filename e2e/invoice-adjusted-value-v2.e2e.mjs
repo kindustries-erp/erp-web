@@ -38,6 +38,7 @@ const compact = (text) => text.replace(/\s+/g, " ");
 const stamp = String(Date.now() % 1_000_000_000);
 const TAX = `E2E${stamp}`;
 const no = (suffix) => `${stamp}${suffix}`;
+const INVOICE_DATE = "2026-12-15";
 const created = [];
 const item = (description, quantity, unitPrice, amount) => ({
   description,
@@ -53,7 +54,7 @@ const createInvoice = async (suffix, total, taxInvoiceStatus, extra = {}) => {
   const res = await call("POST", INVOICES, {
     invoiceNo: no(suffix),
     serialNo: "E2E26",
-    invoiceDate: "2026-12-15",
+    invoiceDate: INVOICE_DATE,
     direction: "OUT",
     sellerName: "E2E bên bán",
     sellerTaxCode: "E2ESELLER",
@@ -142,6 +143,8 @@ try {
   const session = await openBrowser({ email: ADMIN });
   browser = session.browser;
   const { page } = session;
+  // Bảng mở ở "tháng này": đứng ở ngày của hóa đơn thử
+  await page.clock.setFixedTime(new Date(`${INVOICE_DATE}T10:00`));
   page.setDefaultTimeout(30000);
   page.setDefaultNavigationTimeout(90000);
   const drawer = () => page.locator('[role="dialog"]').last();

@@ -69,4 +69,18 @@ describe("V2Combobox onSearchChange", () => {
     });
     expect(screen.getByText("GR-PDV2611-0040")).toBeInTheDocument();
   });
+
+  it("mở sẵn với chữ đã gõ", () => {
+    render(
+      <V2Combobox
+        options={options}
+        value={null}
+        onValueChange={vi.fn()}
+        defaultOpen
+        defaultSearch="HĐ 2"
+      />,
+    );
+    expect(screen.getByDisplayValue("HĐ 2")).toBeInTheDocument();
+    expect(screen.getAllByRole("option")).toHaveLength(1);
+  });
 });

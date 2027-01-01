@@ -9,6 +9,7 @@ import {
   Filter,
   Italic,
   Redo2,
+  Table2,
   Strikethrough,
   Underline,
   Undo2,
@@ -46,6 +47,10 @@ export interface SpreadsheetToolbarProps {
   hasMerge?: boolean;
   canMerge?: boolean;
   onToggleMerge?: () => void;
+  /** Nút Pivot: tạo pivot, hoặc hiện/ẩn bảng cấu hình khi đang ở sheet pivot. */
+  onPivot?: () => void;
+  isPivot?: boolean;
+  pivotPanelOpen?: boolean;
 }
 
 const ICON = "h-3.5 w-3.5";
@@ -73,6 +78,22 @@ export const SpreadsheetToolbar: React.FC<SpreadsheetToolbarProps> = (
         disabled={!props.canRedo}
         onClick={props.onRedo}
       />
+      {props.onPivot && (
+        <ToolBtn
+          label={t(
+            `v2.spreadsheet.pivot.${
+              !props.isPivot
+                ? "create"
+                : props.pivotPanelOpen
+                  ? "hidePanel"
+                  : "showPanel"
+            }`,
+          )}
+          icon={<Table2 className={ICON} />}
+          active={props.isPivot ? Boolean(props.pivotPanelOpen) : undefined}
+          onClick={props.onPivot}
+        />
+      )}
       <Divider />
       <SpreadsheetFontSizeSelect activeStyle={s} onApplyStyle={apply} />
       <ToolBtn

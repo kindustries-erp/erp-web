@@ -1,13 +1,14 @@
 import * as React from "react";
-import toast from "react-hot-toast";
 import {
   closeOpenParens,
   formatCellAddress,
   formatSelectionRef,
+  useSheetSwitch,
   useSpreadsheetClipboard,
   useSpreadsheetDraft,
   useSpreadsheetState,
   useSpreadsheetEditOps,
+  useSpreadsheetPivotOps,
   SpreadsheetEditingSource,
   SpreadsheetEditMode,
 } from "@/v2/core/spreadsheet-core";
@@ -16,6 +17,7 @@ import { useV2UrlParam } from "@/v2/shared/hooks/useV2UrlParam";
 import { useSpreadsheetPersonalInitialDraft } from "./useSpreadsheetPersonalInitialDraft";
 import { useWorkbookFileActions } from "./useWorkbookFileActions";
 import { useWorkbookServerSync } from "./useWorkbookServerSync";
+import { notify } from "../../utils/notify";
 
 export function useSpreadsheetWorkspacePage(instanceIndex?: number) {
   const { t } = useV2Translation();
@@ -24,7 +26,17 @@ export function useSpreadsheetWorkspacePage(instanceIndex?: number) {
     urlId,
     instanceIndex,
   );
-  const state = useSpreadsheetState(initialDraft);
+  const onPivotLocked = React.useCallback(
+    () => notify.warning(t("v2.spreadsheet.pivot.locked")),
+    [t],
+  );
+  const state = useSpreadsheetState(initialDraft, { onPivotLocked });
+  const pivot = useSpreadsheetPivotOps({
+    ...state,
+    detailName: t("v2.spreadsheet.pivot.detailName"),
+    onNotice: (notice) =>
+      notify.warning(t(`v2.spreadsheet.pivot.notice.${notice}`)),
+  });
   const sync = useWorkbookServerSync({
     urlId,
     setUrlId,
@@ -62,7 +74,7 @@ export function useSpreadsheetWorkspacePage(instanceIndex?: number) {
           value: editingValue,
         }
       : null,
-    onWriteError: () => toast.error(t("v2.spreadsheet.toast.draftSaveFailed")),
+    onWriteError: () => notify.error(t("v2.spreadsheet.toast.draftSaveFailed")),
   });
 
   const activeAddr = formatCellAddress(
@@ -74,13 +86,17 @@ export function useSpreadsheetWorkspacePage(instanceIndex?: number) {
   const activeCellStyle = state.activeSheet.cells[activeAddr]?.style;
 
   const edit = useSpreadsheetEditOps(state);
+  const sheetSwitch = useSheetSwitch({
+    ...state,
+    editing: editingAddr !== null,
+  });
   const clipboard = useSpreadsheetClipboard({
     activeSheet: state.activeSheet,
     selection: state.selection,
     evalMap: state.activeEvalMap,
     updateActiveSheet: state.updateActiveSheet,
     onPasteNumericCount: (count) =>
-      toast.success(
+      notify.success(
         t("v2.spreadsheet.toast.pastedNumbers", {
           count,
           defaultValue: `Đã dán dữ liệu và nhận dạng ${count} ô số`,
@@ -94,6 +110,10 @@ export function useSpreadsheetWorkspacePage(instanceIndex?: number) {
       initialValue?: string,
       source: SpreadsheetEditingSource = SpreadsheetEditingSource.CELL,
     ) => {
+      if (state.isLocked) {
+        onPivotLocked();
+        return;
+      }
       const nextVal =
         initialValue !== undefined
           ? initialValue
@@ -108,7 +128,7 @@ export function useSpreadsheetWorkspacePage(instanceIndex?: number) {
       setEditingValue(nextVal);
       setCaretPos(nextVal.length);
     },
-    [state.activeSheet.cells],
+    [onPivotLocked, state.activeSheet.cells, state.isLocked],
   );
 
   const handleCommitEdit = React.useCallback(
@@ -141,6 +161,7 @@ export function useSpreadsheetWorkspacePage(instanceIndex?: number) {
 
   return {
     ...state,
+    ...sheetSwitch,
     activeAddr,
     selectionRef,
     formulaInputValue:
@@ -159,6 +180,7 @@ export function useSpreadsheetWorkspacePage(instanceIndex?: number) {
     sync,
     clipboard,
     edit,
+    pivot,
     handleStartEdit,
     handleCommitEdit,
     handleCommitFromBar,

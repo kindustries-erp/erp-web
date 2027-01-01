@@ -28,4 +28,28 @@ describe("SheetTabsBar", () => {
     expect(onRemove).toHaveBeenCalledWith(sheets[1].id);
     expect(onSelect).not.toHaveBeenCalled();
   });
+
+  it("chế độ chỉ chọn: tab đúng vai trò, không có nút thêm, xóa, không đổi tên", () => {
+    const onSelect = vi.fn();
+    render(
+      <SheetTabsBar
+        sheets={[
+          { id: "work", name: "Đối soát" },
+          { id: "bank", name: "Sao kê" },
+        ]}
+        activeSheetId="work"
+        stats={null}
+        onSelectSheet={onSelect}
+      />,
+    );
+    expect(screen.queryAllByRole("button")).toHaveLength(0);
+    expect(screen.getByRole("tab", { selected: true })).toHaveTextContent(
+      "Đối soát",
+    );
+    const bank = screen.getByRole("tab", { name: "Sao kê" });
+    fireEvent.doubleClick(bank);
+    expect(screen.queryByRole("textbox")).toBeNull();
+    fireEvent.click(bank);
+    expect(onSelect).toHaveBeenCalledWith("bank");
+  });
 });

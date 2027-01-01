@@ -14,6 +14,7 @@ import {
   SHOTS,
   WEB,
 } from "./file-attachments-helpers.mjs";
+import { findWorkingMonth } from "./e2e-working-month.mjs";
 import { createFlowPage, newSharpPage } from "./flow-page.mjs";
 import { FLOWS } from "./cashflow-kind-column.flows.mjs";
 
@@ -62,7 +63,9 @@ const dbName = (await db.query("SELECT current_database() AS name")).rows[0]
   .name;
 if (/prod/i.test(dbName)) throw new Error("Không chạy trên DB production");
 console.log(`DB đối chiếu: ${dbName}`);
-const now = new Date();
+const call = apiCall(await apiLogin(EMAIL));
+const working = await findWorkingMonth(call);
+const { now } = working;
 const month = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-01`;
 const statementSql = async (type) => {
   const { rows } = await db.query(
@@ -74,7 +77,6 @@ const statementSql = async (type) => {
   return { count: Number(rows[0].count), total: Number(rows[0].total ?? 0) };
 };
 
-const call = apiCall(await apiLogin(EMAIL));
 const setPrefs = async (id, prefs) => {
   const r = await call("PATCH", `${PREFS}/${encodeURIComponent(id)}`, prefs);
   if (r.status >= 300) throw new Error(`Lưu cấu hình ${id}: ${r.status}`);
@@ -145,6 +147,7 @@ const viewButton = () =>
 try {
   for (const id of TABLES) await setPrefs(id, EMPTY);
   page = await newSharpPage(session.browser, session.page);
+  await working.apply(page);
   page.setDefaultTimeout(20000);
   page.on("pageerror", (e) => errors.push(e.message));
 
@@ -257,26 +260,14 @@ try {
     `${cashDb.rows[0].count} dòng`,
   );
 
-  // Đã tự kéo thứ tự cột từ trước, lúc chưa có cột Loại. Trang chỉ nạp cấu hình từ máy chủ khi đăng nhập
-  // nên đặt thẳng vào bản lưu trên trình duyệt.
-  await page.evaluate(
-    ([id, value]) => {
-      const key = "v2_table_preferences";
-      const store = JSON.parse(localStorage.getItem(key));
-      store.state.tables[id] = value;
-      localStorage.setItem(key, JSON.stringify(store));
+  // Đã tự kéo thứ tự cột từ trước, lúc chưa có cột Loại.
+  await setPrefs(BANK, {
+    ...EMPTY,
+    columns: {
+      ...EMPTY.columns,
+      order: ["referenceNumber", "transDate", "signedAmount"],
     },
-    [
-      BANK,
-      {
-        ...EMPTY,
-        columns: {
-          ...EMPTY.columns,
-          order: ["referenceNumber", "transDate", "signedAmount"],
-        },
-      },
-    ],
-  );
+  });
   await goto("/cashflow-management?tab=bank")();
   await page.locator("main tbody tr td:nth-child(4)").first().waitFor();
   const own = await headers();

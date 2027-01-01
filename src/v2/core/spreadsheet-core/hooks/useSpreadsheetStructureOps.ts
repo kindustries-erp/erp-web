@@ -16,6 +16,7 @@ export interface UseSpreadsheetStructureOpsParams {
     updater: (prev: SpreadsheetSheet[]) => SpreadsheetSheet[],
   ) => void;
   setSelection: (range: SelectionRange) => void;
+  onPivotLocked?: () => void;
 }
 
 /**
@@ -27,16 +28,18 @@ export function useSpreadsheetStructureOps({
   selection,
   commitSheets,
   setSelection,
+  onPivotLocked,
 }: UseSpreadsheetStructureOpsParams) {
   const run = React.useCallback(
     (change: SpreadsheetStructureChange): boolean => {
+      if (activeSheet.pivot) onPivotLocked?.();
       if (!canApplyStructureChange(activeSheet, change)) return false;
       commitSheets((prev) =>
         applyStructureChange(prev, activeSheet.id, change),
       );
       return true;
     },
-    [activeSheet, commitSheets],
+    [activeSheet, commitSheets, onPivotLocked],
   );
 
   return React.useMemo(() => {

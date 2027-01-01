@@ -1,6 +1,7 @@
 import * as React from "react";
 import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu";
 import { cn } from "@/v2/shared/utils/cn";
+import { withEscapeClaim } from "@/v2/shared/utils/escapeLayer";
 
 export const DropdownMenu = DropdownMenuPrimitive.Root;
 export const DropdownMenuTrigger = DropdownMenuPrimitive.Trigger;
@@ -19,7 +20,14 @@ export const DropdownMenuContent = React.forwardRef<
   DropdownMenuContentProps
 >(
   (
-    { className, sideOffset = 4, align = "start", container, ...props },
+    {
+      className,
+      sideOffset = 4,
+      align = "start",
+      container,
+      onEscapeKeyDown,
+      ...props
+    },
     ref,
   ) => (
     <DropdownMenuPrimitive.Portal container={container}>
@@ -39,6 +47,7 @@ export const DropdownMenuContent = React.forwardRef<
           className,
         )}
         {...props}
+        onEscapeKeyDown={withEscapeClaim(onEscapeKeyDown)}
       />
     </DropdownMenuPrimitive.Portal>
   ),

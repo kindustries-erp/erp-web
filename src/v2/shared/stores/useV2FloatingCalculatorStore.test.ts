@@ -1,5 +1,9 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { useV2FloatingCalculatorStore } from "./useV2FloatingCalculatorStore";
+import {
+  getFx570Store,
+  useV2FloatingCalculatorStore,
+  V2_FX570_STORAGE_KEY,
+} from "./useV2FloatingCalculatorStore";
 
 describe("useV2FloatingCalculatorStore", () => {
   beforeEach(() => {
@@ -125,5 +129,46 @@ describe("useV2FloatingCalculatorStore", () => {
     );
     store.clearTargetIfMatch("field-1");
     expect(useV2FloatingCalculatorStore.getState().activeTarget).toBeNull();
+  });
+
+  it("recalls history with up/down only when empty, just evaluated or already browsing", () => {
+    const get = useV2FloatingCalculatorStore.getState;
+    expect(get().recallHistory(-1, "en")).toBe(false);
+    for (const expr of ["1 + 1", "2 + 2", "3 + 3"]) {
+      get().setExpression(expr);
+      get().evaluateCurrent("en");
+    }
+
+    // Vừa tính xong: bỏ qua phép đang hiện
+    expect(get().recallHistory(-1, "en")).toBe(true);
+    expect(get().expression).toBe("2 + 2");
+    get().recallHistory(-1, "en");
+    get().recallHistory(-1, "en");
+    expect(get().expression).toBe("1 + 1");
+    get().recallHistory(1, "en");
+    get().recallHistory(1, "en");
+    expect(get().expression).toBe("3 + 3");
+    get().recallHistory(1, "en");
+    expect(get().expression).toBe("");
+    get().recallHistory(-1, "en");
+    expect(get().expression).toBe("3 + 3");
+
+    // Đang gõ dở: mũi tên trả về cho ô nhập
+    get().setExpression("3 + 34");
+    expect(get().recallHistory(-1, "en")).toBe(false);
+    expect(get().expression).toBe("3 + 34");
+  });
+
+  it("keeps each calculator's data and storage apart", () => {
+    const second = getFx570Store(2);
+    second.getState().resetStore();
+    second.getState().setExpression("5 + 5");
+    second.getState().evaluateCurrent("en");
+    expect(second.getState().ans).toBe(10);
+    expect(useV2FloatingCalculatorStore.getState().history).toHaveLength(0);
+    expect(localStorage.getItem(`${V2_FX570_STORAGE_KEY}_2`)).toContain(
+      "5 + 5",
+    );
+    expect(localStorage.getItem(V2_FX570_STORAGE_KEY)).not.toContain("5 + 5");
   });
 });

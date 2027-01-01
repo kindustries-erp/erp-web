@@ -12,19 +12,8 @@ const meta: Meta<typeof ReconciliationGarageDrawer> = {
       </QueryClientProvider>
     ),
   ],
-  args: {
-    target: {},
-    onClose: () => undefined,
-  },
+  args: { open: true, onClose: () => undefined },
 };
 export default meta;
 
-type Story = StoryObj<typeof ReconciliationGarageDrawer>;
-
-/** Mọi phiếu dịch vụ trong kỳ. */
-export const AllCases: Story = {};
-
-/** Riêng một phiếu dịch vụ. */
-export const SingleCase: Story = {
-  args: { target: { caseId: "case-1", caseCode: "PDV-0001" } },
-};
+export const Default: StoryObj<typeof ReconciliationGarageDrawer> = {};

@@ -44,6 +44,7 @@ export function V2StandardTableDesktop<T>(props: V2StandardTableProps<T>) {
     views,
     filterPresets,
     pinnedFilters,
+    leadInfo,
     toolbarProps,
     requestedTab,
     inlineCreateMode,
@@ -93,7 +94,7 @@ export function V2StandardTableDesktop<T>(props: V2StandardTableProps<T>) {
           <div
             ref={scroll.scrollRef}
             className={cn(
-              "relative [container-type:inline-size] flex min-h-0 w-full flex-1 flex-col overflow-auto [overflow-anchor:none] rounded-xl border border-border/20 dark:border-transparent bg-surface [box-shadow:var(--panel-shadow)] transition-shadow duration-150",
+              "group/lead relative [container-type:inline-size] flex min-h-0 w-full flex-1 flex-col overflow-auto [overflow-anchor:none] rounded-xl border border-border/20 dark:border-transparent bg-surface [box-shadow:var(--panel-shadow)] transition-shadow duration-150",
               scroll.isScrolledTop &&
                 "shadow-[inset_0_4px_6px_-2px_rgba(0,0,0,0.05)]",
               scroll.isScrolledBottom &&
@@ -126,6 +127,7 @@ export function V2StandardTableDesktop<T>(props: V2StandardTableProps<T>) {
               loadingLabel={loadingLabel}
               menuRowKey={menuRowKey}
               rowActions={rowActions}
+              leadInfo={leadInfo.items}
               getRowClassName={props.getRowClassName}
               onRowClick={onRowClick}
               onRowDoubleClick={onRowDoubleClick}
@@ -169,6 +171,7 @@ export function V2StandardTableDesktop<T>(props: V2StandardTableProps<T>) {
         filters={filters}
         extraContent={props.toolbar?.filterPanel?.extraContent}
         pins={pinnedFilters.pins}
+        leadInfo={leadInfo.editor}
         columnToggle={hasTableSettings ? toolbarProps.columnToggle : undefined}
         requestedTab={requestedTab}
         inlineCreateMode={inlineCreateMode}

@@ -1,5 +1,6 @@
 import * as React from "react";
 import { V2MiniViewCard } from "@/v2/shared/components/molecules/v2-mini-view-card";
+import { useV2Fx570Shortcuts } from "@/v2/shared/hooks/useV2Fx570Shortcuts";
 import { useV2MiniViewStore } from "@/v2/shared/stores/useV2MiniViewStore";
 
 /**
@@ -7,6 +8,7 @@ import { useV2MiniViewStore } from "@/v2/shared/stores/useV2MiniViewStore";
  * hoàn toàn độc lập với vòng đời chuyển trang (không cần keep-alive cả page).
  */
 export const V2MiniViewHost: React.FC = () => {
+  useV2Fx570Shortcuts();
   const entries = useV2MiniViewStore((s) => s.entries);
   const order = useV2MiniViewStore((s) => s.order);
   const closeMiniView = useV2MiniViewStore((s) => s.closeMiniView);

@@ -6,11 +6,13 @@ import { V2ColumnToggleList } from "@/v2/shared/components/molecules/v2-column-t
 import { DrawerSection } from "@/v2/shared/components/molecules/v2-drawer-section";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { V2InlineCreateViewForm } from "./V2TableFilterDrawer.inline-forms";
+import { V2TableLeadInfoSection } from "./V2TableFilterDrawer.leadinfo-section";
 import type { V2TableFilterDrawerProps } from "./V2TableFilterDrawer.type";
 
 /** Tab Chế độ xem: chế độ xem đã lưu ở trên, bật/tắt và sắp xếp cột ở dưới. */
 export function V2TableViewsTab<T>({
   columnToggle,
+  leadInfo,
   viewModes,
   viewCreate,
   inlineCreateMode,
@@ -153,6 +155,7 @@ export function V2TableViewsTab<T>({
   return (
     <div className="flex flex-col gap-4">
       {savedSection}
+      {leadInfo && <V2TableLeadInfoSection {...leadInfo} />}
       {columnsSection}
     </div>
   );

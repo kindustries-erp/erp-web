@@ -1,15 +1,13 @@
 import * as React from "react";
 import { flexRender } from "@tanstack/react-table";
 import type { Row } from "@tanstack/react-table";
-import {
-  V2TableRowHoverActions,
-  hasRowActions,
-} from "@/v2/shared/components/molecules/v2-table-row-actions";
+import { hasRowActions } from "@/v2/shared/components/molecules/v2-table-row-actions";
+import type { V2LeadInfoItem } from "@/v2/shared/components/molecules/v2-table-row-lead-info";
 import { TableCell, TableRow } from "@/v2/shared/ui";
 import type { V2RowActionGroup } from "@/v2/shared/types/v2-table";
 import { cn } from "@/v2/shared/utils/cn";
-import { V2_ROW_ACTIONS_COLUMN_WIDTH } from "../header/V2StandardTable.header";
 import { ALIGN_CLASS, V2TableDataCell } from "./V2StandardTable.data-cell";
+import { V2TableRowEndCell } from "./V2StandardTable.row-end-cell";
 import type { V2Column } from "../V2StandardTable.type";
 
 /** Phần tử tương tác trong dòng: click/double-click trên đó không kích hoạt hành động của cả dòng */
@@ -34,6 +32,7 @@ export interface V2TableRowProps<T> {
   isMenuOpen: boolean;
   columnsByKey: Map<string, V2Column<T>>;
   rowActions?: (row: T) => V2RowActionGroup[];
+  leadInfo?: V2LeadInfoItem<T>[];
   onRowClick?: (row: T) => void;
   onRowDoubleClick?: (row: T) => void;
   selectOnRowClick?: boolean;
@@ -54,6 +53,7 @@ function V2TableRowInner<T>({
   isMenuOpen,
   columnsByKey,
   rowActions,
+  leadInfo,
   onRowClick,
   onRowDoubleClick,
   selectOnRowClick,
@@ -205,12 +205,11 @@ function V2TableRowInner<T>({
           />
         );
       })}
-      <TableCell
-        style={{ minWidth: V2_ROW_ACTIONS_COLUMN_WIDTH }}
-        className="pointer-events-none sticky right-0 z-20 border-none bg-transparent p-0"
-      >
-        {hasActions && <V2TableRowHoverActions groups={groups} />}
-      </TableCell>
+      <V2TableRowEndCell
+        row={row.original}
+        groups={groups}
+        leadInfo={leadInfo}
+      />
     </TableRow>
   );
 }
@@ -234,6 +233,7 @@ function areV2TableRowPropsEqual<T>(
     prev.isMenuOpen === next.isMenuOpen &&
     prev.columnsByKey === next.columnsByKey &&
     prev.rowActions === next.rowActions &&
+    prev.leadInfo === next.leadInfo &&
     prev.onRowClick === next.onRowClick &&
     prev.onRowDoubleClick === next.onRowDoubleClick &&
     prev.selectOnRowClick === next.selectOnRowClick &&

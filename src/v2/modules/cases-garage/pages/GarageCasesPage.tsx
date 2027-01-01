@@ -103,7 +103,7 @@ function GarageCasesContent({
     onOpenGuide: header.openGuide,
     onOpenReconcile: header.openReconcile
       ? (item: GarageCaseListItem) =>
-          header.openReconcile?.({ caseId: item.id, caseCode: item.caseCode })
+          header.openReconcile?.({ caseId: item.id })
       : undefined,
     onOpenReconcilePeriod: header.openReconcilePeriod,
   };

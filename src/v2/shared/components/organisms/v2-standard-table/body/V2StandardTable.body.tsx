@@ -1,5 +1,6 @@
 import * as React from "react";
 import type { Table } from "@tanstack/react-table";
+import type { V2LeadInfoItem } from "@/v2/shared/components/molecules/v2-table-row-lead-info";
 import { TableBody, TableCell, TableRow } from "@/v2/shared/ui";
 import type { V2RowActionGroup } from "@/v2/shared/types/v2-table";
 import { cn } from "@/v2/shared/utils/cn";
@@ -22,6 +23,8 @@ export interface V2TableBodyRowsProps<T> {
   loadingLabel: string;
   menuRowKey: string | null;
   rowActions?: (row: T) => V2RowActionGroup[];
+  /** Thông tin trong khối nổi bên trái; mảng phải giữ nguyên tham chiếu giữa các lần render */
+  leadInfo?: V2LeadInfoItem<T>[];
   onRowClick?: (row: T) => void;
   onRowDoubleClick?: (row: T) => void;
   selectOnRowClick?: boolean;
@@ -47,6 +50,7 @@ export function V2TableBodyRows<T>({
   loadingLabel,
   menuRowKey,
   rowActions,
+  leadInfo,
   onRowClick,
   onRowDoubleClick,
   selectOnRowClick,
@@ -107,6 +111,7 @@ export function V2TableBodyRows<T>({
               isMenuOpen={menuRowKey === row.id}
               columnsByKey={columnsByKey}
               rowActions={rowActions}
+              leadInfo={leadInfo}
               onRowClick={onRowClick}
               onRowDoubleClick={onRowDoubleClick}
               selectOnRowClick={selectOnRowClick}

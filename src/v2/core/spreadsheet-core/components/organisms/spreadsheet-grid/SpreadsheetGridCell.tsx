@@ -10,6 +10,7 @@ import { cn } from "@/v2/shared/utils/cn";
 import { SPREADSHEET_TONE as TONE } from "../../../utils/spreadsheetTone";
 import { SpreadsheetCellEditor } from "./SpreadsheetCellEditor";
 import { SpreadsheetGridCellContent } from "./SpreadsheetGridCellContent";
+import { gridCellPropsEqual } from "./gridCellEqual.helper";
 import { buildGridCellStyle } from "./spreadsheetCellStyle.helper";
 
 export interface SpreadsheetGridCellProps {
@@ -23,6 +24,7 @@ export interface SpreadsheetGridCellProps {
   stickyLeft?: number;
   sheet: SpreadsheetSheet;
   evalCell?: EvaluatedCell;
+  note?: string;
   /** Ô thuộc vùng quét nhiều ô: tô nền nhạt. */
   isSelected: boolean;
   /** Viền mép vùng quét (box-shadow inset), xem `rangeCellDecor`. */
@@ -45,6 +47,9 @@ export interface SpreadsheetGridCellProps {
   onMouseDown: (e: React.MouseEvent) => void;
   onMouseEnter: () => void;
   onDoubleClick: () => void;
+  /** Nhãn nhóm pivot: đang thu gọn hay mở; undefined là ô thường. */
+  groupCollapsed?: boolean;
+  onToggleGroup?: () => void;
   onChangeEditingValue: (val: string) => void;
   onCaretChange?: (pos: number) => void;
   onCommitEdit: (dRow?: number, dCol?: number, fillSelection?: boolean) => void;
@@ -64,6 +69,7 @@ export const SpreadsheetGridCell: React.FC<SpreadsheetGridCellProps> =
       stickyLeft,
       sheet,
       evalCell,
+      note,
       isSelected,
       rangeShadow,
       isActive,
@@ -81,6 +87,8 @@ export const SpreadsheetGridCell: React.FC<SpreadsheetGridCellProps> =
       onMouseDown,
       onMouseEnter,
       onDoubleClick,
+      groupCollapsed,
+      onToggleGroup,
       onChangeEditingValue,
       onCaretChange,
       onCommitEdit,
@@ -107,6 +115,7 @@ export const SpreadsheetGridCell: React.FC<SpreadsheetGridCellProps> =
         <td
           data-spreadsheet-cell="true"
           data-cell={formatCellAddress(row, col)}
+          data-col={col}
           data-merged={rowSpan || colSpan ? "true" : undefined}
           rowSpan={rowSpan}
           colSpan={colSpan}
@@ -147,7 +156,9 @@ export const SpreadsheetGridCell: React.FC<SpreadsheetGridCellProps> =
               col={col}
               sheet={sheet}
               evalCell={evalCell}
-              note={sheet.cells[formatCellAddress(row, col)]?.note}
+              note={note}
+              groupCollapsed={groupCollapsed}
+              onToggleGroup={onToggleGroup}
               showFilterButton={showFilterButton}
               evalMap={evalMap}
               onApplyFilter={onApplyFilter}
@@ -165,5 +176,6 @@ export const SpreadsheetGridCell: React.FC<SpreadsheetGridCellProps> =
         </td>
       );
     },
+    gridCellPropsEqual,
   );
 SpreadsheetGridCell.displayName = "SpreadsheetGridCell";

@@ -21,11 +21,11 @@ export const REVIEW_STATUS_VARIANT: Record<
 /** Badge trạng thái của một dòng file trong drawer xem trước. */
 export const ReconciliationReviewStatusBadge: React.FC<
   ReconciliationReviewStatusBadgeProps
-> = ({ status }) => {
+> = ({ status, relink }) => {
   const text = useReconciliationText();
   return (
     <V2Badge size="sm" variant={REVIEW_STATUS_VARIANT[status]}>
-      {text(`review.statuses.${status}`)}
+      {text(`review.statuses.${status === "LINK" && relink ? relink : status}`)}
     </V2Badge>
   );
 };

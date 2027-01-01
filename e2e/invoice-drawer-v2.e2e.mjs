@@ -208,6 +208,11 @@ await section("E bảng", async () => {
   await page.goto(`${WEB}/invoices-finance?tab=out`, {
     waitUntil: "domcontentloaded",
   });
+  // Không phải tháng nào cũng có hóa đơn bị hủy, nên gỡ Kỳ để xem mọi tháng
+  await page
+    .getByTestId("pinned-filter-periodDate")
+    .getByRole("button", { name: /^Gỡ bộ lọc/ })
+    .click({ timeout: 60000 });
   await page
     .getByText(/Tổng đã loại \d+ HĐ bị thay thế\/hủy/)
     .first()
@@ -285,4 +290,6 @@ await captureInvoiceDrawerGuide({
 });
 
 await browser.close();
-process.exit(await flow.finish());
+const pageFailed = await flow.finish();
+// Phần A đến F chỉ ghi vào checker, trang lưu đồ không tính nên phải cộng vào mã thoát
+process.exit(pageFailed || state.failed ? 1 : 0);

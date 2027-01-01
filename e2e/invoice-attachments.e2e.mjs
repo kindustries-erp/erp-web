@@ -11,6 +11,7 @@ import {
   openBrowser,
   requireEnv,
 } from "./file-attachments-helpers.mjs";
+import { findWorkingMonth } from "./e2e-working-month.mjs";
 
 requireEnv();
 const { state, check } = makeChecker();
@@ -18,7 +19,9 @@ const { state, check } = makeChecker();
 const ADMIN = process.env.E2E_ADMIN_EMAIL ?? "ai-test-admin@example.com";
 const call = apiCall(await apiLogin(ADMIN));
 const NAME = `e2e-att-${Date.now()}.pdf`;
+const working = await findWorkingMonth(call);
 const { browser, page } = await openBrowser({ email: ADMIN });
+await working.apply(page);
 const netCalls = [];
 page.on("response", (res) => {
   if (res.url().includes("/attachments"))

@@ -140,6 +140,9 @@ const desktop = await browser.newContext({
   viewport: { width: 1600, height: 1000 },
 });
 const page = await uiLogin(desktop);
+// Bảng mở ở "tháng này": đứng ở ngày của dòng thử thì mới thấy nó
+const now = new Date(`${String(target.transDate).slice(0, 10)}T10:00`);
+await page.clock.setFixedTime(now);
 const drawer = page.getByTestId("cashflow-management-drawer");
 /** Tab con Liên kết gồm hóa đơn tra cứu và sơ đồ chứng từ (chỉ gọi API khi mở). */
 const openLinks = (target = page) =>
@@ -316,6 +319,7 @@ try {
     hasTouch: true,
   });
   const m = await uiLogin(mobile);
+  await m.clock.setFixedTime(now);
   await step("G1 mobile: trang và drawer", m, async () => {
     const wait = listResponse(m);
     await m.goto(`${PAGE_URL}?tab=bank`, { waitUntil: "domcontentloaded" });

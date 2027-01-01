@@ -19,7 +19,9 @@ import {
 } from "./GarageCaseColumns.type";
 
 /** Record V2 đặt tên field khác V1, đổi về hình dạng mà helper xe dùng chung đọc. */
-const toVehicleFields = (row: GarageCaseListItem): GarageCaseVehicleFields => ({
+export const toVehicleFields = (
+  row: GarageCaseListItem,
+): GarageCaseVehicleFields => ({
   soKhung: row.chassisNumber,
   hangXeCode: row.vehicleBrandCode,
   hangXeName: row.vehicleBrandName,
