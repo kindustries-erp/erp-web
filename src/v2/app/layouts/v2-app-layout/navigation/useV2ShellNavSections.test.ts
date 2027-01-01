@@ -62,6 +62,7 @@ describe("useV2ShellNavSections", () => {
     expect(result.current.map((s) => s.id)).toEqual(["sec-personal"]);
     expect(result.current[0].label).toBe("CÁ NHÂN");
     expect(result.current[0].items.map((i) => i.id)).toEqual([
+      "my-payslips",
       "loans",
       "spreadsheet-personal",
     ]);
@@ -273,6 +274,7 @@ describe("useV2ShellNavSections", () => {
       "branch:PQ01:employees-management",
       "branch:PQ01:attendance-management",
       "branch:PQ01:payroll-finance",
+      "branch:PQ01:social-insurance-finance",
     ]);
     const pages = (garage?.items ?? []).flatMap((i) => i.children ?? [i]);
     const v1Ids = pages.filter((i) => !i.isV2).map((i) => i.id);
@@ -308,6 +310,7 @@ describe("useV2ShellNavSections", () => {
       "/employees-management?branch=PQ01",
       "/attendance-management?branch=PQ01",
       "/payroll-finance?branch=PQ01",
+      "/social-insurance-finance?branch=PQ01",
     ]);
   });
 

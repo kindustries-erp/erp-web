@@ -7,6 +7,12 @@ import type {
   PayrollSheet,
   PayrollTotals,
 } from "../domain/payroll.types";
+import type {
+  MyPayslip,
+  PayrollPayments,
+  PayrollSlip,
+  PayslipLine,
+} from "../domain/settlement.types";
 
 export const PERIOD = "2027-01";
 export const BRANCHES: PayrollBranch[] = [
@@ -171,5 +177,96 @@ export const sampleSetting = (
     overtimeExemption: "NONE",
     unpaidDaysNoInsurance: 14,
   },
+  ...over,
+});
+
+export const sampleSlip = (over: Partial<PayrollSlip> = {}): PayrollSlip => ({
+  employeeId: "nv1",
+  status: "SENT",
+  sentAt: "2027-02-05T03:00:00.000Z",
+  answeredAt: null,
+  onPaper: false,
+  reason: null,
+  reply: null,
+  stale: false,
+  ...over,
+});
+
+export const sampleMyPayslip = (over: Partial<MyPayslip> = {}): MyPayslip => {
+  const line: PayslipLine = { ...sampleLine(), costs: undefined };
+  line.result = {
+    ...line.result,
+    employerCost: undefined,
+    warnings: undefined,
+  };
+  return {
+    id: "s1",
+    period: PERIOD,
+    branchName: "Đào Trí",
+    status: "SENT",
+    sentAt: "2027-02-05T03:00:00.000Z",
+    answeredAt: null,
+    reason: null,
+    reply: null,
+    line,
+    ...over,
+  };
+};
+
+export const samplePayments = (
+  over: Partial<PayrollPayments> = {},
+): PayrollPayments => ({
+  period: PERIOD,
+  locked: true,
+  lines: [
+    {
+      lineId: "l1",
+      employeeId: "nv1",
+      employeeCode: "NV1",
+      fullName: "Nguyễn Văn An",
+      net: 15_260_241,
+      paid: 0,
+      remaining: 15_260_241,
+      matches: [],
+    },
+    {
+      lineId: "l2",
+      employeeId: "nv2",
+      employeeCode: "NV2",
+      fullName: "Trần Thị Bình",
+      net: 10_000_000,
+      paid: 1_000_000,
+      remaining: 9_000_000,
+      matches: [
+        {
+          id: "m1",
+          lineId: "l2",
+          voucherId: "v0",
+          amount: 1_000_000,
+          voucherCode: "PC-TM-001",
+          date: "2027-02-01",
+        },
+      ],
+    },
+  ],
+  vouchers: [
+    {
+      id: "v1",
+      code: "PC-NH-010",
+      date: "2027-02-10",
+      source: "BANK",
+      amount: 24_260_241,
+      description: "Thanh toan luong thang 01.2027",
+      matched: 0,
+      suggestion: {
+        reason: "ALL",
+        items: [
+          { lineId: "l1", amount: 15_260_241 },
+          { lineId: "l2", amount: 9_000_000 },
+        ],
+      },
+    },
+  ],
+  totals: { net: 25_260_241, paid: 1_000_000, remaining: 24_260_241 },
   ...over,
 });

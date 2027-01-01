@@ -50,6 +50,7 @@ export enum ErpResource {
   FIXED_ASSETS = "fixed_assets",
   ATTENDANCE = "attendance",
   PAYROLL = "payroll",
+  SOCIAL_INSURANCE = "social_insurance",
   GARAGE = "garage",
   /** Trang tiến độ xưởng: xem (`read`), ghi công đoạn/nhật ký (`update`). */
   GARAGE_WORKSHOP = "garage_workshop",

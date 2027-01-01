@@ -106,6 +106,8 @@ export const v2Vi = {
         erpEmployees: "Nhân sự",
         attendance: "Chấm công",
         payroll: "Tính lương",
+        socialInsurance: "Bảo hiểm xã hội",
+        myPayslips: "Phiếu lương của tôi",
         attachments: "Tệp đính kèm",
         approvals: "Chờ duyệt",
         emailInbox: "Hộp thư",

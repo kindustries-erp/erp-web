@@ -68,6 +68,8 @@ const PAGE_IDS = [
   "employees-management",
   "attendance-management",
   "payroll-finance",
+  "social-insurance-finance",
+  "my-payslips",
   "file-attachments",
   "loans",
   "spreadsheet-personal",
@@ -86,6 +88,7 @@ const PAGE_IDS = [
   "branch:PQ01:employees-management",
   "branch:PQ01:attendance-management",
   "branch:PQ01:payroll-finance",
+  "branch:PQ01:social-insurance-finance",
   "branch:PQ01:invoices-finance",
   "branch:PQ01:invoice-debts-finance",
   "branch:PQ01:cashflow-management",
@@ -96,6 +99,7 @@ const PAGE_IDS = [
   "branch:ĐT02:employees-management",
   "branch:ĐT02:attendance-management",
   "branch:ĐT02:payroll-finance",
+  "branch:ĐT02:social-insurance-finance",
   "branch:ĐT02:invoices-finance",
   "branch:ĐT02:invoice-debts-finance",
   "branch:ĐT02:cashflow-management",
@@ -136,6 +140,7 @@ describe("V2_SHELL_SECTIONS", () => {
       "v2.nav.items.erpEmployees",
       "v2.nav.items.attendance",
       "v2.nav.items.payroll",
+      "v2.nav.items.socialInsurance",
     ];
     expect(groupsOf("sec-accounting")).toEqual([
       money,

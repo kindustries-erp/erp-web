@@ -48,6 +48,7 @@ Tra module cần sửa ở bảng dưới, rồi đọc `../../modules/<module>/
 | `posting-rules-finance` | Trang Quy tắc hạch toán V2 (/posting-rules-finance) |
 | `production-core` | Module tri thức Quản lý Lệnh sản xuất (Production Orders / Manufacturing Orders) trong erp-web |
 | `rbac-core` | Module tri thức Quản lý Phân quyền, Vai trò & RBAC Core (Roles, Permissions & User Role Assignments) trong erp-api (rbac-core) và erp-web |
+| `social-insurance-finance` | Module tri thức Bảo hiểm xã hội V2 trong erp-web (route /social-insurance-finance, lõi src/v2/core/social-insurance, module src/v2/modules/s… |
 | `spreadsheet-personal` | Module Frontend V2 Bảng tính cá nhân giống Excel (/spreadsheet-personal, slug cũ /personal-spreadsheets chuyển hướng) thuộc nhóm CÁ NHÂN (se… |
 | `transfer-qr` | Tri thức frontend cho drawer tạo mã QR chuyển khoản VietQR (lõi transfer-qr-core, module transfer-qr-bank-statements, nối vào dropdown Thao … |
 | `users-management` | Module tri thức Quản lý tài khoản V2 trong erp-web gồm lõi src/v2/core/users và thin module src/v2/modules/users-management (route /v2/users… |

@@ -1,5 +1,6 @@
 import {
   Banknote,
+  ShieldCheck,
   CalendarCheck,
   Armchair,
   FileText,
@@ -56,6 +57,7 @@ export interface BranchNavItems {
   employees: V2ShellNavItemDef;
   attendance: V2ShellNavItemDef;
   payroll: V2ShellNavItemDef;
+  insurance: V2ShellNavItemDef;
 }
 
 /**
@@ -143,6 +145,13 @@ const branchItems = (branch: string): BranchNavItems => {
       "Tính lương",
       Banknote,
       read(V2ErpResource.PAYROLL),
+    ),
+    insurance: item(
+      "social-insurance-finance",
+      "v2.nav.items.socialInsurance",
+      "Bảo hiểm xã hội",
+      ShieldCheck,
+      read(V2ErpResource.SOCIAL_INSURANCE),
     ),
   };
 };

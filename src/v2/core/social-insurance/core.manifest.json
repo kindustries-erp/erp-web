@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "layer": "web",
+  "family": "social-insurance",
+  "entity": "InsuranceSheet",
+  "barrel": "src/v2/core/social-insurance/index.ts",
+  "localeNamespace": "socialInsurance",
+  "exports": {
+    "recordType": "InsuranceSheet",
+    "keysFactory": "insuranceKeys",
+    "query": "useInsuranceSheetQuery",
+    "drawer": "InsurancePersonDrawer",
+    "nextCode": false
+  }
+}

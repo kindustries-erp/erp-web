@@ -106,6 +106,8 @@ export const v2En: V2Dictionary = {
         erpEmployees: "HR & Employees",
         attendance: "Attendance",
         payroll: "Payroll",
+        socialInsurance: "Social insurance",
+        myPayslips: "My payslips",
         attachments: "File Attachments",
         approvals: "Approvals",
         emailInbox: "Email Inbox",

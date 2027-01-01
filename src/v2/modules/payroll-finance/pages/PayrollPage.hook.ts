@@ -14,6 +14,13 @@ export const PERIOD_PARAM = "period";
 export const SHEET_PARAM = "sheet";
 export const SHEET_TAB = "sheet";
 export const PROFILES_TAB = "profiles";
+export const PAYMENTS_TAB = "payments";
+/** Tab xem theo từng chi nhánh nên cần ô chọn chi nhánh. */
+export const BRANCH_TABS: readonly (string | null)[] = [
+  SHEET_TAB,
+  PAYMENTS_TAB,
+  PROFILES_TAB,
+];
 
 /** Tháng và chi nhánh đang xem nằm trên URL, dùng chung cho các tab. */
 export function usePayrollPage() {

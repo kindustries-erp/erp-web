@@ -11,10 +11,12 @@ import { payrollApi, type PayItemPatch } from "../api/payrollApi";
 import { usePayrollAction } from "../api/payrollQueries";
 import {
   PayItemsEditor,
+  PayslipStatusSection,
   PayslipView,
   type PayItemDraft,
 } from "../components/organisms/payslip-view";
 import type { PayItemKind, PayrollLine } from "../domain/payroll.types";
+import type { PayrollSlip } from "../domain/settlement.types";
 import { usePayrollText } from "../hooks/usePayrollText";
 
 const draftOf = (line: PayrollLine): PayItemDraft =>
@@ -42,7 +44,10 @@ export interface PayslipDrawerProps {
   period: string;
   branchId: string;
   line: PayrollLine;
+  slip?: PayrollSlip | null;
   editable: boolean;
+  /** Gửi phiếu và ghi nhận ký giấy; làm được cả khi đã chốt lương. */
+  canUpdate?: boolean;
   onClose: () => void;
 }
 
@@ -51,7 +56,9 @@ export function PayslipDrawer({
   period,
   branchId,
   line,
+  slip = null,
   editable,
+  canUpdate = editable,
   onClose,
 }: PayslipDrawerProps) {
   const p = usePayrollText();
@@ -94,6 +101,13 @@ export function PayslipDrawer({
       size="md"
       actions={actions}
     >
+      <PayslipStatusSection
+        period={period}
+        branchId={branchId}
+        employeeId={line.employeeId}
+        slip={slip}
+        canUpdate={canUpdate}
+      />
       <PayslipView line={line} />
       {editable && (
         <DrawerSection title={p("slip.items")}>

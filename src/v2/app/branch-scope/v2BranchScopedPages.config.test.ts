@@ -14,6 +14,7 @@ describe("V2_BRANCH_SCOPED_PAGES", () => {
       "journal-entries-finance",
       "payroll-finance",
       "procurement-orders-erp",
+      "social-insurance-finance",
     ]);
     expect(V2_BRANCH_SCOPED_PAGES["employees-management"].banner).toBe(false);
   });

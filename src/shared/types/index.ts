@@ -60,6 +60,8 @@ export type PageKey =
   | "employees-management"
   | "attendance-management"
   | "payroll-finance"
+  | "social-insurance-finance"
+  | "my-payslips"
   | "users-management"
   | "erp-activity-logs"
   | "permission"

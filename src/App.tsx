@@ -404,6 +404,16 @@ const AttendancePage = lazy(() =>
     default: m.AttendancePage,
   })),
 );
+const MyPayslipsPage = lazy(() =>
+  import("@/v2/modules/payroll-finance").then((m) => ({
+    default: m.MyPayslipsPage,
+  })),
+);
+const SocialInsurancePage = lazy(() =>
+  import("@/v2/modules/social-insurance-finance").then((m) => ({
+    default: m.SocialInsurancePage,
+  })),
+);
 const PayrollPage = lazy(() =>
   import("@/v2/modules/payroll-finance").then((m) => ({
     default: m.PayrollPage,
@@ -591,6 +601,8 @@ const PAGE_COMPONENTS: Partial<Record<PageKey, React.ElementType>> = {
   "employees-management": EmployeesManagementPage,
   "attendance-management": AttendancePage,
   "payroll-finance": PayrollPage,
+  "social-insurance-finance": SocialInsurancePage,
+  "my-payslips": MyPayslipsPage,
   "users-management": UsersManagementPage,
   "erp-activity-logs": ErpActivityLogsPage,
   "email-inbox": EmailInboxPage,

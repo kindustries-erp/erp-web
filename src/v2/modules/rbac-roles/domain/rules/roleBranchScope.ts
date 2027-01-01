@@ -13,6 +13,7 @@ export const BRANCH_SCOPED_RESOURCES: ReadonlySet<string> = new Set([
   "employees",
   "attendance",
   "payroll",
+  "social_insurance",
   "invoices",
   "invoice_debts",
   "bank_statements",

@@ -43,6 +43,8 @@ export enum V2ErpResource {
   ATTENDANCE = "attendance",
   /** Lương theo chi nhánh và tháng */
   PAYROLL = "payroll",
+  /** Bảng đóng BHXH và đối soát C12 */
+  SOCIAL_INSURANCE = "social_insurance",
   GARAGE_PROCUREMENT_ORDERS = "garage_procurement_orders",
   GARAGE_PROCUREMENT_REQUESTS = "garage_procurement_requests",
   /** Phiếu tiếp nhận và bàn giao xe */

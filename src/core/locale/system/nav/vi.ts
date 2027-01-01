@@ -114,6 +114,8 @@ export const navVi = {
     erpEmployees: "Quản lý nhân viên",
     attendance: "Chấm công",
     payroll: "Tính lương",
+    socialInsurance: "Bảo hiểm xã hội",
+    myPayslips: "Phiếu lương của tôi",
     accessControl: "Quản lý truy cập",
     erpAccessControl: "Quản lý truy cập",
     phanquyen: "Phân quyền & Vai trò",

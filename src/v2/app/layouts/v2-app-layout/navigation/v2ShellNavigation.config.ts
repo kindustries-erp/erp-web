@@ -10,6 +10,7 @@ import {
   Network,
   Factory,
   Shield,
+  ShieldCheck,
   Package,
   Warehouse,
   LayoutDashboard,
@@ -558,6 +559,18 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
         },
       },
       {
+        id: "social-insurance-finance",
+        hiddenWhenBranchRestricted: V2ErpResource.SOCIAL_INSURANCE,
+        labelKey: "v2.nav.items.socialInsurance",
+        fallback: "Bảo hiểm xã hội",
+        icon: ShieldCheck,
+        href: "/social-insurance-finance",
+        permission: {
+          collection: V2ErpResource.SOCIAL_INSURANCE,
+          action: V2ErpAction.READ,
+        },
+      },
+      {
         id: "file-attachments",
         labelKey: "v2.nav.items.attachments",
         fallback: "Tệp đính kèm",
@@ -784,6 +797,7 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
       GARAGE_BRANCH_NAV.employees,
       GARAGE_BRANCH_NAV.attendance,
       GARAGE_BRANCH_NAV.payroll,
+      GARAGE_BRANCH_NAV.insurance,
     ],
   },
   {
@@ -832,6 +846,7 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
       DAO_TRI_BRANCH_NAV.employees,
       DAO_TRI_BRANCH_NAV.attendance,
       DAO_TRI_BRANCH_NAV.payroll,
+      DAO_TRI_BRANCH_NAV.insurance,
     ],
   },
   {
@@ -840,6 +855,14 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
     fallback: "CÁ NHÂN",
     personalOnly: true,
     items: [
+      {
+        id: "my-payslips",
+        labelKey: "v2.nav.items.myPayslips",
+        fallback: "Phiếu lương của tôi",
+        icon: ReceiptText,
+        href: "/my-payslips",
+        personalOnly: true,
+      },
       {
         id: "loans",
         labelKey: "v2.nav.items.loans",

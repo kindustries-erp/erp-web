@@ -1,5 +1,6 @@
 import {
   AlertCircle,
+  ArrowLeftRight,
   LayoutGrid,
   Lock,
   ReceiptText,
@@ -9,6 +10,7 @@ import {
 } from "lucide-react";
 import { monthLabel } from "@/v2/core/attendance";
 import {
+  PaymentPanel,
   PayrollBranchTable,
   PayrollProfilePanel,
   PayrollSettingPanel,
@@ -22,6 +24,7 @@ import type {
 } from "@/v2/shared/components/molecules/v2-tab-bar";
 import type { V2ModuleTab } from "@/v2/shared/components/templates/v2-module-page";
 import {
+  PAYMENTS_TAB,
   PERIOD_PARAM,
   PROFILES_TAB,
   SHEET_PARAM,
@@ -45,7 +48,7 @@ const tooltip = (
   })),
 ];
 
-/** Bốn tab dạng chip như Hoạt động garage: Tổng quan, Bảng lương, Hồ sơ lương, Mức pháp định. */
+/** Các tab dạng chip như Hoạt động garage: Tổng quan, Bảng lương, Đối soát chi, Hồ sơ lương, Mức pháp định. */
 export function buildPayrollTabs(
   s: PayrollPageState,
 ): V2ModuleTab<PayrollBranchRow>[] {
@@ -121,6 +124,20 @@ export function buildPayrollTabs(
           canUpdate={s.canUpdate}
           canApprove={s.canApprove}
           onOpenProfiles={() => s.openTab(PROFILES_TAB)}
+        />
+      ),
+    },
+    {
+      ...common,
+      key: PAYMENTS_TAB,
+      label: p("tabs.payments"),
+      icon: ArrowLeftRight,
+      content: (
+        <PaymentPanel
+          key={panelKey}
+          period={period}
+          branchId={branchId}
+          canUpdate={s.canUpdate}
         />
       ),
     },

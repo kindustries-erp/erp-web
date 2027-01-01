@@ -24,6 +24,7 @@ export const Default: Story = {
     canUpdate: true,
     canApprove: true,
     exporting: false,
+    toSend: 3,
     onExport: () => undefined,
     onOpen: () => undefined,
   },

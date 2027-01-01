@@ -31,7 +31,7 @@ const showError = (title: string, error: unknown) =>
   });
 
 /** Báo lỗi tải một lần cho mỗi lỗi. */
-function useLoadError(error: unknown) {
+export function usePayrollLoadError(error: unknown) {
   const p = usePayrollText();
   React.useEffect(() => {
     if (error) showError(p("loadError"), error);
@@ -46,7 +46,7 @@ export function usePayrollOverviewQuery(period: string) {
     // Bảng nháp tính từ công và hồ sơ, sửa ở trang khác thì mở lại phải thấy số mới
     refetchOnMount: "always",
   });
-  useLoadError(result.error);
+  usePayrollLoadError(result.error);
   return result;
 }
 
@@ -57,7 +57,7 @@ export function usePayrollSheetQuery(period: string, branchId: string | null) {
     enabled: Boolean(branchId),
     refetchOnMount: "always",
   });
-  useLoadError(result.error);
+  usePayrollLoadError(result.error);
   return result;
 }
 
@@ -70,7 +70,7 @@ export function usePayrollProfilesQuery(
     queryFn: () => payrollApi.profiles({ period, branchId: branchId! }),
     enabled: Boolean(branchId),
   });
-  useLoadError(result.error);
+  usePayrollLoadError(result.error);
   return result;
 }
 
@@ -79,7 +79,7 @@ export function usePayrollHistoryQuery(employeeId: string) {
     queryKey: payrollKeys.history(employeeId),
     queryFn: () => payrollApi.history(employeeId),
   });
-  useLoadError(result.error);
+  usePayrollLoadError(result.error);
   return result;
 }
 
@@ -88,7 +88,7 @@ export function usePayrollSettingsQuery() {
     queryKey: payrollKeys.settings(),
     queryFn: payrollApi.settings,
   });
-  useLoadError(result.error);
+  usePayrollLoadError(result.error);
   return result;
 }
 

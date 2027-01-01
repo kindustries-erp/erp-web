@@ -23,6 +23,7 @@ import {
   Shield,
   Receipt,
   ReceiptText,
+  ShieldCheck,
   Package,
   LayoutDashboard,
   Wallet,
@@ -139,6 +140,10 @@ export function useNavItems(): NavSearchItem[] {
   );
   const canReadAttendance = useHasPermission(
     ErpResource.ATTENDANCE,
+    ErpAction.READ,
+  );
+  const canReadInsurance = useHasPermission(
+    ErpResource.SOCIAL_INSURANCE,
     ErpAction.READ,
   );
   const canReadPayroll = useHasPermission(ErpResource.PAYROLL, ErpAction.READ);
@@ -572,6 +577,15 @@ export function useNavItems(): NavSearchItem[] {
         icon: <Banknote className="w-4 h-4" />,
       });
     }
+    if (canReadInsurance) {
+      items.push({
+        key: "social-insurance-finance",
+        label: t("nav.items.socialInsurance"),
+        section: adminSection,
+        keywords: ["bhxh", "bao hiem xa hoi", "c12", "social insurance"],
+        icon: <ShieldCheck className="w-4 h-4" />,
+      });
+    }
     if (canReadAttachments) {
       items.push({
         key: "file-attachments",
@@ -717,6 +731,13 @@ export function useNavItems(): NavSearchItem[] {
           "personal",
         ],
         icon: <Calculator className="w-4 h-4" />,
+      });
+      items.push({
+        key: "my-payslips",
+        label: t("nav.items.myPayslips"),
+        section: personalSection,
+        keywords: ["phieu luong", "luong cua toi", "payslip", "ca nhan"],
+        icon: <ReceiptText className="w-4 h-4" />,
       });
       items.push({
         key: "spreadsheet-personal",
@@ -896,6 +917,7 @@ export function useNavItems(): NavSearchItem[] {
     showHR,
     canReadAttendance,
     canReadPayroll,
+    canReadInsurance,
     canReadAdminUsers,
     canManageAdminUsers,
     canReadActivityLogs,

@@ -9,7 +9,7 @@ import {
 } from "@/v2/shared/components/templates/v2-module-page";
 import { useV2UrlParam } from "@/v2/shared/hooks/useV2UrlParam";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
-import { PROFILES_TAB, SHEET_TAB, usePayrollPage } from "./PayrollPage.hook";
+import { BRANCH_TABS, usePayrollPage } from "./PayrollPage.hook";
 import { buildPayrollTabs } from "./PayrollPage.tabs";
 
 function PayrollContent() {
@@ -25,20 +25,19 @@ function PayrollContent() {
       tabs={buildPayrollTabs(state)}
       actions={
         <div className="flex w-full items-center gap-2 sm:w-auto">
-          {(tab === SHEET_TAB || tab === PROFILES_TAB) &&
-            branches.length > 1 && (
-              <V2Combobox
-                className="min-w-0 flex-1 sm:w-52 sm:flex-none"
-                aria-label={p("branch")}
-                searchable={false}
-                options={branches.map(({ branch }) => ({
-                  value: branch.id,
-                  label: `${branch.code} · ${branch.name}`,
-                }))}
-                value={current?.branch.id ?? null}
-                onValueChange={state.setBranch}
-              />
-            )}
+          {BRANCH_TABS.includes(tab) && branches.length > 1 && (
+            <V2Combobox
+              className="min-w-0 flex-1 sm:w-52 sm:flex-none"
+              aria-label={p("branch")}
+              searchable={false}
+              options={branches.map(({ branch }) => ({
+                value: branch.id,
+                label: `${branch.code} · ${branch.name}`,
+              }))}
+              value={current?.branch.id ?? null}
+              onValueChange={state.setBranch}
+            />
+          )}
           <V2MonthPicker
             className="w-36 shrink-0 sm:w-40"
             aria-label={p("month")}
@@ -51,7 +50,7 @@ function PayrollContent() {
   );
 }
 
-/** Tính lương `/payroll-finance?tab=overview|sheet|profiles|settings`: theo chi nhánh và tháng. */
+/** Tính lương `/payroll-finance?tab=overview|sheet|payments|profiles|settings`: theo chi nhánh và tháng. */
 export function PayrollPage() {
   return (
     <V2PermissionGate

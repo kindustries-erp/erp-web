@@ -44,5 +44,8 @@ export const V2_BRANCH_SCOPED_PAGES: Readonly<
   "fixed-assets-finance": { collection: V2ErpResource.FIXED_ASSETS },
   "attendance-management": { collection: V2ErpResource.ATTENDANCE },
   "payroll-finance": { collection: V2ErpResource.PAYROLL },
+  "social-insurance-finance": {
+    collection: V2ErpResource.SOCIAL_INSURANCE,
+  },
   "invoice-debts-finance": { collection: V2ErpResource.INVOICES },
 };

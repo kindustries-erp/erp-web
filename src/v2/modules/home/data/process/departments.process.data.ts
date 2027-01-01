@@ -131,6 +131,7 @@ export const HR_PROCESS: SectionProcessDef = {
         { id: "employees-management" },
         { id: "attendance-management" },
         { id: "payroll-finance" },
+        { id: "social-insurance-finance" },
       ],
     },
     {

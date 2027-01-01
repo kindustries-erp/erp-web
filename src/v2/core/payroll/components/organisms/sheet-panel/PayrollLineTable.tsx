@@ -8,6 +8,9 @@ import {
 import { TableColumnAlign } from "@/v2/shared/types/v2-table";
 import { payMoney } from "../../../domain/payroll.rules";
 import type { PayrollLine } from "../../../domain/payroll.types";
+import { SLIP_VARIANT } from "../../../domain/settlement.rules";
+import type { PayrollSlip } from "../../../domain/settlement.types";
+import { useOpenDetail } from "../../../hooks/useOpenDetail";
 import { usePayrollText } from "../../../hooks/usePayrollText";
 
 const MONEY: readonly [string, (line: PayrollLine) => number][] = [
@@ -25,6 +28,7 @@ const MONEY: readonly [string, (line: PayrollLine) => number][] = [
 
 export interface PayrollLineTableProps {
   lines: PayrollLine[];
+  slips?: PayrollSlip[];
   loading?: boolean;
   onOpen: (line: PayrollLine) => void;
 }
@@ -32,10 +36,16 @@ export interface PayrollLineTableProps {
 /** Bảng lương: mỗi người một dòng, bấm dòng mở phiếu lương. */
 export function PayrollLineTable({
   lines,
+  slips,
   loading,
   onOpen,
 }: PayrollLineTableProps) {
   const p = usePayrollText();
+  const detail = useOpenDetail(onOpen);
+  const slipOf = React.useMemo(
+    () => new Map(slips?.map((s) => [s.employeeId, s])),
+    [slips],
+  );
   const columns = React.useMemo<V2Column<PayrollLine>[]>(
     () => [
       {
@@ -71,6 +81,26 @@ export function PayrollLineTable({
           ),
       },
       {
+        key: "slip",
+        label: p("slip.status"),
+        size: 150,
+        mobileSlot: "badge",
+        accessor: (row) => slipOf.get(row.employeeId)?.status ?? "",
+        cell: (row) => {
+          const slip = slipOf.get(row.employeeId);
+          if (!slip) return p("slipStatus.NONE");
+          const stale = slip.stale && slip.status !== "DISPUTED";
+          return (
+            <V2Badge
+              size="sm"
+              variant={stale ? "warning" : SLIP_VARIANT[slip.status]}
+            >
+              {p(stale ? "slipStatus.STALE" : `slipStatus.${slip.status}`)}
+            </V2Badge>
+          );
+        },
+      },
+      {
         key: "work",
         label: p("fields.work"),
         size: 120,
@@ -104,7 +134,7 @@ export function PayrollLineTable({
         ),
       })),
     ],
-    [p],
+    [p, slipOf],
   );
   return (
     <V2StandardTable<PayrollLine>
@@ -114,7 +144,7 @@ export function PayrollLineTable({
       items={lines}
       loading={loading}
       getRowKey={(row) => row.employeeId}
-      onRowClick={onOpen}
+      {...detail}
       emptyLabel={p("sheet.empty")}
     />
   );

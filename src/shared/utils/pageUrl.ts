@@ -63,6 +63,8 @@ export const ALL_PAGE_KEYS: PageKey[] = [
   "employees-management",
   "attendance-management",
   "payroll-finance",
+  "social-insurance-finance",
+  "my-payslips",
   "sys-tags",
   "file-attachments",
   "approvals",

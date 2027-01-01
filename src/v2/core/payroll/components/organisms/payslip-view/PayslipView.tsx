@@ -11,7 +11,8 @@ import {
   INCOME_KINDS,
   payMoney,
 } from "../../../domain/payroll.rules";
-import type { PayItemKind, PayrollLine } from "../../../domain/payroll.types";
+import type { PayItemKind } from "../../../domain/payroll.types";
+import type { PayslipLine } from "../../../domain/settlement.types";
 import { usePayrollText } from "../../../hooks/usePayrollText";
 
 interface MoneyRow {
@@ -52,10 +53,11 @@ function MoneyTable({
   );
 }
 
-/** Phiếu lương một người: công, từng khoản cộng, từng khoản trừ và phần công ty trả thêm. */
-export function PayslipView({ line }: { line: PayrollLine }) {
+/** Phiếu lương một người: công, từng khoản cộng, từng khoản trừ; người quản lý lương thấy thêm phần công ty trả. */
+export function PayslipView({ line }: { line: PayslipLine }) {
   const p = usePayrollText();
-  const { result: r, attendance, terms } = line;
+  const { result: r, attendance, terms, costs } = line;
+  const warnings = r.warnings ?? [];
   const f = (key: string) => p(`fields.${key}`);
   const row = (key: string, amount: number): MoneyRow => ({
     label: f(key),
@@ -71,9 +73,9 @@ export function PayslipView({ line }: { line: PayrollLine }) {
 
   return (
     <>
-      {r.warnings.length > 0 && (
+      {warnings.length > 0 && (
         <V2AlertBanner tone={V2AlertBannerTone.WARNING} className="mb-3">
-          {r.warnings.map((w) => p(`warnings.${w}`)).join(". ")}
+          {warnings.map((w) => p(`warnings.${w}`)).join(". ")}
         </V2AlertBanner>
       )}
       <DrawerSection title={p("slip.terms")}>
@@ -113,26 +115,28 @@ export function PayslipView({ line }: { line: PayrollLine }) {
           total={row("net", r.net)}
         />
       </DrawerSection>
-      <DrawerSection title={p("slip.company")}>
-        <MoneyTable
-          title={p("slip.company")}
-          rows={[
-            row("gross", r.gross),
-            row("employerInsurance", r.insurance.employerTotal),
-          ]}
-          total={row("employerCost", r.employerCost)}
-        />
-        {line.costs.length > 1 && (
-          <V2DrawerInfoGrid
-            className="mt-3"
-            rows={line.costs.map((cost) => ({
-              key: cost.branchId,
-              label: p("slip.costOf", { branch: cost.branchName }),
-              value: payMoney(cost.amount),
-            }))}
+      {costs && (
+        <DrawerSection title={p("slip.company")}>
+          <MoneyTable
+            title={p("slip.company")}
+            rows={[
+              row("gross", r.gross),
+              row("employerInsurance", r.insurance.employerTotal),
+            ]}
+            total={row("employerCost", r.employerCost ?? 0)}
           />
-        )}
-      </DrawerSection>
+          {costs.length > 1 && (
+            <V2DrawerInfoGrid
+              className="mt-3"
+              rows={costs.map((cost) => ({
+                key: cost.branchId,
+                label: p("slip.costOf", { branch: cost.branchName }),
+                value: payMoney(cost.amount),
+              }))}
+            />
+          )}
+        </DrawerSection>
+      )}
     </>
   );
 }

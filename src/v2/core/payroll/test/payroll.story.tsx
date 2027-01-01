@@ -1,12 +1,16 @@
 import * as React from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { payrollKeys } from "../api/payrollQueries";
+import { settlementKeys } from "../api/settlementQueries";
 import "../payroll.locale";
 import {
   PERIOD,
+  sampleMyPayslip,
+  samplePayments,
   sampleProfiles,
   sampleSetting,
   sampleSheet,
+  sampleSlip,
 } from "./payroll.data";
 
 const client = () => {
@@ -17,6 +21,15 @@ const client = () => {
   c.setQueryData(payrollKeys.profiles(PERIOD, "dt"), sampleProfiles());
   c.setQueryData(payrollKeys.history("nv1"), [sampleProfiles()[0].profile]);
   c.setQueryData(payrollKeys.settings(), [sampleSetting()]);
+  c.setQueryData(settlementKeys.slips(PERIOD, "dt"), [sampleSlip()]);
+  c.setQueryData(
+    settlementKeys.payments(PERIOD, "dt", false),
+    samplePayments(),
+  );
+  c.setQueryData(settlementKeys.mine(), {
+    linked: true,
+    slips: [sampleMyPayslip()],
+  });
   return c;
 };
 

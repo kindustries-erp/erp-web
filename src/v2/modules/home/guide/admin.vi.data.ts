@@ -44,6 +44,28 @@ export const adminGuideVi = {
       "Đã chốt thì đổi hồ sơ không làm thay đổi tháng đó.",
     ],
   },
+  "social-insurance-finance": {
+    purpose:
+      "Bảng đóng BHXH theo chi nhánh và tháng, lấy từ bảng lương, rồi so với C12 của cơ quan BHXH.",
+    steps: [
+      "Chọn tháng, mở chi nhánh ở tab Tổng quan.",
+      "Tab Tăng, giảm: xem ai mới đóng, thôi đóng hoặc đổi mức để báo cơ quan BHXH.",
+      "Tab Bảng đóng và C12: tải file mẫu, điền số C12 rồi bấm “Nạp C12”.",
+      "Bấm dòng bị lệch để xem chi tiết và ghi chú cách xử lý.",
+    ],
+    notes: [
+      "Nên chốt lương trước khi so, vì lương còn nháp thì số đóng còn đổi.",
+      "Nạp lại C12 thì thay cả tháng, ghi chú vẫn giữ.",
+    ],
+  },
+  "my-payslips": {
+    purpose: "Phiếu lương từng tháng của chính bạn.",
+    steps: [
+      "Chọn tháng và xem từng khoản.",
+      "Đúng thì bấm “Xác nhận đúng”, sai thì bấm “Có sai sót” và ghi chỗ sai.",
+    ],
+    notes: ["Chỉ bạn và người phụ trách lương xem được phiếu này."],
+  },
   "file-attachments": {
     purpose: "Nơi tìm lại mọi tệp đã đính kèm vào chứng từ trong ERP.",
     steps: [

@@ -114,6 +114,8 @@ export const navEn = {
     erpEmployees: "Employees",
     attendance: "Attendance",
     payroll: "Payroll",
+    socialInsurance: "Social insurance",
+    myPayslips: "My payslips",
     accessControl: "Access Control",
     erpAccessControl: "Access Control",
     phanquyen: "Roles & Permissions",

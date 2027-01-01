@@ -98,6 +98,7 @@ export const HOME_LANES: HomeLaneDef[] = [
       { id: "employees-management", column: "setup" },
       { id: "attendance-management", column: "setup", row: 1 },
       { id: "payroll-finance", column: "setup", row: 2 },
+      { id: "social-insurance-finance", column: "setup", row: 3 },
       { id: "file-attachments", column: "request" },
       { id: "approvals", column: "process" },
       { id: "admin-dashboard-v2", column: "report" },
@@ -130,6 +131,7 @@ export const HOME_LANES: HomeLaneDef[] = [
     cards: [
       { id: "loans", column: "request" },
       { id: "spreadsheet-personal", column: "process" },
+      { id: "my-payslips", column: "result" },
     ],
   },
   {

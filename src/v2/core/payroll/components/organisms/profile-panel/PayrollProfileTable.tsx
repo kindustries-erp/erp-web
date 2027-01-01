@@ -15,6 +15,7 @@ import type {
   PayrollProfile,
   PayrollProfileRow,
 } from "../../../domain/payroll.types";
+import { useOpenDetail } from "../../../hooks/useOpenDetail";
 import { usePayrollText } from "../../../hooks/usePayrollText";
 
 export interface PayrollProfileTableProps {
@@ -32,6 +33,7 @@ export function PayrollProfileTable({
   onOpen,
 }: PayrollProfileTableProps) {
   const p = usePayrollText();
+  const detail = useOpenDetail(onOpen, (row) => !row.paidBy);
   const columns = React.useMemo<V2Column<PayrollProfileRow>[]>(() => {
     const col = (
       key: string,
@@ -124,9 +126,7 @@ export function PayrollProfileTable({
       items={rows}
       loading={loading}
       getRowKey={(row) => row.employeeId}
-      onRowClick={(row) => {
-        if (!row.paidBy) onOpen(row);
-      }}
+      {...detail}
       emptyLabel={p("profile.empty")}
     />
   );

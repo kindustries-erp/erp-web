@@ -1,6 +1,8 @@
-import { Download, FileSpreadsheet, Lock, Unlock } from "lucide-react";
+import { Download, FileSpreadsheet, Lock, Send, Unlock } from "lucide-react";
 import { V2Button } from "@/v2/shared/components/atoms";
 import { usePayrollText } from "../../../hooks/usePayrollText";
+
+export type SheetDialog = "import" | "send" | "lock" | "reopen";
 
 export interface PayrollSheetActionsProps {
   locked: boolean;
@@ -9,8 +11,10 @@ export interface PayrollSheetActionsProps {
   canUpdate: boolean;
   canApprove: boolean;
   exporting: boolean;
+  /** Số phiếu lương chưa gửi hoặc đã đổi số. */
+  toSend: number;
   onExport: () => void;
-  onOpen: (dialog: "import" | "lock" | "reopen") => void;
+  onOpen: (dialog: SheetDialog) => void;
 }
 
 /** Nút của bảng lương: xuất, nạp khoản phát sinh, chốt hoặc bỏ chốt. */
@@ -20,6 +24,7 @@ export function PayrollSheetActions({
   canUpdate,
   canApprove,
   exporting,
+  toSend,
   onExport,
   onOpen,
 }: PayrollSheetActionsProps) {
@@ -43,6 +48,16 @@ export function PayrollSheetActions({
           onClick={() => onOpen("import")}
         >
           {p("sheet.import")}
+        </V2Button>
+      )}
+      {canUpdate && toSend > 0 && (
+        <V2Button
+          size="sm"
+          variant="outline"
+          leftIcon={<Send className="h-4 w-4" />}
+          onClick={() => onOpen("send")}
+        >
+          {p("sheet.send", { count: toSend })}
         </V2Button>
       )}
       {canApprove && (

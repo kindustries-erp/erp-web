@@ -86,6 +86,7 @@ export function PayrollSheetPanel({
           canUpdate={canUpdate}
           canApprove={canApprove}
           exporting={s.exportFile.isPending}
+          toSend={s.toSend}
           onExport={() => s.exportFile.mutate(undefined)}
           onOpen={s.setDialog}
         />
@@ -93,6 +94,7 @@ export function PayrollSheetPanel({
       <PayrollSheetNotices sheet={sheet} />
       <PayrollLineTable
         lines={sheet.lines}
+        slips={s.slips}
         loading={s.refreshing}
         onOpen={(line) => s.setOpenId(line.employeeId)}
       />
@@ -102,7 +104,9 @@ export function PayrollSheetPanel({
           period={period}
           branchId={sheet.branch.id}
           line={s.openLine}
+          slip={s.openSlip}
           editable={canUpdate && !locked}
+          canUpdate={canUpdate}
           onClose={() => s.setOpenId(null)}
         />
       )}
@@ -114,6 +118,17 @@ export function PayrollSheetPanel({
           onClose={s.close}
         />
       )}
+      <V2ConfirmModal
+        open={s.dialog === "send"}
+        variant="primary"
+        title={p("sheet.sendTitle", { month })}
+        message={p("sheet.sendMessage", { count: s.toSend })}
+        confirmLabel={p("sheet.send", { count: s.toSend })}
+        cancelLabel={t("v2.common.cancel", "Hủy")}
+        isLoading={s.send.isPending}
+        onConfirm={() => s.send.mutate(undefined)}
+        onCancel={s.close}
+      />
       <V2ConfirmModal
         open={s.dialog === "lock"}
         variant={missing ? "warning" : "primary"}

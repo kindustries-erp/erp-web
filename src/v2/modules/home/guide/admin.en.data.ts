@@ -43,6 +43,28 @@ export const adminGuideEn = {
       "Once locked, profile changes no longer affect that month.",
     ],
   },
+  "social-insurance-finance": {
+    purpose:
+      "Monthly social insurance contributions per branch, taken from payroll and compared with the agency's C12 notice.",
+    steps: [
+      "Choose the month, then open a branch on the Overview tab.",
+      "Changes tab: see who joined, left or changed base, to report to the agency.",
+      "Contributions and C12 tab: download the template, fill in the C12 figures, then click “Import C12”.",
+      "Click a row that differs to see details and note what was done.",
+    ],
+    notes: [
+      "Lock payroll before comparing; figures can still change while it is open.",
+      "Importing C12 again replaces the month and keeps notes.",
+    ],
+  },
+  "my-payslips": {
+    purpose: "Your own payslip for each month.",
+    steps: [
+      "Choose a month and review each item.",
+      "Click “It is correct”, or “Something is wrong” and describe the problem.",
+    ],
+    notes: ["Only you and the payroll staff can see it."],
+  },
   "file-attachments": {
     purpose: "Find any file attached to a document in the ERP.",
     steps: [

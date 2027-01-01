@@ -32,6 +32,7 @@ import {
   PackageCheck,
   Receipt,
   ReceiptText,
+  ShieldCheck,
   ClipboardList,
   FileSpreadsheet,
   Sliders,
@@ -191,6 +192,10 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
     ErpResource.ATTENDANCE,
     ErpAction.READ,
   );
+  const canReadInsurance = useHasPermission(
+    ErpResource.SOCIAL_INSURANCE,
+    ErpAction.READ,
+  );
   const canReadPayroll = useHasPermission(ErpResource.PAYROLL, ErpAction.READ);
   const canReadFixedAssets = useHasPermission(
     ErpResource.FIXED_ASSETS,
@@ -225,7 +230,11 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
   );
   const showHR = canReadEmployees;
   const showAdmin =
-    showHR || canReadAttendance || canReadPayroll || canReadAttachments;
+    showHR ||
+    canReadAttendance ||
+    canReadPayroll ||
+    canReadInsurance ||
+    canReadAttachments;
 
   // Settings
   const canReadAdminUsers = useHasPermission(
@@ -744,6 +753,14 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
           href: "/payroll-finance",
         });
       }
+      if (canReadInsurance) {
+        items.push({
+          id: "social-insurance-finance",
+          label: t("nav.items.socialInsurance", "Bảo hiểm xã hội"),
+          icon: ShieldCheck,
+          href: "/social-insurance-finance",
+        });
+      }
       if (canReadAttachments) {
         items.push({
           id: "file-attachments",
@@ -767,6 +784,12 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
         id: "sec-personal",
         label: t("nav.sections.personal", "CÁ NHÂN"),
         items: [
+          {
+            id: "my-payslips",
+            label: t("nav.items.myPayslips", "Phiếu lương của tôi"),
+            icon: ReceiptText,
+            href: "/my-payslips",
+          },
           {
             id: "loans",
             label: t("nav.items.loans", "Khoản vay & Dòng tiền"),
@@ -954,6 +977,7 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
     showHR,
     canReadAttendance,
     canReadPayroll,
+    canReadInsurance,
     canReadAttachments,
     showSettings,
     canReadEmailInbox,

@@ -52,6 +52,12 @@ export const ROUTES: RouteConfig[] = [
   { key: "attendance-management", label: "Chấm công", group: "admin" },
   { key: "payroll-finance", label: "Tính lương", group: "admin" },
   {
+    key: "social-insurance-finance",
+    label: "Bảo hiểm xã hội",
+    group: "admin",
+  },
+  { key: "my-payslips", label: "Phiếu lương của tôi", group: "admin" },
+  {
     key: "fixed-assets-finance",
     label: "Tài sản & công cụ dụng cụ",
     group: "reports",

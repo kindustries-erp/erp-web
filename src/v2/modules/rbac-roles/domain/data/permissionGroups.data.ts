@@ -105,6 +105,7 @@ export const PERMISSION_GROUPS: PermissionGroupDef[] = [
       V2ErpResource.EMPLOYEES,
       V2ErpResource.ATTENDANCE,
       V2ErpResource.PAYROLL,
+      V2ErpResource.SOCIAL_INSURANCE,
       V2ErpResource.ATTACHMENTS,
       V2ErpResource.CALENDAR_EVENTS,
       V2ErpResource.COMPANY_PROFILE,
