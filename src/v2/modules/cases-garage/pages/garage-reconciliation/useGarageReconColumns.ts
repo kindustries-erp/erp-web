@@ -1,37 +1,54 @@
 import {
-  useSheetGridHidden,
+  useSheetGridLayout,
   type SheetGridColumn,
+  type SheetGridLayoutActions,
 } from "@/v2/core/reconciliation";
-import { useViewport } from "@/v2/shared/hooks/useViewport";
 import type {
   GarageReconSheetKey,
   GarageReconWebSheet,
 } from "../../domain/garageReconWeb.type";
 import { toGridColumns } from "../../domain/garageReconWebSheet.rule";
 
-const WIDE_SCREEN = 1200;
 const memoryKey = (sheet: GarageReconSheetKey) => `garage-recon.${sheet}`;
 
-/** Cột của từng sheet: tất cả, đang hiện, đang ẩn. */
+/** Cột của từng sheet theo cách người dùng đã xếp, và các lệnh đổi cách xếp của sheet đang xem. */
 export function useGarageReconColumns(k: (key: string) => string) {
-  const { width } = useViewport();
-  const hidden = useSheetGridHidden();
+  const layout = useSheetGridLayout();
+  const defaults = ({ key, columns }: GarageReconWebSheet): SheetGridColumn[] =>
+    toGridColumns(key, columns, (c) => {
+      if (c.key === "upload") return k("page.uploadColumn");
+      if (c.signed) return k("page.diffColumn");
+      return c.flow ? k(`page.flowColumns.${key}.${c.key}`) : c.header;
+    });
+  const columnsOf = (sheet: GarageReconWebSheet) => {
+    const { ordered, ...rest } = layout.of(
+      memoryKey(sheet.key),
+      defaults(sheet),
+    );
+    return { all: ordered, ...rest };
+  };
   return {
-    columnsOf: ({ key, columns }: GarageReconWebSheet) => {
-      const all: SheetGridColumn[] = toGridColumns(
-        key,
-        columns,
-        width >= WIDE_SCREEN,
-        (c) => {
-          if (c.key === "upload") return k("page.uploadColumn");
-          return c.flow ? k(`page.flowColumns.${key}.${c.key}`) : c.header;
+    columnsOf,
+    actionsOf: (sheet: GarageReconWebSheet) => {
+      const id = memoryKey(sheet.key);
+      const { pinned, hidden, customized } = columnsOf(sheet);
+      return {
+        grid: {
+          pinned,
+          hasHidden: hidden.length > 0,
+          onMove: (keys, before) =>
+            layout.move(id, defaults(sheet), keys, before),
+          onPin: (count) => layout.pin(id, count),
+          onHide: (keys) => layout.hide(id, keys),
+          onShowAll: () => layout.show(id),
+        } satisfies SheetGridLayoutActions,
+        button: {
+          customized,
+          onToggle: (key: string) => layout.toggle(id, key),
+          onReorder: (keys: string[]) => layout.reorder(id, keys),
+          onReset: () => layout.reset(id),
         },
-      );
-      return { all, ...hidden.of(memoryKey(key), all) };
+      };
     },
-    hide: (sheet: GarageReconSheetKey, keys: string[]) =>
-      hidden.hide(memoryKey(sheet), keys),
-    show: (sheet: GarageReconSheetKey, keys?: string[]) =>
-      hidden.show(memoryKey(sheet), keys),
   };
 }

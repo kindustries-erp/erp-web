@@ -37,6 +37,13 @@ const SHORTCUTS: { key: string; keys: string[][] }[] = [
     ],
   },
   { key: "find", keys: [["Ctrl", "F"]] },
+  {
+    key: "sheet",
+    keys: [
+      ["Ctrl", "Shift", "PgUp"],
+      ["Ctrl", "Shift", "PgDn"],
+    ],
+  },
 ];
 
 /** Nút xem danh sách phím tắt của lưới đối soát. */

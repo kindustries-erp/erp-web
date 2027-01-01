@@ -1,3 +1,5 @@
+import type { ReactElement } from "react";
+
 export interface V2ColumnToggleItem {
   key: string;
   label: string;
@@ -16,4 +18,6 @@ export interface V2ColumnToggleProps {
   /** Bật nút Khôi phục khi layout khác mặc định */
   isCustomized?: boolean;
   className?: string;
+  /** Thay nút biểu tượng mặc định; phải nhận được `ref`. */
+  trigger?: ReactElement;
 }

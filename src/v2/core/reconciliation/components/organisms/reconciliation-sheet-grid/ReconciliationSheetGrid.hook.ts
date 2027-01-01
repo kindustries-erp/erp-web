@@ -5,6 +5,7 @@ import {
   normalizeSelectionRange,
   useSpreadsheetFillDrag,
   type CellCoord,
+  type SelectionRange,
 } from "@/v2/core/spreadsheet-core";
 import { pinnedOffsets } from "../../../domain/rules/sheetGrid.rule";
 import {
@@ -19,6 +20,7 @@ import type {
   SheetGridStep,
 } from "./ReconciliationSheetGrid.type";
 import { ROW_NUMBER_WIDTH, SHEET_ROW_HEIGHT } from "./sheetGridMetrics";
+import { useSheetGridColumnDrag } from "./useSheetGridColumnDrag";
 import { useSheetGridEditing } from "./useSheetGridEditing";
 import { useSheetGridEdits } from "./useSheetGridEdits";
 import { useSheetGridKeyboard } from "./useSheetGridKeyboard";
@@ -33,27 +35,44 @@ export function useReconciliationSheetGrid(
   props: ReconciliationSheetGridProps,
 ) {
   const { rows, columns, describeCell, highlightRowId, sheetKey } = props;
-  const latest = React.useRef(props);
-  React.useLayoutEffect(() => {
-    latest.current = props;
-  });
   const viewport = useSheetGridViewport(rows.length);
   const { scrollRef } = viewport;
-  const grid = useSheetGridSelection(latest, scrollRef);
-  const { select, reset, focusGrid } = grid;
+  // Cột cố định không chiếm quá nửa khung: màn hẹp tự bớt, màn rộng có lại.
+  const offsets = React.useMemo(
+    () => pinnedOffsets(columns, ROW_NUMBER_WIDTH, viewport.width / 2),
+    [columns, viewport.width],
+  );
+  const latest = React.useRef(props);
+  const latestOffsets = React.useRef(offsets);
+  React.useLayoutEffect(() => {
+    latest.current = props;
+    latestOffsets.current = offsets;
+  });
+  const grid = useSheetGridSelection(latest, scrollRef, latestOffsets);
+  const columnDrag = useSheetGridColumnDrag(latest, scrollRef, grid);
+  const { select, reset, focusGrid, current } = grid;
   const { editing, setEditing, open, move, actions } = useSheetGridEditing(
     latest,
     grid,
   );
 
+  const lastSelections = React.useRef(
+    new Map<string | undefined, SelectionRange>(),
+  );
   React.useLayoutEffect(() => {
+    const memory = lastSelections.current;
+    const saved = memory.get(sheetKey);
     reset();
     setEditing(null);
     if (scrollRef.current) {
       scrollRef.current.scrollTop = 0;
       scrollRef.current.scrollLeft = 0;
     }
-  }, [sheetKey, reset, setEditing, scrollRef]);
+    if (saved) select(saved);
+    return () => {
+      if (current.current) memory.set(sheetKey, current.current);
+    };
+  }, [sheetKey, reset, select, current, setEditing, scrollRef]);
 
   // Chỉ cuộn khi đổi hàng đích, không cuộn lại mỗi lần số liệu tính lại.
   React.useEffect(() => {
@@ -113,10 +132,8 @@ export function useReconciliationSheetGrid(
     /** Vùng đang tô; lúc kéo nút góc là vùng sẽ chép tới. */
     range: shown,
     window: viewport.window,
-    offsets: React.useMemo(
-      () => pinnedOffsets(columns, ROW_NUMBER_WIDTH),
-      [columns],
-    ),
+    offsets,
+    columnDrop: columnDrag.drop,
     stats: React.useMemo(
       () => selection && selectionStats({ rows, columns }, selection),
       [selection, rows, columns],
@@ -148,6 +165,9 @@ export function useReconciliationSheetGrid(
     handlers: {
       ...grid.pointer,
       ...keyboard,
+      onMouseDown: (event: React.MouseEvent) => {
+        if (!columnDrag.onMouseDown(event)) grid.pointer.onMouseDown(event);
+      },
       onScroll: viewport.onScroll,
       onContextMenu: menu.onContextMenu,
       onMouseOver: (event: React.MouseEvent) => {

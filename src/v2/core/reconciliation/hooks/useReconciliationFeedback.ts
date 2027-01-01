@@ -13,6 +13,7 @@ export function useReconciliationFeedback(k: (key: string) => string) {
   const [issues, setIssues] = React.useState<FlowIssue[]>([]);
   const clear = React.useCallback(() => setIssues([]), []);
   return {
+    k,
     issues,
     clear,
     fail: (key: string) => (error: unknown) => {

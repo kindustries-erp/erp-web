@@ -10,6 +10,11 @@ export const garageReconciliationUrl = (scope: GarageReconScope) =>
       : { from: scope.dateFrom, to: scope.dateTo },
   )}`;
 
+/** Mở trang đối soát ở tab trình duyệt riêng. */
+export const openGarageReconciliation = (scope: GarageReconScope) => {
+  window.open(garageReconciliationUrl(scope), "_blank", "noopener");
+};
+
 /** Phạm vi trên link; thiếu hoặc sai thì `null`. */
 export function readGarageReconScope(search: string): GarageReconScope | null {
   const params = new URLSearchParams(search);

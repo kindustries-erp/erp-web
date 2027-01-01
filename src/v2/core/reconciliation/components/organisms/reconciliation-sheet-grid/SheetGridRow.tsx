@@ -21,6 +21,7 @@ export interface SheetGridRowProps extends Pick<
   offsets: Record<string, number>;
   lastPinnedKey?: string;
   highlighted: boolean;
+  edited: boolean;
   /** Có: ô đang sửa nằm ở hàng này. */
   editing: SheetGridActiveCell | null;
   /** Vùng chọn, chỉ truyền cho hàng nằm trong vùng để hàng khác không vẽ lại. */
@@ -41,7 +42,10 @@ export const SheetGridRow = React.memo<SheetGridRowProps>((props) => {
       <th
         scope="row"
         data-row-header={index}
-        className={cn(sheetRulerClass(range !== null), "left-0 z-[2]")}
+        className={cn(
+          sheetRulerClass(range !== null, props.edited),
+          "left-0 z-[2]",
+        )}
       >
         {index + 1}
       </th>
@@ -55,6 +59,7 @@ export const SheetGridRow = React.memo<SheetGridRowProps>((props) => {
           left={props.offsets[c.key]}
           lastPinned={c.key === props.lastPinnedKey}
           highlighted={props.highlighted}
+          edited={props.edited}
           selected={
             range !== null && col >= range.minCol && col <= range.maxCol
           }

@@ -1,11 +1,14 @@
 import {
+  GARAGE_RECON_CLEAR,
   GARAGE_RECON_DRAFT_KEYS,
+  GARAGE_RECON_FROM_KEYS,
   GARAGE_RECON_IDENTITY_KEYS,
   GARAGE_RECON_MEMO_KEY,
   type GarageReconCellValue,
   type GarageReconDraftKey,
   type GarageReconDraftRow,
   type GarageReconIdentityKey,
+  type GarageReconLinkKey,
   type GarageReconRecord,
 } from "./garageReconWeb.type";
 
@@ -18,16 +21,21 @@ export const isIdentityKey = (key: string): key is GarageReconIdentityKey =>
 export const isAddedDraftRow = (row: Pick<GarageReconDraftRow, "id">) =>
   row.id.startsWith(NEW_ROW_PREFIX);
 
+export const isLinkKey = (key: string): key is GarageReconLinkKey =>
+  key in GARAGE_RECON_FROM_KEYS;
+
+/** Ô đang giữ chứng từ đã ghi trong hệ thống. */
+export const hasSavedLink = (record: GarageReconRecord, key: string) =>
+  isLinkKey(key) && !isBlank(record.base[key]);
+
 const isBlank = (value: unknown) => String(value ?? "").trim() === "";
 
-/** Ô nào điền được: ghi chú riêng ở mọi hàng; hàng thêm mọi ô vàng; hàng có sẵn chỉ các ô chưa có chứng từ. */
+/** Ô nào điền được: ghi chú riêng ở mọi hàng; hàng thêm mọi ô vàng; hàng có sẵn điền ô chưa có phiếu, và đổi hay gỡ được sao kê, hóa đơn. */
 export function canFillCell(record: GarageReconRecord, key: string): boolean {
   if (isIdentityKey(key)) return record.added;
   if (!isDraftKey(key)) return false;
   if (key === GARAGE_RECON_MEMO_KEY) return true;
-  if (key === "statementCode" || key === "invoiceCode") {
-    return isBlank(record.base[key]);
-  }
+  if (isLinkKey(key)) return true;
   return isBlank(record.base.voucherCode);
 }
 
@@ -68,7 +76,21 @@ export function setDraftCell(
     next = { ...current, [key]: String(value ?? "").trim() };
   } else {
     const cells = { ...current.cells };
-    if (isBlank(value) || !isDraftKey(key)) {
+    if (isLinkKey(key) && hasSavedLink(record, key)) {
+      const saved = String(record.base[key]);
+      const from = GARAGE_RECON_FROM_KEYS[key];
+      const same =
+        String(value ?? "")
+          .trim()
+          .toLowerCase() === saved.trim().toLowerCase();
+      if (same) {
+        delete cells[key];
+        delete cells[from];
+      } else {
+        cells[key] = isBlank(value) ? GARAGE_RECON_CLEAR : String(value);
+        cells[from] = saved;
+      }
+    } else if (isBlank(value) || !isDraftKey(key)) {
       delete cells[key as GarageReconDraftKey];
     } else {
       cells[key] = value as string | number;
@@ -84,7 +106,9 @@ export function setDraftCell(
 
 /** Có ô sẽ thành chứng từ; ghi chú riêng không tính. */
 export const hasFills = ({ cells }: Pick<GarageReconDraftRow, "cells">) =>
-  Object.keys(cells).some((key) => key !== GARAGE_RECON_MEMO_KEY);
+  Object.keys(cells).some(
+    (key) => isDraftKey(key) && key !== GARAGE_RECON_MEMO_KEY,
+  );
 
 /** Số hàng có ô đã điền: đúng số hàng gửi đi kiểm tra. */
 export const countFilledRows = (draft: GarageReconDraftRow[]) =>
@@ -92,6 +116,14 @@ export const countFilledRows = (draft: GarageReconDraftRow[]) =>
 
 export const removeDraftRow = (draft: GarageReconDraftRow[], id: string) =>
   draft.filter((d) => d.id !== id);
+
+/** Trả hàng có sẵn về như trong hệ thống; ghi chú riêng vẫn giữ. */
+export const resetDraftRow = (draft: GarageReconDraftRow[], id: string) =>
+  draft.flatMap((d) => {
+    if (d.id !== id) return [d];
+    const { memo } = d.cells;
+    return memo === undefined ? [] : [{ ...d, cells: { memo } }];
+  });
 
 export const isEmptyDraftRow = (row: GarageReconDraftRow) =>
   !row.caseCode &&

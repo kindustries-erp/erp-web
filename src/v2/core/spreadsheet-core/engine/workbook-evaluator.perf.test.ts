@@ -3,7 +3,7 @@ import type { SpreadsheetSheet } from "../model";
 import { formatCellAddress } from "./cell-address";
 import { evaluateWorkbook } from "./workbook-evaluator";
 
-const ROWS = 5000;
+const ROWS = 10_000;
 const big = (): SpreadsheetSheet => {
   const cells: SpreadsheetSheet["cells"] = {};
   for (let r = 0; r < ROWS; r += 1)
@@ -18,7 +18,7 @@ const big = (): SpreadsheetSheet => {
   return { id: "s", name: "S", rowCount: ROWS, colCount: 22, cells };
 };
 
-describe("evaluateWorkbook với bảng 5.000 dòng", () => {
+describe("evaluateWorkbook với bảng 10.000 dòng", () => {
   it("sửa một ô: tính đúng, dùng lại kết quả các ô không đổi", () => {
     const sheet = big();
     const first = evaluateWorkbook([sheet]).s;

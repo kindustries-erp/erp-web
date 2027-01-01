@@ -1,5 +1,6 @@
 import * as React from "react";
 import {
+  copyCells,
   applyFillHandle,
   expandRangeCoords,
   formatCellAddress,
@@ -58,7 +59,7 @@ export function useSpreadsheetEditOps(state: UseSpreadsheetEditOpsParams) {
   const clearContents = React.useCallback(() => {
     const coords = expandRangeCoords(selection.start, selection.end);
     updateActiveSheet((sheet) => {
-      const nextCells = { ...sheet.cells };
+      const nextCells = copyCells(sheet.cells);
       for (const { row, col } of coords) {
         const addr = formatCellAddress(row, col);
         if (nextCells[addr]) nextCells[addr] = { ...nextCells[addr], raw: "" };

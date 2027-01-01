@@ -7,7 +7,7 @@ import type {
   SheetGridTotal,
 } from "../../../domain/types/sheetGrid.types";
 import { useReconciliationText } from "../../../hooks/useReconciliationText";
-import { SHEET_FLOW_CLASS } from "./SheetGrid.styles";
+import { SHEET_FLOW_CLASS, signedFlow } from "./SheetGrid.styles";
 
 export interface SheetGridTotalCellProps {
   column: SheetGridColumn;
@@ -23,16 +23,14 @@ export const SheetGridTotalCell: React.FC<SheetGridTotalCellProps> = ({
   if (value === undefined) return null;
   const text = (amount: number) => formatSheetCell(amount, column.format);
   if (typeof value === "number") {
+    const flow = column.signed ? signedFlow(value) : column.flow;
     return (
       <V2Text
         as="span"
         variant="body-sm"
         weight="semibold"
         title={text(value)}
-        className={cn(
-          "block truncate",
-          column.flow && SHEET_FLOW_CLASS[column.flow],
-        )}
+        className={cn("block truncate", flow && SHEET_FLOW_CLASS[flow])}
       >
         {text(value)}
       </V2Text>
@@ -40,7 +38,7 @@ export const SheetGridTotalCell: React.FC<SheetGridTotalCellProps> = ({
   }
   return (
     <span
-      className="flex justify-between gap-2 text-xs"
+      className="flex justify-between gap-2 whitespace-nowrap text-xs"
       title={k("sheetGrid.flowTotal", {
         in: text(value.in),
         out: text(value.out),

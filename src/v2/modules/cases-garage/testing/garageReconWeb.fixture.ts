@@ -7,6 +7,7 @@ export const garageReconWebFixture: GarageReconWebView = {
   dateFrom: "2026-12-01",
   dateTo: "2026-12-31",
   snapshotAt: "2026-12-20T03:00:00.000Z",
+  documents: { from: "2025-10-01", to: "2026-12-31" },
   access: { invoices: true, bank: true, cash: true },
   sheets: [
     {

@@ -8,6 +8,7 @@ import { cn } from "@/v2/shared/utils/cn";
 import { useReconciliationText } from "../../../hooks/useReconciliationText";
 import type { SheetGridColumn } from "../../../domain/types/sheetGrid.types";
 import { sheetRulerClass } from "./SheetGrid.styles";
+import type { SheetGridColumnDrop } from "./useSheetGridColumnDrag";
 import type { SheetGridWidths } from "./useSheetGridWidths";
 
 export interface SheetGridLetterRowProps {
@@ -15,14 +16,19 @@ export interface SheetGridLetterRowProps {
   offsets: Record<string, number>;
   range: NormalizedRange | null;
   widths: SheetGridWidths;
+  /** Có: đang kéo cột, vạch đậm ở khe sẽ thả. */
+  drop: SheetGridColumnDrop | null;
 }
 
-/** Hàng A, B, C: bấm chọn cả cột, kéo mép đổi độ rộng, bấm đúp mép để vừa nội dung. */
+const GAP = "4px 0 0 var(--primary)";
+
+/** Hàng A, B, C: bấm chọn cả cột, kéo chữ cột đã chọn để đổi chỗ, kéo mép đổi độ rộng, bấm đúp mép để vừa nội dung. */
 export const SheetGridLetterRow: React.FC<SheetGridLetterRowProps> = ({
   columns,
   offsets,
   range,
   widths,
+  drop,
 }) => {
   const k = useReconciliationText();
   return (
@@ -36,13 +42,23 @@ export const SheetGridLetterRow: React.FC<SheetGridLetterRowProps> = ({
         <th
           key={key}
           data-col-header={col}
-          style={{ left: offsets[key] }}
+          style={{
+            left: offsets[key],
+            boxShadow:
+              drop?.gap === col
+                ? `inset ${GAP}`
+                : drop?.gap === columns.length && col === columns.length - 1
+                  ? `inset -${GAP}`
+                  : undefined,
+          }}
           className={cn(
             sheetRulerClass(
               range !== null && col >= range.minCol && col <= range.maxCol,
             ),
             "top-0",
             key in offsets ? "z-[4]" : "z-[3]",
+            drop && "cursor-grabbing",
+            drop && col >= drop.from && col <= drop.to && "opacity-60",
           )}
         >
           {colIndexToLetters(position ?? col)}

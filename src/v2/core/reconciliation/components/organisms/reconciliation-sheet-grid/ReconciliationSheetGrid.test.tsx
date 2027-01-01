@@ -3,7 +3,10 @@ import { describe, expect, it, vi } from "vitest";
 import { EMPTY_SHEET_VIEW } from "../../../domain/rules/sheetGrid.rule";
 import type { SheetGridColumn } from "../../../domain/types/sheetGrid.types";
 import { ReconciliationSheetGrid } from "./ReconciliationSheetGrid";
-import type { ReconciliationSheetGridProps } from "./ReconciliationSheetGrid.type";
+import type {
+  ReconciliationSheetGridProps,
+  SheetGridLayoutActions,
+} from "./ReconciliationSheetGrid.type";
 
 const columns: SheetGridColumn[] = [
   { key: "code", header: "Mã", width: 100, format: "text", pinned: true },
@@ -15,6 +18,16 @@ const makeRows = (n: number) =>
     id: `r${i}`,
     cells: { code: `PDV-${i}`, amount: null, note: null },
   }));
+
+const layoutActions = (over: Partial<SheetGridLayoutActions> = {}) => ({
+  pinned: 1,
+  hasHidden: false,
+  onMove: vi.fn(),
+  onPin: vi.fn(),
+  onHide: vi.fn(),
+  onShowAll: vi.fn(),
+  ...over,
+});
 
 const setup = (over: Partial<ReconciliationSheetGridProps> = {}) => {
   const onEdit = vi.fn();
@@ -262,9 +275,9 @@ describe("ReconciliationSheetGrid", () => {
   });
 
   it("chuột phải: lọc theo giá trị ô, ẩn cột; cột bắt buộc không ẩn được", () => {
-    const onHideColumns = vi.fn();
+    const layout = layoutActions();
     const { cell, onViewChange } = setup({
-      onHideColumns,
+      layout,
       columns: [{ ...columns[0], required: true }, ...columns.slice(1)],
     });
     const item = (name: RegExp) => screen.getByRole("menuitem", { name });
@@ -277,7 +290,158 @@ describe("ReconciliationSheetGrid", () => {
     });
     fireEvent.contextMenu(cell("r1", "note"));
     fireEvent.click(item(/Ẩn cột/));
-    expect(onHideColumns).toHaveBeenCalledWith(["note"]);
+    expect(layout.onHide).toHaveBeenCalledWith(["note"]);
+  });
+
+  it("Ctrl+Shift+PageDown đổi sheet, kể cả sheet trống", () => {
+    const onStepSheet = vi.fn();
+    const { press } = setup({ onStepSheet, rows: [] });
+    press("PageDown", { ctrlKey: true, shiftKey: true });
+    press("PageUp", { ctrlKey: true, shiftKey: true });
+    expect(onStepSheet.mock.calls).toEqual([[1], [-1]]);
+  });
+
+  it("hàng đã sửa tô nền, ô đã sửa có dấu và gợi ý giá trị cũ; có mục riêng của hàng", () => {
+    const onClick = vi.fn();
+    const { cell } = setup({
+      editedRowIds: new Set(["r1"]),
+      describeCell: (row, key) =>
+        row === "r1" && key === "note"
+          ? { editable: true, filled: true, changed: "Trước khi sửa: A" }
+          : undefined,
+      getRowMenu: () => [{ id: "x", label: "Mở phiếu", onClick }],
+    });
+    expect(cell("r1", "note").title).toBe("Trước khi sửa: A");
+    expect(document.querySelectorAll("[data-changed-mark]")).toHaveLength(1);
+    expect(cell("r1", "code").className).toContain("--edited");
+    expect(cell("r0", "code").className).not.toContain("--edited");
+    fireEvent.contextMenu(cell("r1", "code"));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Mở phiếu" }));
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("ô vừa sửa được vừa là liên kết: bấm đúp để sửa, nút nhỏ để mở", () => {
+    const onOpenLink = vi.fn();
+    const { cell } = setup({
+      onOpenLink,
+      describeCell: () => ({ editable: true, link: true }),
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Mở PDV-0" }));
+    expect(onOpenLink).toHaveBeenCalledWith("r0", "code");
+    fireEvent.doubleClick(cell("r1", "code"));
+    expect(screen.getByRole("textbox", { name: "Mã" })).toBeInTheDocument();
+  });
+
+  it("thẻ tóm tắt theo ô đang đứng; danh sách có nút gỡ và ô tích hiện thêm", () => {
+    const { pick, press, cell, onEdit } = setup({
+      rows: ["r0", "r1"].map((id) => ({
+        id,
+        cells: { code: "A", amount: null, note: "S1" },
+      })),
+      renderRowCard: (row, key) =>
+        key === "note" ? <span>{`thẻ ${row}`}</span> : null,
+      getEditor: () => ({
+        type: "select",
+        moreLabel: "Hiện cả đã hết",
+        clearLabel: "Gỡ sao kê",
+        options: [
+          { value: "S1", label: "S1" },
+          { value: "S9", label: "S9", extra: true },
+        ],
+      }),
+    });
+    pick("r0", "code");
+    expect(screen.queryByText("thẻ r0")).toBeNull();
+    pick("r0", "note");
+    expect(screen.getByText("thẻ r0")).toBeInTheDocument();
+    press("ArrowDown", { shiftKey: true });
+    expect(screen.queryByText(/^thẻ r/)).toBeNull();
+    pick("r0", "note");
+    fireEvent.doubleClick(cell("r0", "note"));
+    expect(screen.queryByText("S9")).toBeNull();
+    fireEvent.click(screen.getByRole("checkbox", { name: "Hiện cả đã hết" }));
+    expect(screen.getByText("S9")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Gỡ sao kê" }));
+    expect(onEdit).toHaveBeenCalledWith(
+      [{ rowId: "r0", key: "note", value: null }],
+      0,
+    );
+  });
+
+  it("quay lại sheet thì đứng đúng ô đã chọn", () => {
+    const grid = (sheetKey: string) => (
+      <ReconciliationSheetGrid
+        ariaLabel="Đối soát"
+        sheetKey={sheetKey}
+        columns={columns}
+        rows={makeRows(3)}
+        view={EMPTY_SHEET_VIEW}
+        onViewChange={vi.fn()}
+        emptyLabel="Không có hàng nào"
+      />
+    );
+    const { rerender } = render(grid("a"));
+    const active = () =>
+      document.getElementById(
+        screen
+          .getByTestId("reconciliation-sheet-grid")
+          .getAttribute("aria-activedescendant") ?? "",
+      )?.dataset;
+    fireEvent.mouseDown(
+      document.querySelector('td[data-row="r2"][data-key="amount"]')!,
+    );
+    rerender(grid("b"));
+    expect(active()).toBeUndefined();
+    rerender(grid("a"));
+    expect(active()).toMatchObject({ row: "r2", key: "amount" });
+  });
+
+  it("chuột phải: chuyển cột sang trái, phải; cố định và bỏ cố định", () => {
+    const layout = layoutActions();
+    const { cell } = setup({ layout });
+    const choose = (key: string, name: RegExp) => {
+      fireEvent.contextMenu(cell("r1", key));
+      const item = screen.getByRole("menuitem", { name });
+      fireEvent.click(item);
+      return item;
+    };
+    choose("amount", /Chuyển sang phải/);
+    expect(layout.onMove).toHaveBeenLastCalledWith(["amount"], null);
+    choose("note", /Chuyển sang trái/);
+    expect(layout.onMove).toHaveBeenLastCalledWith(["note"], "amount");
+    choose("amount", /Cố định tới cột này \(A đến B\)/);
+    expect(layout.onPin).toHaveBeenLastCalledWith(2);
+    choose("note", /Bỏ cố định/);
+    expect(layout.onPin).toHaveBeenLastCalledWith(0);
+    fireEvent.contextMenu(cell("r1", "code"));
+    expect(
+      screen.getByRole("menuitem", { name: /Chuyển sang trái/ }),
+    ).toBeDisabled();
+  });
+
+  it("kéo chữ cột đã chọn thì đổi chỗ; kéo từ cột chưa chọn thì chọn nhiều cột", () => {
+    const layout = layoutActions();
+    const { grid } = setup({ layout });
+    const head = (i: number) =>
+      grid.querySelector<HTMLElement>(`[data-col-header="${i}"]`)!;
+    [0, 1, 2].forEach((i) => {
+      head(i).getBoundingClientRect = () =>
+        ({ left: i * 100, right: i * 100 + 100, width: 100 }) as DOMRect;
+    });
+    fireEvent.mouseDown(head(1), { clientX: 150 });
+    fireEvent.mouseOver(head(2));
+    fireEvent.mouseUp(window);
+    expect(layout.onMove).not.toHaveBeenCalled();
+    expect(grid.querySelectorAll("td[data-selected]")).toHaveLength(6);
+    fireEvent.mouseDown(head(1), { clientX: 150 });
+    fireEvent.mouseMove(window, { clientX: 20 });
+    fireEvent.mouseUp(window);
+    expect(layout.onMove).toHaveBeenCalledWith(["amount", "note"], "code");
+    // Cột đã chọn mà chỉ bấm, không kéo: chọn lại một cột.
+    fireEvent.mouseDown(head(1), { clientX: 150 });
+    fireEvent.mouseUp(window);
+    expect(layout.onMove).toHaveBeenCalledTimes(1);
+    expect(grid.querySelectorAll("td[data-selected]")).toHaveLength(3);
   });
 
   it("ẩn cột thì chữ cột nhảy như Excel; tô sáng hàng, cột của ô đang đứng", () => {

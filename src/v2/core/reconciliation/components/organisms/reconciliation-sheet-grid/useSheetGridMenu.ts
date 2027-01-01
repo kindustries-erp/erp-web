@@ -1,12 +1,10 @@
 import * as React from "react";
 import {
   ArrowDownToLine,
+  ArrowUpRight,
   ClipboardPaste,
   Copy,
   Eraser,
-  Eye,
-  EyeOff,
-  ListFilter,
   Scissors,
 } from "lucide-react";
 import {
@@ -17,14 +15,11 @@ import type {
   V2ContextMenuGroup,
   V2ContextMenuPosition,
 } from "@/v2/shared/components";
-import {
-  filterOfValue,
-  withSheetFilter,
-} from "../../../domain/rules/sheetFilter.rule";
 import { hasEditableCell } from "../../../domain/rules/sheetSelection.rule";
 import { useReconciliationText } from "../../../hooks/useReconciliationText";
 import type { ReconciliationSheetGridProps } from "./ReconciliationSheetGrid.type";
 import type { SheetGridEdits } from "./useSheetGridEdits";
+import { useSheetGridColumnMenu } from "./useSheetGridColumnMenu";
 import { hitRange, type SheetGridSelection } from "./useSheetGridSelection";
 
 const canReadClipboard = () =>
@@ -46,52 +41,22 @@ export function useSheetGridMenu({ props, grid, selection, edits }: Params) {
   const close = React.useCallback(() => setPosition(null), []);
 
   const { start, end } = selection;
-  const viewItems = () => {
-    const column = props.columns[start.col];
-    const keys = props.columns
-      .slice(Math.min(start.col, end.col), Math.max(start.col, end.col) + 1)
-      .filter((c) => !c.required)
-      .map((c) => c.key);
-    const items: V2ContextMenuGroup["items"] = [
-      {
-        id: "filterValue",
-        label: k("sheetGrid.menu.filterValue"),
-        icon: ListFilter,
-        onClick: () =>
-          props.onViewChange(
-            withSheetFilter(
-              props.view,
-              column.key,
-              filterOfValue(column, props.rows[start.row].cells[column.key]),
-            ),
-          ),
-      },
-    ];
-    const { onHideColumns, onShowColumns } = props;
-    if (onHideColumns) {
-      items.push({
-        id: "hide",
-        label: k("sheetGrid.menu.hide"),
-        icon: EyeOff,
-        disabled: !keys.length,
-        disabledReason: k("sheetGrid.menu.hideLocked"),
-        onClick: () => onHideColumns(keys),
-      });
-    }
-    if (onShowColumns) {
-      items.push({
-        id: "show",
-        label: k("sheetGrid.menu.show"),
-        icon: Eye,
-        onClick: onShowColumns,
-      });
-    }
-    return items;
-  };
+  const columnGroups = useSheetGridColumnMenu(props, selection, grid.select);
 
   const groups = (): V2ContextMenuGroup[] => {
     const locked = !hasEditableCell(props, selection);
     const noSource = !canReadClipboard() && edits.copied.current === null;
+    const row = props.rows[start.row];
+    const key = props.columns[start.col]?.key;
+    const rowItems = row ? (props.getRowMenu?.(row.id) ?? []) : [];
+    if (row && key && props.describeCell?.(row.id, key)?.link) {
+      rowItems.unshift({
+        id: "openLink",
+        label: k("sheetGrid.openLink", { code: String(row.cells[key]) }),
+        icon: ArrowUpRight,
+        onClick: () => props.onOpenLink?.(row.id, key),
+      });
+    }
     const act = (run: () => unknown) => async () => {
       await run();
       grid.focusGrid();
@@ -162,7 +127,17 @@ export function useSheetGridMenu({ props, grid, selection, edits }: Params) {
           },
         ],
       },
-      { id: "view", items: viewItems() },
+      // Chọn xong thì lưới nhận phím tiếp, như các lệnh ở trên.
+      ...[
+        ...(row && rowItems.length ? [{ id: "row", items: rowItems }] : []),
+        ...columnGroups(),
+      ].map((group) => ({
+        ...group,
+        items: group.items.map((item) => ({
+          ...item,
+          onClick: act(() => item.onClick?.()),
+        })),
+      })),
     ];
   };
 

@@ -18,7 +18,7 @@ export function useGarageReconTabSync() {
   React.useEffect(() => {
     if (typeof BroadcastChannel === "undefined") return undefined;
     const channel = new BroadcastChannel(CHANNEL);
-    channel.onmessage = () => void invalidateCaseData(client);
+    channel.onmessage = () => void invalidateCaseData(client, false);
     return () => channel.close();
   }, [client]);
 }

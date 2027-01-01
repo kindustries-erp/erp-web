@@ -1,10 +1,11 @@
-import type {
-  GarageReconCells,
-  GarageReconComputed,
-  GarageReconDraftRow,
-  GarageReconRecord,
-  GarageReconSheetKey,
-  GarageReconWebView,
+import {
+  GARAGE_RECON_CLEAR,
+  type GarageReconCells,
+  type GarageReconComputed,
+  type GarageReconDraftRow,
+  type GarageReconRecord,
+  type GarageReconSheetKey,
+  type GarageReconWebView,
 } from "./garageReconWeb.type";
 import { hasFills, isAddedDraftRow } from "./garageReconWebDraft.rule";
 
@@ -50,6 +51,21 @@ const byCode = (rows: GarageReconCells[], field = "code") => {
   return map;
 };
 
+/** Ô máy chủ thay bằng ô nháp. Gỡ chứng từ thì ô trống; đổi hóa đơn thì bỏ số đã chia của hóa đơn cũ. */
+function withDraft(
+  base: GarageReconCells,
+  own: GarageReconDraftRow["cells"] = {},
+): GarageReconCells {
+  const { invoiceFrom, ...draft } = own;
+  const cells: GarageReconCells = { ...base, ...draft };
+  delete cells.statementFrom;
+  for (const key of ["statementCode", "invoiceCode"]) {
+    if (cells[key] === GARAGE_RECON_CLEAR) cells[key] = null;
+  }
+  if (invoiceFrom) cells.invoiceShare = null;
+  return cells;
+}
+
 /** Hàng thêm nối sau hàng cuối; STT theo số hàng máy chủ báo lỗi (chỉ đếm hàng đã điền). */
 function mergeDraft(view: GarageReconWebView, draft: GarageReconDraftRow[]) {
   const drafts = new Map(draft.map((d) => [d.id, d]));
@@ -62,7 +78,7 @@ function mergeDraft(view: GarageReconWebView, draft: GarageReconDraftRow[]) {
   const work = rowsOf(view, "work");
   const rows = work.map((base, i) => {
     const id = view.rowIds[i];
-    return make(id, base, { ...base, ...drafts.get(id)?.cells }, false);
+    return make(id, base, withDraft(base, drafts.get(id)?.cells), false);
   });
   let stt = work.length;
   for (const d of draft.filter(isAddedDraftRow)) {
@@ -320,7 +336,11 @@ export function computeGarageRecon(
       (r, i) => `${str(r.code)}#${i}`,
       (r) => {
         const own = map.get(lower(r.code));
-        const amount = own?.amount ?? 0;
+        // Phần phiếu ngoài kỳ đang dùng do máy chủ tính, nháp không đổi được.
+        const amount = (own?.amount ?? 0) + num(r.outsideUsed);
+        const codes = [own?.caseCode, str(r.outsideBy)]
+          .filter(Boolean)
+          .join(", ");
         const none =
           key !== "cash"
             ? "Chưa gắn"
@@ -330,7 +350,8 @@ export function computeGarageRecon(
         return {
           used: amount,
           left: num(r.counted) - amount,
-          usedBy: own?.caseCode ?? none,
+          usedBy: codes || none,
+          usedCodes: codes,
         };
       },
     );

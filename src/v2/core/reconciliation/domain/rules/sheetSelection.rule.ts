@@ -115,16 +115,31 @@ export function selectionToText(
     .join("\n");
 }
 
-/** Gom các ô cần ghi từ chữ của từng ô. */
-function planner({ rows, columns, describeCell, getEditor }: SheetGridContext) {
+const rawText = (value: SheetGridValue | undefined) =>
+  isBlank(value) ? "" : String(value);
+
+const isSingle = (r: SelectionRange) =>
+  r.start.row === r.end.row && r.start.col === r.end.col;
+
+/** Gom các ô cần ghi từ chữ của từng ô. `single`: người dùng nhắm đúng một ô nên được đổi cả ô đang giữ chứng từ. */
+function planner(
+  { rows, columns, describeCell, getEditor }: SheetGridContext,
+  single = false,
+) {
   const plan: SheetEditPlan = { edits: [], skipped: 0 };
   return {
     plan,
     put(r: number, c: number, raw: string) {
       const row = rows[r];
       const column = columns[c];
-      const editable =
-        row && column && describeCell?.(row.id, column.key)?.editable;
+      const cell = row && column && describeCell?.(row.id, column.key);
+      if (cell?.guarded && !single) {
+        if (raw.trim() && raw.trim() !== rawText(row.cells[column.key])) {
+          plan.skipped += 1;
+        }
+        return;
+      }
+      const editable = cell?.editable;
       const value =
         editable && getEditor
           ? coerceSheetValue(getEditor(row.id, column.key), raw)
@@ -142,10 +157,10 @@ export function planPaste(
   range: SelectionRange,
   text: string,
 ): SheetEditPlan & { range: SelectionRange } {
-  const { put, plan } = planner(context);
   const { minRow, maxRow, minCol, maxCol } = normalizeSelectionRange(range);
   const source = parsePastedCells(text);
   const one = source.length === 1 && source[0].length === 1;
+  const { put, plan } = planner(context, one && isSingle(range));
   const height = one ? maxRow - minRow + 1 : source.length;
   const width = one
     ? maxCol - minCol + 1
@@ -168,9 +183,6 @@ export function planPaste(
     ),
   };
 }
-
-const rawText = (value: SheetGridValue | undefined) =>
-  isBlank(value) ? "" : String(value);
 
 /** Ctrl+D, Ctrl+R: chép hàng đầu (cột đầu) của vùng; chỉ chọn một hàng (cột) thì chép từ ô liền trước. */
 export function planFill(
@@ -233,7 +245,8 @@ export function planClear(
   for (const row of rows.slice(minRow, maxRow + 1)) {
     for (const { key } of columns.slice(minCol, maxCol + 1)) {
       if (isBlank(row.cells[key])) continue;
-      if (describeCell?.(row.id, key)?.editable) {
+      const cell = describeCell?.(row.id, key);
+      if (cell?.editable && (!cell.guarded || isSingle(range))) {
         plan.edits.push({ rowId: row.id, key, value: null });
       } else plan.skipped += 1;
     }
@@ -247,7 +260,7 @@ export function planInput(
   cell: CellCoord,
   raw: string,
 ): SheetEditPlan {
-  const { put, plan } = planner(context);
+  const { put, plan } = planner(context, true);
   put(cell.row, cell.col, raw);
   return plan;
 }

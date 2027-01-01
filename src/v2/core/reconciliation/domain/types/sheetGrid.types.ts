@@ -19,6 +19,8 @@ export interface SheetGridColumn {
   pinned?: boolean;
   /** Cột chỉ chứa tiền thu hoặc chỉ tiền chi: chữ xanh lá hoặc đỏ. */
   flow?: SheetGridFlow;
+  /** Số có dấu: dương xanh lá, âm đỏ (vd. chênh lệch thu chi). */
+  signed?: boolean;
   /** Không ẩn được. */
   required?: boolean;
   /** Vị trí khi chưa ẩn cột nào; chữ A, B, C theo vị trí này nên nhảy chữ như Excel. */
@@ -38,6 +40,8 @@ export interface SheetGridOption {
   group?: string;
   /** Chữ thêm để tìm (vd. số tiền không dấu chấm). */
   search?: string;
+  /** Ít khi cần: giấu sau ô tích `moreLabel` của danh sách. */
+  extra?: boolean;
 }
 
 export type SheetGridEditor =
@@ -47,6 +51,10 @@ export type SheetGridEditor =
       options: SheetGridOption[];
       searchPlaceholder?: string;
       emptyLabel?: string;
+      /** Nhãn ô tích để hiện cả lựa chọn `extra`. */
+      moreLabel?: string;
+      /** Nhãn nút gỡ giá trị đang có. */
+      clearLabel?: string;
     };
 
 export type SheetGridBadge = "success" | "warning" | "secondary";
@@ -56,6 +64,10 @@ export interface SheetGridCellView {
   editable?: boolean;
   /** Vừa điền, chưa ghi vào hệ thống. */
   filled?: boolean;
+  /** Khác số liệu đã lưu: đánh dấu ở góc ô, chuỗi này nối vào gợi ý khi rê chuột. */
+  changed?: string;
+  /** Đang giữ chứng từ thật: chỉ sửa khi chọn đúng một ô, dán hay kéo cả vùng thì bỏ qua. */
+  guarded?: boolean;
   /** Điền được nhưng không thành chứng từ: nền trắng như ô thường. */
   plain?: boolean;
   badge?: SheetGridBadge;

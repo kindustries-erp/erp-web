@@ -8,6 +8,7 @@ import { countWarnings, defaultSelection } from "./reconciliationChange.rule";
 import {
   defaultExpandedGroups,
   filterReview,
+  reviewRelinkKind,
   reviewRowSelectable,
   reviewTabCounts,
   rowsToChangeIds,
@@ -130,5 +131,39 @@ describe("reconciliationReview", () => {
       unchanged: 1,
     });
     expect(defaultExpandedGroups(review)).toEqual(["g1", "g2"]);
+  });
+});
+
+describe("reviewRelinkKind", () => {
+  const change = (id: string, kind: string) =>
+    ({ id, kind }) as ReconciliationChange;
+  const changes = [
+    change("add", "LINK_ADD"),
+    change("swap", "LINK_CHANGE"),
+    change("drop", "LINK_REMOVE"),
+  ];
+
+  it("phân biệt gắn mới, đổi, gỡ và dòng có nhiều việc", () => {
+    const kind = (...ids: string[]) =>
+      reviewRelinkKind(row("r", "LINK", ids), changes);
+    expect(kind("add")).toBeUndefined();
+    expect(kind("swap")).toBe("LINK_CHANGE");
+    expect(kind("drop")).toBe("LINK_REMOVE");
+    expect(kind("add", "drop")).toBe("LINK_MIXED");
+  });
+
+  it("nhóm có gỡ chứng từ thì mở sẵn dù không có cảnh báo", () => {
+    const clean = {
+      ...review,
+      groups: [
+        {
+          ...review.groups[0],
+          counts: { error: 0, warning: 0, change: 1 },
+          rows: [row("r", "LINK", ["drop"])],
+        },
+      ],
+    };
+    expect(defaultExpandedGroups(clean)).toEqual([]);
+    expect(defaultExpandedGroups(clean, changes)).toEqual(["g1"]);
   });
 });

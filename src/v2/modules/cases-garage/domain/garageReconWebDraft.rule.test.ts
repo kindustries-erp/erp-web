@@ -5,6 +5,7 @@ import {
   addDraftRow,
   canFillCell,
   countFilledRows,
+  resetDraftRow,
   setDraftCell,
 } from "./garageReconWebDraft.rule";
 import { listDocumentCandidates } from "./garageReconWebPicker.rule";
@@ -13,9 +14,10 @@ const computed = computeGarageRecon(view, []);
 const work = computed.work!;
 
 describe("nháp đối soát web", () => {
-  it("chỉ điền được ô chưa có chứng từ; mã thu chi luôn chỉ xem", () => {
+  it("hàng đã có phiếu: không điền phiếu mới, đổi được sao kê; mã thu chi luôn chỉ xem", () => {
     expect(canFillCell(work[0], "newAmount")).toBe(false);
-    expect(canFillCell(work[0], "statementCode")).toBe(false);
+    expect(canFillCell(work[0], "statementCode")).toBe(true);
+    expect(canFillCell(work[0], "statementFrom")).toBe(false);
     expect(canFillCell(work[1], "statementCode")).toBe(true);
     expect(canFillCell(work[5], "newAmount")).toBe(true);
     expect(canFillCell(work[5], "party")).toBe(false);
@@ -44,6 +46,36 @@ describe("nháp đối soát web", () => {
     expect(setDraftCell(draft, work[0], "newAmount", 1)).toBe(draft);
   });
 
+  it("đổi, gỡ chứng từ đã gắn: gửi kèm mã cũ; chọn lại mã cũ thì hết thay đổi", () => {
+    const saved = String(work[0].base.statementCode);
+    const moved = setDraftCell([], work[0], "statementCode", "NH-9");
+    expect(moved[0].cells).toEqual({
+      statementCode: "NH-9",
+      statementFrom: saved,
+    });
+    const cleared = setDraftCell(moved, work[0], "statementCode", null);
+    expect(cleared[0].cells.statementCode).toBe("__CLEAR__");
+    expect(countFilledRows(cleared)).toBe(1);
+    const shown = computeGarageRecon(view, cleared);
+    expect(shown.work![0].cells).toMatchObject({
+      statementCode: null,
+      statement: 0,
+    });
+    expect(shown.work![0].cells).not.toHaveProperty("statementFrom");
+    const bank = shown.bank!.find((r) => r.cells.code === saved)!;
+    expect(bank.cells.usedBy).toBe("Chưa gắn");
+    expect(setDraftCell(cleared, work[0], "statementCode", saved)).toEqual([]);
+  });
+
+  it("bỏ thay đổi ở một hàng, giữ ghi chú riêng", () => {
+    let draft = setDraftCell([], work[0], "memo", "hỏi lại");
+    draft = setDraftCell(draft, work[0], "statementCode", null);
+    draft = setDraftCell(draft, work[5], "newAmount", 1);
+    const reset = resetDraftRow(draft, work[0].id);
+    expect(reset[0].cells).toEqual({ memo: "hỏi lại" });
+    expect(resetDraftRow(reset, work[5].id)).toHaveLength(1);
+  });
+
   it("ghi chú riêng điền ở mọi hàng, không tính là đã điền", () => {
     const draft = setDraftCell([], work[0], "memo", "hỏi lại thợ");
     expect(draft[0].cells).toEqual({ memo: "hỏi lại thợ" });
@@ -63,11 +95,9 @@ describe("nháp đối soát web", () => {
 
 describe("listDocumentCandidates", () => {
   it("hàng thu: chỉ sao kê tiền vào còn tiền, bỏ chuyển nội bộ", () => {
-    const codes = listDocumentCandidates(
-      computed,
-      work[1],
-      "statementCode",
-    ).map((c) => c.code);
+    const codes = listDocumentCandidates(computed, work[1], "statementCode")
+      .filter((c) => !c.usedUp)
+      .map((c) => c.code);
     expect(codes).toEqual(["NH-2"]);
   });
 

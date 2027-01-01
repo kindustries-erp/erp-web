@@ -127,12 +127,19 @@ export function sheetWindow(
   return { start: Math.min(start, end), end };
 }
 
-/** Khoảng cách từ mép trái của từng cột ghim; `start`: bề rộng cột số dòng đứng trước. */
-export function pinnedOffsets(columns: SheetGridColumn[], start = 0) {
+/**
+ * Khoảng cách từ mép trái của từng cột ghim; `start`: bề rộng cột số dòng đứng trước. Cột làm phần ghim rộng hơn
+ * `limit` thì thôi ghim từ cột đó.
+ */
+export function pinnedOffsets(
+  columns: SheetGridColumn[],
+  start = 0,
+  limit = Infinity,
+) {
   const offsets: Record<string, number> = {};
   let left = start;
   for (const c of columns) {
-    if (!c.pinned) break;
+    if (!c.pinned || left + c.width > limit) break;
     offsets[c.key] = left;
     left += c.width;
   }

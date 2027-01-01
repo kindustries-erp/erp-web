@@ -1,6 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   garageReconciliationUrl,
+  openGarageReconciliation,
   readGarageReconScope,
 } from "./garageReconciliationUrl";
 
@@ -13,6 +14,17 @@ describe("garageReconciliationUrl", () => {
       expect(readGarageReconScope(url.split("?")[1])).toEqual(scope);
     },
   );
+
+  it("mở trang ở tab trình duyệt mới", () => {
+    const open = vi.spyOn(window, "open").mockReturnValue(null);
+    openGarageReconciliation({ caseId: "c1" });
+    expect(open).toHaveBeenCalledWith(
+      "/garage-reconciliation?caseId=c1",
+      "_blank",
+      "noopener",
+    );
+    open.mockRestore();
+  });
 
   it("thiếu ngày, sai kiểu hoặc ngược chiều thì không nhận", () => {
     expect(readGarageReconScope("")).toBeNull();

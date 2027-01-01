@@ -113,6 +113,8 @@ export enum SpreadsheetShortcut {
   DELETE_SELECTION = "delete-selection",
   INSERT_SELECTION = "insert-selection",
   EDIT_NOTE = "edit-note",
+  PREV_SHEET = "prev-sheet",
+  NEXT_SHEET = "next-sheet",
 }
 
 /** Chế độ cố định dòng/cột trong menu "Cố định". */

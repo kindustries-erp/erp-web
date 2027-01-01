@@ -53,15 +53,15 @@ describe("xlsx-structure.helper", () => {
     expect(readCellData(ws.A1)).toEqual({ raw: "Tiêu đề" });
   });
 
-  it("bỏ vùng gộp 1×1 và cắt vùng vượt giới hạn 5.000×52", () => {
+  it("bỏ vùng gộp 1×1 và cắt vùng vượt giới hạn 10.000×52", () => {
     const ws: XLSX.WorkSheet = {
       "!merges": [
         { s: { r: 1, c: 1 }, e: { r: 1, c: 1 } },
-        { s: { r: 4998, c: 0 }, e: { r: 5100, c: 0 } },
+        { s: { r: 9998, c: 0 }, e: { r: 10_100, c: 0 } },
       ],
     };
     expect(readSheetStructure(ws).merges).toEqual([
-      { row: 4998, col: 0, rowSpan: 2, colSpan: 1 },
+      { row: 9998, col: 0, rowSpan: 2, colSpan: 1 },
     ]);
   });
 });

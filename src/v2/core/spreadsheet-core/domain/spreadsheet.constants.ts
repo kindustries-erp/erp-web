@@ -1,6 +1,6 @@
 /** Giới hạn khớp DTO phía API (`spreadsheet-core`). */
 export const SPREADSHEET_MAX_SHEETS = 10;
-export const SPREADSHEET_MAX_ROWS = 5000;
+export const SPREADSHEET_MAX_ROWS = 10_000;
 export const SPREADSHEET_MAX_COLS = 52;
 export const SPREADSHEET_PIVOT_MAX_ROWS = 3;
 export const SPREADSHEET_PIVOT_MAX_COLS = 2;

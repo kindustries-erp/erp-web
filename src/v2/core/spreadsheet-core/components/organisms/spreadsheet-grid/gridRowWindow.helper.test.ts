@@ -7,7 +7,7 @@ import {
   type GridRowItem,
 } from "./gridRowWindow.helper";
 
-const rows = Array.from({ length: 5000 }, (_, i) => i);
+const rows = Array.from({ length: 10_000 }, (_, i) => i);
 const flat = rowOffsets(rows, new Map());
 const heightOf = (items: GridRowItem[]) =>
   items.reduce((sum, i) => sum + (i.kind === "gap" ? i.height : 28), 0);
@@ -18,7 +18,7 @@ describe("gridRowWindow", () => {
   it("tìm dòng theo độ cao, kể cả khi có dòng cao hơn thường", () => {
     expect(indexAtOffset(flat, 0)).toBe(0);
     expect(indexAtOffset(flat, 28 * 100 + 5)).toBe(100);
-    expect(indexAtOffset(flat, 1e9)).toBe(4999);
+    expect(indexAtOffset(flat, 1e9)).toBe(9999);
     const tall = rowOffsets(rows, new Map([[2, 100]]));
     expect(indexAtOffset(tall, 28 * 2 + 99)).toBe(2);
     expect(indexAtOffset(tall, 28 * 2 + 100)).toBe(3);
@@ -35,7 +35,7 @@ describe("gridRowWindow", () => {
     expect(shown(items).length).toBeLessThan(80);
     expect(shown(items)).toContain(2500);
     expect(shown(items)).toContain(2532);
-    expect(heightOf(items)).toBe(5000 * 28);
+    expect(heightOf(items)).toBe(10_000 * 28);
   });
 
   it("giữ dòng cố định, dòng đang sửa và trọn vùng gộp chạm khung", () => {
@@ -57,7 +57,7 @@ describe("gridRowWindow", () => {
     expect(list.slice(0, 3)).toEqual([0, 1, 85]);
     expect(list).toContain(4000);
     expect(list).not.toContain(300);
-    expect(heightOf(items)).toBe(5000 * 28);
+    expect(heightOf(items)).toBe(10_000 * 28);
   });
 
   it("bảng đang lọc: chỉ tính dòng hiện", () => {

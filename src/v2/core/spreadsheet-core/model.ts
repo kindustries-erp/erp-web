@@ -9,6 +9,7 @@ export * from "./domain/types/pivot.types";
 export * from "./domain/spreadsheet.constants";
 export * from "./engine/arithmetic.helper";
 export * from "./engine/cell-address";
+export * from "./engine/copy-cells.helper";
 export * from "./engine/cell-formatter";
 export * from "./engine/formula-catalog";
 export * from "./engine/formula-catalog-groups";

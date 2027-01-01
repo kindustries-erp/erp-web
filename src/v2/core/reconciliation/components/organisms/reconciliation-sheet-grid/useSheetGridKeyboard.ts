@@ -61,6 +61,7 @@ export function useSheetGridKeyboard({
     onFillRight: () => edits.fill("right"),
     onInsertToday: () => edits.input(selection.start, todayText()),
     onOpenFind: props.onFind,
+    onStepSheet: props.onStepSheet,
   });
   const clipboard = useSpreadsheetGridClipboard({
     editingAddr,
@@ -72,17 +73,21 @@ export function useSheetGridKeyboard({
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     // Ô nhập, bộ lọc cột và popup nằm trong cây React của lưới nhưng tự xử lý phím.
-    if (event.target !== event.currentTarget || editing || !rows.length) return;
+    if (event.target !== event.currentTarget || editing) return;
+    const meta = event.ctrlKey || event.metaKey;
+    const page = event.key === "PageDown" || event.key === "PageUp";
+    // Sheet không có hàng nào vẫn chuyển đi được.
+    if (!rows.length && !(page && meta)) return;
     clipboard.trackKey(event);
     const { start, end } = selection;
-    if (event.key === "PageDown" || event.key === "PageUp") {
+    if (page && !meta) {
       event.preventDefault();
       const height = event.currentTarget.clientHeight;
-      const page = Math.max(1, Math.floor(height / SHEET_ROW_HEIGHT) - 4);
+      const step = Math.max(1, Math.floor(height / SHEET_ROW_HEIGHT) - 4);
       const from = event.shiftKey ? end : start;
       const next = {
         ...from,
-        row: from.row + (event.key === "PageDown" ? page : -page),
+        row: from.row + (event.key === "PageDown" ? step : -step),
       };
       select(event.shiftKey ? { start, end: next } : singleCell(next));
       return;

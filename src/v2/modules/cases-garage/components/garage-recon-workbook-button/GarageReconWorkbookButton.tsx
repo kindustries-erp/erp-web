@@ -2,7 +2,8 @@ import * as React from "react";
 import { useMutation } from "@tanstack/react-query";
 import { Table2 } from "lucide-react";
 import { useAuthStore } from "@/modules/auth/domain/authStore";
-import { V2Button, V2ConfirmModal } from "@/v2/shared/components";
+import { SpreadsheetToolbarButton } from "@/v2/core/spreadsheet-core";
+import { V2ConfirmModal } from "@/v2/shared/components";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
 import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
 import { garageReconWorkbookApi } from "../../api/garageReconWorkbookApi";
@@ -74,14 +75,11 @@ export const GarageReconWorkbookButton: React.FC<
 
   return (
     <>
-      <V2Button
-        size="sm"
-        variant="outline"
+      <SpreadsheetToolbarButton
+        label={k("page.workbook")}
+        icon={<Table2 className="h-3.5 w-3.5" />}
         onClick={() => setAsking(true)}
-        leftIcon={<Table2 className="h-4 w-4" />}
-      >
-        {k("page.workbook")}
-      </V2Button>
+      />
       <V2ConfirmModal
         open={asking}
         title={k("page.workbookTitle")}

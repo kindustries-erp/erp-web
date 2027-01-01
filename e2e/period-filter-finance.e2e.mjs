@@ -1,4 +1,4 @@
-// E2E nút lọc Kỳ của Sao kê & sổ quỹ, Hóa đơn và hai drawer đối soát (KINDU-6971), trên API thật.
+// E2E nút lọc Kỳ của Sao kê & sổ quỹ, Hóa đơn và drawer đối chiếu sao kê (KINDU-6971), trên API thật.
 // Số dòng và tổng tiền so với SQL đọc riêng. Chỉ đọc và tải file, không sửa chứng từ; cấu hình bảng của
 // tài khoản thử được trả lại ở cuối. Chỉ demo/dev, KHÔNG production.
 // Trả về trang lưu đồ e2e/.artifacts/period-filter-finance/index.html.
@@ -21,7 +21,7 @@ import { readBook } from "./reconciliation-workbook-helpers.mjs";
 const flow = createFlowPage({
   root: SHOTS,
   name: "period-filter-finance",
-  title: "Chọn Kỳ ở Sao kê, Hóa đơn và file đối soát",
+  title: "Chọn Kỳ ở Sao kê, Hóa đơn và file đối chiếu",
   web: WEB,
   flows: FLOWS,
   dataNote: "Chỉ xem và tải file, không sửa dữ liệu.",
@@ -48,8 +48,7 @@ const EMPTY = {
 };
 
 const pad = (n) => String(n).padStart(2, "0");
-const monthOf = (offset) => {
-  const now = new Date();
+const monthOf = (offset, now = new Date()) => {
   const first = new Date(now.getFullYear(), now.getMonth() + offset, 1);
   const last = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
   const key = `${first.getFullYear()}-${pad(first.getMonth() + 1)}`;
@@ -61,7 +60,6 @@ const monthOf = (offset) => {
     label: `Tháng ${pad(first.getMonth() + 1)}/${first.getFullYear()}`,
   };
 };
-const [NOW, LAST] = [monthOf(0), monthOf(-1)];
 
 // ---------- Số đối chiếu, đọc thẳng DB ----------
 const { Client } = createRequire(
@@ -98,6 +96,15 @@ const invoiceSql = ({ from, to }, direction = "IN") =>
      FROM finance_invoices WHERE NOT is_deleted AND direction = $3 AND invoice_date BETWEEN $1 AND $2`,
     [from, to, direction],
   );
+
+// Đầu tháng chưa có giao dịch hay hóa đơn: cho trình duyệt đứng ở ngày 15 tháng trước để "tháng này" có số mà so.
+const today = monthOf(0);
+const empty = !(await cashSql(today)).count || !(await invoiceSql(today)).count;
+const clock = empty
+  ? new Date(`${monthOf(-1).from.slice(0, 8)}15T09:00`)
+  : null;
+const [NOW, LAST] = [0, -1].map((n) => monthOf(n, clock ?? undefined));
+if (clock) console.log(`Tháng này chưa có số, thử ở ${NOW.label}`);
 
 const call = apiCall(await apiLogin(EMAIL));
 const setPrefs = async (id, prefs) => {
@@ -194,6 +201,7 @@ const within = (rows, { from, to }) =>
 try {
   for (const id of TABLES) await setPrefs(id, EMPTY);
   page = await newSharpPage(session.browser, session.page);
+  if (clock) await page.clock.setFixedTime(clock);
   page.setDefaultTimeout(25000);
   page.on("pageerror", (e) => errors.push(e.message));
 
@@ -366,57 +374,47 @@ try {
     `${res.count} và ${outNow.count} hóa đơn`,
   );
 
-  // ---------- C. Hai drawer ----------
+  // ---------- C. Drawer đối chiếu sao kê ----------
   part = "C";
   const excel = () => page.getByRole("button", { name: "Tải file Excel" });
-  await goto("/cashflow-garage")();
-  await page.getByTestId("garage-cashflow-create-menu").click();
-  await page
-    .getByRole("button", { name: "Đối soát thu chi & hóa đơn" })
-    .last()
-    .click();
-  const month = page.getByRole("button", { name: /^Kỳ: Tháng/ });
+  const openDrawer = async () => {
+    await goto("/cashflow-management?tab=bank")();
+    await pinned("periodDate").waitFor();
+    await page.getByTestId("cashflow-actions-menu").click();
+    await page.getByRole("button", { name: "Đối chiếu" }).last().click();
+  };
+  const month = page
+    .getByRole("dialog")
+    .getByRole("button", { name: /^Kỳ: Tháng/ });
+  await openDrawer();
   await month.waitFor();
-  await page.addStyleTag({
-    content:
-      "main tbody td, main tfoot td, main li, main [data-testid*=kpi], main [data-testid*=summary], main canvas, main svg text, main h2, main h3 { filter: blur(7px) !important; }",
-  });
+  await mask();
   check(
-    "Đối soát phiếu dịch vụ: chọn sẵn Theo tháng, tháng này",
+    "Đối chiếu sao kê: chọn sẵn Theo tháng, tháng này",
     (await month.getAttribute("aria-label"))?.includes(NOW.label) ||
       (await month.innerText()).includes(NOW.label),
   );
   const drawerMonth = await openMonths(month, LAST);
-  await flow.shot(page, "C", "garage", [
+  await flow.shot(page, "C", "month", [
     [month, "Bấm ô tháng"],
     [drawerMonth, `Chọn ${LAST.button}`],
   ]);
   await drawerMonth.click();
   await page.getByText(/^File lấy dữ liệu từ/).waitFor();
-  await flow.shot(page, "C", "garage", [[excel(), "Bấm Tải file Excel"]]);
-  const garage = await download(
-    "/api/v2/cashflow-garage/reconciliation/export",
-    excel(),
-  );
-  const [bankRows, inRows] = [
-    dated(garage.wb, "Sao kê"),
-    dated(garage.wb, "HĐ đầu vào"),
-  ];
+  await flow.shot(page, "C", "month", [[excel(), "Bấm Tải file Excel"]]);
+  const EXPORT = "/api/v2/netoff-flow-finance/reconciliation/export";
+  const whole = await download(EXPORT, excel());
+  const wholeRows = dated(whole.wb, "Đối chiếu");
   check(
-    "File đối soát phiếu dịch vụ: đúng trọn tháng, đủ sao kê và hóa đơn mua vào của tháng",
-    garage.sent.dateFrom === LAST.from &&
-      garage.sent.dateTo === LAST.to &&
-      within(bankRows, LAST) &&
-      within(inRows, LAST) &&
-      inRows.size === invLast.count &&
-      bankRows.size >= cashLast.count,
-    `${garage.name}: ${bankRows.size} sao kê, ${inRows.size} hóa đơn vào`,
+    "File đối chiếu sao kê: đúng trọn tháng, đủ số giao dịch",
+    whole.sent.dateFrom === LAST.from &&
+      whole.sent.dateTo === LAST.to &&
+      within(wholeRows, LAST) &&
+      wholeRows.size === cashLast.count,
+    `${wholeRows.size} và ${cashLast.count} giao dịch`,
   );
 
-  await goto("/cashflow-management?tab=bank")();
-  await pinned("periodDate").waitFor();
-  await page.getByTestId("cashflow-actions-menu").click();
-  await page.getByRole("button", { name: "Đối chiếu" }).last().click();
+  await openDrawer();
   const custom = page.getByRole("tab", { name: "Tùy chỉnh" });
   await custom.waitFor();
   await mask();
@@ -445,10 +443,7 @@ try {
   await page
     .getByText(`File lấy dữ liệu từ ${text(half.from)} đến ${text(half.to)}`)
     .waitFor();
-  const finance = await download(
-    "/api/v2/netoff-flow-finance/reconciliation/export",
-    excel(),
-  );
+  const finance = await download(EXPORT, excel());
   const rows = dated(finance.wb, "Đối chiếu");
   const halfSql = await cashSql(half);
   check(
@@ -479,12 +474,7 @@ try {
     );
   }
   part = "C";
-  await goto("/cashflow-garage")();
-  await page.getByTestId("garage-cashflow-create-menu").click();
-  await page
-    .getByRole("button", { name: "Đối soát thu chi & hóa đơn" })
-    .last()
-    .click();
+  await openDrawer();
   await month.waitFor();
   await page.waitForTimeout(600);
   const boxes = await Promise.all(

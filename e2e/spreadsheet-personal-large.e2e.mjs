@@ -1,5 +1,5 @@
-// E2E bảng tính lớn (/spreadsheet-personal): nhập file 5.000 dòng x 20 cột, đo thời gian gõ một ô,
-// cuộn, Ctrl+End, lưu rồi tải lại đủ dòng; nhập file 5.030 dòng thì báo số dòng bị bỏ.
+// E2E bảng tính lớn (/spreadsheet-personal): nhập file 10.000 dòng x 20 cột, đo thời gian gõ một ô,
+// cuộn, Ctrl+End, lưu rồi tải lại đủ dòng; nhập file 10.030 dòng thì báo số dòng bị bỏ.
 // Tự xóa bảng tính đã tạo. Chạy riêng: bun e2e/spreadsheet-personal-large.e2e.mjs
 import * as XLSX from "xlsx";
 import { API, openBrowser, WEB } from "./file-attachments-helpers.mjs";
@@ -98,13 +98,13 @@ try {
   await input.setInputFiles(xlsxFile(100));
   await waitCellText(page, "B1", "11");
   const small = median((await scrollFrames(page, 20)).times);
-  await input.setInputFiles(xlsxFile(5000));
+  await input.setInputFiles(xlsxFile(10000));
   await page.waitForFunction(
     () => document.querySelectorAll("tr[data-grid-row]").length < 60,
   );
   await waitCellText(page, "B1", "11");
   const drawn = await page.locator("tr[data-grid-row]").count();
-  check(drawn < 120, `chỉ vẽ ${drawn} dòng trong 5.000`);
+  check(drawn < 120, `chỉ vẽ ${drawn} dòng trong 10.000`);
 
   const times = [];
   for (let i = 0; i < 7; i += 1)
@@ -127,10 +127,10 @@ try {
 
   await cell(page, "A1").click();
   await page.keyboard.press("Control+ArrowDown");
-  await cell(page, "A5000").waitFor({ timeout: 5000 });
-  check(await cell(page, "A5000").isVisible(), "Ctrl+↓ tới dòng 5.000");
-  await setCell(page, "B5000", "123456");
-  await waitCellText(page, "B5000", "123456");
+  await cell(page, "A10000").waitFor({ timeout: 5000 });
+  check(await cell(page, "A10000").isVisible(), "Ctrl+↓ tới dòng 10.000");
+  await setCell(page, "B10000", "123456");
+  await waitCellText(page, "B10000", "123456");
 
   const saving = page.waitForResponse(
     (r) =>
@@ -158,11 +158,11 @@ try {
   await waitCellText(fresh, "C2", "7001");
   await cell(fresh, "A1").click();
   await fresh.keyboard.press("Control+ArrowDown");
-  await waitCellText(fresh, "B5000", "123456");
-  check(true, "mở lại đủ 5.000 dòng, giữ số vừa sửa");
+  await waitCellText(fresh, "B10000", "123456");
+  check(true, "mở lại đủ 10.000 dòng, giữ số vừa sửa");
   await other.close();
 
-  // PDF 5.000 dòng: trang không đứng quá 1 giây, hủy giữa chừng không tải gì.
+  // PDF 10.000 dòng: trang không đứng quá 1 giây, hủy giữa chừng không tải gì.
   await page.evaluate(() => {
     window.__gap = 0;
     let last = performance.now();
@@ -186,7 +186,7 @@ try {
   const pages = pdfPages(pdf.path);
   check(
     pages > 50 && took < 30000,
-    `PDF 5.000 dòng x 23 cột: ${pages} trang, ${(took / 1000).toFixed(1)} giây, trang đứng lâu nhất ${gap} ms`,
+    `PDF 10.000 dòng x 23 cột: ${pages} trang, ${(took / 1000).toFixed(1)} giây, trang đứng lâu nhất ${gap} ms`,
   );
   await files.open("PDF");
   let late = 0;
@@ -198,9 +198,9 @@ try {
   await page.waitForTimeout(3000);
   check(late === 0, "hủy giữa chừng: không tải file nào");
 
-  await input.setInputFiles(xlsxFile(5030));
+  await input.setInputFiles(xlsxFile(10030));
   await page.getByText("bỏ bớt: 30 dòng").waitFor({ timeout: 15000 });
-  check(true, "file 5.030 dòng: báo bỏ 30 dòng");
+  check(true, "file 10.030 dòng: báo bỏ 30 dòng");
 } catch (error) {
   console.error("FAIL ", error);
   process.exitCode = 1;

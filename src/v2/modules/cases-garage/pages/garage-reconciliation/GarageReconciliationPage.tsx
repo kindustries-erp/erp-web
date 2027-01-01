@@ -38,6 +38,14 @@ const PageBody: React.FC = () => {
     collection: COLLECTION,
     action: V2ErpAction.CREATE,
   });
+  const canLink = useV2HasPermission({
+    collection: COLLECTION,
+    action: V2ErpAction.UPDATE,
+  });
+  const canChangeDebt = useV2HasPermission({
+    collection: V2ErpResource.GARAGE_DEBTS,
+    action: V2ErpAction.UPDATE,
+  });
   const [scope] = React.useState(() =>
     readGarageReconScope(window.location.search),
   );
@@ -90,6 +98,11 @@ const PageBody: React.FC = () => {
       ui={ui}
       setUi={setUi}
       canUpdate={canUpdate}
+      canRelink={{
+        statementCode: canLink,
+        invoiceCode: canLink && canChangeDebt,
+      }}
+      caseId={"caseId" in scope ? scope.caseId : undefined}
       refreshing={refresh.isPending || reload.isPending}
       onRefresh={(version) =>
         refresh.mutate(

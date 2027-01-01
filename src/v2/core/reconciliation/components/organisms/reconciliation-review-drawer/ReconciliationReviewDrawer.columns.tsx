@@ -3,6 +3,8 @@ import type { V2Column } from "@/v2/shared/components/organisms/v2-standard-tabl
 import { TableColumnAlign } from "@/v2/shared/types/v2-table";
 import { formatAmount } from "@/v2/shared/utils/v2TableFormat";
 import type { ReconciliationTranslate } from "../../../domain/rules/reconciliationText.rule";
+import { reviewRelinkKind } from "../../../domain/rules/reconciliationReview.rule";
+import type { ReconciliationChange } from "../../../domain/types/reconciliation.types";
 import type {
   ReconciliationReviewGroup,
   ReconciliationReviewRow,
@@ -82,8 +84,16 @@ export function buildReviewGroupColumns(
 export function buildReviewRowColumns(
   text: ReconciliationTranslate,
   view: ReconciliationReviewView,
+  changes: ReconciliationChange[] = [],
 ): V2Column<ReconciliationReviewRow>[] {
   const k = (key: string) => text(`review.row.${key}`);
+  const messages: V2Column<ReconciliationReviewRow> = {
+    key: "messages",
+    label: k("messages"),
+    size: 320,
+    mobileSlot: "subtitle",
+    cell: (r) => <ReconciliationReviewMessages messages={r.messages} compact />,
+  };
   return [
     {
       key: "rowNumber",
@@ -104,18 +114,16 @@ export function buildReviewRowColumns(
       label: k("status"),
       size: 140,
       mobileSlot: "badge",
-      cell: (r) => <ReconciliationReviewStatusBadge status={r.status} />,
-    },
-    ...view.rowColumns,
-    {
-      key: "messages",
-      label: k("messages"),
-      size: 320,
-      mobileSlot: "subtitle",
       cell: (r) => (
-        <ReconciliationReviewMessages messages={r.messages} compact />
+        <ReconciliationReviewStatusBadge
+          status={r.status}
+          relink={reviewRelinkKind(r, changes)}
+        />
       ),
     },
+    ...(view.messagesFirst
+      ? [messages, ...view.rowColumns]
+      : [...view.rowColumns, messages]),
   ];
 }
 

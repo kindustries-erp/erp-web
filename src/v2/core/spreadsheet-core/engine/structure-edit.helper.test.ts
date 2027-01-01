@@ -123,13 +123,17 @@ describe("applyStructureChange", () => {
     expect(colDel.colCount).toBe(9);
   });
 
-  it("không vượt giới hạn 5.000 dòng và không xóa hết dòng", () => {
-    const s = sheet("s", "S", {}, { rowCount: 5000 });
+  it("không vượt giới hạn 10.000 dòng và không xóa hết dòng", () => {
+    const s = sheet("s", "S", {}, { rowCount: 10_000 });
     const ins = { op: Op.INSERT_ROWS, index: 0, count: 1 };
     expect(canApplyStructureChange(s, ins)).toBe(false);
     expect(applyStructureChange([s], "s", ins)[0]).toBe(s);
     expect(
-      canApplyStructureChange(s, { op: Op.DELETE_ROWS, index: 0, count: 5000 }),
+      canApplyStructureChange(s, {
+        op: Op.DELETE_ROWS,
+        index: 0,
+        count: 10_000,
+      }),
     ).toBe(false);
   });
 });

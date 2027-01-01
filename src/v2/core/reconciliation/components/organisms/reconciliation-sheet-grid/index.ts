@@ -1,2 +1,5 @@
 export { ReconciliationSheetGrid } from "./ReconciliationSheetGrid";
-export type { ReconciliationSheetGridProps } from "./ReconciliationSheetGrid.type";
+export type {
+  ReconciliationSheetGridProps,
+  SheetGridLayoutActions,
+} from "./ReconciliationSheetGrid.type";

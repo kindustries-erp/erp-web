@@ -12,7 +12,6 @@ import "../../../reconciliation.locale";
 import { useReconciliationText } from "../../../hooks/useReconciliationText";
 import { useReconciliationRange } from "./ReconciliationFileStep.hook";
 import { ReconciliationRangeField } from "./ReconciliationRangeField";
-import { ReconciliationTwoWays } from "./ReconciliationTwoWays";
 import type { ReconciliationFileStepProps } from "./ReconciliationFileStep.type";
 
 const MAX_SIZE_BYTES = 10 * 1024 * 1024;
@@ -79,26 +78,6 @@ export const ReconciliationFileStep: React.FC<ReconciliationFileStepProps> = (
       }}
     />
   );
-  const { onOpenWeb } = props;
-  if (onOpenWeb) {
-    return (
-      <ReconciliationTwoWays
-        range={
-          !props.hideRange && (
-            <ReconciliationRangeField state={rangeState}>
-              {account}
-            </ReconciliationRangeField>
-          )
-        }
-        missingRange={missingRange}
-        onOpenWeb={() =>
-          onOpenWeb({ dateFrom: range.from ?? "", dateTo: range.to ?? "" })
-        }
-        exportButton={exportButton}
-        upload={upload}
-      />
-    );
-  }
 
   return (
     <div className="flex flex-col gap-4">

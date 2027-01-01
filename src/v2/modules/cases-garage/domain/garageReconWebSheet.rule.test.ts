@@ -4,34 +4,27 @@ import { computeGarageRecon } from "./garageReconWebCalc.rule";
 import { splitFlowCells } from "./garageReconWebFlow.rule";
 import {
   filterByVerdict,
+  hasDocumentScope,
   linkTarget,
+  scopeDocuments,
   sheetTotals,
+  shownRecords,
   toGridColumns,
   verdictBadge,
   visibleSheets,
 } from "./garageReconWebSheet.rule";
 
 const computed = computeGarageRecon(view, []);
-const columns = toGridColumns(
-  "work",
-  view.sheets[0].columns,
-  true,
-  (c) => c.header,
-);
+const columns = toGridColumns("work", view.sheets[0].columns, (c) => c.header);
 const shown = splitFlowCells(computed);
 
 describe("garageReconWebSheet.rule", () => {
-  it("bỏ cột ẩn, ghim năm cột đầu ở màn rộng và hai cột ở màn hẹp", () => {
+  it("bỏ cột ẩn, ghim STT và mã phiếu", () => {
     expect(columns.some((c) => c.key === "rowKey")).toBe(false);
     expect(columns.filter((c) => c.pinned).map((c) => c.key)).toEqual([
       "stt",
       "caseCode",
-      "category",
-      "party",
-      "verdict",
     ]);
-    const narrow = toGridColumns("work", view.sheets[0].columns, false, String);
-    expect(narrow.filter((c) => c.pinned)).toHaveLength(2);
   });
 
   it("không có quyền hóa đơn, sao kê, sổ quỹ thì ẩn sheet", () => {
@@ -76,6 +69,36 @@ describe("garageReconWebSheet.rule", () => {
     }
   });
 
+  it("Chênh lệch đứng ngay sau Phải trả: thu dương, chi âm, tổng là số ròng", () => {
+    const at = columns.findIndex((c) => c.key === "amountOut");
+    expect(columns[at + 1]).toMatchObject({ key: "amountDiff", signed: true });
+    for (const { cells } of shown.work!) {
+      const net = Number(cells.amountIn ?? 0) - Number(cells.amountOut ?? 0);
+      expect(cells.amountDiff).toBe(cells.amount === null ? null : net);
+    }
+    const [{ cells }] = sheetTotals("work", shown.work!, columns, "Tổng");
+    expect(cells.amountDiff).toBe(
+      Number(cells.amountIn) - Number(cells.amountOut),
+    );
+  });
+
+  it("lọc hàng đã sửa: bỏ qua bộ lọc kết luận", () => {
+    const ui = {
+      query: "",
+      verdict: "matched",
+      views: {},
+      edited: true,
+    } as const;
+    const rows = shownRecords(
+      "work",
+      shown.work!,
+      columns,
+      ui,
+      (id) => id === view.rowIds[5],
+    );
+    expect(rows.map((r) => r.id)).toEqual([view.rowIds[5]]);
+  });
+
   it("mã chứng từ trỏ sang đúng sheet", () => {
     expect(linkTarget(computed, "invoiceCode", "K26-9")?.sheet).toBe("in");
     expect(linkTarget(computed, "caseCode", "PDV-2")).toEqual({
@@ -83,6 +106,24 @@ describe("garageReconWebSheet.rule", () => {
       rowId: "PDV-2",
     });
     expect(linkTarget(computed, "usedBy", "Chưa gắn")).toBeNull();
+  });
+
+  it("phiếu đang dùng kèm phiếu ngoài kỳ thì mở phiếu trong kỳ", () => {
+    expect(linkTarget(computed, "usedBy", "PDV-2, PDV-90")?.sheet).toBe("work");
+  });
+
+  it("Trong kỳ chỉ giữ chứng từ có ngày trong kỳ; đối soát riêng phiếu thì không có lựa chọn", () => {
+    const rows = ["2026-11-30", "2026-12-15"].map((date) => ({
+      ...computed.bank![0],
+      cells: { date },
+    }));
+    const period = { ...view, dateFrom: "2026-12-01", dateTo: "2026-12-31" };
+    expect(scopeDocuments(period, "bank", rows, "period")).toEqual([rows[1]]);
+    expect(scopeDocuments(period, "bank", rows, "year")).toHaveLength(2);
+    expect(hasDocumentScope(period, "work")).toBe(false);
+    expect(hasDocumentScope({ ...period, documents: null }, "bank")).toBe(
+      false,
+    );
   });
 
   it("màu nhãn Kết luận", () => {

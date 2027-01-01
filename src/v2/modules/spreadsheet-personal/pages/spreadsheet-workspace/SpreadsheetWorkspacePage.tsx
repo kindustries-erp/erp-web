@@ -101,11 +101,11 @@ const SpreadsheetWorkspaceContent: React.FC<SpreadsheetWorkspacePageProps> = ({
         sheets={ws.sheets}
         activeSheetId={ws.activeSheet.id}
         stats={ws.stats}
-        onSelectSheet={ws.setActiveSheetId}
+        onSelectSheet={ws.selectSheet}
         onAddSheet={() => {
           const next = createDefaultSheet(ws.sheets.length + 1);
           ws.commitSheets((prev) => [...prev, next]);
-          ws.setActiveSheetId(next.id);
+          ws.selectSheet(next.id);
         }}
         onRenameSheet={(id, name) =>
           ws.commitSheets((prev) =>

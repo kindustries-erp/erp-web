@@ -1,4 +1,5 @@
 import {
+  copyCells,
   formatCellAddress,
   normalizeSelectionRange,
   type CellRawData,
@@ -52,7 +53,7 @@ export function removeSelectionCells(
   selection: SelectionRange,
 ): SpreadsheetSheet {
   const { minRow, maxRow, minCol, maxCol } = normalizeSelectionRange(selection);
-  const cells = { ...sheet.cells };
+  const cells = copyCells(sheet.cells);
   for (let r = minRow; r <= maxRow; r += 1) {
     for (let c = minCol; c <= maxCol; c += 1) {
       delete cells[formatCellAddress(r, c)];

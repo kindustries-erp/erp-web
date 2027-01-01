@@ -69,6 +69,30 @@ describe("computeGarageRecon", () => {
     });
   });
 
+  it("phần phiếu ngoài kỳ đã dùng bị trừ khỏi còn lại và ghi mã phiếu đó", () => {
+    const sheets = view.sheets.map((s) =>
+      s.key === "bank"
+        ? {
+            ...s,
+            rows: s.rows.map((r) =>
+              r.code === "NH-2"
+                ? { ...r, outsideUsed: 300_000, outsideBy: "PDV-9" }
+                : r,
+            ),
+          }
+        : s,
+    );
+    const outside = { ...view, sheets };
+    const before = computeGarageRecon(outside, []).bank![1].cells;
+    expect(before).toMatchObject({ used: 300_000, usedBy: "PDV-9" });
+    const after = computeGarageRecon(
+      outside,
+      fill(1, { statementCode: "NH-2" }),
+    ).bank![1].cells;
+    expect(after).toMatchObject({ used: 1_300_000, usedBy: "PDV-1, PDV-9" });
+    expect(after.left).toBe(Number(after.counted) - 1_300_000);
+  });
+
   it("chuyển khoản mới chưa có sao kê thì báo Thiếu sao kê", () => {
     const draft = fill(5, newVoucher(300_000, "Chuyển khoản"));
     expect(row(draft, 5).verdict).toBe("Thiếu sao kê. ");

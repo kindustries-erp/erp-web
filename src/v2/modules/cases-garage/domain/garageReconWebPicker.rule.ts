@@ -16,6 +16,10 @@ export interface GarageReconCandidate {
   amount: number;
   left: number;
   sameParty: boolean;
+  /** Mã các phiếu đang dùng, trống là chưa phiếu nào. */
+  usedBy: string;
+  /** Hết tiền: chỉ hiện khi người dùng muốn xem. */
+  usedUp: boolean;
 }
 
 const MIN_LEFT = 1;
@@ -26,8 +30,8 @@ const nameMatches = (a: string, b: string) => {
 };
 
 /**
- * Chứng từ còn tiền và đúng chiều (thu: tiền vào, hóa đơn đầu ra; chi: tiền ra, hóa đơn đầu vào). Cùng đối tượng
- * đứng trước, rồi tới số tiền gần với phần còn thiếu của hàng, rồi mới nhất.
+ * Chứng từ đúng chiều (thu: tiền vào, hóa đơn đầu ra; chi: tiền ra, hóa đơn đầu vào). Chứng từ hết
+ * tiền đánh dấu `usedUp`. Cùng đối tượng đứng trước, rồi tới số tiền gần với phần còn thiếu của hàng, rồi mới nhất.
  */
 export function listDocumentCandidates(
   computed: GarageReconComputed,
@@ -39,6 +43,7 @@ export function listDocumentCandidates(
   const side = isIn ? "inflow" : "outflow";
   const source = isBank ? computed.bank : computed[isIn ? "out" : "in"];
   const selected = text(record.cells[key]);
+  const saved = text(record.base[key]);
   const need = Number(
     (isBank && record.cells.cash) || record.cells.amount || 0,
   );
@@ -49,7 +54,11 @@ export function listDocumentCandidates(
       const left = Number(c.left ?? 0);
       const usable =
         code === selected ||
-        (left > MIN_LEFT && (!isBank || Number(c[side] ?? 0) > 0));
+        // Mã đang gắn trong hệ thống: để chọn lại khi đổi ý.
+        code === saved ||
+        // Hóa đơn đã hủy, chuyển nội bộ có số được tính bằng 0.
+        (Number(c.counted ?? c.left ?? 0) > MIN_LEFT &&
+          (!isBank || Number(c[side] ?? 0) > 0));
       if (!code || !usable || seen.has(code)) return [];
       seen.add(code);
       return [
@@ -60,6 +69,8 @@ export function listDocumentCandidates(
           date: text(c.date),
           amount: Number(c.counted ?? 0),
           left,
+          usedBy: text(c.usedCodes),
+          usedUp: left <= MIN_LEFT && code !== selected && code !== saved,
           sameParty: nameMatches(
             `${text(c.party)} ${text(c.content)}`,
             text(record.cells.party),

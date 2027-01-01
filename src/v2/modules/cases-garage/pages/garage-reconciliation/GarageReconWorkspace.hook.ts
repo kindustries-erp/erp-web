@@ -2,7 +2,10 @@ import * as React from "react";
 import type { SheetGridEdit } from "@/v2/core/reconciliation";
 import { useViewport } from "@/v2/shared/hooks/useViewport";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
-import type { GarageReconWebView } from "../../domain/garageReconWeb.type";
+import type {
+  GarageReconLinkKey,
+  GarageReconWebView,
+} from "../../domain/garageReconWeb.type";
 import { computeGarageRecon } from "../../domain/garageReconWebCalc.rule";
 import {
   addDraftRow,
@@ -19,6 +22,7 @@ import type {
 } from "../../domain/garageReconUi.type";
 import { createGarageReconCells } from "./garageReconCells";
 import { sheetTitle } from "./garageReconTitle";
+import { useGarageReconRowTools } from "./useGarageReconRowTools";
 import { useGarageReconSheetView } from "./useGarageReconSheetView";
 
 type Translate = (key: string, vars?: Record<string, unknown>) => string;
@@ -34,6 +38,7 @@ export function useGarageReconWorkspace(
   ui: GarageReconUiState,
   setUi: SetGarageReconUi,
   canUpdate: boolean,
+  canRelink: Record<GarageReconLinkKey, boolean>,
   k: Translate,
 ) {
   const { isMobile } = useViewport();
@@ -61,6 +66,14 @@ export function useGarageReconWorkspace(
     sheet: key,
     draft: draft.draft,
     canFill,
+    canRelink,
+    k,
+  });
+  const rowTools = useGarageReconRowTools({
+    computed,
+    draft,
+    enabled: canFill && key === "work",
+    describeCell: cells.describeCell,
     k,
   });
 
@@ -89,6 +102,7 @@ export function useGarageReconWorkspace(
     ...sheetView,
     filled: countFilledRows(draft.draft),
     ...cells,
+    ...rowTools,
     edit,
     openLink: (rowId: string, column: string) => {
       const value = records.find((r) => r.id === rowId)?.cells[column];

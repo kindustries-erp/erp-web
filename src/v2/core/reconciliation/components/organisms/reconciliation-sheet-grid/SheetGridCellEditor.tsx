@@ -14,6 +14,8 @@ import type {
   SheetGridEditor,
   SheetGridValue,
 } from "../../../domain/types/sheetGrid.types";
+import { SHEET_EDITOR_FIELD, SHEET_EDITOR_PANEL } from "./SheetGrid.styles";
+import { SheetGridEditorExtra } from "./SheetGridEditorExtra";
 import type { SheetGridStep } from "./ReconciliationSheetGrid.type";
 
 export interface SheetGridCellEditorProps {
@@ -25,8 +27,6 @@ export interface SheetGridCellEditorProps {
   onCommit: (value: SheetGridValue | undefined, next?: SheetGridStep) => void;
   onCancel: () => void;
 }
-
-const FIELD = "h-7 rounded-none";
 
 const stepOf = (event: React.KeyboardEvent): SheetGridStep | null => {
   if (event.key === "Enter") return event.shiftKey ? "up" : "down";
@@ -56,6 +56,7 @@ export const SheetGridCellEditor: React.FC<SheetGridCellEditorProps> = ({
     return /\d/.test(initial) ? Number(initial) : value;
   });
   const [query, setQuery] = React.useState(initial ?? "");
+  const [more, setMore] = React.useState(false);
   const done = React.useRef(false);
   const finish = (act: () => void) => {
     if (done.current) return;
@@ -74,16 +75,20 @@ export const SheetGridCellEditor: React.FC<SheetGridCellEditorProps> = ({
         open
         onOpenChange={(open) => !open && finish(onCancel)}
         onValueChange={(next) => finish(() => onCommit(next))}
-        triggerClassName={FIELD}
+        triggerClassName={SHEET_EDITOR_FIELD}
+        panelClassName={SHEET_EDITOR_PANEL}
       />
     );
   }
   if (editor.type === "select") {
+    const shown = more
+      ? editor.options
+      : editor.options.filter((o) => !o.extra);
     return (
       <V2Combobox
         aria-label={ariaLabel}
         value={value === null ? null : String(value)}
-        options={filterSheetOptions(editor.options, query)}
+        options={filterSheetOptions(shown, query)}
         clientFilter={false}
         searchDebounceMs={0}
         onSearchChange={setQuery}
@@ -91,6 +96,17 @@ export const SheetGridCellEditor: React.FC<SheetGridCellEditorProps> = ({
         emptyLabel={editor.emptyLabel}
         fallbackLabel={value === null ? undefined : String(value)}
         clearable
+        triggerClassName={SHEET_EDITOR_FIELD}
+        panelClassName={SHEET_EDITOR_PANEL}
+        panelExtra={
+          <SheetGridEditorExtra
+            editor={editor}
+            filled={value !== null}
+            more={more}
+            onMoreChange={setMore}
+            onClear={() => finish(() => onCommit(null))}
+          />
+        }
         defaultOpen
         defaultSearch={initial}
         onValueChange={(next) => finish(() => onCommit(next))}
@@ -128,7 +144,7 @@ export const SheetGridCellEditor: React.FC<SheetGridCellEditorProps> = ({
         onBlur={() => finish(() => onCommit(draft))}
         min={0}
         showCalculator={false}
-        className={`${FIELD} text-right`}
+        className={`${SHEET_EDITOR_FIELD} text-right`}
       />
     );
   }
@@ -138,7 +154,7 @@ export const SheetGridCellEditor: React.FC<SheetGridCellEditorProps> = ({
       value={String(draft ?? "")}
       onChange={(event) => setDraft(event.target.value)}
       onBlur={() => finish(() => onCommit(result()))}
-      className={cn(FIELD, formula && "text-right")}
+      className={cn(SHEET_EDITOR_FIELD, formula && "text-right")}
     />
   );
 };

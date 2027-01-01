@@ -26,7 +26,7 @@ export const SpreadsheetColumnFilterPopover: React.FC<
   const [open, setOpen] = React.useState(false);
   const [search, setSearch] = React.useState("");
 
-  // Chỉ gom khi mở: bảng 5.000 dòng mà gom ở mọi cột mỗi lần gõ thì chậm.
+  // Chỉ gom khi mở: bảng 10.000 dòng mà gom ở mọi cột mỗi lần gõ thì chậm.
   const uniqueValues = React.useMemo(() => {
     if (!open) return [];
     return columnDisplayValues(sheet, col, evalMap);

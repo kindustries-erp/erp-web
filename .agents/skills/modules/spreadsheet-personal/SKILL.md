@@ -76,7 +76,7 @@ cd erp/erp-web
 bun run type:check
 bunx vitest run src/v2/core/spreadsheet-core src/v2/modules/spreadsheet-personal src/v2/shared/components/molecules/v2-context-menu
 bun run e2e:spreadsheet-personal
-bun run e2e:spreadsheet-personal-large   # 5.000 dòng: thời gian gõ, cuộn, lưu, nhập file quá dài
+bun run e2e:spreadsheet-personal-large   # 10.000 dòng: thời gian gõ, cuộn, lưu, nhập file quá dài
 bun run e2e:spreadsheet-personal-pivot   # pivot, trả về trang lưu đồ e2e/.artifacts/pivot-bang-tinh
 ```
 
@@ -96,16 +96,19 @@ E2E (`e2e/spreadsheet-personal.e2e.mjs` + `e2e/spreadsheet-personal-ops.mjs`) ki
 - **Mặc định khi tạo**: Hàng là cột chữ đầu tiên (không phải ngày), Giá trị là tổng cột số có tổng lớn nhất. Vùng nguồn là vùng đang quét hoặc bảng quanh ô đang đứng, tự lấy thêm dòng gõ ngay bên dưới. Quét một phần bảng thì lưu `range.exact = true` và dừng đúng chỗ đã quét.
 - **Chỉ xem**: `isLocked` chặn mọi thao tác sửa ở sheet pivot và báo `v2.spreadsheet.pivot.locked`. Thêm thao tác sửa mới vào lõi thì phải chặn theo cờ này. Bấm đúp số mở sheet "Chi tiết n"; "Chuyển thành bảng thường" bỏ `pivot`, giữ ô.
 - **Xóa sheet nguồn** đi qua `ws.pivot.removeSheet` (hỏi trước, pivot thành bảng thường). Chèn, xóa, dời dòng cột ở nguồn thì `remapPivotForStructure` dời vùng.
-- **Không cộng âm thầm**: ô lỗi và ô chữ trong cột giá trị được đếm và báo trên bảng cấu hình. Kết quả vượt 5.000 dòng hoặc 52 cột thì báo, không vẽ một phần.
+- **Không cộng âm thầm**: ô lỗi và ô chữ trong cột giá trị được đếm và báo trên bảng cấu hình. Kết quả vượt 10.000 dòng hoặc 52 cột thì báo, không vẽ một phần.
 - **Vùng dữ liệu** (2027-01-01, KINDU-7055): `engine/pivot/pivot-range.ts` đọc, kiểm và đổi vùng; `hooks/useSpreadsheetPivotRange.ts` giữ trạng thái gõ và quét lại (`ws.pivot.range`). Vùng sai thì báo tại ô, pivot giữ nguyên. Trường tìm lại theo tên cột, cột không còn thì bỏ và báo tên.
 - **Trình bày**: `options.layout` (tabular, outline, compact), `subtotalPosition`, `grandTotalScope`, `repeatLabels`, `blankRows`. Mọi nơi đọc qua `pivotDisplay(options)` để pivot cũ thiếu trường vẫn hiện như trước. Dòng chỉ có nhãn mang cờ `labelOnly`, bấm đúp không mở Chi tiết. Kiểu Gọn thụt lề bằng `style.indent`.
 - File Excel xuất ra chứa kết quả của pivot, không phải PivotTable của Excel.
 
-## 9. Bảng lớn (5.000 dòng)
+## 9. Bảng lớn (10.000 dòng, KINDU-7105)
 
-- `SPREADSHEET_MAX_ROWS` = 5000 ở `domain/spreadsheet.constants.ts`, phải bằng hằng của API. Không viết cứng số dòng.
+- `SPREADSHEET_MAX_ROWS` = 10.000 ở `domain/spreadsheet.constants.ts`, phải bằng hằng của API. Không viết cứng số dòng.
 - Lưới chỉ vẽ dòng đang thấy (`useGridRowWindow`, `gridRowWindow.helper`): không tìm ô bằng DOM, ô ngoài khung không tồn tại. `SpreadsheetGridRow` memo, hàm nhận qua ref `latest`.
 - `workbook-evaluator` nhớ kết quả ô thường theo chính đối tượng ô (WeakMap): luôn tạo đối tượng ô mới khi sửa, không sửa tại chỗ.
+- Tính lười: chỉ ô đang hiện hoặc được tham chiếu mới tính. Sao chép tập ô khi sửa thì dùng `copyCells` (`engine/copy-cells.helper`), không `{ ...cells }`: trải một object lớn mất cả trăm ms ở 10.000 dòng.
+- Một lần lưu tối đa 16 MB; API nhận body 20 MB chỉ ở `/api/v2/spreadsheet-personal`, `nginx.conf` của web cũng đặt `client_max_body_size 20m` cho đúng đường này.
+- Phím chuyển sheet `Ctrl+Shift+PageUp/PageDown` nằm ở keymap chung, trang đối soát garage dùng cùng.
 - Nhập file vượt giới hạn: `importWorkbookFromFile` trả `dropped`, trang báo số dòng, cột, sheet đã bỏ.
 - Thông báo dùng `utils/notify.ts` (V2 toast). `react-hot-toast` không hiện gì trong shell V2.
 - Trang đối soát garage tạo bảng tính qua `POST /api/v2/spreadsheet-personal` (`GarageReconWorkbookButton`): đổi hình dạng sheet thì chạy cả test `garageReconWorkbook.rule`.
@@ -120,4 +123,4 @@ E2E (`e2e/spreadsheet-personal.e2e.mjs` + `e2e/spreadsheet-personal-ops.mjs`) ki
 
 ## 11. Tô sáng hàng, cột
 
-`SpreadsheetCrosshair` và `SpreadsheetCrosshairToggle` (`components/molecules/spreadsheet-crosshair`): mặc định bật, nhớ trên máy, dùng chung với trang đối soát. Tô bằng lớp CSS theo `data-grid-row`, `data-col`, không vẽ lại ô nên bảng 5.000 dòng không chậm đi.
+`SpreadsheetCrosshair` và `SpreadsheetCrosshairToggle` (`components/molecules/spreadsheet-crosshair`): mặc định bật, nhớ trên máy, dùng chung với trang đối soát. Tô bằng lớp CSS theo `data-grid-row`, `data-col`, không vẽ lại ô nên bảng lớn không chậm đi.

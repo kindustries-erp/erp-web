@@ -58,6 +58,7 @@ export const SheetTabsBar: React.FC<SheetTabsBarProps> = ({
     >
       <div
         role={selectOnly ? "tablist" : undefined}
+        title={t("v2.spreadsheet.action.switchSheetHint")}
         className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto [scrollbar-width:none]"
       >
         {sheets.map((sheet) => {

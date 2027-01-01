@@ -30,7 +30,7 @@ export const GarageReconDownload: React.FC<GarageReconDownloadProps> = ({
   k,
 }) => (
   <SpreadsheetDownloadMenu
-    size="sm"
+    iconOnly
     title={title}
     activeSheetName={activeLabel}
     note={k("page.downloadNote", {

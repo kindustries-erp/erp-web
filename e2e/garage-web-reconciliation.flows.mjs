@@ -1,5 +1,6 @@
 // Nội dung trang lưu đồ của `garage-web-reconciliation.e2e.mjs`. Ảnh, thao tác và kết quả do kịch bản gắn vào lúc chạy.
 const ACC = { id: "acc", title: "Kế toán garage", sub: "người đối soát" };
+const BUTTON = "Đối soát thu chi & hóa đơn";
 const SYSTEM = { id: "sys", title: "Hệ thống tự làm", auto: true };
 
 const work = {
@@ -18,9 +19,10 @@ const work = {
       col: 0,
       lane: "acc",
       title: "Mở trang đối soát",
-      result: "Sáu sheet như file Excel",
+      result:
+        "Sáu sheet: đối soát, thông tin phiếu, thu chi, hóa đơn ra, vào, sao kê",
       detail:
-        "Mở từ một phiếu thì trang chỉ có phiếu đó. Mở từ menu của danh sách thì chọn kỳ trước. Trang mở ở tab trình duyệt mới, tải lại không mất chỗ.",
+        "Mở từ một phiếu thì trang chỉ có phiếu đó. Muốn cả tháng hay cả năm thì mở từ menu của danh sách. Trang mở ở tab trình duyệt mới, tải lại không mất chỗ.",
     },
     {
       id: "fill",
@@ -29,7 +31,7 @@ const work = {
       title: "Điền ô nền vàng",
       result: "Kết luận và tổng đổi ngay",
       detail:
-        "Hạng mục chưa có phiếu thu, chi thì điền Ngày, Số tiền, Phương thức. Mã sao kê và mã hóa đơn chọn từ danh sách còn tiền, cùng đối tượng đứng trước. Bấm một lần để chọn, bấm đúp hoặc gõ thẳng để sửa.",
+        "Hạng mục chưa có phiếu thu, chi thì điền Ngày, Số tiền, Phương thức. Mã sao kê và mã hóa đơn chọn từ danh sách còn tiền của cả năm và ba tháng cuối năm trước, cùng đối tượng đứng trước. Chứng từ phiếu khác đã dùng thì ghi rõ còn bao nhiêu, đang ở phiếu nào. Bấm một lần để chọn, bấm đúp hoặc gõ thẳng để sửa.",
     },
     {
       id: "sheet",
@@ -105,7 +107,7 @@ const work = {
       items: [
         "Mở cùng nháp ở hai tab: tab sửa sau ngừng lưu và cho tải bản mới nhất.",
         "Thu chi của phiếu đã đổi sau lúc xem trước: hệ thống không ghi, nháp vẫn còn.",
-        "Chứng từ đã có thì không sửa ở đây, chỉ thêm mới.",
+        "Số tiền, ngày, phương thức của phiếu đã ghi không sửa trên bảng: chuột phải, chọn Mở phiếu dịch vụ để sửa.",
       ],
     },
   ],
@@ -115,7 +117,7 @@ const undo = {
   title: "Hoàn tác lần ghi",
   lead: "Ví dụ: vừa ghi xong thì phát hiện nhầm phiếu.",
   lanes: [ACC],
-  phases: [{ title: "Lần đã ghi", col: 0, tools: ["Tab Lịch sử"] }],
+  phases: [{ title: "Lần đã ghi", col: 0, tools: ["Nút Lịch sử"] }],
   nodes: [
     {
       id: "revert",
@@ -124,7 +126,7 @@ const undo = {
       title: "Chọn Hoàn tác",
       result: "Công nợ về như trước khi ghi",
       detail:
-        "Tab Lịch sử ở ngăn đối soát, cột Nguồn ghi Web hoặc Excel. Hoàn tác hủy phiếu thu, gỡ sao kê và hóa đơn do lần đó thêm.",
+        "Nút Lịch sử ở trang đối soát, hoặc ở ngăn chọn kỳ. Cột Nguồn ghi Web; các lần cũ làm bằng file ghi Excel. Hoàn tác hủy phiếu thu, gỡ chứng từ lần đó thêm, gắn lại chứng từ lần đó đổi hoặc gỡ.",
     },
   ],
   edges: [],
@@ -162,7 +164,7 @@ const copy = {
 };
 
 const view = {
-  title: "Lọc, ẩn cột, ghi chú riêng",
+  title: "Lọc, sắp cột, ghi chú riêng",
   lead: "Ví dụ: chỉ muốn xem khoản khách trả và ghi nhớ việc phải hỏi lại.",
   lanes: [ACC],
   phases: [
@@ -185,10 +187,10 @@ const view = {
       id: "columns",
       col: 1,
       lane: "acc",
-      title: "Ẩn cột không cần",
+      title: "Ẩn, đổi chỗ, cố định cột",
       result: "Máy này nhớ cho lần sau",
       detail:
-        "Không ẩn được STT và Mã PDV. Cột ẩn mà có ô đã điền thì nút báo rõ.",
+        "Đổi chỗ: chọn cột rồi kéo chữ cột, chuột phải chọn Chuyển sang trái hoặc phải, hoặc kéo trong nút Cột. Chuột phải còn có Cố định tới cột này. Không ẩn được STT và Mã PDV. Cột ẩn mà có ô đã điền thì nút báo rõ.",
     },
     {
       id: "memo",
@@ -206,7 +208,7 @@ const view = {
       title: "Tải Excel, CSV, PDF",
       result: "Đúng phần đang hiện",
       detail:
-        "Theo bộ lọc và cột đang hiện, kèm ô đã điền. PDF có hàng tổng. File này để xem; muốn điền rồi nạp lại thì dùng Đối soát bằng file Excel.",
+        "Theo bộ lọc và cột đang hiện, kèm ô đã điền. PDF có hàng tổng. File chỉ để xem, không nạp lại được.",
     },
   ],
   edges: [
@@ -219,10 +221,94 @@ const view = {
       title: "Đọc bảng",
       items: [
         "Thu chữ xanh lá mũi tên xuống, chi chữ đỏ mũi tên lên, tiền nằm ở hai cột riêng.",
+        "Cột Chênh lệch bằng phải thu trừ phải trả: hàng chi mang dấu âm, hàng tổng là số ròng.",
+        "Chuyển sheet bằng Ctrl+Shift+PageDown và Ctrl+Shift+PageUp; laptop bấm thêm Fn với mũi tên.",
+        "Ba sheet hóa đơn và sao kê có nút Cả năm, Trong kỳ.",
         "Hàng tổng nằm ngay dưới tên cột. Cột dùng chung như Tiền sao kê ghi cả hai tổng.",
       ],
     },
   ],
 };
 
-export const FLOWS = { A: work, D: view, B: undo, C: copy };
+const period = {
+  title: "Mở cả kỳ",
+  lead: "Ví dụ: đầu tháng mở tháng trước để đối soát, làm dở thì hôm sau làm tiếp.",
+  lanes: [ACC],
+  phases: [{ title: "Ngăn chọn kỳ", col: 0, tools: [BUTTON] }],
+  nodes: [
+    {
+      id: "period",
+      col: 0,
+      lane: "acc",
+      title: "Bấm kỳ cần đối soát",
+      result: "Trang đối soát mở ở tab mới",
+      detail:
+        "Tháng này, Tháng trước, Cả năm, hoặc Kỳ khác để chọn tháng, năm, khoảng ngày. Mỗi kỳ tối đa 2.000 phiếu. Phần Đang điền dở cho biết kỳ nào còn hàng chưa ghi.",
+    },
+  ],
+  edges: [],
+};
+
+const fix = {
+  title: "Sửa hàng đã đối soát",
+  lead: "Ví dụ: phiếu thu đã gắn nhầm dòng sao kê, cần gỡ hoặc đổi sang dòng khác.",
+  lanes: [ACC],
+  phases: [
+    { title: "Chọn hàng", col: 0, tools: ["Thẻ thông tin"] },
+    { title: "Đổi hoặc gỡ", col: 1, tools: ["Ô mã đã gắn"] },
+    { title: "Kiểm lại", col: 2, tools: ["Hàng đã sửa", "Kiểm tra"] },
+    { title: "Sai chỗ khác", col: 3, tools: ["Chuột phải"] },
+  ],
+  nodes: [
+    {
+      id: "card",
+      col: 0,
+      lane: "acc",
+      title: "Đứng ở ô cần sửa",
+      result: "Thấy đủ thông tin, không phải cuộn",
+      detail:
+        "Thẻ ghi phải thu, phải trả, mã thu chi, sao kê, hóa đơn và tổng cả phiếu. Tắt bật bằng nút Thẻ thông tin ở thanh trên.",
+    },
+    {
+      id: "change",
+      col: 1,
+      lane: "acc",
+      title: "Đổi mã hoặc gỡ",
+      result: "Mới là nháp, chưa ghi",
+      detail:
+        "Làm được với cả sao kê và hóa đơn đã gắn từ màn khác. Dán hoặc xóa cả vùng thì trang bỏ qua ô đã có chứng từ, chỉ đổi khi chọn đúng một ô.",
+    },
+    {
+      id: "edited",
+      col: 2,
+      lane: "acc",
+      title: "Xem lại hàng đã sửa",
+      result: "Kiểm tra ghi rõ đổi gì, gỡ gì",
+      detail:
+        "Hàng đã sửa có nền cam, rê chuột vào ô thấy giá trị cũ. Ghi nhầm thì vào Lịch sử, Hoàn tác để gắn lại chứng từ cũ.",
+    },
+    {
+      id: "reset",
+      col: 3,
+      lane: "acc",
+      title: "Mở phiếu hoặc bỏ thay đổi",
+      result: "Sửa xong trang tự lấy số liệu mới",
+      detail:
+        "Số tiền, ngày, phương thức sửa ở phiếu dịch vụ. Quay lại trang đối soát thì các ô đã điền vẫn còn.",
+    },
+  ],
+  edges: [
+    { from: "card", to: "change" },
+    { from: "change", to: "edited" },
+    { from: "edited", to: "reset" },
+  ],
+};
+
+export const FLOWS = {
+  F: period,
+  A: work,
+  E: fix,
+  D: view,
+  B: undo,
+  C: copy,
+};

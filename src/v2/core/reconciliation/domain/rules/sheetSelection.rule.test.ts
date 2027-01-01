@@ -50,6 +50,26 @@ const range = (r1: number, c1: number, r2: number, c2: number) => ({
 });
 
 describe("sheetSelection.rule", () => {
+  it("ô đang giữ chứng từ: chỉ đổi khi chọn đúng một ô", () => {
+    const guarded: SheetGridContext = {
+      ...context,
+      describeCell: () => ({ editable: true, guarded: true }),
+      getEditor: () => ({ type: "text" }),
+    };
+    const one = range(0, 3, 0, 3);
+    expect(planClear(guarded, one).edits).toHaveLength(1);
+    expect(planPaste(guarded, one, "S2").edits).toHaveLength(1);
+    expect(planClear(guarded, range(0, 3, 1, 3))).toEqual({
+      edits: [],
+      skipped: 1,
+    });
+    // Dán cả vùng có ô trống không được gỡ chứng từ đang có.
+    expect(planPaste(guarded, one, "\nS2")).toMatchObject({
+      edits: [],
+      skipped: 1,
+    });
+  });
+
   it("Ctrl+D chép hàng đầu, bỏ qua ô chỉ xem và chứng từ không chọn được", () => {
     expect(planFill(context, range(0, 1, 2, 3), "down")).toEqual({
       edits: [

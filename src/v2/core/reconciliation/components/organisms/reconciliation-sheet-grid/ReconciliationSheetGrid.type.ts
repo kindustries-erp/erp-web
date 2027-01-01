@@ -1,4 +1,5 @@
 import type * as React from "react";
+import type { V2ContextMenuItem } from "@/v2/shared/components";
 import type { V2FilterOption } from "@/v2/shared/types/v2-table";
 import type { SheetSelectionStats } from "../../../domain/rules/sheetSelection.rule";
 import type {
@@ -20,8 +21,20 @@ export interface SheetGridParts {
   stats: SheetSelectionStats | null;
 }
 
+/** Đổi cách xếp cột ngay trên lưới. */
+export interface SheetGridLayoutActions {
+  /** Số cột đầu đang cố định, đếm cả cột ẩn. */
+  pinned: number;
+  hasHidden: boolean;
+  /** Đưa các cột tới trước cột `before`; `null` là về cuối. */
+  onMove: (keys: string[], before: string | null) => void;
+  onPin: (pinned: number) => void;
+  onHide: (keys: string[]) => void;
+  onShowAll: () => void;
+}
+
 export interface ReconciliationSheetGridProps {
-  /** Đổi giá trị này (chuyển sheet) thì bỏ vùng chọn và về đầu bảng. */
+  /** Đổi giá trị này (chuyển sheet) thì về ô đã chọn lần trước ở sheet đó, chưa có thì về đầu bảng. */
   sheetKey?: string;
   /** Có: nhớ độ rộng cột trên máy theo khóa này. */
   widthsKey?: string;
@@ -36,10 +49,8 @@ export interface ReconciliationSheetGridProps {
   onViewChange: (view: SheetGridViewState) => void;
   /** Giá trị để tích chọn khi mở bảng lọc của một cột. */
   getFilterOptions?: (key: string) => V2FilterOption[];
-  /** Có: ẩn được cột từ bảng lọc và chuột phải. */
-  onHideColumns?: (keys: string[]) => void;
-  /** Có: đang có cột ẩn, chuột phải hiện lại được. */
-  onShowColumns?: () => void;
+  /** Có: đổi chỗ, cố định, ẩn hiện được cột (`useSheetGridLayout`). */
+  layout?: SheetGridLayoutActions;
   describeCell?: (rowId: string, key: string) => SheetGridCellView | undefined;
   /** Gọi khi mở ô hoặc dán, nên danh sách chọn chỉ dựng lúc cần. */
   getEditor?: (rowId: string, key: string) => SheetGridEditor;
@@ -50,8 +61,16 @@ export interface ReconciliationSheetGridProps {
   onRedo?: () => void;
   onSave?: () => void;
   onFind?: () => void;
+  /** Ctrl+Shift+PageUp, PageDown: sang sheet trước, sheet sau. */
+  onStepSheet?: (step: 1 | -1) => void;
   onOpenLink?: (rowId: string, key: string) => void;
   onRemoveRow?: (rowId: string) => void;
+  /** Hàng có ô sẽ ghi: tô nền và số dòng. */
+  editedRowIds?: ReadonlySet<string>;
+  /** Mục chuột phải riêng của hàng. */
+  getRowMenu?: (rowId: string) => V2ContextMenuItem[];
+  /** Thẻ tóm tắt hàng cạnh ô đang đứng; `null` là ô này không cần. */
+  renderRowCard?: (rowId: string, key: string) => React.ReactNode;
   /** Cuộn tới và tô hàng này. */
   highlightRowId?: string | null;
   emptyLabel: string;

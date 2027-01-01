@@ -14,6 +14,7 @@ export const V2ColumnToggle: React.FC<V2ColumnToggleProps> = ({
   onReset,
   isCustomized = false,
   className,
+  trigger,
 }) => {
   const { t } = useV2Translation();
 
@@ -44,11 +45,13 @@ export const V2ColumnToggle: React.FC<V2ColumnToggleProps> = ({
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <V2ToolbarIconButton
-          className={className}
-          label={t("v2.table.columnSettings", "Tùy chỉnh cột")}
-          icon={<Settings2 className="h-4 w-4" />}
-        />
+        {trigger ?? (
+          <V2ToolbarIconButton
+            className={className}
+            label={t("v2.table.columnSettings", "Tùy chỉnh cột")}
+            icon={<Settings2 className="h-4 w-4" />}
+          />
+        )}
       </PopoverTrigger>
       <PopoverContent align="end" className="w-auto p-2">
         {content}

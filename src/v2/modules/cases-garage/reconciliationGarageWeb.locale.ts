@@ -3,7 +3,7 @@ import { reconciliationGarageLocale } from "./reconciliationGarage.locale";
 
 const { vi, en } = reconciliationGarageLocale;
 
-/** Chữ của trang đối soát web: dùng lại chữ đối soát bằng file, thay chỗ nói về file. */
+/** Chữ của trang đối soát web: dùng lại chữ chung của đối soát garage. */
 export const reconciliationGarageWebLocale = {
   vi: {
     ...vi,
@@ -23,15 +23,47 @@ export const reconciliationGarageWebLocale = {
     page: {
       title: "Đối soát garage",
       titleCase: "Đối soát phiếu",
+      history: "Lịch sử",
       close: "Đóng",
       loading: "Đang lấy số liệu đối soát...",
       loadError: "Không mở được trang đối soát",
       retry: "Thử lại",
       noScope: "Chưa chọn kỳ đối soát",
-      noScopeHint: "Mở từ nút Đối soát trên web ở trang Phiếu dịch vụ garage.",
+      noScopeHint:
+        "Mở từ mục Đối soát thu chi & hóa đơn ở trang Hoạt động garage.",
       snapshotAt: "Số liệu lúc {{time}}",
       verdictFilter: "Lọc theo kết luận",
       verdicts: { all: "Mọi kết luận", open: "Chưa khớp", matched: "Khớp" },
+      editedRows: "Hàng đã sửa ({{count}})",
+      editedChip: "Hàng",
+      editedOnly: "Đã sửa, chưa ghi",
+      beforeEdit: "Trước khi sửa: {{value}}",
+      blank: "trống",
+      unlink: { statementCode: "Gỡ sao kê", invoiceCode: "Gỡ hóa đơn" },
+      openCase: "Mở phiếu dịch vụ để sửa",
+      resetRow: "Bỏ thay đổi ở hàng này",
+      diffColumn: "Chênh lệch",
+      card: {
+        toggle: "Thẻ thông tin",
+        none: "Chưa có",
+        newVoucher: "Phiếu mới {{amount}}",
+        in: "Phải thu",
+        out: "Phải trả",
+        voucher: "Mã thu chi",
+        statement: "Tiền sao kê",
+        noStatement: "Chưa có sao kê",
+        statementCode: "Mã sao kê",
+        invoiceCode: "Số hóa đơn",
+        invoice: "Tiền hóa đơn",
+        memo: "Ghi chú riêng",
+        total:
+          "Cả phiếu: phải thu {{in}}, phải trả {{out}}, chênh lệch {{diff}}",
+      },
+      documentsFilter: "Khoảng ngày của chứng từ",
+      documents: { year: "Cả năm", period: "Trong kỳ" },
+      documentsChip: "Chứng từ",
+      documentUsedBy: "đang dùng ở {{codes}}",
+      usedUpDocuments: "Hiện cả chứng từ đã dùng hết",
       addRow: "Thêm hàng",
       removeRow: "Bỏ hàng này",
       removeConfirm: "Bỏ hàng vừa thêm và các ô đã điền trong hàng?",
@@ -77,7 +109,7 @@ export const reconciliationGarageWebLocale = {
       verdictChip: "Kết luận",
       total: "Tổng",
       downloadNote:
-        "Sheet {{sheet}} đang hiện {{rows}} hàng và {{columns}} cột. File chỉ gồm phần đang hiện, kèm ô đã điền. File này để xem; muốn điền rồi nạp lại thì dùng 'Đối soát bằng file Excel'.",
+        "Sheet {{sheet}} đang hiện {{rows}} hàng và {{columns}} cột. File chỉ gồm phần đang hiện, kèm ô đã điền. File này chỉ để xem.",
       workbook: "Mở thành bảng tính",
       workbookTitle: "Mở thành Bảng tính cá nhân?",
       workbookMessage:
@@ -88,7 +120,7 @@ export const reconciliationGarageWebLocale = {
         "Đã tạo bảng tính. Trình duyệt chặn tab mới, mở ở Bảng tính cá nhân, Tệp, Danh sách đã lưu.",
       workbookError: "Không tạo được bảng tính",
       workbookTooLong:
-        "Sheet {{sheets}} dài hơn 5.000 dòng. Lọc bớt hoặc chọn kỳ ngắn hơn rồi thử lại.",
+        "Sheet {{sheets}} dài hơn 10.000 dòng. Lọc bớt hoặc chọn kỳ ngắn hơn rồi thử lại.",
     },
   },
   en: {
@@ -109,13 +141,14 @@ export const reconciliationGarageWebLocale = {
     page: {
       title: "Garage reconciliation",
       titleCase: "Reconcile case",
+      history: "History",
       close: "Close",
       loading: "Loading reconciliation data...",
       loadError: "Could not open the reconciliation page",
       retry: "Try again",
       noScope: "No reconciliation period selected",
       noScopeHint:
-        'Open it with "Reconcile on the web" on the garage service case page.',
+        "Open it with Reconcile payments & invoices on the garage page.",
       snapshotAt: "Data as of {{time}}",
       verdictFilter: "Filter by conclusion",
       verdicts: {
@@ -123,6 +156,39 @@ export const reconciliationGarageWebLocale = {
         open: "Unmatched",
         matched: "Matched",
       },
+      editedRows: "Edited rows ({{count}})",
+      editedChip: "Rows",
+      editedOnly: "Edited, not saved",
+      beforeEdit: "Before editing: {{value}}",
+      blank: "blank",
+      unlink: {
+        statementCode: "Unlink statement",
+        invoiceCode: "Unlink invoice",
+      },
+      openCase: "Open the service case to edit",
+      resetRow: "Discard changes in this row",
+      diffColumn: "Difference",
+      card: {
+        toggle: "Info card",
+        none: "None",
+        newVoucher: "New voucher {{amount}}",
+        in: "Receivable",
+        out: "Payable",
+        voucher: "Voucher",
+        statement: "Statement amount",
+        noStatement: "Without statement",
+        statementCode: "Statement code",
+        invoiceCode: "Invoice no.",
+        invoice: "Invoice amount",
+        memo: "Private note",
+        total:
+          "Whole case: receivable {{in}}, payable {{out}}, difference {{diff}}",
+      },
+      documentsFilter: "Document date range",
+      documents: { year: "Full year", period: "In period" },
+      documentsChip: "Documents",
+      documentUsedBy: "used by {{codes}}",
+      usedUpDocuments: "Show fully used documents too",
       addRow: "Add row",
       removeRow: "Remove this row",
       removeConfirm: "Remove the added row and everything filled in it?",
@@ -168,7 +234,7 @@ export const reconciliationGarageWebLocale = {
       verdictChip: "Conclusion",
       total: "Total",
       downloadNote:
-        "Sheet {{sheet}} shows {{rows}} rows and {{columns}} columns. The file has only what is shown, with your filled cells. It is for viewing; to fill and upload again, use 'Reconcile with an Excel file'.",
+        "Sheet {{sheet}} shows {{rows}} rows and {{columns}} columns. The file has only what is shown, with your filled cells. It is for viewing only.",
       workbook: "Open as spreadsheet",
       workbookTitle: "Open as a personal spreadsheet?",
       workbookMessage:
@@ -179,7 +245,7 @@ export const reconciliationGarageWebLocale = {
         "Spreadsheet created. The browser blocked the new tab; open it from Personal spreadsheets, File, Saved list.",
       workbookError: "Could not create the spreadsheet",
       workbookTooLong:
-        "Sheet {{sheets}} has more than 5,000 rows. Filter it or choose a shorter period and try again.",
+        "Sheet {{sheets}} has more than 10,000 rows. Filter it or choose a shorter period and try again.",
     },
   },
 };

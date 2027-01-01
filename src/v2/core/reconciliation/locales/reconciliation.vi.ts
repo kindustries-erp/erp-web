@@ -165,6 +165,9 @@ export const reconciliationVi = {
       WARNING: "Cảnh báo",
       CREATE: "Tạo mới",
       LINK: "Gắn chứng từ",
+      LINK_CHANGE: "Đổi chứng từ",
+      LINK_REMOVE: "Gỡ chứng từ",
+      LINK_MIXED: "Gắn, đổi, gỡ",
       MISMATCH: "Đã sửa (chỉ xem)",
       MISSING: "Bị xóa khỏi file",
       UNCHANGED: "Không đổi",
@@ -208,6 +211,10 @@ export const reconciliationVi = {
     flowTotal: "Thu {{in}}, chi {{out}}",
     menu: {
       filterValue: "Lọc theo giá trị ô này",
+      moveLeft: "Chuyển sang trái",
+      moveRight: "Chuyển sang phải",
+      pin: "Cố định tới cột này (A đến {{letter}})",
+      unpin: "Bỏ cố định",
       hide: "Ẩn cột",
       hideLocked: "Không ẩn được cột này",
       show: "Hiện các cột đang ẩn",
@@ -218,6 +225,7 @@ export const reconciliationVi = {
       fillDown: "Chép xuống",
       clear: "Xóa nội dung",
     },
+    openLink: "Mở {{code}}",
     shortcuts: {
       title: "Phím tắt",
       edit: "Sửa ô, mở chứng từ ở ô mã",
@@ -231,6 +239,7 @@ export const reconciliationVi = {
       today: "Điền ngày hôm nay",
       undo: "Hoàn tác, làm lại",
       find: "Tìm kiếm",
+      sheet: "Chuyển sheet",
     },
   },
   filterBar: {
@@ -239,20 +248,10 @@ export const reconciliationVi = {
     clear: "Bỏ hết lọc",
     hiddenColumn: "{{name}} (cột đang ẩn)",
   },
-  hiddenColumns: {
-    title: "Cột đang ẩn",
-    count: "{{count}} cột đang ẩn",
-    filled: "{{count}} cột đang ẩn, có ô đã điền",
-    showAll: "Hiện tất cả",
+  columns: {
+    label: "Cột",
+    hidden: "Cột (ẩn {{count}})",
+    filled: "Cột (ẩn {{count}}, có ô đã điền)",
     itemFilled: "{{name}} (có ô đã điền)",
-  },
-  ways: {
-    webTitle: "Đối soát trên web",
-    webHint:
-      "Điền thẳng trên trang, nháp tự lưu. Xem lại rồi mới ghi vào hệ thống.",
-    webAction: "Đối soát trên web",
-    fileTitle: "Đối soát bằng file Excel",
-    fileHint: "Tải file về, điền ô nền vàng, rồi tải lên lại.",
-    fileGuide: "Xem hướng dẫn điền file",
   },
 };

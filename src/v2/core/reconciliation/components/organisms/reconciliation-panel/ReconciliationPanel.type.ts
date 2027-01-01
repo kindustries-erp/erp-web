@@ -4,12 +4,7 @@ import type { ReconciliationReviewView } from "../reconciliation-review-drawer";
 
 export interface ReconciliationPanelProps extends Pick<
   ReconciliationFileStepProps,
-  | "accounts"
-  | "defaultAccountId"
-  | "defaultFrom"
-  | "defaultTo"
-  | "hideRange"
-  | "onOpenWeb"
+  "accounts" | "defaultAccountId" | "defaultFrom" | "defaultTo" | "hideRange"
 > {
   /** Từ `useReconciliationPanel`; nút áp dụng do người gọi đặt (`state.setConfirming(true)`). */
   state: ReconciliationPanelState;

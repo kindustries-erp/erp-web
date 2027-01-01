@@ -1,5 +1,6 @@
 import * as React from "react";
 import {
+  copyCells,
   SPREADSHEET_MAX_COLS,
   SPREADSHEET_MAX_ROWS,
   formatCellAddress,
@@ -58,7 +59,7 @@ export function useSpreadsheetClipboard({
       let numericCount = 0;
 
       updateActiveSheet((sheet) => {
-        const nextCells = { ...sheet.cells };
+        const nextCells = copyCells(sheet.cells);
         const neededRows = Math.min(
           SPREADSHEET_MAX_ROWS,
           Math.max(sheet.rowCount, minRow + lines.length),

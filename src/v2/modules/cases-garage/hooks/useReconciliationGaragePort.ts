@@ -4,6 +4,7 @@ import { saveBlob } from "@/v2/core/export-jobs";
 import type {
   ReconciliationChange,
   ReconciliationDiff,
+  ReconciliationHistoryPort,
   ReconciliationPort,
 } from "@/v2/core/reconciliation";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
@@ -35,7 +36,7 @@ const mapAll = (
 ): ReconciliationChange[] =>
   changes.map((c) => toReconciliationChange(c, formatAmount, targetLabel));
 
-/** Kết quả xem trước của API (từ file hoặc từ trang web) sang dạng của core. */
+/** Kết quả xem trước của API sang dạng của core. */
 export const toGarageReconDiff = (
   diff: GarageReconApiDiff,
   targetLabel: (target: GarageReconLinkTarget) => string,
@@ -45,10 +46,14 @@ export const toGarageReconDiff = (
   review: diff.review ? toReconciliationReview(diff.review) : undefined,
 });
 
+/** Garage chỉ đối soát trên web nên không có tải file và nạp file. */
+export type GarageReconPort = ReconciliationHistoryPort &
+  Pick<ReconciliationPort, "apply">;
+
 /** Nối core đối chiếu với API đối chiếu thu chi phiếu dịch vụ (không theo chi nhánh). */
 export function useReconciliationGaragePort({
   caseId,
-}: ReconciliationGarageScope): ReconciliationPort {
+}: ReconciliationGarageScope): GarageReconPort {
   const client = useQueryClient();
   const { t } = useV2Translation();
   return React.useMemo(() => {
@@ -57,13 +62,6 @@ export function useReconciliationGaragePort({
     return {
       queryKey: [...casesKeys.all, "reconciliation", caseId ?? null],
       textScope: GARAGE_RECON_TEXT_SCOPE,
-      exportFile: async ({ dateFrom, dateTo }) => {
-        const scope = caseId ? { caseId } : { dateFrom, dateTo };
-        const { blob, fileName } = await api.exportFile(scope);
-        saveBlob(blob, fileName);
-      },
-      preview: async (file) =>
-        toGarageReconDiff(await api.preview(file), label),
       apply: async (batchId, changeIds) =>
         (await api.apply(batchId, changeIds)).data,
       history: (page) => api.history(page, caseId),
@@ -84,6 +82,6 @@ export function useReconciliationGaragePort({
         };
       },
       onDataChanged: () => void invalidateCaseData(client),
-    } satisfies ReconciliationPort;
+    } satisfies GarageReconPort;
   }, [client, caseId, t]);
 }

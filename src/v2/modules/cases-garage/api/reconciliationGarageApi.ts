@@ -11,6 +11,7 @@ import type {
 } from "../domain/caseReconciliation.type";
 import type {
   GarageReconDraftRow,
+  GarageReconWebSession,
   GarageReconWebView,
 } from "../domain/garageReconWeb.type";
 
@@ -31,33 +32,8 @@ const scopeBody = (scope: GarageReconScope) =>
 const blobGet = (url: string) =>
   v2HttpClient.get<Blob>(url, { responseType: "blob" }).catch(readBlobError);
 
-/** Đối soát phiếu dịch vụ bằng file Excel. Không gửi chi nhánh: garage coi chi nhánh là field tùy chọn. */
+/** Ghi, lịch sử và hoàn tác đối soát phiếu dịch vụ. Không gửi chi nhánh: garage coi chi nhánh là field tùy chọn. */
 export const reconciliationGarageApi = {
-  exportFile: async (scope: GarageReconScope) => {
-    const res = await v2HttpClient
-      .post<Blob>(`${RECONCILIATION_GARAGE_BASE}/export`, scopeBody(scope), {
-        responseType: "blob",
-      })
-      .catch(readBlobError);
-    return {
-      blob: res.data,
-      fileName: fileNameOf(
-        res.headers?.["content-disposition"],
-        "doi-soat-pdv.xlsx",
-      ),
-    };
-  },
-  preview: async (file: File) => {
-    const form = new FormData();
-    form.append("file", file, file.name);
-    const { data } = await v2HttpClient.post<GarageReconApiDiff>(
-      `${RECONCILIATION_GARAGE_BASE}/preview`,
-      form,
-      // v2HttpClient mặc định JSON: thiếu header này axios biến FormData thành JSON.
-      { headers: { "Content-Type": "multipart/form-data" } },
-    );
-    return data;
-  },
   /** Lệnh ghi trả `FlowResult`; phiếu của PDV đổi sau xem trước thì 400 kèm `issues`. */
   apply: (batchId: string, changeIds: string[]) =>
     flowRequest<{ batchId: string; applied: number; voucherIds: string[] }>({
@@ -111,6 +87,9 @@ export const garageReconWebApi = {
         scopeBody(scope),
       )
     ).data,
+  /** Các phiên của chính người dùng còn ô đã điền, mới nhất trước. */
+  list: async () =>
+    (await v2HttpClient.get<GarageReconWebSession[]>(WEB_SESSIONS)).data,
   get: async (id: string) =>
     (await v2HttpClient.get<GarageReconWebView>(`${WEB_SESSIONS}/${id}`)).data,
   saveDraft: async (id: string, version: number, rows: GarageReconDraftRow[]) =>

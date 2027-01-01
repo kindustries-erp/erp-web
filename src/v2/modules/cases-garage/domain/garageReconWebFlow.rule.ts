@@ -8,7 +8,11 @@ import type {
 
 export type GarageReconFlowColumn = GarageReconWebColumn & {
   flow?: SheetGridFlow;
+  signed?: boolean;
 };
+
+/** Phải thu trừ phải trả của từng hàng; hàng tổng là số ròng. */
+export const GARAGE_RECON_DIFF_KEY = "amountDiff";
 
 interface FlowSheet {
   /** Cột cho biết hàng là thu hay chi. */
@@ -43,11 +47,20 @@ export const splitFlowColumns = (
   sheet: GarageReconSheetKey,
   columns: GarageReconWebColumn[],
 ): GarageReconFlowColumn[] =>
-  columns.flatMap((c) =>
-    FLOW_SHEETS[sheet]?.split.includes(c.key)
-      ? FLOWS.map((flow) => ({ ...c, key: c.key + SUFFIX[flow], flow }))
-      : [c],
-  );
+  columns.flatMap((c): GarageReconFlowColumn[] => {
+    if (!FLOW_SHEETS[sheet]?.split.includes(c.key)) return [c];
+    const both = FLOWS.map((flow) => ({
+      ...c,
+      key: c.key + SUFFIX[flow],
+      flow,
+    }));
+    return sheet === "work" && c.key === "amount"
+      ? [
+          ...both,
+          { ...c, key: GARAGE_RECON_DIFF_KEY, tone: "calc", signed: true },
+        ]
+      : both;
+  });
 
 /** Thêm ô của các cột đã tách; ô gốc giữ nguyên cho phần tính toán. */
 export function splitFlowCells(
@@ -62,6 +75,15 @@ export function splitFlowCells(
         for (const flow of FLOWS) {
           cells[key + SUFFIX[flow]] = flow === own ? r.cells[key] : null;
         }
+      }
+      const { amount } = r.cells;
+      if (sheet === "work") {
+        cells[GARAGE_RECON_DIFF_KEY] =
+          typeof amount === "number" && own
+            ? own === "in"
+              ? amount
+              : 0 - amount
+            : null;
       }
       return { ...r, cells };
     });

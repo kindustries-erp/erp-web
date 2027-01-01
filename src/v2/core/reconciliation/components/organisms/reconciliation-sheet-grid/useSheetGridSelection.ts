@@ -20,6 +20,7 @@ function revealCell(
   el: HTMLElement,
   { columns, totals }: ReconciliationSheetGridProps,
   { row, col }: CellCoord,
+  offsets: Record<string, number>,
 ) {
   const head = ((totals?.length ?? 0) + HEAD_ROWS) * SHEET_ROW_HEIGHT;
   const top = row * SHEET_ROW_HEIGHT;
@@ -27,11 +28,11 @@ function revealCell(
   if (top < el.scrollTop) el.scrollTop = top;
   else if (overflowY > el.scrollTop) el.scrollTop = overflowY;
 
-  if (!columns[col] || columns[col].pinned) return;
+  if (!columns[col] || columns[col].key in offsets) return;
   const widthOf = (list: typeof columns) =>
     list.reduce((sum, c) => sum + c.width, 0);
   const left = widthOf(columns.slice(0, col));
-  const pinned = widthOf(columns.filter((c) => c.pinned));
+  const pinned = widthOf(columns.filter((c) => c.key in offsets));
   const overflowX =
     ROW_NUMBER_WIDTH + left + columns[col].width - el.clientWidth;
   if (left - pinned < el.scrollLeft) el.scrollLeft = left - pinned;
@@ -55,7 +56,12 @@ export function hitRange(
 }
 
 /** Vùng chọn của lưới theo chỉ số hàng, cột đang hiện; chọn bằng chuột: bấm, Shift+bấm, kéo. */
-export function useSheetGridSelection(latest: Latest, scrollRef: ScrollRef) {
+export function useSheetGridSelection(
+  latest: Latest,
+  scrollRef: ScrollRef,
+  /** Cột đang thật sự cố định. */
+  offsets: React.MutableRefObject<Record<string, number>>,
+) {
   const [selection, setSelection] = React.useState<SelectionRange | null>(null);
   const current = React.useRef<SelectionRange | null>(null);
   const dragging = React.useRef<HitAxis | null>(null);
@@ -68,10 +74,15 @@ export function useSheetGridSelection(latest: Latest, scrollRef: ScrollRef) {
       current.current = next;
       setSelection(next);
       if (reveal && scrollRef.current) {
-        revealCell(scrollRef.current, latest.current, next.end);
+        revealCell(
+          scrollRef.current,
+          latest.current,
+          next.end,
+          offsets.current,
+        );
       }
     },
-    [latest, scrollRef],
+    [latest, scrollRef, offsets],
   );
   const reset = React.useCallback(() => {
     current.current = null;

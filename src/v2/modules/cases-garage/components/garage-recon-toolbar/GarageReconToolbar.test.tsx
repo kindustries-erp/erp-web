@@ -12,7 +12,7 @@ const setup = (over: Partial<GarageReconToolbarProps> = {}) => {
     subtitle: "kỳ",
     ui: INITIAL_GARAGE_RECON_UI,
     setUi: vi.fn(),
-    showVerdict: true,
+    filter: "verdict",
     canFill: true,
     filled: 1,
     draftStatus: "saved",
@@ -28,6 +28,7 @@ const setup = (over: Partial<GarageReconToolbarProps> = {}) => {
     checking: false,
     onRefresh: vi.fn(),
     onCheck: vi.fn(),
+    onHistory: vi.fn(),
     onClose: vi.fn(),
     k: (key) => key,
     ...over,
@@ -49,6 +50,13 @@ describe("GarageReconToolbar", () => {
     setup({ canFill: false });
     expect(screen.queryByRole("button", { name: /Hoàn tác/ })).toBeNull();
     expect(screen.queryByRole("button", { name: "page.check" })).toBeNull();
+  });
+
+  it("lọc hàng đã sửa; chưa sửa hàng nào thì nút mờ", () => {
+    const props = setup();
+    const button = screen.getByRole("button", { name: "page.editedRows" });
+    fireEvent.click(button);
+    expect(props.setUi).toHaveBeenCalledWith({ edited: true, highlight: null });
   });
 
   it("lưu nháp lỗi thì cho lưu lại", () => {

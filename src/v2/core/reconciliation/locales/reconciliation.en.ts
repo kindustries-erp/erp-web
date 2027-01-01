@@ -165,6 +165,9 @@ export const reconciliationEn = {
       WARNING: "Warning",
       CREATE: "New",
       LINK: "Link",
+      LINK_CHANGE: "Change document",
+      LINK_REMOVE: "Unlink document",
+      LINK_MIXED: "Link, change, unlink",
       MISMATCH: "Edited (view only)",
       MISSING: "Removed from file",
       UNCHANGED: "Unchanged",
@@ -208,6 +211,10 @@ export const reconciliationEn = {
     flowTotal: "In {{in}}, out {{out}}",
     menu: {
       filterValue: "Filter by this cell's value",
+      moveLeft: "Move left",
+      moveRight: "Move right",
+      pin: "Freeze up to this column (A to {{letter}})",
+      unpin: "Unfreeze columns",
       hide: "Hide column",
       hideLocked: "This column cannot be hidden",
       show: "Show hidden columns",
@@ -218,6 +225,7 @@ export const reconciliationEn = {
       fillDown: "Fill down",
       clear: "Clear content",
     },
+    openLink: "Open {{code}}",
     shortcuts: {
       title: "Keyboard shortcuts",
       edit: "Edit cell, open document",
@@ -231,6 +239,7 @@ export const reconciliationEn = {
       today: "Enter today's date",
       undo: "Undo, redo",
       find: "Search",
+      sheet: "Switch sheets",
     },
   },
   filterBar: {
@@ -239,20 +248,10 @@ export const reconciliationEn = {
     clear: "Clear all filters",
     hiddenColumn: "{{name}} (hidden column)",
   },
-  hiddenColumns: {
-    title: "Hidden columns",
-    count: "{{count}} hidden columns",
-    filled: "{{count}} hidden columns, some filled",
-    showAll: "Show all",
+  columns: {
+    label: "Columns",
+    hidden: "Columns ({{count}} hidden)",
+    filled: "Columns ({{count}} hidden, with filled cells)",
     itemFilled: "{{name}} (has filled cells)",
-  },
-  ways: {
-    webTitle: "Reconcile on the web",
-    webHint:
-      "Fill in on the page; your draft saves itself. Review before saving to the system.",
-    webAction: "Reconcile on the web",
-    fileTitle: "Reconcile with an Excel file",
-    fileHint: "Download the file, fill in the yellow cells, then upload it.",
-    fileGuide: "How to fill in the file",
   },
 };

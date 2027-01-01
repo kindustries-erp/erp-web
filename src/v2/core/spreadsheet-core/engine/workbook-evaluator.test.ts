@@ -3,6 +3,27 @@ import { describe, expect, it } from "vitest";
 import type { SpreadsheetSheet } from "../domain/types/spreadsheet.types";
 import { evaluateWorkbook } from "./workbook-evaluator";
 
+describe("kết quả tính khi cần", () => {
+  it("duyệt như object thường, ô không có thì undefined", () => {
+    const { s } = evaluateWorkbook([
+      {
+        id: "s",
+        name: "S",
+        rowCount: 2,
+        colCount: 2,
+        cells: { A1: { raw: "2" }, B1: { raw: "=A1*3" } },
+      },
+    ]);
+    expect(Object.keys(s)).toEqual(["A1", "B1"]);
+    expect(Object.values(s).map((c) => c.value)).toEqual([2, 6]);
+    expect("B1" in s).toBe(true);
+    expect("C1" in s).toBe(false);
+    expect(s.C1).toBeUndefined();
+    expect(s.B1).toBe(s.B1);
+    expect({ ...s }).toEqual({ A1: s.A1, B1: s.B1 });
+  });
+});
+
 describe("workbook-evaluator", () => {
   it("evaluates cross-sheet formulas, formatting and IFERROR", () => {
     const sheets: SpreadsheetSheet[] = [

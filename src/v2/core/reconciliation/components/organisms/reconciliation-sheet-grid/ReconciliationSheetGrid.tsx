@@ -7,6 +7,7 @@ import type { ReconciliationSheetGridProps } from "./ReconciliationSheetGrid.typ
 import { SheetGridHead } from "./SheetGridHead";
 import { SheetGridInputBar } from "./SheetGridInputBar";
 import { SheetGridRow } from "./SheetGridRow";
+import { SheetGridRowCard } from "./SheetGridRowCard";
 import { ROW_NUMBER_WIDTH, SHEET_ROW_HEIGHT } from "./sheetGridMetrics";
 import { useSheetGridWidths } from "./useSheetGridWidths";
 
@@ -39,6 +40,13 @@ export const ReconciliationSheetGrid: React.FC<ReconciliationSheetGridProps> = (
   const lastPinnedKey = Object.keys(grid.offsets).pop();
   const active = grid.selection?.start;
   const span = columns.length + 1;
+  const activeRow = active && rows[active.row];
+  // Chọn nhiều hàng hoặc đang kéo chép xuống thì ẩn thẻ, để không che các hàng bên dưới.
+  const card =
+    activeRow &&
+    range?.minRow === range?.maxRow &&
+    columns[active.col] &&
+    props.renderRowCard?.(activeRow.id, columns[active.col].key);
 
   const formulaBar = (
     <SheetGridInputBar
@@ -84,11 +92,12 @@ export const ReconciliationSheetGrid: React.FC<ReconciliationSheetGridProps> = (
           view={props.view}
           onViewChange={props.onViewChange}
           getFilterOptions={props.getFilterOptions}
-          onHideColumns={props.onHideColumns}
+          layout={props.layout}
           offsets={grid.offsets}
           lastPinnedKey={lastPinnedKey}
           range={range}
           widths={widths}
+          drop={grid.columnDrop}
         />
         <tbody>
           <Spacer rows={start} span={span} />
@@ -109,6 +118,7 @@ export const ReconciliationSheetGrid: React.FC<ReconciliationSheetGridProps> = (
                 offsets={grid.offsets}
                 lastPinnedKey={lastPinnedKey}
                 highlighted={row.id === props.highlightRowId}
+                edited={Boolean(props.editedRowIds?.has(row.id))}
                 editing={grid.editing?.rowId === row.id ? grid.editing : null}
                 range={selected ? range : null}
                 activeCol={active?.row === index ? active.col : -1}
@@ -140,6 +150,11 @@ export const ReconciliationSheetGrid: React.FC<ReconciliationSheetGridProps> = (
           {formulaBar}
           {body}
         </div>
+      )}
+      {card && (
+        <SheetGridRowCard cellId={activeId} gridRef={grid.scrollRef}>
+          {card}
+        </SheetGridRowCard>
       )}
       <V2ContextMenu
         position={menu.position}

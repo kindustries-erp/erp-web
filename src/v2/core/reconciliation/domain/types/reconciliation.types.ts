@@ -90,8 +90,8 @@ export interface ReconciliationExportInput {
   dateTo: string;
 }
 
-/** Cổng dữ liệu do module cung cấp; core không biết URL hay nghiệp vụ cụ thể. */
-export interface ReconciliationPort {
+/** Phần lịch sử của cổng dữ liệu: xem các lần ghi, tải lại file cũ, bỏ lô, hoàn tác. */
+export interface ReconciliationHistoryPort {
   /** Gốc cache react-query của lịch sử. */
   queryKey: readonly unknown[];
   /**
@@ -99,9 +99,6 @@ export interface ReconciliationPort {
    * thay chữ chung `v2.reconciliation.*`.
    */
   textScope?: string;
-  exportFile: (input: ReconciliationExportInput) => Promise<void>;
-  preview: (file: File) => Promise<ReconciliationDiff>;
-  apply: (batchId: string, changeIds: string[]) => Promise<{ applied: number }>;
   history: (page: number) => Promise<ReconciliationHistoryPage>;
   downloadFile: (batch: ReconciliationBatch) => Promise<void>;
   /** Tải file kết quả (file upload kèm cột kết quả từng dòng); không có thì ẩn thao tác. */
@@ -114,4 +111,11 @@ export interface ReconciliationPort {
   ) => Promise<ReconciliationRevertResult>;
   /** Số liệu nghiệp vụ đã đổi (sau áp/hoàn tác): module làm mới danh sách. */
   onDataChanged: () => void;
+}
+
+/** Cổng dữ liệu do module cung cấp; core không biết URL hay nghiệp vụ cụ thể. */
+export interface ReconciliationPort extends ReconciliationHistoryPort {
+  exportFile: (input: ReconciliationExportInput) => Promise<void>;
+  preview: (file: File) => Promise<ReconciliationDiff>;
+  apply: (batchId: string, changeIds: string[]) => Promise<{ applied: number }>;
 }

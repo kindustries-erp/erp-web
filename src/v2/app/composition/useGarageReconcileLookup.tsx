@@ -1,9 +1,6 @@
 import * as React from "react";
 import { FileCheck2 } from "lucide-react";
-import {
-  ReconciliationGarageDrawer,
-  type ReconciliationGarageTarget,
-} from "@/v2/modules/cases-garage";
+import { ReconciliationGarageDrawer } from "@/v2/modules/cases-garage";
 import type { V2DropdownItem } from "@/v2/shared/components";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
@@ -25,9 +22,7 @@ export function useGarageReconcileLookup(): GarageReconcileLookup {
     collection: V2ErpResource.GARAGE_CASHFLOW,
     action: V2ErpAction.READ,
   });
-  const [target, setTarget] = React.useState<ReconciliationGarageTarget | null>(
-    null,
-  );
+  const [open, setOpen] = React.useState(false);
   const label = t(
     "v2.reconciliationGarage.button",
     "Đối soát thu chi & hóa đơn",
@@ -40,7 +35,7 @@ export function useGarageReconcileLookup(): GarageReconcileLookup {
               key: "reconcile",
               label,
               icon: <FileCheck2 className="h-4 w-4" />,
-              onClick: () => setTarget({}),
+              onClick: () => setOpen(true),
             },
           ]
         : [],
@@ -50,11 +45,11 @@ export function useGarageReconcileLookup(): GarageReconcileLookup {
     () =>
       canReconcile ? (
         <ReconciliationGarageDrawer
-          target={target}
-          onClose={() => setTarget(null)}
+          open={open}
+          onClose={() => setOpen(false)}
         />
       ) : null,
-    [canReconcile, target],
+    [canReconcile, open],
   );
   return { lookupItems, overlay };
 }

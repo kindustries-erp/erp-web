@@ -30,7 +30,7 @@ describe("buildGarageReconWorkbook", () => {
     const sources = view.sheets.map((s) => ({
       key: s.key,
       label: s.label,
-      columns: toGridColumns(s.key, s.columns, true, (c) => c.header),
+      columns: toGridColumns(s.key, s.columns, (c) => c.header),
       rows: computed[s.key] ?? [],
     }));
     const sheets = buildGarageReconWorkbook(sources);
@@ -96,8 +96,8 @@ describe("buildGarageReconWorkbook", () => {
       columns: [],
       rows: rows(count),
     });
-    expect(tooLongSheets([source("vừa", 4999), source("dài", 5000)])).toEqual([
-      "dài",
-    ]);
+    expect(tooLongSheets([source("vừa", 9999), source("dài", 10_000)])).toEqual(
+      ["dài"],
+    );
   });
 });

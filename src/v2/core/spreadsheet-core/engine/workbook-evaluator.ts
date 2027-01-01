@@ -80,6 +80,34 @@ function parseRawScalar(raw: string): CellScalarValue {
   return raw;
 }
 
+/**
+ * Kết quả của một sheet, ô nào được đọc mới tính. Bảng 10.000 dòng mà dựng kết quả cho cả 200.000 ô sau mỗi lần gõ thì
+ * chậm, trong khi màn hình chỉ cần vài trăm ô. Đọc, duyệt khóa đều như object thường; ô không có thì `undefined`.
+ */
+function lazyResults(
+  sheet: SpreadsheetSheet,
+  evaluate: (sheet: SpreadsheetSheet, addr: string) => EvaluatedCell,
+): Record<string, EvaluatedCell> {
+  const has = (addr: string | symbol): addr is string =>
+    typeof addr === "string" &&
+    Object.prototype.hasOwnProperty.call(sheet.cells, addr);
+  const read = (addr: string | symbol) =>
+    has(addr) ? evaluate(sheet, addr) : undefined;
+  return new Proxy<Record<string, EvaluatedCell>>(
+    {},
+    {
+      get: (_, addr) => read(addr),
+      has: (_, addr) => has(addr),
+      ownKeys: () => Object.keys(sheet.cells),
+      getOwnPropertyDescriptor: (_, addr) =>
+        has(addr)
+          ? { value: read(addr), enumerable: true, configurable: true }
+          : undefined,
+    },
+  );
+}
+
+/** Kết quả tính theo `sheets` lúc gọi; coi các sheet là bất biến, sửa thì tạo sheet mới rồi gọi lại. */
 export function evaluateWorkbook(
   sheets: SpreadsheetSheet[],
 ): Record<string, Record<string, EvaluatedCell>> {
@@ -319,11 +347,7 @@ export function evaluateWorkbook(
 
   const out: Record<string, Record<string, EvaluatedCell>> = {};
   for (const sheet of sheets) {
-    const sheetResult: Record<string, EvaluatedCell> = {};
-    for (const addr of Object.keys(sheet.cells)) {
-      sheetResult[addr.toUpperCase()] = evaluateCell(sheet, addr);
-    }
-    out[sheet.id] = sheetResult;
+    out[sheet.id] = lazyResults(sheet, evaluateCell);
   }
   return out;
 }

@@ -31,6 +31,16 @@ describe("resolveSpreadsheetShortcut", () => {
     );
   });
 
+  it("Ctrl+PageUp/PageDown đổi sheet, có Shift hay không; PageDown trơn thì không", () => {
+    const { PREV_SHEET, NEXT_SHEET } = SpreadsheetShortcut;
+    const press = (key: string, shiftKey: boolean) =>
+      resolveSpreadsheetShortcut(k(key, { ctrlKey: true, shiftKey }));
+    expect(press("PageUp", true)).toBe(PREV_SHEET);
+    expect(press("PageDown", true)).toBe(NEXT_SHEET);
+    expect(press("PageDown", false)).toBe(NEXT_SHEET);
+    expect(resolveSpreadsheetShortcut(k("PageDown"))).toBeNull();
+  });
+
   it("Ctrl+5 toggles strike, by key or by code", () => {
     expect(resolveSpreadsheetShortcut(k("5", { ctrlKey: true }))).toBe(
       SpreadsheetShortcut.STRIKE,

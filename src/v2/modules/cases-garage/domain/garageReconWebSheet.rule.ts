@@ -24,23 +24,28 @@ import {
 import type { GarageReconUiState } from "./garageReconUi.type";
 
 export type GarageReconVerdictFilter = "all" | "open" | "matched";
+/** Ba sheet chứng từ: mọi chứng từ tải về, hay chỉ trong kỳ đối soát. */
+export type GarageReconDocumentScope = "year" | "period";
 
 const PX_PER_CHAR = 7;
 const CELL_PADDING = 18;
 const MAX_WIDTH = 300;
 const HEADER_PADDING = 44;
-/** Màn rộng ghim tới Kết luận; hẹp hơn chỉ ghim STT và mã để còn chỗ cho phần cuộn. */
-const PINNED: Record<GarageReconSheetKey, { wide: number; narrow: number }> = {
-  work: { wide: 5, narrow: 2 },
-  info: { wide: 3, narrow: 2 },
-  cash: { wide: 1, narrow: 1 },
-  out: { wide: 1, narrow: 1 },
-  in: { wide: 1, narrow: 1 },
-  bank: { wide: 1, narrow: 1 },
+/** STT và mã phiếu đứng yên; người dùng đổi được trên lưới. */
+const PINNED: Record<GarageReconSheetKey, number> = {
+  work: 2,
+  info: 2,
+  cash: 1,
+  out: 1,
+  in: 1,
+  bank: 1,
 };
-/** Hẹp hơn độ rộng Excel để năm cột ghim không chiếm hết màn hình. */
 const WIDTHS: Record<string, number> = {
-  stt: 78,
+  stt: 76,
+  // Hàng tổng ghi cả tiền thu lẫn tiền chi trong một ô.
+  "work.cash": 212,
+  "work.statement": 212,
+  "work.invoice": 212,
   "work.category": 138,
   "work.party": 160,
   "work.verdict": 210,
@@ -49,7 +54,6 @@ const WIDTHS: Record<string, number> = {
 export const toGridColumns = (
   sheet: GarageReconSheetKey,
   columns: GarageReconWebColumn[],
-  wide: boolean,
   headerOf: (column: GarageReconFlowColumn) => string,
 ): SheetGridColumn[] =>
   splitFlowColumns(sheet, columns)
@@ -69,8 +73,9 @@ export const toGridColumns = (
       tone: c.tone,
       sum: c.sum,
       flow: c.flow,
+      signed: c.signed,
       required: i === 0 || c.key === "caseCode",
-      pinned: i < PINNED[sheet][wide ? "wide" : "narrow"],
+      pinned: i < PINNED[sheet],
     }));
 
 /** Sheet người dùng được xem; không có quyền thì không hiện sheet trống. */
@@ -102,15 +107,22 @@ export function shownRecords(
   sheet: GarageReconSheetKey,
   records: GarageReconRecord[],
   columns: SheetGridColumn[],
-  ui: Pick<GarageReconUiState, "query" | "verdict" | "views">,
+  ui: Pick<GarageReconUiState, "query" | "verdict" | "views"> & {
+    edited?: boolean;
+  },
   hasDraft: (id: string) => boolean,
   /** Hàng vừa điền hoặc vừa thêm: ở lại tới khi đổi bộ lọc. */
   isKept: (id: string) => boolean = () => false,
 ): GarageReconRecord[] {
+  const isOpen = (id: string) => hasDraft(id) || isKept(id);
+  const pool =
+    sheet !== "work"
+      ? records
+      : ui.edited
+        ? records.filter((r) => isOpen(r.id))
+        : filterByVerdict(records, ui.verdict, isOpen);
   return applySheetView(
-    sheet === "work"
-      ? filterByVerdict(records, ui.verdict, (id) => hasDraft(id) || isKept(id))
-      : records,
+    pool,
     columns,
     ui.views[sheet] ?? EMPTY_SHEET_VIEW,
     ui.query,
@@ -141,8 +153,12 @@ export function sheetTotals(
     );
   const totals = { in: sumOf("in"), out: sumOf("out") };
   const cells: SheetGridTotal["cells"] = {};
-  for (const { key, sum, flow } of columns) {
+  for (const { key, sum, flow, signed } of columns) {
     if (!sum) continue;
+    if (signed) {
+      cells[key] = totals.in[key] + totals.out[key];
+      continue;
+    }
     cells[key] = flow
       ? totals[flow][key]
       : { in: totals.in[key], out: totals.out[key] };
@@ -157,25 +173,64 @@ export const verdictBadge = (verdict: string): SheetGridBadge =>
       ? "secondary"
       : "warning";
 
+const LINK_TARGETS: Record<string, [GarageReconSheetKey, string][]> = {
+  caseCode: [["info", "caseCode"]],
+  voucherCode: [["cash", "code"]],
+  statementCode: [["bank", "code"]],
+  invoiceCode: [
+    ["out", "code"],
+    ["in", "code"],
+  ],
+  usedBy: [["work", "caseCode"]],
+};
+
+/** Bảng tra mã ra hàng, dựng một lần cho mỗi bộ số liệu: lưới hỏi lại ở từng ô khi cuộn. */
+const indexes = new WeakMap<GarageReconRecord[], Map<unknown, string>>();
+const indexOf = (rows: GarageReconRecord[], field: string) => {
+  const known = indexes.get(rows);
+  if (known) return known;
+  const index = new Map<unknown, string>();
+  for (const { id, cells } of rows) {
+    if (!index.has(cells[field])) index.set(cells[field], id);
+  }
+  indexes.set(rows, index);
+  return index;
+};
+
 /** Ô mã chứng từ hoặc mã phiếu trỏ tới hàng nào ở sheet khác. */
 export function linkTarget(
   computed: GarageReconComputed,
   key: string,
   value: string,
 ): { sheet: GarageReconSheetKey; rowId: string } | null {
-  const targets: Record<string, [GarageReconSheetKey, string][]> = {
-    caseCode: [["info", "caseCode"]],
-    voucherCode: [["cash", "code"]],
-    statementCode: [["bank", "code"]],
-    invoiceCode: [
-      ["out", "code"],
-      ["in", "code"],
-    ],
-    usedBy: [["work", "caseCode"]],
-  };
-  for (const [sheet, field] of targets[key] ?? []) {
-    const row = computed[sheet]?.find((r) => r.cells[field] === value);
-    if (row) return { sheet, rowId: row.id };
+  // "Đang dùng ở" có thể kèm phiếu ngoài kỳ; phiếu trong kỳ luôn đứng đầu.
+  const code = key === "usedBy" ? value.split(", ")[0] : value;
+  for (const [sheet, field] of LINK_TARGETS[key] ?? []) {
+    const rowId = indexOf(computed[sheet] ?? [], field).get(code);
+    if (rowId !== undefined) return { sheet, rowId };
   }
   return null;
 }
+
+const DOCUMENT_SHEETS: GarageReconSheetKey[] = ["out", "in", "bank"];
+
+/** Sheet có chứng từ ngoài kỳ nên chọn được Cả năm hay Trong kỳ. */
+export const hasDocumentScope = (
+  { dateFrom, dateTo, documents }: GarageReconWebView,
+  sheet: GarageReconSheetKey,
+) =>
+  Boolean(dateFrom && dateTo && documents) && DOCUMENT_SHEETS.includes(sheet);
+
+/** Hàng của ba sheet chứng từ theo phạm vi đang chọn. */
+export const scopeDocuments = (
+  view: GarageReconWebView,
+  sheet: GarageReconSheetKey,
+  rows: GarageReconRecord[],
+  scope: GarageReconDocumentScope,
+) =>
+  scope === "year" || !hasDocumentScope(view, sheet)
+    ? rows
+    : rows.filter(({ cells }) => {
+        const date = String(cells.date ?? "").slice(0, 10);
+        return date >= view.dateFrom! && date <= view.dateTo!;
+      });

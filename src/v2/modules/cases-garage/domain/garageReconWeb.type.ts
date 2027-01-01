@@ -40,6 +40,16 @@ export const GARAGE_RECON_DRAFT_KEYS = [
 ] as const;
 export type GarageReconDraftKey = (typeof GARAGE_RECON_DRAFT_KEYS)[number];
 
+/** Mã đang gắn lúc người dùng đổi hoặc gỡ; máy chủ so lại để không đè lên thay đổi của người khác. */
+export const GARAGE_RECON_FROM_KEYS = {
+  statementCode: "statementFrom",
+  invoiceCode: "invoiceFrom",
+} as const;
+export type GarageReconLinkKey = keyof typeof GARAGE_RECON_FROM_KEYS;
+type GarageReconFromKey = (typeof GARAGE_RECON_FROM_KEYS)[GarageReconLinkKey];
+/** Ô nháp khi gỡ chứng từ đã gắn. */
+export const GARAGE_RECON_CLEAR = "__CLEAR__";
+
 /** Ghi chú riêng của người điền: lưu nháp, không đi vào phiếu nào. */
 export const GARAGE_RECON_MEMO_KEY = "memo";
 
@@ -58,7 +68,9 @@ export interface GarageReconDraftRow {
   caseCode: string;
   category: string;
   party: string;
-  cells: Partial<Record<GarageReconDraftKey, string | number>>;
+  cells: Partial<
+    Record<GarageReconDraftKey | GarageReconFromKey, string | number>
+  >;
 }
 
 export interface GarageReconWebView {
@@ -67,6 +79,8 @@ export interface GarageReconWebView {
   dateFrom: string | null;
   dateTo: string | null;
   snapshotAt: string;
+  /** Khoảng ngày của hóa đơn và sao kê, rộng hơn kỳ; đối soát riêng phiếu thì `null`. */
+  documents: { from: string; to: string } | null;
   access: { invoices: boolean; bank: boolean; cash: boolean };
   sheets: GarageReconWebSheet[];
   /** Song song với hàng của sheet Đối soát. */
@@ -75,6 +89,18 @@ export interface GarageReconWebView {
   /** Hàng nháp phải chuyển thành hàng thêm vì khoản cũ không còn chỗ. */
   moved: string[];
   options: { categories: string[]; methods: string[]; stockParties: string[] };
+}
+
+/** Một phiên còn đang điền dở, để mở lại từ drawer. */
+export interface GarageReconWebSession {
+  id: string;
+  dateFrom: string | null;
+  dateTo: string | null;
+  caseIds: string[];
+  caseCodes: string[];
+  /** Số hàng đã điền. */
+  filled: number;
+  savedAt: string;
 }
 
 /** Một hàng trên lưới sau khi ghép nháp và tính lại. */

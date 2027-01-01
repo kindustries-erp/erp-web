@@ -59,6 +59,15 @@ const responded = (target, method, part) =>
       new URL(r.url()).pathname.includes(part),
     { timeout: 60000 },
   );
+/** Mạng máy chạy thử đổi giữa chừng (ERR_NETWORK_CHANGED) thì tab mới trắng: tải lại một lần. */
+async function loaded(target) {
+  const table = target.getByRole("table", { name: "Đối soát" });
+  await table.waitFor({ timeout: 40000 }).catch(async () => {
+    console.log("INFO tab mới chưa hiện, tải lại một lần");
+    await target.reload();
+    await table.waitFor({ timeout: 40000 });
+  });
+}
 const row = (text) => sheet.locator("tbody tr", { hasText: text }).first();
 const cell = (line, key) => line.locator(`td[data-key="${key}"]`);
 const verdict = (line) => cell(line, "verdict").innerText();
@@ -76,7 +85,7 @@ const reveal = (target) =>
 const popup = () => sheet.locator("[data-radix-popper-content-wrapper]").last();
 const saved = () => sheet.getByText(/^Đã lưu nháp/).waitFor();
 
-async function openFromCase(target) {
+async function openFromCase(target, hold) {
   await target.goto(
     `${WEB}/cases-garage?tab=cases&open=${encodeURIComponent(record.caseCode)}`,
     { waitUntil: "domcontentloaded" },
@@ -88,6 +97,7 @@ async function openFromCase(target) {
   });
   const open = target.getByRole("button", { name: BUTTON, exact: true });
   await open.waitFor();
+  await hold(open);
   await open.click();
 }
 async function pick(line, key, search, hold) {
@@ -133,28 +143,21 @@ try {
   page.on("pageerror", (e) => errors.push(e.message));
 
   // ---------- A. Mở ----------
-  await openFromCase(page);
-  const start = page.getByRole("button", { name: "Đối soát trên web" });
-  await start.waitFor();
-  flow.check(
-    "A",
-    "Ngăn có cả hai cách: trên web và bằng file Excel",
-    (await page.getByRole("button", { name: "Tải file Excel" }).count()) === 1,
-  );
-  await flow.shot(page, "A", "open", [[start, "Bấm Đối soát trên web"]]);
   const opening = page.context().waitForEvent("page");
-  await start.click();
+  await openFromCase(page, (open) =>
+    flow.shot(page, "A", "open", [[open, `Bấm ${BUTTON}`]]),
+  );
   sheet = await opening;
   sheet.setDefaultTimeout(25000);
   sheet.on("pageerror", (e) => errors.push(e.message));
   await sheet.setViewportSize({ width: 1440, height: 900 });
-  await sheet.getByRole("table", { name: "Đối soát" }).waitFor();
+  await loaded(sheet);
   const tabs = await sheet.getByRole("tab").allInnerTexts();
   const customer = row("Thu khách hàng");
   const insurer = row("Thu bảo hiểm");
   flow.check(
     "A",
-    "Trang mở đúng một phiếu, đủ sáu sheet, đúng số phải thu",
+    "Từ phiếu vào thẳng trang, đủ sáu sheet, đúng số phải thu",
     tabs.join() ===
       "Đối soát,Thông tin phiếu,Thu chi,HĐ đầu ra,HĐ đầu vào,Sao kê" &&
       (await cell(customer, "amountIn").innerText()) === vnd(due.customer) &&
@@ -401,20 +404,21 @@ try {
   await hide.click();
   await sheet.reload();
   await sheet.getByRole("table", { name: "Đối soát" }).waitFor();
-  const hiddenButton = sheet.getByRole("button", { name: "1 cột đang ẩn" });
+  const hiddenButton = sheet.getByRole("button", { name: /^Cột \(ẩn 1\)/ });
   await hiddenButton.waitFor();
   const gone = (await cell(insurer, "plate").count()) === 0;
-  await flow.shot(sheet, "D", "columns", [
-    [hiddenButton, "Nút này cho biết số cột đang ẩn, bấm để hiện lại"],
-  ]);
   await hiddenButton.click();
-  await sheet
-    .locator("[data-v2-dropdown-panel]")
-    .getByText("Hiện tất cả")
-    .click();
+  const columnPanel = popup();
+  const showPlate = columnPanel.getByText("Biển số", { exact: true });
+  await flow.shot(sheet, "D", "columns", [
+    [hiddenButton, "Nút Cột cho biết đang ẩn mấy cột"],
+    [showPlate, "Bấm để hiện lại, kéo để đổi chỗ"],
+  ]);
+  await showPlate.click();
+  await press("Escape");
   flow.check(
     "D",
-    "Ẩn cột Biển số: tải lại trang vẫn ẩn, bấm Hiện tất cả thì có lại",
+    "Ẩn cột Biển số: tải lại trang vẫn ẩn, bật ở nút Cột thì có lại",
     gone && (await cell(insurer, "plate").count()) === 1,
   );
 
@@ -555,6 +559,8 @@ try {
       false,
       touched.body?.message,
     );
+  for (const toast of [/đã đổi sau khi xem trước/, /Đã lấy số liệu mới/])
+    await sheet.getByText(toast).first().waitFor({ state: "hidden" });
   await flow.shot(sheet, "A", "check", [[apply, "Xem lại rồi bấm Áp dụng"]], {
     show: [review],
     maxWidth: 1440,
@@ -639,6 +645,97 @@ try {
     "PDF: có hàng tổng, ghi riêng thu và chi",
     /Tổng/.test(pdf) && pdf.includes("↓") && pdf.includes("↑"),
   );
+  // ---------- E. Sửa hàng đã đối soát ----------
+  // Thông báo "Đã tải" nằm trên thanh công cụ vài giây: chờ tắt rồi mới chụp.
+  await sheet
+    .getByText(/^Đã tải .+\.pdf$/)
+    .first()
+    .waitFor({ state: "hidden" });
+  const linked = cell(customer, "statementCode");
+  const oldCode = (await linked.innerText()).trim();
+  const left = { position: { x: 20, y: 12 } };
+  await reveal(linked);
+  await linked.click(left);
+  const card = sheet.locator("[data-sheet-row-card]");
+  await card.waitFor();
+  await flow.shot(
+    sheet,
+    "E",
+    "card",
+    [[linked, "Bấm một ô điền được, thẻ tóm tắt hàng hiện bên cạnh"]],
+    { show: [card] },
+  );
+  await linked.dblclick(left);
+  const unlink = popup().getByRole("button", { name: "Gỡ sao kê" });
+  await unlink.waitFor();
+  await sheet.waitForTimeout(400);
+  // Danh sách là sao kê của môi trường thử, có thể có tên thật: làm mờ.
+  await sheet.addStyleTag({
+    content: "[role=option] { filter: blur(6px) !important; }",
+  });
+  await flow.shot(sheet, "E", "change", [
+    [linked, "Bấm đúp ô mã đã gắn"],
+    [unlink, "Chọn mã khác, hoặc gỡ"],
+  ]);
+  await unlink.click();
+  const edited = sheet.getByRole("button", { name: "Hàng đã sửa (1)" });
+  await edited.waitFor();
+  flow.check(
+    "E",
+    "Gỡ sao kê đã gắn: ô trống, hàng tô cam, rê chuột thấy mã cũ",
+    (await linked.getAttribute("title"))?.includes(oldCode) &&
+      (await linked.locator("[data-changed-mark]").count()) === 1,
+    oldCode,
+  );
+  await flow.shot(sheet, "E", "edited", [
+    [
+      customer.locator("[data-row-header]"),
+      "Số dòng và ô vừa sửa tô cam, góc ô có dấu",
+    ],
+    [edited, "Bấm để chỉ xem hàng đã sửa"],
+  ]);
+  const removing = responded(sheet, "POST", "/preview");
+  await sheet.getByRole("button", { name: "Kiểm tra (1)" }).click();
+  await removing;
+  await review.waitFor();
+  const reviewText = review.getByText(`Gỡ sao kê ${oldCode}`).first();
+  await reviewText.waitFor();
+  flow.check(
+    "E",
+    "Xem trước tự mở dòng, trạng thái Gỡ chứng từ và ghi rõ mã",
+    (await review.getByText("Gỡ chứng từ", { exact: true }).count()) === 1,
+    (await reviewText.innerText()).slice(0, 80),
+  );
+  await flow.shot(sheet, "E", "edited", [
+    [reviewText, "Kiểm tra nói rõ sẽ gỡ mã nào"],
+  ]);
+  await review
+    .getByRole("button", { name: /^(Đóng|Hủy|Để sau)$/ })
+    .first()
+    .click();
+  await review.waitFor({ state: "hidden" });
+  await linked.click({ button: "right", ...left });
+  const reset = sheet.getByRole("menuitem", { name: "Bỏ thay đổi ở hàng này" });
+  await flow.shot(sheet, "E", "reset", [
+    [
+      sheet.getByRole("menuitem", { name: "Mở phiếu dịch vụ để sửa" }),
+      "Sai số tiền, ngày: mở phiếu để sửa",
+    ],
+    [reset, "Hoặc bỏ thay đổi ở hàng này"],
+  ]);
+  await reset.click();
+  await sheet.getByRole("button", { name: "Kiểm tra (0)" }).waitFor();
+  flow.check(
+    "E",
+    "Bỏ thay đổi ở hàng: về mã cũ, không còn gì để ghi",
+    (await linked.innerText()).trim() === oldCode,
+  );
+  await press("Control+Shift+PageDown");
+  await sheet.getByRole("table", { name: "Thông tin phiếu" }).waitFor();
+  await press("Control+Shift+PageUp");
+  await sheet.getByRole("table", { name: "Đối soát" }).waitFor();
+  flow.check("D", "Ctrl+Shift+PageDown, PageUp chuyển sheet qua lại", true);
+
   await reveal(cell(customer, "voucherCode"));
   await flow.shot(sheet, "A", "after", [
     [
@@ -656,10 +753,10 @@ try {
 
   // ---------- A. Giao diện ----------
   for (const [name, width, dark] of [
-    ["1440-toi", 1440, true],
     ["1440-sang", 1440, false],
-    ["390-toi", 390, true],
+    ["1440-toi", 1440, true],
     ["390-sang", 390, false],
+    ["390-toi", 390, true],
   ]) {
     await sheet.setViewportSize({ width, height: width === 390 ? 844 : 900 });
     await sheet.evaluate((on) => {
@@ -672,6 +769,15 @@ try {
     await sheet.waitForTimeout(400);
     await sheet.screenshot({ path: `${SHOTS}doi-soat-web-${name}.png` });
   }
+  const closing = await sheet
+    .getByRole("button", { name: "Đóng", exact: true })
+    .boundingBox();
+  flow.check(
+    "A",
+    "Điện thoại 390px: nút Đóng nằm gọn trong thanh",
+    closing.x + closing.width <= 384,
+    String(Math.round(closing.x + closing.width)),
+  );
   flow.check(
     "A",
     "Điện thoại 390px: chỉ xem, trang không tràn ngang",
@@ -680,11 +786,15 @@ try {
         () => document.documentElement.scrollWidth <= window.innerWidth + 1,
       )),
   );
-  await sheet.close();
-
   // ---------- B. Hoàn tác ----------
-  await page.getByRole("tab", { name: "Lịch sử", exact: true }).last().click();
-  const done = page.locator("tbody tr", { hasText: "Đã áp dụng" }).first();
+  await sheet.setViewportSize({ width: 1440, height: 900 });
+  const historyButton = sheet.getByRole("button", { name: "Lịch sử" });
+  await flow.shot(sheet, "B", "revert", [[historyButton, "Bấm Lịch sử"]]);
+  await historyButton.click();
+  const done = sheet
+    .getByRole("dialog")
+    .locator("tbody tr", { hasText: "Đã áp dụng" })
+    .first();
   await done.waitFor();
   flow.check(
     "B",
@@ -693,22 +803,22 @@ try {
     (await done.innerText()).replace(/\s+/g, " "),
   );
   const menu = done.getByRole("button").last();
-  await flow.shot(page, "B", "revert", [[menu, "Mở menu của lần ghi"]], {
+  await flow.shot(sheet, "B", "revert", [[menu, "Mở menu của lần ghi"]], {
     hover: done,
   });
   await menu.click();
   flow.check(
     "B",
     "Lần ghi từ web không có nút tải file",
-    (await page.getByText("Tải file kết quả", { exact: true }).count()) === 0,
+    (await sheet.getByText("Tải file kết quả", { exact: true }).count()) === 0,
   );
-  await page.getByText("Hoàn tác", { exact: true }).last().click();
-  await page.getByText("Hoàn tác lô đối soát").waitFor();
-  const yes = page
+  await sheet.getByText("Hoàn tác", { exact: true }).last().click();
+  await sheet.getByText("Hoàn tác lô đối soát").waitFor();
+  const yes = sheet
     .getByRole("button", { name: "Hoàn tác", exact: true })
     .last();
-  await flow.shot(page, "B", "revert", [[yes, "Bấm Hoàn tác để xác nhận"]]);
-  const reverting = responded(page, "POST", "/revert");
+  await flow.shot(sheet, "B", "revert", [[yes, "Bấm Hoàn tác để xác nhận"]]);
+  const reverting = responded(sheet, "POST", "/revert");
   await yes.click();
   const reverted = await reverting;
   const back = await receivable("CUSTOMER");
@@ -718,6 +828,95 @@ try {
     reverted.ok() && back.outstanding === due.customer && !back.invoices.length,
     `${reverted.status()} còn nợ ${back.outstanding}`,
   );
+  const undone = sheet
+    .getByRole("dialog")
+    .locator("tbody tr", { hasText: "Hoàn tác" })
+    .first();
+  await undone.waitFor();
+  flow.check(
+    "B",
+    "Lần hoàn tác cũng ghi nguồn Web",
+    (await undone.getByText("Web", { exact: true }).count()) === 1,
+    (await undone.innerText()).replace(/\s+/g, " "),
+  );
+  await sheet.close();
+
+  // ---------- F. Mở theo kỳ ----------
+  const cashMenu = () =>
+    page
+      .getByTestId("garage-cashflow-create-menu")
+      .or(page.getByTestId("garage-cashflow-actions-menu"))
+      .first();
+  const entries = [
+    [
+      "tab Tổng quan của Phiếu dịch vụ",
+      "/cases-garage?tab=overview",
+      () => page.getByTestId("cases-garage-overview-actions-menu"),
+    ],
+    [
+      "tab Phiếu dịch vụ",
+      "/cases-garage?tab=cases",
+      () =>
+        page
+          .locator('[data-toolbar-slot="cases"]')
+          .getByRole("button", {
+            name: /^(Thao tác khác|More actions|Thao tác)$/,
+          })
+          .first(),
+    ],
+    [
+      "tab Tổng quan của Thu chi & công nợ",
+      "/cashflow-garage?tab=overview",
+      cashMenu,
+    ],
+    ["tab Thu chi", "/cashflow-garage?tab=vouchers", cashMenu],
+  ];
+  for (const [name, url, trigger] of entries) {
+    await page.goto(`${WEB}${url}`, { waitUntil: "domcontentloaded" });
+    await trigger().click();
+    const item = page
+      .getByRole("menuitem", { name: BUTTON, exact: true })
+      .or(page.getByText(BUTTON, { exact: true }))
+      .last();
+    await item.waitFor();
+    await item.click();
+    const thisMonth = page
+      .getByRole("dialog")
+      .getByRole("button", { name: /^Tháng này/ });
+    await thisMonth.waitFor();
+    flow.check(
+      "F",
+      `Mở được từ ${name}; chỉ có chọn kỳ, không có tải file`,
+      (await page.getByText(/Tải file Excel/).count()) === 0,
+    );
+    if (name !== "tab Thu chi") continue;
+    await page.addStyleTag({
+      content: "main { filter: blur(7px) !important; }",
+    });
+    await page.getByText("Lịch sử ghi").waitFor();
+    await page.waitForTimeout(600);
+    await flow.shot(
+      page,
+      "F",
+      "period",
+      [
+        [thisMonth, "Bấm một kỳ là mở"],
+        [page.getByText("Đang điền dở"), "Kỳ đang làm dở, bấm để làm tiếp"],
+      ],
+      { show: [page.getByRole("dialog")], maxWidth: 1440 },
+    );
+    const tab = page.context().waitForEvent("page");
+    await thisMonth.click();
+    const byMonth = await tab;
+    await loaded(byMonth);
+    flow.check(
+      "F",
+      "Bấm Tháng này: trang mở đúng kỳ tháng này",
+      byMonth.url().includes(`from=${today.slice(0, 7)}-01`),
+      new URL(byMonth.url()).search,
+    );
+    await byMonth.close();
+  }
   flow.check(
     "B",
     "Trang không báo lỗi JavaScript",

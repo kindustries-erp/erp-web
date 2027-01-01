@@ -1,6 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { useReconciliationFeedback } from "./ReconciliationPanel.feedback";
+import { useReconciliationFeedback } from "./useReconciliationFeedback";
 
 const showToast = vi.fn();
 vi.mock("@/v2/shared/stores/useV2ToastStore", () => ({

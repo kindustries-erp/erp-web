@@ -67,7 +67,7 @@ describe("GarageReconWorkbookButton", () => {
   });
 
   it("sheet quá dài: báo, không tạo bảng thiếu dòng", () => {
-    setup(5000);
+    setup(10_000);
     ask();
     confirm();
     expect(create).not.toHaveBeenCalled();

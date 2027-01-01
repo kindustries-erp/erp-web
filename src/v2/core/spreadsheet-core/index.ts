@@ -11,6 +11,7 @@ export * from "./hooks/spreadsheetState.helper";
 export * from "./hooks/spreadsheetShortcuts.helper";
 export * from "./hooks/useSpreadsheetDraft";
 export { useSpreadsheetHistory } from "./hooks/useSpreadsheetHistory";
+export { useSheetSwitch } from "./hooks/useSheetSwitch";
 export { useSpreadsheetState } from "./hooks/useSpreadsheetState.hook";
 export {
   SpreadsheetPivotNotice,

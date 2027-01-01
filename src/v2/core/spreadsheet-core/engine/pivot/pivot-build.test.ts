@@ -234,7 +234,7 @@ describe("buildPivot", () => {
     );
   });
 
-  it("5.000 dòng: tổng đúng", () => {
+  it("10.000 dòng: tổng đúng", () => {
     const rows = [
       ROWS[0],
       ...Array.from({ length: 4999 }, (_, i) => [
@@ -246,7 +246,7 @@ describe("buildPivot", () => {
       ]),
     ];
     const range = { minRow: 0, maxRow: 4999, minCol: 0, maxCol: 4 };
-    const data = sheetOf("Data", rows, { rowCount: 5000 });
+    const data = sheetOf("Data", rows, { rowCount: 10_000 });
     const result = build(pivotOf({ range, rows: [party, category] }), data);
     expect(lastOf(lastOf(result.layout?.cells))?.raw).toBe(
       String((4998 * 4999) / 2),

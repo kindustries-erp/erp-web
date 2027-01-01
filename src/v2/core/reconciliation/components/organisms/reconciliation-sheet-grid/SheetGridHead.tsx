@@ -8,21 +8,18 @@ import { SheetGridHeaderCell } from "./SheetGridHeaderCell";
 import { SheetGridLetterRow } from "./SheetGridLetterRow";
 import { SheetGridTotalCell } from "./SheetGridTotalCell";
 import { SHEET_ROW_HEIGHT } from "./sheetGridMetrics";
+import type { SheetGridColumnDrop } from "./useSheetGridColumnDrag";
 import type { SheetGridWidths } from "./useSheetGridWidths";
 
 export interface SheetGridHeadProps extends Pick<
   ReconciliationSheetGridProps,
-  | "columns"
-  | "totals"
-  | "view"
-  | "onViewChange"
-  | "getFilterOptions"
-  | "onHideColumns"
+  "columns" | "totals" | "view" | "onViewChange" | "getFilterOptions" | "layout"
 > {
   offsets: Record<string, number>;
   lastPinnedKey?: string;
   range: NormalizedRange | null;
   widths: SheetGridWidths;
+  drop: SheetGridColumnDrop | null;
 }
 
 /** Hàng chữ cột, tên cột rồi tới hàng tổng, dính trên khi cuộn. */
@@ -32,11 +29,12 @@ export const SheetGridHead: React.FC<SheetGridHeadProps> = ({
   view,
   onViewChange,
   getFilterOptions,
-  onHideColumns,
+  layout,
   offsets,
   lastPinnedKey,
   range,
   widths,
+  drop,
 }) => {
   // Nhãn tổng nằm ở cột chữ đầu tiên đủ rộng, sau cột STT.
   const labelKey = columns.find((c) => c.format === "text" && !c.sum)?.key;
@@ -60,6 +58,7 @@ export const SheetGridHead: React.FC<SheetGridHeadProps> = ({
         offsets={offsets}
         range={range}
         widths={widths}
+        drop={drop}
       />
       <tr>
         {blank(0)}
@@ -82,7 +81,7 @@ export const SheetGridHead: React.FC<SheetGridHeadProps> = ({
               view={view}
               onViewChange={onViewChange}
               getFilterOptions={getFilterOptions}
-              onHide={onHideColumns && (() => onHideColumns([c.key]))}
+              onHide={layout && (() => layout.onHide([c.key]))}
             />
           </th>
         ))}

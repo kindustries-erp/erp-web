@@ -8,6 +8,9 @@ import type {
   GarageReconLinkTarget,
 } from "./caseReconciliation.type";
 
+const isLinkKind = (kind: GarageReconApiChange["kind"]) =>
+  kind.startsWith("LINK_");
+
 const money = (formatMoney: (value: number) => string, raw: string | null) =>
   raw === null || raw === "" ? null : formatMoney(Number(raw));
 
@@ -23,12 +26,16 @@ export function createSummary(
   return [head, f.method, f.content].filter(Boolean).join(" · ");
 }
 
-/** Gắn chứng từ: "Sao kê NH-001 · PT-01" hoặc "Hóa đơn 1C26TAA 123". */
+/** "Sao kê NH-001 · PT-01", "Hóa đơn 1C26TAA 123"; đổi thì "Sao kê NH-001 → NH-002"; gỡ thì ghi mã bị gỡ. */
 export function linkSummary(
   change: GarageReconApiChange,
   targetLabel: (target: GarageReconLinkTarget) => string,
 ): string {
-  const head = [change.target ? targetLabel(change.target) : null, change.after]
+  const codes =
+    change.kind === "LINK_CHANGE"
+      ? `${change.before} → ${change.after}`
+      : (change.after ?? change.before);
+  const head = [change.target ? targetLabel(change.target) : null, codes]
     .filter(Boolean)
     .join(" ");
   return [head, change.voucherCode].filter(Boolean).join(" · ");
@@ -40,11 +47,11 @@ function linkCodeOf(
   targetLabel: (target: GarageReconLinkTarget) => string,
 ): string | null {
   if (change.kind === "CREATE") return createSummary(change, formatMoney);
-  if (change.kind === "LINK_ADD") return linkSummary(change, targetLabel);
+  if (isLinkKind(change.kind)) return linkSummary(change, targetLabel);
   return change.voucherCode;
 }
 
-/** Đổi thay đổi của API garage sang dạng chung của core đối chiếu. CREATE và LINK_ADD chọn được. */
+/** Đổi thay đổi của API garage sang dạng chung của core đối chiếu. Tạo phiếu và gắn, đổi, gỡ chứng từ chọn được. */
 export function toReconciliationChange(
   change: GarageReconApiChange,
   formatMoney: (value: number) => string,
@@ -52,7 +59,11 @@ export function toReconciliationChange(
 ): ReconciliationChange {
   const isAmount = change.field === "amount";
   const label = (raw: string | null) =>
-    isAmount ? money(formatMoney, raw) : null;
+    isAmount
+      ? money(formatMoney, raw)
+      : isLinkKind(change.kind)
+        ? (raw ?? "")
+        : null;
   return {
     id: change.id,
     kind: change.kind,
@@ -68,7 +79,7 @@ export function toReconciliationChange(
     // Có cảnh báo thì badge ghi cảnh báo, không ghi "Xung đột"; vẫn mặc định không chọn.
     conflict: change.warning ? false : change.conflict,
     warning: change.warning?.message ?? null,
-    selectable: change.kind === "CREATE" || change.kind === "LINK_ADD",
+    selectable: change.kind === "CREATE" || isLinkKind(change.kind),
   };
 }
 

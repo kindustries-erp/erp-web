@@ -16,38 +16,10 @@ const http = vi.mocked(v2HttpClient);
 beforeEach(() => {
   http.get.mockReset().mockResolvedValue({ data: { items: [] } } as never);
   http.request.mockReset();
-  http.post.mockReset().mockResolvedValue({
-    data: new Blob(["x"]),
-    headers: {
-      "content-disposition":
-        "attachment; filename*=UTF-8''doi-chieu-pdv-2026-12.xlsx",
-    },
-  } as never);
+  http.post.mockReset().mockResolvedValue({ data: {} } as never);
 });
 
 describe("reconciliationGarageApi", () => {
-  it("export theo kỳ: gửi ngày, không gửi chi nhánh, đọc tên file từ header", async () => {
-    const out = await api.exportFile({
-      dateFrom: "2026-12-01",
-      dateTo: "2026-12-31",
-    });
-    expect(http.post).toHaveBeenCalledWith(
-      `${BASE}/export`,
-      { dateFrom: "2026-12-01", dateTo: "2026-12-31" },
-      { responseType: "blob" },
-    );
-    expect(out.fileName).toBe("doi-chieu-pdv-2026-12.xlsx");
-  });
-
-  it("export một PDV: gửi caseIds", async () => {
-    await api.exportFile({ caseId: "c1" });
-    expect(http.post).toHaveBeenCalledWith(
-      `${BASE}/export`,
-      { caseIds: ["c1"] },
-      { responseType: "blob" },
-    );
-  });
-
   it("lịch sử lọc theo PDV", async () => {
     await api.history(2, "c1");
     expect(http.get).toHaveBeenCalledWith(`${BASE}/history`, {
@@ -111,6 +83,12 @@ describe("garageReconWebApi", () => {
       rows: [],
     });
     expect(saved.version).toBe(4);
+  });
+
+  it("lấy các phiên đang điền dở", async () => {
+    http.get.mockResolvedValueOnce({ data: [{ id: "s1" }] } as never);
+    await expect(webApi.list()).resolves.toEqual([{ id: "s1" }]);
+    expect(http.get).toHaveBeenCalledWith(`${BASE}/web-sessions`);
   });
 
   it("làm mới và kiểm tra gửi version đang có", async () => {

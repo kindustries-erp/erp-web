@@ -1,5 +1,5 @@
 import * as React from "react";
-import { X } from "lucide-react";
+import { ArrowUpRight, X } from "lucide-react";
 import {
   SPREADSHEET_RANGE_TINT,
   type RangeCellDecor,
@@ -13,9 +13,14 @@ import type {
   SheetGridEditor,
   SheetGridValue,
 } from "../../../domain/types/sheetGrid.types";
+import { useReconciliationText } from "../../../hooks/useReconciliationText";
 import type { SheetGridActiveCell } from "./ReconciliationSheetGrid.type";
 import { SheetGridCellEditor } from "./SheetGridCellEditor";
-import { SHEET_FLOW_CLASS, sheetCellClass } from "./SheetGrid.styles";
+import {
+  SHEET_FLOW_CLASS,
+  sheetCellClass,
+  signedFlow,
+} from "./SheetGrid.styles";
 import type { SheetGridActions } from "./useSheetGridEditing";
 
 export interface SheetGridCellProps {
@@ -26,6 +31,7 @@ export interface SheetGridCellProps {
   left?: number;
   lastPinned: boolean;
   highlighted: boolean;
+  edited: boolean;
   selected: boolean;
   /** Nền và viền khi nằm trong vùng chọn nhiều ô. */
   decor?: RangeCellDecor;
@@ -43,10 +49,17 @@ export interface SheetGridCellProps {
 export const SheetGridCell: React.FC<SheetGridCellProps> = (props) => {
   const { rowId, column, value, cell, actions, editing } = props;
   const { key } = column;
+  const k = useReconciliationText();
   const text = formatSheetCell(value, column.format);
   const editable = Boolean(cell?.editable);
-  const flow = cell?.flow ?? column.flow;
+  const flow =
+    cell?.flow ??
+    column.flow ??
+    (column.signed ? signedFlow(value) : undefined);
+  const openLink = (event: React.MouseEvent) =>
+    !event.shiftKey && props.onOpenLink?.(rowId, key);
   const active = props.activeId !== undefined;
+  const opensLink = editable && !editing && Boolean(cell?.link && text);
   return (
     <td
       id={props.activeId}
@@ -62,11 +75,17 @@ export const SheetGridCell: React.FC<SheetGridCellProps> = (props) => {
         lastPinned: props.lastPinned,
         editable: editable && !cell?.plain,
         filled: Boolean(cell?.filled) && !cell?.plain,
+        changed: cell?.changed !== undefined && !cell.plain,
+        edited: props.edited,
         highlighted: props.highlighted,
         editing: Boolean(editing),
         active,
       })}
-      title={editing ? undefined : text || undefined}
+      title={
+        editing
+          ? undefined
+          : [text, cell?.changed].filter(Boolean).join(". ") || undefined
+      }
       data-row={rowId}
       data-key={key}
       {...(editable && { "data-editable": "" })}
@@ -97,13 +116,13 @@ export const SheetGridCell: React.FC<SheetGridCellProps> = (props) => {
         <V2Badge size="xs" variant={cell.badge} className="max-w-full truncate">
           {text}
         </V2Badge>
-      ) : cell?.link && text ? (
+      ) : cell?.link && text && !editable ? (
         <V2Button
           variant="link"
           size="xs"
           tabIndex={-1}
           className="h-auto max-w-full justify-start truncate p-0 text-foreground underline decoration-primary underline-offset-2"
-          onClick={(event) => !event.shiftKey && props.onOpenLink?.(rowId, key)}
+          onClick={openLink}
         >
           {text}
         </V2Button>
@@ -113,6 +132,7 @@ export const SheetGridCell: React.FC<SheetGridCellProps> = (props) => {
           variant="body-sm"
           className={cn(
             "block truncate",
+            opensLink && "pr-5",
             !text && "text-muted-foreground",
             flow && SHEET_FLOW_CLASS[flow],
             cell?.flow && "font-semibold",
@@ -122,6 +142,28 @@ export const SheetGridCell: React.FC<SheetGridCellProps> = (props) => {
           {cell?.flow && text && (cell.flow === "in" ? "↓ " : "↑ ")}
           {text || cell?.placeholder}
         </V2Text>
+      )}
+      {opensLink && (
+        // Ô vừa sửa được vừa là liên kết: bấm ô để chọn, bấm đúp để đổi, bấm nút này để mở chứng từ.
+        <V2Button
+          variant="ghost"
+          size="icon-xs"
+          tabIndex={-1}
+          aria-label={k("sheetGrid.openLink", { code: text })}
+          title={k("sheetGrid.openLink", { code: text })}
+          onClick={openLink}
+          onDoubleClick={(event) => event.stopPropagation()}
+          className="absolute right-0.5 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground"
+        >
+          <ArrowUpRight aria-hidden className="h-3.5 w-3.5" />
+        </V2Button>
+      )}
+      {cell?.changed !== undefined && !editing && (
+        <span
+          aria-hidden
+          data-changed-mark=""
+          className="pointer-events-none absolute right-0 top-0 border-4 border-b-transparent border-l-transparent border-r-[var(--edited)] border-t-[var(--edited)]"
+        />
       )}
       {props.onFillStart && (
         <div

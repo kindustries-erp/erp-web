@@ -63,6 +63,7 @@ export const WorkspaceGrid: React.FC<WorkspaceGridProps> = ({
     onInsertRows={ws.edit.structure.insertRowsAbove}
     onInsertCols={ws.edit.structure.insertColsLeft}
     onEditNote={ws.edit.note.openEditor}
+    onStepSheet={ws.stepSheet}
     onApplyFilter={ws.setColumnFilter}
     onSort={ws.sortColumn}
     onCopyText={ws.clipboard.buildTsvFromSelection}

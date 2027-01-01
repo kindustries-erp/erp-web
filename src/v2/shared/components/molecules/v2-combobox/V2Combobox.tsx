@@ -43,6 +43,9 @@ export const V2Combobox: React.FC<V2ComboboxProps> = ({
   defaultOpen = false,
   defaultSearch,
   popoverAlign = "start",
+  panelExtra,
+  triggerClassName,
+  panelClassName,
 }) => {
   const { t } = useV2Translation();
   const { isMobile } = useViewport();
@@ -101,6 +104,7 @@ export const V2Combobox: React.FC<V2ComboboxProps> = ({
         canClear ? "pr-16" : "pr-9",
         V2_DRAWER_FOCUS_RING_CLASS,
         "disabled:cursor-not-allowed disabled:opacity-50",
+        triggerClassName,
       )}
     >
       {c.selected?.icon && (
@@ -172,6 +176,7 @@ export const V2Combobox: React.FC<V2ComboboxProps> = ({
                   />
                 </div>
               )}
+              {panelExtra}
               <V2ComboboxList {...c.listProps} />
             </div>
           }
@@ -182,7 +187,10 @@ export const V2Combobox: React.FC<V2ComboboxProps> = ({
           glass={false}
           hideCloseButton
           portalContainer={portalContainer}
-          className="w-[var(--radix-popover-trigger-width)] min-w-64 p-1.5"
+          className={cn(
+            "w-[var(--radix-popover-trigger-width)] min-w-64 p-1.5",
+            panelClassName,
+          )}
           triggerClassName="w-full"
         />
       )}

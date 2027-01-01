@@ -3,6 +3,7 @@ import {
   closeOpenParens,
   formatCellAddress,
   formatSelectionRef,
+  useSheetSwitch,
   useSpreadsheetClipboard,
   useSpreadsheetDraft,
   useSpreadsheetState,
@@ -85,6 +86,10 @@ export function useSpreadsheetWorkspacePage(instanceIndex?: number) {
   const activeCellStyle = state.activeSheet.cells[activeAddr]?.style;
 
   const edit = useSpreadsheetEditOps(state);
+  const sheetSwitch = useSheetSwitch({
+    ...state,
+    editing: editingAddr !== null,
+  });
   const clipboard = useSpreadsheetClipboard({
     activeSheet: state.activeSheet,
     selection: state.selection,
@@ -156,6 +161,7 @@ export function useSpreadsheetWorkspacePage(instanceIndex?: number) {
 
   return {
     ...state,
+    ...sheetSwitch,
     activeAddr,
     selectionRef,
     formulaInputValue:

@@ -22,19 +22,22 @@ const fileOf = (sheets: number, rows: number, cols = 2) => {
 };
 
 describe("importWorkbookFromFile", () => {
-  it("nhận đủ 5.000 dòng, không báo bỏ", async () => {
-    const { sheets, dropped } = await importWorkbookFromFile(fileOf(1, 5000));
-    expect(sheets[0].rowCount).toBe(5000);
-    expect(sheets[0].cells.B5000.raw).toBe("49991");
+  it("nhận đủ 10.000 dòng, không báo bỏ", async () => {
+    const { sheets, dropped } = await importWorkbookFromFile(fileOf(1, 10_000));
+    expect(sheets[0].rowCount).toBe(10_000);
+    expect(sheets[0].cells.B10000.raw).toBe("99991");
     expect(dropped).toEqual({ rows: 0, cols: 0, sheets: 0 });
   });
 
-  it("vượt giới hạn: đếm dòng, cột, sheet bị bỏ", async () => {
-    const { sheets, dropped } = await importWorkbookFromFile(
-      fileOf(12, 5030, 54),
-    );
+  it("vượt số dòng: đếm dòng bị bỏ", async () => {
+    const { sheets, dropped } = await importWorkbookFromFile(fileOf(1, 10_030));
+    expect(sheets[0].cells.A10001).toBeUndefined();
+    expect(dropped).toEqual({ rows: 30, cols: 0, sheets: 0 });
+  });
+
+  it("vượt số cột, số sheet: đếm phần bị bỏ", async () => {
+    const { sheets, dropped } = await importWorkbookFromFile(fileOf(12, 3, 54));
     expect(sheets).toHaveLength(10);
-    expect(sheets[0].cells.A5001).toBeUndefined();
-    expect(dropped).toEqual({ rows: 30, cols: 2, sheets: 2 });
+    expect(dropped).toEqual({ rows: 0, cols: 2, sheets: 2 });
   });
 });

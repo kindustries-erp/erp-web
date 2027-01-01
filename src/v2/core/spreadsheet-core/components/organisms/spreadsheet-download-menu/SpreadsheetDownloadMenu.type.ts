@@ -27,6 +27,8 @@ export interface SpreadsheetDownloadMenuProps {
   note?: string;
   activeSheetName: string;
   /** Cỡ nút theo thanh công cụ chứa nó. */
+  /** Chỉ hiện biểu tượng, cho thanh công cụ chật. */
+  iconOnly?: boolean;
   size?: "xs" | "sm";
   className?: string;
 }

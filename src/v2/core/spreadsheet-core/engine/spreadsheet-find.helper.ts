@@ -1,3 +1,4 @@
+import { copyCells } from "./copy-cells.helper";
 import { SpreadsheetFindScope } from "../domain/enums/spreadsheet.enum";
 import type {
   EvaluatedCell,
@@ -60,7 +61,7 @@ export function replaceInSpreadsheet(
 ): { sheet: SpreadsheetSheet; count: number } {
   if (!query) return { sheet, count: 0 };
   const re = toRe(query, opts.matchCase);
-  const cells = { ...sheet.cells };
+  const cells = copyCells(sheet.cells);
   let count = 0;
   for (const addr of addrs) {
     const cell = cells[addr];
