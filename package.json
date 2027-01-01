@@ -151,6 +151,7 @@
     "e2e:vat-rate-settings": "node e2e/vat-rate-settings.e2e.mjs",
     "e2e:garage-case-internal-payment": "node e2e/garage-case-internal-payment.e2e.mjs",
     "e2e:garage-cases-pinned-filters": "node e2e/garage-cases-pinned-filters.e2e.mjs",
+    "e2e:garage-cases-lead-info": "node e2e/garage-cases-lead-info.e2e.mjs",
     "e2e:garage-kgara-sync-off": "node e2e/garage-kgara-sync-off.e2e.mjs",
     "e2e:posting-flow-finance": "node e2e/posting-flow-finance.e2e.mjs",
     "e2e:classification-accounts-v2": "node e2e/classification-accounts-v2.e2e.mjs",

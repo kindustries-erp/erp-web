@@ -2,6 +2,7 @@ import type {
   V2LinkedSelectFilter,
   V2QuickOperatorPreset,
 } from "@/v2/shared/components/molecules/v2-column-header-filter";
+import type { V2LeadInfoItem } from "@/v2/shared/components/molecules/v2-table-row-lead-info";
 import type { V2SelectionSummaryMetric } from "@/v2/shared/components/molecules/v2-selection-summary";
 import type { V2SubtotalVariant } from "@/v2/shared/components/molecules/v2-subtotal-summary-cell";
 import type { ReactNode } from "react";
@@ -122,6 +123,14 @@ export interface V2SelectionSummaryOption<T = unknown> {
   extraMetrics?: (rows: T[]) => V2SelectionSummaryMetric[];
 }
 
+/** Khối thông tin nổi bên trái khi cuộn ngang (desktop); nên memo để dòng không vẽ lại */
+export interface V2LeadInfoConfig<T> {
+  /** Số thông tin tối đa người dùng được chọn */
+  max: number;
+  defaultKeys: string[];
+  items: V2LeadInfoItem<T>[];
+}
+
 export interface V2StandardTableProps<T> {
   tableId: string;
   columns: V2Column<T>[];
@@ -167,6 +176,8 @@ export interface V2StandardTableProps<T> {
   preferencesStorage?: V2ColumnPreferencesStorage;
   /** Lưu chế độ xem tùy chỉnh và filter group đang chọn; mặc định localStorage theo `tableId` */
   viewPresetStorage?: V2ViewPresetStorage;
+  /** Không truyền thì bảng không có khối nổi và không có mục chọn trong Cài đặt bảng */
+  leadInfo?: V2LeadInfoConfig<T>;
   toolbarExtra?: ReactNode;
   /** Ghi chú dài, nằm dòng riêng dưới toolbar để không đẩy hàng bộ lọc ghim */
   toolbarNote?: ReactNode;

@@ -42,6 +42,8 @@ export interface V2ViewPresetState {
   customFilters?: V2FilterPreset[];
   /** Khóa cột có bộ lọc ghim ra ngoài bảng; undefined = chưa chọn (theo mặc định của trang) */
   pinnedFilters?: string[];
+  /** Khóa thông tin trong khối nổi bên trái; undefined = theo mặc định của trang, [] = đã tắt */
+  leadInfoKeys?: string[];
   /** Chế độ xem đang chọn (hệ thống hoặc tùy chỉnh) */
   activeKey?: string;
   /** Key của filter group đang chọn */

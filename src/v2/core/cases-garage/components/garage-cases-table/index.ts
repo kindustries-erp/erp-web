@@ -13,6 +13,7 @@ export * from "./GarageCasesTable.profit-columns";
 export * from "./GarageCasesTable.progress-columns";
 export * from "./GarageCasesTable.columns";
 export * from "./garageCaseViews.config";
+export * from "./garageCaseLeadInfo.config";
 export * from "./garageCaseStatusGroup.config";
 export * from "./garageCaseWarning.config";
 export * from "./garage-case-warning-cell";

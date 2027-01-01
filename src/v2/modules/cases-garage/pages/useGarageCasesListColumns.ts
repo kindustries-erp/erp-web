@@ -2,6 +2,7 @@ import * as React from "react";
 import {
   GarageCaseColumnKey,
   buildGarageCaseColumns,
+  buildGarageCaseLeadInfo,
   buildGarageCaseRowActions,
   type GarageCaseListItem,
 } from "@/v2/core/cases-garage";
@@ -86,6 +87,11 @@ export function useGarageCasesListColumns({
     ],
   );
 
+  const leadInfo = React.useMemo(
+    () => buildGarageCaseLeadInfo({ t, locale, categories: categories ?? [] }),
+    [t, locale, categories],
+  );
+
   const rowActions = React.useMemo(
     () =>
       buildGarageCaseRowActions({
@@ -152,5 +158,5 @@ export function useGarageCasesListColumns({
     [caseSource],
   );
 
-  return { columns, rowActions, onRowClick, fetchOptions };
+  return { columns, leadInfo, rowActions, onRowClick, fetchOptions };
 }

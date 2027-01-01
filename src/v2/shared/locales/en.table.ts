@@ -232,6 +232,10 @@ export const v2EnTable: V2Dictionary["v2"]["table"] = {
   filterTabViews: "Views",
   viewVisibleColumnsCount: "Showing {{visible}}/{{total}} columns",
   filterTabColumnVisibility: "Column visibility",
+  leadInfoTitle: "Floating info on the left",
+  leadInfoHint:
+    "Shown on each row while scrolling sideways. Pick up to {{max}}, clear all to turn off.",
+  leadInfoReset: "Reset to default",
   filterDone: "Close",
   valuesCount: "{{count}} values",
   paginationSheetTitle: "Table pagination",

@@ -141,6 +141,17 @@ describe("v2 table storages", () => {
     ).toEqual(["code"]);
   });
 
+  it("đổi chế độ xem hệ thống giữ lựa chọn khối nổi bên trái", () => {
+    v2ViewPresetStorage.save("erp-customers-table", {
+      customViews: [],
+      leadInfoKeys: [],
+    });
+    applyV2SystemView("erp-customers-table", "all", { code: true });
+    expect(
+      v2ViewPresetStorage.load("erp-customers-table")?.leadInfoKeys,
+    ).toEqual([]);
+  });
+
   it("applies a system view by updating visibility and the active key", () => {
     applyV2SystemView("erp-customers-table", "all", {
       code: true,

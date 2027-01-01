@@ -312,3 +312,12 @@ const columns = useMemo<V2Column<Order>[]>(() => [
 - i18n: `v2.table.pinFilter`, `unpinFilter`, `pinnedFilterAll`, `monthLabel` (vi + en). Mẫu: `garageCasesTab.toolbar.ts`.
 - **Ghi chú dài** (`toolbarNote` của bảng, `footnote` của `V2ModuleListData`, KINDU-6917): nằm dòng riêng dưới hàng bộ lọc. Không nhét câu dài vào `toolbarExtra` vì đẩy bộ lọc xuống dòng.
 - **Bộ lọc không phải cột** (ví dụ tài khoản ngân hàng) không ghim được: đặt vào `toolbarExtra`, một ô cao 32px, nhãn nằm trong ô.
+
+## 17. Khối thông tin nổi bên trái khi cuộn ngang (`leadInfo`)
+
+- **Bật**: truyền `leadInfo: { max, defaultKeys, items }` cho `V2StandardTable` (chỉ desktop). Mỗi item có `key` trùng khóa cột, `label`, `value(row)` trả chữ, tùy chọn `className(row)` và `width` (px, để thẳng hàng; bỏ trống thì chiếm phần còn lại). Phải memo cấu hình, đổi tham chiếu là mọi dòng vẽ lại. Không truyền thì bảng không đổi gì.
+- **Khi nào hiện**: cột đã chọn nằm trái nhất đã cuộn khuất (`getLeadInfoThreshold`); các cột đã chọn đều ẩn thì hiện khi bắt đầu cuộn. `useV2LeadInfoScroll` gắn `data-lead-visible` lên khung cuộn (`group/lead`), CSS lo ẩn hiện, không qua React state.
+- **Vẽ**: `V2TableRowLeadInfo` nằm trong ô cuối dòng (`V2TableRowEndCell`, `sticky right-0 z-[5]`, dưới header `z-20` và hàng tổng `z-10`), trải ngược sang trái `100cqw`. Khối rộng cố định `min(400px, 60cqw)`, nền đứng yên và mờ dần ở mép phải, che viền cột bên dưới. Không làm nền bám theo mép cột: viền chạy theo khi cuộn nhìn rối.
+- **Chọn**: ngăn Bộ lọc, tab Chế độ xem, mục "Thông tin nổi bên trái" (`V2TableLeadInfoSection`), chỉ có khi bảng bật `tableSettings`. Đủ `max` thì khóa ô còn lại.
+- **Lưu**: `V2ViewPresetState.leadInfoKeys` (server: `views.leadInfoKeys`, tối đa 10). `undefined` là theo mặc định của trang, mảng rỗng là đã tắt. Chung cho mọi chế độ xem của bảng.
+- **Test**: số chứng từ xuất hiện hai lần trong DOM (ô gốc và khối), dùng `findAllByText` hoặc khoanh vùng theo ô. Testid: `row-lead-info`, `lead-info-section`, `lead-info-count`. Mẫu: `garageCaseLeadInfo.config.ts`.
