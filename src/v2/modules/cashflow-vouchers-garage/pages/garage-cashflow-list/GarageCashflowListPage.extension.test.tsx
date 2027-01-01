@@ -29,7 +29,13 @@ vi.mock("../../api/garageCashflowApi", async (orig) => {
   };
 });
 vi.mock("./overview/GarageCashflowOverviewTab", () => ({
-  GarageCashflowOverviewTab: () => <div data-testid="cashflow-overview" />,
+  GarageCashflowOverviewTab: (props: {
+    onOpenMonth: (month: string) => void;
+  }) => (
+    <div data-testid="cashflow-overview">
+      <button onClick={() => props.onOpenMonth("2026-11")}>T11</button>
+    </div>
+  ),
 }));
 
 import { GarageCashflowListPage } from "./GarageCashflowListPage";
@@ -145,5 +151,16 @@ describe("GarageCashflowListPage – tab công nợ gắn thêm", () => {
 
     fireEvent.click(screen.getByRole("tab", { name: /Thu chi/ }));
     expect(screen.queryByTestId("cashflow-garage-overview-reload")).toBeNull();
+  });
+
+  it("bấm một tháng trên biểu đồ: sang tab Thu chi, lọc đúng tháng và phiếu đã thu, đã chi", async () => {
+    renderAt("/cashflow-garage?tab=overview");
+    fireEvent.click(await screen.findByText("T11"));
+    await waitFor(() => expect(api.list).toHaveBeenCalled());
+    expect(window.location.search).toContain("tab=vouchers");
+    expect(api.list.mock.lastCall?.[0]).toMatchObject({
+      dateRanges: { transDate: { from: "2026-11-01", to: "2026-11-30" } },
+      columnFilters: { status: ["PAID"] },
+    });
   });
 });

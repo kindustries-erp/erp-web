@@ -1,6 +1,6 @@
 export const invoicesVi = {
   page: {
-    title: "Hóa đơn điện tử",
+    title: "Hóa đơn",
     description: "Quản lý hóa đơn mua vào, bán ra và tổng quan thuế",
   },
   tabs: {
@@ -40,6 +40,7 @@ export const invoicesVi = {
     serialNo: "Ký hiệu HĐ",
     invoiceNoSerial: "Số / Ký hiệu HĐ",
     invoiceDate: "Ngày lập",
+    periodDate: "Kỳ",
     partner: "Đối tác",
     taxCode: "MST",
     grossAmount: "Tiền hàng",
@@ -95,6 +96,12 @@ export const invoicesVi = {
       attached: "Đã có PDF",
       failed: "Tải lỗi",
       none: "Chưa có PDF gốc",
+    },
+    linkedView: {
+      label: "Phần của chứng từ liên kết",
+      diagram: "Sơ đồ",
+      netoff: "Cấn trừ",
+      links: "Liên kết tra cứu",
     },
     openPortal: "Mở cổng tra cứu",
     lookupLoading: "Đang đọc thông tin tra cứu...",
@@ -327,9 +334,6 @@ export const invoicesVi = {
     credit: "Có",
     total: "Tổng cộng",
   },
-  linkedDocs: {
-    title: "Sơ đồ chứng từ liên kết",
-  },
   partnerInvoices: {
     tabsLabel: "Dữ liệu theo đối tác",
     titleIn: "Hóa đơn cùng nhà cung cấp",
@@ -339,6 +343,28 @@ export const invoicesVi = {
     loading: "Đang tải danh sách hóa đơn...",
     loadFailed: "Không tải được danh sách hóa đơn",
     current: "Đang xem",
+  },
+  lineViews: {
+    label: "Cách xem hóa đơn",
+    byInvoice: "Theo hóa đơn",
+    byLine: "Theo dòng hàng",
+    byItem: "Theo mặt hàng",
+    linesIn: "Bảng kê HHDV mua vào",
+    linesOut: "Bảng kê HHDV bán ra",
+    itemsIn: "Mặt hàng mua vào",
+    itemsOut: "Mặt hàng bán ra",
+    allLines: "Tất cả dòng",
+    goods: "Hàng hóa",
+    discount: "Chiết khấu",
+    search: "Tìm số HĐ, đối tác, MST, mã hàng, diễn giải...",
+    exportLinesHint: "Theo tìm kiếm và bộ lọc đang xem",
+    exportItemsHint:
+      "Theo Kỳ và ngày hóa đơn đang lọc, không theo tìm kiếm và bộ lọc khác",
+    seller: "Bên bán",
+    buyer: "Bên mua",
+    lastInvoiceDate: "Ngày HĐ gần nhất",
+    lastInvoiceDateHint:
+      "Lọc cột này thì mọi số trong bảng chỉ tính hóa đơn trong khoảng ngày đã chọn",
   },
   partnerLines: {
     title: "Bảng kê HHDV",
@@ -462,11 +488,6 @@ export const invoicesVi = {
     lookupCode: "Mã tra cứu",
     lookupUrl: "Cổng tra cứu",
     openPortal: "Mở cổng tra cứu",
-    sellerSection: "Bên bán hàng",
-    buyerSection: "Bên mua hàng",
-    partnerName: "Tên đơn vị",
-    personalName: "Người mua cá nhân",
-    taxCode: "Mã số thuế",
     cccd: "CCCD / CMND",
     address: "Địa chỉ",
     bank: "Tài khoản ngân hàng",

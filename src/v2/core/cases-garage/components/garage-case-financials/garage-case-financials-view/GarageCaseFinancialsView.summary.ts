@@ -110,6 +110,19 @@ const NOTABLE = new Set([
   "supplierExcess",
 ]);
 
+/** Hai dòng hoa hồng chung đứng một mình, không có tổng ở trên, nên nói rõ là chưa nằm trong thẻ. */
+const COMPACT_LABEL = new Set([
+  "unassignedCommission",
+  "generalCommissionOutside",
+]);
+
+const notableRows = (rows: SummaryRow[], t: TranslateFn): SummaryRow[] =>
+  rows
+    .filter((r) => NOTABLE.has(r.key))
+    .map((r) =>
+      COMPACT_LABEL.has(r.key) ? { ...r, label: t(`${K}${r.key}Compact`) } : r,
+    );
+
 const compactRow = (
   t: TranslateFn,
   key: string,
@@ -126,29 +139,65 @@ const compactRow = (
   multiline: 3,
 });
 
-/** Bản rút gọn: một dòng tổng và các dòng bất thường; chi tiết từng bên nằm ở danh sách khoản. */
+/** Số phải thu hoặc phải trả mà bảng đối soát đang hiện ở đầu thẻ. */
+export interface GarageCaseShownTotal {
+  due: number;
+  remaining: number;
+}
+
+/** Chỉ so khi API có số; lệch dưới một đồng coi là bằng. */
+const differs = (value: number | null, shown: number) =>
+  value !== null && Math.abs(value - shown) >= 1;
+
+/** Hoa hồng chung chưa phân bên chưa thành khoản nợ nên thẻ không có; phần này đã có dòng riêng. */
+const withoutUnassigned = (
+  receivable: GarageCaseFinancialSummary["receivable"],
+  key: "total" | "outstanding",
+): number | null => {
+  const value = receivable[key];
+  return value === null
+    ? null
+    : Math.max(0, value - (receivable.unassignedCommission ?? 0));
+};
+
+/**
+ * Bản rút gọn khi đã có bảng đối soát: chỉ các dòng bất thường, vì tổng nằm ở đầu thẻ. Tổng của phiếu khác số trên
+ * thẻ thì hiện thêm dòng tổng, để không giấu phần lệch.
+ */
 export const compactReceivableRows = (
   receivable: GarageCaseFinancialSummary["receivable"],
+  shown: GarageCaseShownTotal | undefined,
   t: TranslateFn,
 ): SummaryRow[] => [
-  compactRow(t, "receivable", [
-    ["receivableTotal", receivable.total],
-    ["paid", receivable.paid],
-    ["outstanding", receivable.outstanding],
-  ]),
-  ...buildReceivableSummaryRows(receivable, t).filter((r) =>
-    NOTABLE.has(r.key),
-  ),
+  ...(!shown ||
+  differs(withoutUnassigned(receivable, "total"), shown.due) ||
+  differs(withoutUnassigned(receivable, "outstanding"), shown.remaining)
+    ? [
+        compactRow(t, "receivable", [
+          ["receivableTotal", receivable.total],
+          ["paid", receivable.paid],
+          ["outstanding", receivable.outstanding],
+        ]),
+      ]
+    : []),
+  ...notableRows(buildReceivableSummaryRows(receivable, t), t),
 ];
 
 export const compactPayableRows = (
   payable: GarageCaseFinancialSummary["payable"],
+  shown: GarageCaseShownTotal | undefined,
   t: TranslateFn,
 ): SummaryRow[] => [
-  compactRow(t, "payable", [
-    ["payableAmount", payable.amount],
-    ["paidOut", payable.paidOut],
-    ["payableRemaining", payable.remaining],
-  ]),
-  ...buildPayableSummaryRows(payable, t).filter((r) => NOTABLE.has(r.key)),
+  ...(!shown ||
+  differs(payable.amount, shown.due) ||
+  differs(payable.remaining, shown.remaining)
+    ? [
+        compactRow(t, "payable", [
+          ["payableAmount", payable.amount],
+          ["paidOut", payable.paidOut],
+          ["payableRemaining", payable.remaining],
+        ]),
+      ]
+    : []),
+  ...notableRows(buildPayableSummaryRows(payable, t), t),
 ];

@@ -4,6 +4,8 @@ import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 export interface GarageCaseInsuranceSplitToggleProps {
   checked: boolean;
   editable: boolean;
+  /** Thuế suất VAT mặc định (%) đang áp dụng cho phiếu. */
+  defaultVatRate?: number | null;
   onChange: (checked: boolean) => void;
 }
 
@@ -11,6 +13,7 @@ export interface GarageCaseInsuranceSplitToggleProps {
 export function GarageCaseInsuranceSplitToggle({
   checked,
   editable,
+  defaultVatRate,
   onChange,
 }: GarageCaseInsuranceSplitToggleProps) {
   const { t } = useV2Translation();
@@ -42,10 +45,11 @@ export function GarageCaseInsuranceSplitToggle({
         </V2Text>
       )}
       <V2Text variant="caption" color="muted">
-        {t(
-          "v2.garageCaseEntry.insuranceSection.splitWithTaxHint",
-          'Mặc định theo "Khách muốn xuất hóa đơn"; dòng không có VAT thì dùng 8%',
-        )}
+        {t("v2.garageCaseEntry.insuranceSection.splitWithTaxHint", {
+          defaultValue:
+            'Mặc định theo "Khách muốn xuất hóa đơn"; dòng không có VAT thì dùng mức mặc định {{rate}}%',
+          rate: defaultVatRate ?? "—",
+        })}
       </V2Text>
     </V2Stack>
   );

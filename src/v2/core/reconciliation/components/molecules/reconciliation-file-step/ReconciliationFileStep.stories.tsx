@@ -24,6 +24,10 @@ export const Default: Story = {};
 export const ReadOnly: Story = { args: { canUpload: false } };
 /** Đối chiếu theo kỳ, không chọn tài khoản (vd. phiếu dịch vụ). */
 export const PeriodOnly: Story = { args: { accounts: undefined } };
+/** Khoảng ngày không trọn tháng: mở sẵn ở Tùy chỉnh. */
+export const CustomRange: Story = {
+  args: { defaultFrom: "2026-01-05", defaultTo: "2026-01-20" },
+};
 /** Phạm vi cố định (một phiếu dịch vụ): chỉ còn nút tải. */
 export const FixedScope: Story = {
   args: { accounts: undefined, hideRange: true },

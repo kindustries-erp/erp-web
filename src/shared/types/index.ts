@@ -81,6 +81,7 @@ export type PageKey =
   | "garage-opex-legacy"
   | "garage-opex"
   | "vehicle-check-settings"
+  | "vat-rate-settings"
   | "garage-customer-profiles"
   | "garage-customer-care"
   | "garage-customers"

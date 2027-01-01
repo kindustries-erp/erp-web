@@ -1,10 +1,10 @@
 import * as React from "react";
-import { FileSpreadsheet } from "lucide-react";
 import { InvoicePartnerLinesNotes, type InvoiceRow } from "@/v2/core/invoices";
-import { V2Button, V2TabBar, V2TabBarVariant } from "@/v2/shared/components";
+import { V2TabBar, V2TabBarVariant } from "@/v2/shared/components";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import type { V2TableQuery } from "@/v2/shared/types/v2-table";
 import type { InvoicePartnerScope } from "../../api/invoiceDrawerApi";
+import { InvoiceLinesExportButton } from "../../components/organisms/invoice-lines-export-button";
 import {
   partnerLinesInitialQuery,
   useInvoicePartnerItems,
@@ -77,21 +77,13 @@ const PartnerLines: React.FC<PanelProps> = ({
         onTabChange={(key) => setMode(key as Mode)}
         ariaLabel={t(`${K}.modeLabel`, "Cách xem bảng kê")}
       />
-      <V2Button
-        type="button"
-        variant="outline"
-        size="sm"
-        leftIcon={<FileSpreadsheet className="h-4 w-4" />}
-        isLoading={excel.busy}
-        loadingText={excel.progressLabel}
-        title={t(
+      <InvoiceLinesExportButton
+        excel={excel}
+        hint={t(
           `${K}.export.hint`,
           "Theo tìm kiếm và bộ lọc của chế độ Theo dòng",
         )}
-        onClick={excel.start}
-      >
-        {t(`${K}.export.button`, "Xuất Excel")}
-      </V2Button>
+      />
     </div>
   );
   return mode === "lines" ? (

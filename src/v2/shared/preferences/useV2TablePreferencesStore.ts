@@ -15,24 +15,61 @@ export const V2_PREFERENCES_MIGRATION_VERSION = 1;
 export interface V2TablePreferencesState {
   tables: Record<string, V2TablePreferenceEntry>;
   migrationVersion: number;
+  /** Người dùng sở hữu cấu hình đang lưu; bản cũ chưa ghi thì để trống */
+  ownerId?: string;
+  /** Bảng đã đổi ở máy này nhưng server chưa nhận: không để server ghi đè */
+  unsynced: Record<string, true>;
   /** Ghi đè một phần cấu hình bảng, lưu local và đồng bộ server nền */
   patchTable: (tableId: string, patch: V2TablePreferenceEntry) => void;
-  /** Áp cấu hình V2 đã lưu trên server; server ghi đè local cùng key */
-  applyServerTables: (remote: Record<string, V2TablePreferenceEntry>) => void;
+  /**
+   * Áp cấu hình đã lưu trên server: server ghi đè local cùng key, trừ bảng chưa gửi kịp
+   * (gửi lại). Đổi sang người dùng khác thì bỏ hết cấu hình local của người trước.
+   */
+  applyServerTables: (
+    remote: Record<string, V2TablePreferenceEntry>,
+    ownerId?: string,
+  ) => void;
 }
+
+/** Server đã nhận `entry`: bỏ đánh dấu, trừ khi người dùng đã đổi tiếp trong lúc gửi */
+const markSynced = (tableId: string, entry: V2TablePreferenceEntry) =>
+  useV2TablePreferencesStore.setState((state) => {
+    if (state.tables[tableId] !== entry) return state;
+    const unsynced = { ...state.unsynced };
+    delete unsynced[tableId];
+    return { unsynced };
+  });
 
 export const useV2TablePreferencesStore = create<V2TablePreferencesState>()(
   persist(
     (set, get) => ({
       tables: {},
       migrationVersion: 0,
+      unsynced: {},
       patchTable: (tableId, patch) => {
         const next = { ...get().tables[tableId], ...patch };
-        set((state) => ({ tables: { ...state.tables, [tableId]: next } }));
-        scheduleTablePreferenceSync(tableId, next);
+        set((state) => ({
+          tables: { ...state.tables, [tableId]: next },
+          unsynced: { ...state.unsynced, [tableId]: true },
+        }));
+        scheduleTablePreferenceSync(tableId, next, markSynced);
       },
-      applyServerTables: (remote) =>
-        set((state) => ({ tables: { ...state.tables, ...remote } })),
+      applyServerTables: (remote, ownerId) => {
+        const state = get();
+        const otherOwner =
+          ownerId !== undefined &&
+          state.ownerId !== undefined &&
+          state.ownerId !== ownerId;
+        const tables = otherOwner ? remote : { ...state.tables, ...remote };
+        const unsynced = otherOwner ? {} : state.unsynced;
+        for (const tableId of Object.keys(unsynced)) {
+          const local = state.tables[tableId];
+          if (!local) continue;
+          tables[tableId] = local;
+          scheduleTablePreferenceSync(tableId, local, markSynced);
+        }
+        set({ tables, unsynced, ownerId: ownerId ?? state.ownerId });
+      },
     }),
     { name: V2_PREFERENCES_STORAGE_KEY },
   ),

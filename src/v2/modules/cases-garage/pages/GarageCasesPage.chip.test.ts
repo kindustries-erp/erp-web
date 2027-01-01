@@ -31,4 +31,14 @@ describe("GarageCasesPage.chip", () => {
     });
     expect(result.tooltipRows).toHaveLength(2);
   });
+
+  it("chip chỉ có số đếm vẫn có tooltip nói rõ đang đếm gì", () => {
+    const result = withChipStats(
+      tab,
+      { count: 3, suffix: "xe" },
+      undefined,
+      "Xe đang chờ",
+    );
+    expect(result.tooltipRows).toEqual([{ label: "Xe đang chờ" }]);
+  });
 });

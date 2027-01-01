@@ -14,6 +14,7 @@ interface UseV2ComboboxParams {
   emptyLabel?: string;
   loadingText?: string;
   defaultOpen?: boolean;
+  defaultSearch?: string;
 }
 
 export function useV2Combobox({
@@ -27,9 +28,10 @@ export function useV2Combobox({
   emptyLabel,
   loadingText,
   defaultOpen = false,
+  defaultSearch = "",
 }: UseV2ComboboxParams) {
   const [open, setOpenState] = useState(defaultOpen);
-  const [query, setQueryState] = useState("");
+  const [query, setQueryState] = useState(defaultSearch);
   const [activeIndex, setActiveIndex] = useState(0);
 
   const filtered = useMemo(

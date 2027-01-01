@@ -6,16 +6,20 @@ import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 export function GarageCaseEntryAddLine({ onAdd }: { onAdd: () => void }) {
   const { t } = useV2Translation();
   return (
-    <V2Stack gap="xs" className="flex-row items-center font-normal">
+    <V2Stack gap="xs" className="min-w-0 flex-row items-center font-normal">
       <V2Button
         size="sm"
         variant="outline"
+        className="shrink-0"
         leftIcon={<Plus className="size-3.5" />}
         onClick={onAdd}
       >
         {t("v2.garageCaseEntry.addLine", "Thêm dòng")}
       </V2Button>
-      <V2Text variant="caption" className="text-muted-foreground">
+      <V2Text
+        variant="caption"
+        className="min-w-0 truncate text-muted-foreground"
+      >
         {t(
           "v2.garageCaseEntry.addLineHint",
           "Gõ mã hoặc tên để tìm hàng; Enter ở dòng cuối để thêm dòng; phím mũi tên để chuyển ô",

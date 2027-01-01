@@ -39,6 +39,10 @@ vi.mock("../../api/queries/useCashflowBranchOptionsQuery", () => ({
 vi.mock("../../api/cashflowOverviewApi", () => ({
   cashflowOverviewApi: overviewApi,
 }));
+const questionApi = vi.hoisted(() => ({ ask: vi.fn() }));
+vi.mock("../../api/cashflowQuestionApi", () => ({
+  cashflowQuestionApi: questionApi,
+}));
 vi.mock("react-chartjs-2", () => ({
   Chart: () => null,
   Line: () => null,
@@ -46,7 +50,12 @@ vi.mock("react-chartjs-2", () => ({
   Doughnut: () => null,
 }));
 
-import { cashflowOverviewFixture } from "@/v2/core/cashflow-vouchers";
+import {
+  cashflowOverviewFixture,
+  type CashflowAnswer,
+} from "@/v2/core/cashflow-vouchers";
+import { currentV2Month } from "@/v2/shared/utils/v2MonthFilter";
+import { v2MonthRange } from "@/v2/shared/utils/v2Period";
 import { CashflowManagementListPage } from "./CashflowManagementListPage";
 
 const renderPage = () =>
@@ -132,6 +141,51 @@ describe("CashflowManagementListPage", () => {
     });
   });
 
+  it("mở bảng thì lọc Kỳ tháng này; URL đã có bộ lọc thì giữ nguyên", async () => {
+    allow("bank_statements");
+    window.history.replaceState({}, "", "/cashflow-management?tab=bank");
+    const { unmount } = renderPage();
+    await waitFor(() => expect(api.list).toHaveBeenCalled());
+    expect(api.list.mock.calls[0][0].dateRanges).toEqual({
+      periodDate: v2MonthRange(currentV2Month()),
+    });
+    unmount();
+    api.list.mockClear();
+    window.history.replaceState(
+      {},
+      "",
+      "/cashflow-management?tab=bank&bank.q=coc",
+    );
+    renderPage();
+    await waitFor(() => expect(api.list).toHaveBeenCalled());
+    expect(api.list.mock.calls[0][0].dateRanges).toEqual({});
+  });
+
+  it("bảng mở ở Tổng quan, bốn bộ lọc nằm ngay trên bảng", async () => {
+    allow("bank_statements");
+    window.history.replaceState({}, "", "/cashflow-management?tab=bank");
+    renderPage();
+    await waitFor(() => expect(api.list).toHaveBeenCalled());
+    expect(
+      screen.getByRole("combobox", { name: /Tài khoản ngân hàng/ }),
+    ).toHaveTextContent("Tài khoản: Tất cả");
+    expect(
+      screen
+        .getAllByTestId(/^pinned-filter-/)
+        .map((el) => el.getAttribute("data-testid")),
+    ).toEqual([
+      "pinned-filter-periodDate",
+      "pinned-filter-cashflowPurpose",
+      "pinned-filter-netoffStatus",
+    ]);
+    const headers = screen
+      .getAllByRole("columnheader")
+      .map((el) => el.textContent)
+      .join("|");
+    expect(headers).toContain("Số dư");
+    expect(headers).not.toContain("Chưa cấn");
+  });
+
   it("đang ở trang 3 mà đổi tài khoản thì tải lại từ trang 1, giữ bộ lọc cột", async () => {
     allow("bank_statements");
     api.bankAccounts.mockResolvedValue([
@@ -146,9 +200,6 @@ describe("CashflowManagementListPage", () => {
     await waitFor(() => expect(api.list).toHaveBeenCalled());
     expect(api.list.mock.calls[0][0].page).toBe(3);
 
-    await userEvent.click(
-      screen.getByRole("button", { name: /Bộ lọc|Filter/ }),
-    );
     await userEvent.click(
       await screen.findByRole("combobox", {
         name: /Tài khoản ngân hàng|Bank account/,
@@ -192,5 +243,45 @@ describe("CashflowManagementListPage", () => {
     expect(infoBtns.length).toBeGreaterThan(0);
     await userEvent.hover(infoBtns[0]);
     expect((await screen.findAllByText(/500/)).length).toBeGreaterThan(0);
+  });
+
+  it("hỏi trong chat rồi mở chi tiết dòng tiền đó", async () => {
+    allow("bank_statements");
+    const answer: CashflowAnswer = {
+      type: "LINE",
+      line: {
+        id: "line-1",
+        voucherCode: "BNK-MAU-1",
+        referenceNumber: null,
+        sourceType: "BANK",
+        direction: "IN",
+        transDate: "2026-12-15",
+        amount: 500_000,
+        partnerName: null,
+        accountName: null,
+        description: null,
+        verdict: "NOT_LINKED",
+        nettedAmount: 0,
+        unnettedAmount: 500_000,
+        invoices: [],
+        garageVouchers: [],
+      },
+    };
+    questionApi.ask.mockResolvedValue(answer);
+    renderPage();
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Hỏi về dòng tiền" }),
+    );
+    await userEvent.type(
+      screen.getByPlaceholderText(/12\.500\.000 ngày/),
+      "500.000{Enter}",
+    );
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Mở chi tiết" }),
+    );
+    expect(questionApi.ask).toHaveBeenCalledWith("500.000");
+    expect(new URLSearchParams(window.location.search).get("open")).toBe(
+      "line-1",
+    );
   });
 });

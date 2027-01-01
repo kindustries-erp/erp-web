@@ -24,6 +24,13 @@ vi.mock("@/modules/auth/domain/authStore", () => ({
     return selector ? selector(state) : state;
   },
 }));
+// jsdom không có canvas nên không vẽ biểu đồ thật
+vi.mock("react-chartjs-2", () => ({
+  Chart: () => null,
+  Line: () => null,
+  Bar: () => null,
+  Doughnut: () => null,
+}));
 vi.mock("@/v2/shared/hooks/useViewport", () => ({
   useViewport: () => ({ isMobile: false, isDesktop: true, isTablet: false }),
 }));

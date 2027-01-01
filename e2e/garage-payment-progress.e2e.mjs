@@ -1,7 +1,7 @@
 // E2E ô tiến độ thu chi thống nhất. Chỉ đọc khi đã có phiếu thu một phần; sổ trống thì tạo phiếu thu 1.000đ rồi hủy ở cuối.
 // Chọn một phiếu dịch vụ đã hoàn thành, khách đã thu một phần (hoặc E2E_CASE_CODE), rồi kiểm:
 // A. API: số theo bên của phiếu (danh sách phiếu) khớp ô theo bên của nhóm xe (công nợ) khi xe chỉ có phiếu đó.
-// B. Hoạt động garage, dạng xem Đối soát: ô Phải thu KH hiện còn lại, "Đã thu", "Tổng"; bấm mở popup có số phiếu
+// B. Hoạt động garage, dạng xem Đối soát: ô Phải thu KH hiện tổng và còn lại; bấm mở popup có số phiếu
 //    thu; bấm phiếu mở drawer phiếu thu chi.
 // C. Tài chính garage, tab Phải thu (gộp theo xe): không còn cột "Đã thanh toán"; ô Khách hàng hiện cùng số còn lại;
 //    popup có cùng số phiếu.
@@ -194,13 +194,16 @@ try {
       .filter({ hasText: item.caseCode })
       .first();
     await row.waitFor({ timeout: 20000 });
-    const cell = cellIn(row);
+    // Ô hiện số tổng rồi còn lại (KINDU-6857); số đã thu xem trong popup.
+    const cell = row
+      .locator('button[aria-label="Phiếu thu chi"]')
+      .filter({ hasText: digits(item.customerReceivableAmount) })
+      .first();
     await cell.waitFor({ timeout: 10000 });
     const text = await cell.innerText();
     check(
-      "B1 ô KH: còn lại, đã thu, tổng",
-      text.includes(`Đã thu ${digits(item.customerPaidAmount)}`) &&
-        text.includes(`Tổng ${digits(item.customerReceivableAmount)}`),
+      "B1 ô KH: tổng phải thu và số còn lại",
+      text.includes(`Còn ${digits(item.customerOutstandingAmount)}`),
       text.replace(/\s+/g, " "),
     );
     await cell.click();

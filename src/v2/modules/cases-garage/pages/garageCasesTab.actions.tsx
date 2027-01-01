@@ -35,7 +35,7 @@ const ICON = "h-4 w-4";
 
 /**
  * Nút hành động chính + menu dropdown chia nhóm trên toolbar tab Phiếu dịch vụ:
- * nhóm "Tra cứu" (Xuất Excel, Đối chiếu thu chi, Sơ đồ quy trình) và nhóm "Thao tác" (Thêm phiếu dịch vụ).
+ * nhóm "Tra cứu" (Xuất Excel, Đối soát thu chi & hóa đơn, Sơ đồ quy trình) và nhóm "Thao tác" (Thêm phiếu dịch vụ).
  */
 export function buildGarageCasesToolbarCreate({
   t,
@@ -61,7 +61,10 @@ export function buildGarageCasesToolbarCreate({
           ? [
               {
                 key: "reconcile",
-                label: t("v2.reconciliationGarage.button", "Đối chiếu thu chi"),
+                label: t(
+                  "v2.reconciliationGarage.button",
+                  "Đối soát thu chi & hóa đơn",
+                ),
                 icon: <FileCheck2 className={ICON} />,
                 onClick: onOpenReconcile,
               },

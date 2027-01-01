@@ -71,6 +71,21 @@ describe("bộ lọc ghim của V2StandardTable", () => {
     expect(screen.getByText("Nguồn phiếu")).toBeInTheDocument();
   });
 
+  it.each([
+    ["máy tính", V2StandardTableDesktop],
+    ["điện thoại", V2StandardTableMobile],
+  ])("%s: ghi chú nằm ngoài hàng bộ lọc ghim", (_, Component) => {
+    mockViewport(Component === V2StandardTableMobile);
+    setup(
+      null,
+      { toolbarNote: <p>Tổng đã loại 2 dòng</p> },
+      Component as typeof V2StandardTableDesktop,
+    );
+    const row = screen.getByTestId("pinned-filter-name").parentElement!;
+    expect(screen.getByText("Tổng đã loại 2 dòng")).toBeInTheDocument();
+    expect(row).not.toHaveTextContent("Tổng đã loại");
+  });
+
   it("ghim và bỏ ghim trong Cài đặt bảng: hiện ngay và lưu lại", async () => {
     const { storage } = setup();
     fireEvent.click(screen.getByRole("button", { name: "Bộ lọc" }));
@@ -112,6 +127,40 @@ describe("bộ lọc ghim của V2StandardTable", () => {
     expect(name).toHaveTextContent("Alpha");
   });
 
+  it.each([
+    ["máy tính", V2StandardTableDesktop],
+    ["điện thoại", V2StandardTableMobile],
+  ])(
+    "%s: bộ lọc ngày đang áp dụng mà chưa ghim vẫn hiện, gỡ thì mất, không đổi danh sách ghim",
+    (_, Component) => {
+      mockViewport(Component === V2StandardTableMobile);
+      const { storage } = setup(
+        { customViews: [], pinnedFilters: ["name"] },
+        {
+          initialQuery: {
+            columnFilters: { code: ["HD-002"] },
+            dateRanges: { createdAt: { from: "2026-12-01" } },
+          },
+        },
+        Component as typeof V2StandardTableDesktop,
+      );
+      expect(pinnedKeys()).toEqual(["createdAt", "name"]);
+      fireEvent.click(
+        within(screen.getByTestId("pinned-filter-createdAt")).getByRole(
+          "button",
+          { name: "Gỡ bộ lọc: Ngày" },
+        ),
+      );
+      expect(pinnedKeys()).toEqual(["name"]);
+      expect(storage.save).not.toHaveBeenCalledWith(
+        "t-test",
+        expect.objectContaining({
+          pinnedFilters: expect.arrayContaining(["createdAt"]),
+        }),
+      );
+    },
+  );
+
   it("chọn giá trị trong popup rồi Áp dụng thì bảng lọc ngay", async () => {
     setup({ customViews: [], pinnedFilters: ["code"] });
     const pinned = screen.getByTestId("pinned-filter-code");
@@ -140,5 +189,31 @@ describe("bộ lọc ghim của V2StandardTable", () => {
     fireEvent.click(screen.getByTestId("v2-table-mobile-search-filter-btn"));
     fireEvent.click(screen.getByRole("button", { name: "Bỏ ghim: Tên" }));
     expect(pinnedKeys()).toEqual([]);
+  });
+
+  it("có từ khóa thì hiện chip; bấm x chỉ xóa từ khóa, bộ lọc còn nguyên", () => {
+    setup(null, {
+      initialQuery: { search: "30A", columnFilters: { name: ["Alpha"] } },
+    });
+    const chip = screen.getByTestId("pinned-search");
+    expect(chip).toHaveTextContent('Từ khóa:"30A"');
+    fireEvent.click(within(chip).getByRole("button", { name: "Xóa từ khóa" }));
+    expect(screen.queryByTestId("pinned-search")).toBeNull();
+    expect(screen.getByTestId("pinned-filter-name")).toHaveTextContent("Alpha");
+  });
+
+  it("popup lọc gửi từ khóa của bảng cho nguồn gợi ý", async () => {
+    setup(
+      { customViews: [], pinnedFilters: ["code"] },
+      { initialQuery: { search: "30A" } },
+    );
+    fireEvent.click(
+      within(screen.getByTestId("pinned-filter-code")).getByRole("button"),
+    );
+    await waitFor(() =>
+      expect(demoFetchOptions).toHaveBeenCalledWith(
+        expect.objectContaining({ columnKey: "code", tableSearch: "30A" }),
+      ),
+    );
   });
 });

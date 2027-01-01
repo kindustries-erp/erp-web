@@ -7,6 +7,14 @@ import type {
 } from "../garage-case-debt-invoices";
 
 /** Đúng response `case-settlement-process-garage` của API. */
+export interface GarageSettlementVoucherInvoice {
+  id: string;
+  code: string;
+  amount: number;
+  /** Hóa đơn thuộc phiếu dịch vụ này. */
+  inCase: boolean;
+}
+
 export interface GarageSettlementVoucher {
   id: string;
   code: string;
@@ -17,10 +25,36 @@ export interface GarageSettlementVoucher {
   isCash: boolean;
   /** Số khoản khác phiếu này đang trả. */
   otherDebts: number;
-  statement: { id: string; code: string; date: string | null } | null;
+  statement: {
+    id: string;
+    code: string;
+    date: string | null;
+    source: "BANK" | "CASH";
+  } | null;
   /** Đã gắn sao kê nhưng người xem không có quyền nguồn đó. */
   statementHidden: boolean;
   needsStatement: boolean;
+  /** Hóa đơn mà sao kê của phiếu đang cấn. */
+  invoices: GarageSettlementVoucherInvoice[];
+}
+
+/** Phiếu thu chi của phiếu dịch vụ, phần không trừ vào khoản nợ nào; `amount` gồm `otherAmount`. */
+export interface GarageSettlementOtherVoucher extends GarageSettlementVoucher {
+  voucherType: "RECEIPT" | "PAYMENT";
+  status: string;
+  payerType: string | null;
+  partnerName: string | null;
+  content: string | null;
+  otherAmount: number;
+  otherNote: string | null;
+}
+
+/** Số phải thu ghi trên phiếu dịch vụ, chỉ để đối chiếu khi phiếu không theo dõi công nợ. */
+export interface GarageSettlementReference {
+  customer: number | null;
+  insurer: number | null;
+  issuesInvoice: boolean;
+  invoices: { id: string; code: string; amount: number }[];
 }
 
 /** `NETTING`: tiền, sao kê, hóa đơn đã có nhưng sao kê chưa cấn với hóa đơn. */
@@ -60,6 +94,10 @@ export interface GarageCaseSettlementState {
   caseId: string;
   lines: GarageSettlementLine[];
   needsOutInvoice: boolean;
+  otherVouchers: GarageSettlementOtherVoucher[];
+  /** `null` khi phiếu có khoản phải thu. */
+  reference: GarageSettlementReference | null;
+  canViewInvoices: boolean;
   permissions: GarageSettlementPermissions;
 }
 

@@ -23,7 +23,7 @@ export function GarageCaseEntryTotalsRow({
   return (
     <div
       className={cn(
-        "flex min-h-7 items-center justify-between gap-3",
+        "flex min-h-7 items-center justify-between gap-2",
         strong && "border-t border-border pt-1.5",
       )}
     >
@@ -41,7 +41,11 @@ export function GarageCaseEntryTotalsRow({
             variant="caption"
             weight="normal"
             color="muted"
-            className={cn("tabular-nums", strong ? "block" : "ml-1")}
+            className={cn(
+              // Công thức luôn nằm trọn một dòng, không ngắt giữa chừng.
+              "whitespace-nowrap tabular-nums",
+              strong ? "block" : "ml-1 inline-block",
+            )}
           >
             {note}
           </V2Text>

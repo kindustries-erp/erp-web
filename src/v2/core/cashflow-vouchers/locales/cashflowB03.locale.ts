@@ -2,7 +2,6 @@
 export const cashflowB03Vi = {
   unclassified: "Chưa phân loại",
   group: "Nhóm",
-  title: "Lưu chuyển tiền tệ (B03-DN, trực tiếp)",
   code: "Mã số",
   item: "Chỉ tiêu",
   month: "T",
@@ -45,7 +44,6 @@ export const cashflowB03Vi = {
 export const cashflowB03En: typeof cashflowB03Vi = {
   unclassified: "Unclassified",
   group: "Group",
-  title: "Cash flow statement (B03-DN, direct method)",
   code: "Code",
   item: "Item",
   month: "M",

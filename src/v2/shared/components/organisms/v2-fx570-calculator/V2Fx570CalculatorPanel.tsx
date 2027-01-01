@@ -51,6 +51,8 @@ export const V2Fx570CalculatorPanel: React.FC = () => {
       onCopyResult={vm.handleCopyResult}
       onEvaluate={vm.handleEvaluate}
       onInsertToTarget={() => vm.handleInsertToTarget()}
+      onInsertAndReturn={vm.handleInsertAndReturn}
+      onRecallHistory={vm.handleRecallHistory}
       onClearTarget={vm.handleClearTarget}
     />
   );
@@ -60,7 +62,7 @@ export const V2Fx570CalculatorPanel: React.FC = () => {
       data-testid="v2-fx570-calculator-panel"
       className="flex flex-1 min-h-0 gap-2.5"
     >
-      <V2Stack className="flex-1 min-w-0 min-h-0 gap-2.5">
+      <V2Stack className="flex-1 min-w-0 min-h-0 gap-2.5 overflow-y-auto">
         {displayNode}
         {isMobile && vm.historyOpen ? (
           <div className="flex flex-col flex-1 min-h-0">{tapeLogNode}</div>

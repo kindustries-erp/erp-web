@@ -18,7 +18,7 @@ export type GarageReconFieldKey =
   | "status"
   | "note";
 
-/** Đích của LINK_ADD: dòng tiền V2 (sao kê, sổ quỹ) cho phiếu có sẵn, hoặc hóa đơn cho PDV. */
+/** Đích của các thay đổi gắn, đổi, gỡ chứng từ: dòng tiền V2 (sao kê, sổ quỹ) cho phiếu có sẵn, hoặc hóa đơn cho PDV. */
 export type GarageReconLinkTarget = "MANAGEMENT" | "INVOICE";
 
 /** Thay đổi đối chiếu PDV do API trả (`api/v2/cashflow-garage/reconciliation`). */
@@ -26,9 +26,14 @@ export interface GarageReconApiChange {
   id: string;
   kind: Extract<
     ReconciliationChangeKind,
-    "CREATE" | "MISMATCH" | "MISSING" | "LINK_ADD"
+    | "CREATE"
+    | "MISMATCH"
+    | "MISSING"
+    | "LINK_ADD"
+    | "LINK_CHANGE"
+    | "LINK_REMOVE"
   >;
-  /** LINK_ADD, và dòng hóa đơn MISSING/MISMATCH: gắn vào đâu. */
+  /** Gắn, đổi, gỡ chứng từ, và dòng hóa đơn MISSING/MISMATCH: gắn vào đâu. */
   target?: GarageReconLinkTarget | null;
   /** Id PDV. */
   groupId: string;
@@ -49,8 +54,8 @@ export interface GarageReconApiChange {
   warning?: { message: string; hint: string } | null;
 }
 
-/** Sheet của file đối chiếu PDV. */
-export type GarageReconSheet = "RECON" | "INVOICE";
+/** Sheet của file đối soát PDV: WORK là "Đối soát"; RECON, INVOICE là hai sheet của file cũ. */
+export type GarageReconSheet = "WORK" | "RECON" | "INVOICE";
 
 export interface GarageReconApiReviewRow {
   id: string;

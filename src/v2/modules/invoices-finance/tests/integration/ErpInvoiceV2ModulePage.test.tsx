@@ -50,7 +50,7 @@ describe("InvoiceShape page (parity smoke test)", () => {
   it("opens on the dashboard with KPIs and charts", async () => {
     renderPage();
     expect(
-      screen.getByRole("heading", { name: "Hóa đơn điện tử" }),
+      screen.getByRole("heading", { name: "Hóa đơn" }),
     ).toBeInTheDocument();
     expect(await screen.findByText("Bán ra (trước thuế)")).toBeInTheDocument();
     expect(screen.getAllByTestId("chart")).toHaveLength(2);
@@ -63,7 +63,7 @@ describe("InvoiceShape page (parity smoke test)", () => {
     const params = new URLSearchParams(window.location.search);
     expect(params.get("tab")).toBe("out");
     expect(params.get("out.cf")).toBe("taxCode:0100");
-    expect(params.get("out.dr")).toBe("invoiceDate:2026-11-01,2026-11-30");
+    expect(params.get("out.dr")).toBe("periodDate:2026-11-01,2026-11-30");
   });
 
   it("loads a list tab on demand, shows rows and the tax filter group in the view popover", async () => {
@@ -127,8 +127,6 @@ describe("InvoiceShape page (parity smoke test)", () => {
     permission.allowed = false;
     renderPage();
     expect(screen.getByTestId("v2-forbidden-state")).toBeInTheDocument();
-    expect(
-      screen.queryByRole("heading", { name: "Hóa đơn điện tử" }),
-    ).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Hóa đơn" })).toBeNull();
   });
 });

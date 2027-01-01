@@ -1,10 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
-  invoiceStatus,
-  moneyStatus,
   settlementAction,
   settlementEffectTexts,
-  statementStatus,
 } from "./garageCaseSettlement.helper";
 import { garageCaseSettlementLocale } from "./garageCaseSettlement.locale";
 import {
@@ -54,52 +51,6 @@ describe("nút của khoản", () => {
     expect(
       settlementAction(settlementLine({ todo: [] }), ALL_ALLOWED),
     ).toBeNull();
-  });
-});
-
-describe("tình trạng từng hàng", () => {
-  it("tiền: chưa thu, còn thiếu, đủ", () => {
-    expect(moneyStatus(settlementLine(), t).label).toBe("Chưa thu");
-    expect(
-      moneyStatus(
-        settlementLine({ settledAmount: 1_000_000, outstanding: 2_500_000 }),
-        t,
-      ).label,
-    ).toBe("Còn 2.500.000");
-    expect(moneyStatus(insurerLine(), t).label).toBe("Đã thu đủ");
-    expect(moneyStatus(settlementLine({ direction: "PAYABLE" }), t).label).toBe(
-      "Chưa chi",
-    );
-  });
-
-  it("sao kê: chưa gắn, gắn rồi mà chưa cấn, xong", () => {
-    expect(statementStatus(insurerLine(), t).label).toBe("Chưa gắn");
-    expect(statementStatus(unnettedLine(), t)).toEqual({
-      label: "Chưa cấn với hóa đơn",
-      variant: "warning",
-    });
-    expect(statementStatus(unnettedLine({ todo: [] }), t).label).toBe("Đã gắn");
-  });
-
-  it("hóa đơn: hoa hồng không theo dõi; có trong phiếu mà chưa cấn thì báo riêng", () => {
-    const label = (patch: Parameters<typeof settlementLine>[0]) =>
-      invoiceStatus(settlementLine(patch), t)?.label;
-    expect(label({ invoiceStatus: "COMMISSION" })).toBeUndefined();
-    expect(label({})).toBe("Chưa cấn");
-    expect(label({ waitingInvoices: [] })).toBe("Chưa có hóa đơn");
-    expect(
-      label({
-        waitingInvoices: [],
-        invoiceStatus: "PARTIAL",
-        invoicedAmount: 1_000_000,
-        missingInvoice: 2_500_000,
-      }),
-    ).toBe("Thiếu 2.500.000");
-    expect(label({ waitingInvoices: [], invoiceStatus: "NOT_ISSUED" })).toBe(
-      "Không xuất hóa đơn",
-    );
-    expect(label({ invoiceStatus: "REVIEW" })).toBe("Cần xem lại");
-    expect(label({ invoiceStatus: "FULL" })).toBe("Đủ");
   });
 });
 

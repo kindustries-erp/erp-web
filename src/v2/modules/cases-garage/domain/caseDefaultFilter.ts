@@ -1,60 +1,28 @@
-import { endOfMonth, format } from "date-fns";
 import {
   GARAGE_CASE_CANCELLED_STATUS_NAME,
   GarageCaseColumnKey,
 } from "@/v2/core/cases-garage";
-import { useV2UiSettingsStore } from "@/v2/shared/stores/useV2UiSettingsStore";
-import { getZonedWallClockDate } from "@/v2/shared/utils/v2TimezoneHelper";
 import { TextFilterOperator } from "@/v2/shared/types/v2-table";
 import type {
-  V2DateRange,
   V2OperatorFilter,
   V2TableQuery,
 } from "@/v2/shared/types/v2-table";
+import {
+  currentV2Month,
+  withV2MonthFilter,
+} from "@/v2/shared/utils/v2MonthFilter";
+import { v2MonthRange } from "@/v2/shared/utils/v2Period";
 
 /** Điều kiện "mọi trạng thái trừ Phiếu hủy" (mặc định cũ), còn gặp ở URL và bộ lọc đã lưu. */
 export const isExcludeCancelledFilter = (filter?: V2OperatorFilter): boolean =>
   filter?.operator === TextFilterOperator.NOT_EQUALS &&
   filter.value === GARAGE_CASE_CANCELLED_STATUS_NAME;
 
-/** Tháng hiện tại `yyyy-MM` theo múi giờ cài đặt, cùng cách tính preset "Tháng này" của bộ chọn ngày. */
-export const currentCaseMonth = (now: Date = new Date()): string =>
-  format(
-    getZonedWallClockDate(now, useV2UiSettingsStore.getState().timezone),
-    "yyyy-MM",
-  );
-
-/** Trọn tháng `yyyy-MM`: từ ngày 1 đến ngày cuối tháng. */
-export const caseMonthRange = (month: string): Required<V2DateRange> => {
-  const [year, index] = month.split("-").map(Number);
-  const last = endOfMonth(new Date(year, index - 1, 1));
-  return { from: `${month}-01`, to: format(last, "yyyy-MM-dd") };
-};
-
-/** Khoảng Kỳ của query có đúng trọn tháng `month` không. */
-export const isCaseMonthRange = (
-  query: Partial<V2TableQuery>,
-  month: string | null,
-): boolean => {
-  const range = query.dateRanges?.[GarageCaseColumnKey.PERIOD_DATE];
-  if (!month || !range) return false;
-  const { from, to } = caseMonthRange(month);
-  return range.from === from && range.to === to;
-};
-
-/** Đổi khoảng Kỳ của query sang trọn tháng `month`, giữ điều kiện khác. */
-export const withCaseMonth = (
-  query: Partial<V2TableQuery>,
-  month: string,
-): Partial<V2TableQuery> => ({
-  ...query,
-  dateRanges: {
-    ...query.dateRanges,
-    [GarageCaseColumnKey.PERIOD_DATE]: caseMonthRange(month),
-  },
-});
+export const currentCaseMonth = currentV2Month;
+export const caseMonthRange = v2MonthRange;
 
 /** Bộ lọc mặc định của tab Phiếu dịch vụ: Kỳ là trọn tháng `month`, mọi trạng thái (phiếu hủy xếp cuối). */
 export const buildCaseDefaultFilter = (
-  month: string = currentCaseMonth(),
-): Partial<V2TableQuery> => withCaseMonth({}, month);
+  month: string = currentV2Month(),
+): Partial<V2TableQuery> =>
+  withV2MonthFilter({}, month, GarageCaseColumnKey.PERIOD_DATE);

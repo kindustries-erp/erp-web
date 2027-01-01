@@ -8,11 +8,9 @@ import {
   DialogFooter,
 } from "@/v2/shared/ui/dialog";
 import { cn } from "@/v2/shared/utils/cn";
-import {
-  FLOATING_OVERLAY_CLASS,
-  FLOATING_SURFACE_CLASS,
-} from "@/v2/shared/ui/floating-surface";
+import { MODAL_SURFACE_CLASS } from "@/v2/shared/ui/floating-surface";
 import { useV2ModalFloatingToolBridge } from "./useV2ModalFloatingToolBridge";
+import { V2ModalBackdrop } from "./V2ModalBackdrop";
 import type { V2ModalProps } from "./V2Modal.type";
 
 export const V2ModalMobile: React.FC<V2ModalProps> = ({
@@ -35,38 +33,24 @@ export const V2ModalMobile: React.FC<V2ModalProps> = ({
   footerClassName,
 }) => {
   const hasHeader = Boolean(title || description);
-  const {
-    effectiveModal,
-    effectiveHideOverlay,
-    renderManualBackdrop,
-    handleOutsideEvent,
-  } = useV2ModalFloatingToolBridge({
-    open,
-    modal,
-    hideOverlay,
-    disableInteractOutsideClose,
-  });
+  const { setContent, handleOutsideEvent, hasBackdrop, backdropProps } =
+    useV2ModalFloatingToolBridge({
+      open,
+      modal,
+      hideOverlay,
+      disableInteractOutsideClose,
+      onOpenChange,
+    });
 
   return (
-    <Dialog open={open} modal={effectiveModal} onOpenChange={onOpenChange}>
-      {renderManualBackdrop && (
-        <div
-          aria-hidden="true"
-          data-v2-modal-floating-backdrop
-          onClick={() => {
-            if (!disableInteractOutsideClose) onOpenChange(false);
-          }}
-          className={cn(
-            "fixed inset-0 z-50",
-            FLOATING_OVERLAY_CLASS,
-            overlayClassName,
-          )}
-        />
+    <Dialog open={open} modal={false} onOpenChange={onOpenChange}>
+      {hasBackdrop && (
+        <V2ModalBackdrop {...backdropProps} className={overlayClassName} />
       )}
       <DialogContent
+        ref={setContent}
         hideCloseButton={hideCloseButton}
-        hideOverlay={effectiveHideOverlay}
-        overlayClassName={cn(FLOATING_OVERLAY_CLASS, overlayClassName)}
+        hideOverlay
         closeAriaLabel={closeAriaLabel}
         style={style}
         onInteractOutside={handleOutsideEvent}
@@ -75,7 +59,7 @@ export const V2ModalMobile: React.FC<V2ModalProps> = ({
         className={cn(
           "fixed inset-x-0 bottom-0 top-auto left-0 translate-x-0 translate-y-0",
           "w-full max-w-none rounded-b-none rounded-t-2xl max-h-[90vh] flex flex-col p-0 overflow-hidden border-b-0",
-          FLOATING_SURFACE_CLASS,
+          MODAL_SURFACE_CLASS,
           "border-t border-[color:var(--drawer-border,var(--border))] dark:border-t-white/[0.08]",
           "data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom",
           className,

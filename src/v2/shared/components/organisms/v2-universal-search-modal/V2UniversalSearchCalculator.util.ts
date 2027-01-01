@@ -6,11 +6,13 @@ export interface V2CalculatorResult {
 }
 
 const VALID_EXPR_PATTERN = /^[0-9+\-*/×÷%().=\s]+$/;
+const PERCENT_TERM_PATTERN = /^[0-9.]+%+$/;
 const HAS_OPERATOR_PATTERN = /[+\-*/×÷%]/;
 
 /**
  * Recursive-descent math expression parser (no `eval` or `Function`).
- * Supports `+`, `-`, `*` (`×`), `/` (`÷`), parentheses `( )`, unary `+/-`, and `%` (`/ 100`).
+ * Supports `+`, `-`, `*` (`×`), `/` (`÷`), parentheses `( )`, unary `+/-`, and `%` (`/ 100`,
+ * or a share of the left side right after `+`/`-`: `200 + 10%` = 220).
  */
 export function evaluateCalculatorExpression(
   input: string,
@@ -106,8 +108,15 @@ export function evaluateCalculatorExpression(
 
     while (peek() === "+" || peek() === "-") {
       const op = consume();
-      const right = parseTerm();
-      if (right === null) return null;
+      const termStart = pos;
+      const term: number | null = parseTerm();
+      if (term === null) return null;
+      // `a + 10%` cộng 10% của `a`, cùng quy tắc với máy tính fx-570ES
+      const right: number = PERCENT_TERM_PATTERN.test(
+        normalized.slice(termStart, pos),
+      )
+        ? left * term
+        : term;
       left = op === "+" ? left + right : left - right;
     }
     return left;

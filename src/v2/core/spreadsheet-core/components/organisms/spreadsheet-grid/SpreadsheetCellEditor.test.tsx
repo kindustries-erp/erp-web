@@ -1,5 +1,6 @@
+import * as React from "react";
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import {
   SpreadsheetCellEditor,
   type SpreadsheetCellEditorProps,
@@ -63,4 +64,35 @@ describe("SpreadsheetCellEditor", () => {
     renderEditor({ value: "=SU", caretPos: 3 });
     expect(document.querySelector("[data-formula-assist]")).not.toBeNull();
   });
+});
+
+function CaretHarness() {
+  const [value, setValue] = React.useState("=");
+  const [caret, setCaret] = React.useState(1);
+  return (
+    <>
+      <SpreadsheetCellEditor
+        value={value}
+        caretPos={caret}
+        onChangeValue={setValue}
+        onCaretChange={setCaret}
+        onCommit={() => undefined}
+        onCancel={() => undefined}
+        pointOrigin={{ row: 0, col: 6 }}
+        pointBounds={{ rowCount: 50, colCount: 20 }}
+      />
+      <output>{caret}</output>
+    </>
+  );
+}
+
+it("gõ nhanh rồi Tab chọn hàm: con trỏ đứng sau dấu ngoặc, mũi tên trỏ ô ngay", () => {
+  render(<CaretHarness />);
+  const input = screen.getByRole<HTMLInputElement>("textbox");
+  fireEvent.change(input, { target: { value: "=SU" } });
+  input.setSelectionRange(3, 3);
+  fireEvent.keyDown(input, { key: "Tab" });
+  expect(screen.getByRole("status")).toHaveTextContent("5");
+  fireEvent.keyDown(input, { key: "ArrowDown" });
+  expect(input.value).toBe("=SUM(G2");
 });

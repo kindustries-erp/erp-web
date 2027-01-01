@@ -69,6 +69,7 @@ export const V2FilterPresetDialog: React.FC<V2FilterPresetDialogProps> = ({
     fetchOptionsForKey: source.fetchOptionsForKey,
     filtersStrFor: (columnKey) =>
       source.filtersStrForQuery(table.query, columnKey),
+    tableSearch: table.query.search,
   });
 
   const trimmed = name.trim();

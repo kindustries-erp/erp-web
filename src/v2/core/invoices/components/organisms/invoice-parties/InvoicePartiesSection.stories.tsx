@@ -25,6 +25,20 @@ type Story = StoryObj<typeof InvoicePartiesSection>;
 
 export const Purchase: Story = {};
 
+/** Tên, địa chỉ dài: cắt một hàng, rê chuột xem đủ. */
+export const LongValues: Story = {
+  args: {
+    invoice: {
+      ...invoice,
+      sellerName:
+        "Công ty Cổ phần Thương mại Dịch vụ và Kỹ thuật Ô tô An Phát - Chi nhánh Khu vực Miền Nam",
+      sellerAddress:
+        "Lầu 20A, Tòa nhà Ví Dụ, 72 Đường Mẫu, Phường Thử Nghiệm, Thành phố Hồ Chí Minh, Việt Nam",
+      sellerBank: "0123456789 - Ngân hàng Ví Dụ, Chi nhánh Thử Nghiệm",
+    },
+  },
+};
+
 export const SaleToPerson: Story = {
   args: {
     invoice: {

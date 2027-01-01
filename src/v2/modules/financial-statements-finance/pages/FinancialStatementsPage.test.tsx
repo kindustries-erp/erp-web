@@ -33,11 +33,16 @@ const open = (...collections: string[]) => {
 describe("FinancialStatementsPage theo quyền", () => {
   beforeEach(() => window.history.replaceState(null, "", "/"));
 
-  it("có cả nhật ký và sao kê: đủ bốn tab", () => {
+  it("có cả nhật ký và sao kê: đủ bốn tab đúng thứ tự, mở vào Kết quả kinh doanh", () => {
     open("journal_entries", "bank_statements");
-    for (const label of [...LEDGER, B03])
-      expect(screen.getAllByText(label).length).toBeGreaterThan(0);
-    expect(screen.getByText("panel-trial-balance")).toBeInTheDocument();
+    expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual([
+      "Kết quả kinh doanh",
+      B03,
+      "Cân đối kế toán",
+      "Cân đối phát sinh",
+    ]);
+    expect(screen.getByText("panel-b02")).toBeInTheDocument();
+    expect(screen.queryByText("panel-trial-balance")).toBeNull();
   });
 
   it("chỉ có nhật ký: không có B03", () => {

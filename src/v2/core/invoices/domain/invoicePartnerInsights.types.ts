@@ -14,6 +14,8 @@ export interface InvoicePartnerItem {
   vatAmount: number;
   totalAmount: number;
   lineCount: number;
+  /** Ngày hóa đơn gần nhất, yyyy-MM-dd */
+  invoiceDate?: string;
 }
 
 export type InvoicePartnerItemDto = Pick<
@@ -24,6 +26,7 @@ export type InvoicePartnerItemDto = Pick<
   description?: string | null;
   unit?: string | null;
   averageUnitPrice?: number | null;
+  invoiceDate?: string | null;
 };
 
 export interface InvoicePartnerItemsResponseDto {

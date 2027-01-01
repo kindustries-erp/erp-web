@@ -3,6 +3,7 @@ import type { FlowResult } from "@/v2/shared/api/flowResult";
 import type {
   GarageCaseSettlementState,
   GarageSettlementLine,
+  GarageSettlementOtherVoucher,
   GarageSettlementResult,
   GarageSettlementStatement,
   GarageSettlementVoucher,
@@ -29,7 +30,37 @@ export const settlementVoucher = (
   statement: null,
   statementHidden: false,
   needsStatement: true,
+  invoices: [],
   ...patch,
+});
+
+/** Phiếu chi hoa hồng tiền mặt, không trừ công nợ. */
+export const otherVoucher = (
+  patch: Partial<GarageSettlementOtherVoucher> = {},
+): GarageSettlementOtherVoucher => ({
+  ...settlementVoucher({
+    id: "v-09",
+    code: "PC-0009",
+    amount: 500_000,
+    voucherAmount: 500_000,
+    isCash: true,
+    needsStatement: false,
+  }),
+  voucherType: "PAYMENT",
+  status: "PAID",
+  payerType: null,
+  partnerName: null,
+  content: "6.3. HH chung",
+  otherAmount: 0,
+  otherNote: null,
+  ...patch,
+});
+
+export const bankStatement = (code: string) => ({
+  id: code.toLowerCase(),
+  code,
+  date: "2026-07-20",
+  source: "BANK" as const,
 });
 
 /** Khách chưa trả, hóa đơn đã gắn vào phiếu nhưng chưa cấn. */
@@ -104,7 +135,7 @@ export const unnettedLine = (
   insurerLine({
     vouchers: [
       settlementVoucher({
-        statement: { id: "b-720", code: "BNK-0720", date: "2026-07-20" },
+        statement: { ...bankStatement("BNK-0720"), id: "b-720" },
         needsStatement: false,
       }),
     ],
@@ -117,6 +148,9 @@ export const caseSettlement = (
 ): GarageCaseSettlementState => ({
   caseId: "c1",
   needsOutInvoice: false,
+  otherVouchers: [],
+  reference: null,
+  canViewInvoices: true,
   permissions: ALL_ALLOWED,
   lines: [
     settlementLine(),
@@ -139,6 +173,7 @@ export const caseSettlement = (
       partyName: null,
       invoiceStatus: "STOCK",
       originalAmount: 1_200_000,
+      outstanding: 1_200_000,
       waitingInvoices: [],
       todo: [],
     }),

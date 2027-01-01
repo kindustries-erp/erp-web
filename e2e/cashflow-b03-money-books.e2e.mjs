@@ -5,6 +5,7 @@
 // Chạy: bun run e2e:cashflow-b03
 import { chromium } from "playwright-core";
 import { mkdirSync } from "node:fs";
+import { apiCall } from "./file-attachments-helpers.mjs";
 import { resolveApiUrl, resolveWebUrl } from "./e2e-ports.mjs";
 
 const API = resolveApiUrl();
@@ -97,6 +98,15 @@ try {
   });
 
   await step("B1 drawer dòng thu chỉ chọn Mục đích", page, async () => {
+    // Bảng mở ở "tháng này": đứng ở ngày của phiếu thu tiền khách gần nhất thì mới thấy nó
+    const list = await apiCall(token)(
+      "GET",
+      `${BASE}?sourceType=CASH&transactionType=IN&pageSize=200`,
+    );
+    const paid = (list.body.data ?? list.body).items.find(
+      (r) => r.cashflowPurpose === "CUSTOMER_PAYMENT",
+    );
+    await page.clock.setFixedTime(new Date(`${paid.transDate}T10:00`));
     await page.goto(`${WEB}/cashflow-management?tab=cash`, {
       waitUntil: "domcontentloaded",
     });

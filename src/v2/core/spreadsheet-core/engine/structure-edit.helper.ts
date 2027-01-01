@@ -8,6 +8,7 @@ import type {
   SpreadsheetSheet,
 } from "../domain/types/spreadsheet.types";
 import { formatCellAddress, parseCellAddress } from "./cell-address";
+import { remapPivotForStructure } from "./pivot/pivot-sheet-ops";
 import { remapSheetExtras } from "./structure-extras.helper";
 import {
   isMoveStructureOp,
@@ -23,11 +24,13 @@ const isInsertChange = (c: SpreadsheetStructureChange) =>
   c.op === SpreadsheetStructureOp.INSERT_ROWS ||
   c.op === SpreadsheetStructureOp.INSERT_COLS;
 
-/** Còn chỗ để chèn không (giới hạn 500 dòng / 52 cột như API); dời thì `to` phải nằm ngoài khối. */
+/** Còn chỗ để chèn không (theo giới hạn chung với API); dời thì `to` phải nằm ngoài khối. */
 export function canApplyStructureChange(
   sheet: SpreadsheetSheet,
   change: SpreadsheetStructureChange,
 ): boolean {
+  // Sheet pivot do engine dựng, không chèn xóa trực tiếp.
+  if (sheet.pivot) return false;
   if (isMoveStructureOp(change.op)) {
     const total = isRowChange(change) ? sheet.rowCount : sheet.colCount;
     const end = change.index + change.count;
@@ -145,6 +148,11 @@ export function applyStructureChange(
       ...sheet,
       cells: rewriteSheetFormulas(sheet, change, target.name),
     };
+    if (sheet.pivot?.sourceSheetId === sheetId)
+      return {
+        ...rewritten,
+        pivot: remapPivotForStructure(sheet.pivot, change),
+      };
     if (sheet.id !== sheetId) return rewritten;
     const filterRow =
       rowChange && sheet.filterRow != null

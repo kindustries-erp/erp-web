@@ -30,6 +30,7 @@ import {
   EINVOICE_DRAFTS_TAB,
   useEinvoiceDraftsTab,
 } from "./useEinvoiceDraftsTab";
+import { useInvoiceLinesTabs } from "./useInvoiceLinesTabs";
 import {
   INVOICE_TAB_STATS_QUERY_KEY,
   useInvoiceTabStats,
@@ -47,6 +48,7 @@ const InvoiceShapeContent: React.FC<InvoicesFinancePageProps> = ({
 }) => {
   const { t } = useV2Translation();
   const state = useInvoiceShapePage();
+  const linesTabs = useInvoiceLinesTabs(state);
   const tabStats = useInvoiceTabStats();
   const refreshStats = useV2InvalidateQueries(INVOICE_TAB_STATS_QUERY_KEY);
   const header = useInvoiceHeaderOverlays();
@@ -60,7 +62,7 @@ const InvoiceShapeContent: React.FC<InvoicesFinancePageProps> = ({
 
   return (
     <V2ModulePage<InvoiceRow>
-      title={t("v2.invoices.page.title", "Hóa đơn điện tử")}
+      title={t("v2.invoices.page.title", "Hóa đơn")}
       description={t(
         "v2.invoices.page.description",
         "Quản lý hóa đơn mua vào, bán ra và tổng quan thuế",
@@ -68,6 +70,7 @@ const InvoiceShapeContent: React.FC<InvoicesFinancePageProps> = ({
       icon={<Receipt className="h-4 w-4" />}
       tabs={[
         ...buildInvoiceTabs(state, tabStats),
+        ...linesTabs,
         // V2ModulePage chỉ nhận một kiểu dòng cho mọi tab
         drafts.tab as unknown as V2ModuleTab<InvoiceRow>,
       ]}

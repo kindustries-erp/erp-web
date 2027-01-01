@@ -1,7 +1,10 @@
 import * as React from "react";
 import { ExternalLink } from "lucide-react";
-import { V2Button, V2CopyButton } from "@/v2/shared/components/atoms";
-import { openErpDocument } from "@/v2/shared/components/organisms/v2-document-traceability/utils/traceability.openDocument";
+import {
+  openErpDocument,
+  V2Button,
+  V2CopyButton,
+} from "@/v2/shared/components";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useV2GlobalDocumentDrawerStore } from "@/v2/shared/stores/useV2GlobalDocumentDrawerStore";
 import { cn } from "@/v2/shared/utils/cn";

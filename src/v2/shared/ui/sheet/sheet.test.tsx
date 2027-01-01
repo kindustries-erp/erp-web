@@ -68,8 +68,7 @@ describe("V2 Sheet Primitive", () => {
       "data-v2-standard-drawer",
     );
     expect(document.querySelector("[data-v2-sheet-overlay]")).toHaveClass(
-      "bg-[var(--overlay-bg,transparent)]",
-      "backdrop-blur-[var(--overlay-blur,0px)]",
+      "bg-[var(--overlay-bg,rgba(15,23,42,0.2))]",
     );
   });
 

@@ -4,7 +4,7 @@ export const cashflowManagementVi = {
     subtitle: "Dòng tiền ngân hàng và tiền mặt, kèm hóa đơn liên kết",
     empty: "Không có giao dịch",
     loadError: "Không tải được danh sách giao dịch",
-    search: "Tìm diễn giải, mã giao dịch, đối tác",
+    search: "Tìm số tiền, số hóa đơn, diễn giải, mã giao dịch, đối tác",
   },
   tabs: {
     BANK: "Sao kê ngân hàng",
@@ -18,8 +18,14 @@ export const cashflowManagementVi = {
       cashGroup: "Tổng hợp sổ quỹ",
     },
   },
+  views: {
+    overview: "Tổng quan",
+    reconcile: "Đối soát hóa đơn",
+    all_columns: "Tất cả cột",
+  },
   filter: {
     bankAccount: "Tài khoản ngân hàng",
+    bankAccountShort: "Tài khoản",
     cashBook: "Sổ quỹ",
     all: "Tất cả",
   },
@@ -94,6 +100,7 @@ export const cashflowManagementVi = {
   },
   columns: {
     transDate: "Ngày",
+    periodDate: "Kỳ",
     account: "Tài khoản / sổ quỹ",
     bankCode: "Mã ngân hàng",
     accountNumber: "Số tài khoản",
@@ -104,7 +111,7 @@ export const cashflowManagementVi = {
     partner: "Đối tác",
     classification: "Phân loại",
     purpose: "Mục đích",
-    hasInvoice: "Hóa đơn",
+    hasInvoice: "Tình trạng HĐ",
     invoice: "Hóa đơn",
     linkStatus: "Liên kết HĐ",
     netoffStatus: "Cấn trừ",

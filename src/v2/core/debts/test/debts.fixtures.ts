@@ -3,7 +3,10 @@ import type {
   DebtGroupCaseRow,
   DebtGroupRow,
 } from "../domain/types/debtGroup.types";
-import type { DebtAnalyticsSummary } from "../domain/types/debtAnalytics.types";
+import type {
+  DebtAnalyticsSummary,
+  DebtMonth,
+} from "../domain/types/debtAnalytics.types";
 
 /** Dữ liệu mẫu cho test và story của lõi debts (không phải dữ liệu thật). */
 export const debtAmountsFixture: DebtAmounts = {
@@ -80,3 +83,51 @@ export const debtSummaryFixture: DebtAnalyticsSummary = {
   supplierExcess: 7_000_000,
   supplierExcessCount: 3,
 };
+
+/** Hai tháng, tổng khớp `debtSummaryFixture`. */
+export const debtMonthsFixture: DebtMonth[] = [
+  {
+    month: "2026-11",
+    receivable: {
+      total: 70_000_000,
+      paid: 55_000_000,
+      remaining: 15_000_000,
+      caseCount: 6,
+      remainingBy: { customer: 12_000_000, insurer: 3_000_000 },
+    },
+    payable: {
+      total: 50_000_000,
+      paid: 20_000_000,
+      remaining: 30_000_000,
+      caseCount: 3,
+      remainingBy: {
+        parts: 18_000_000,
+        outsource: 8_000_000,
+        commission: 4_000_000,
+        unclassified: 2_000_000,
+      },
+    },
+  },
+  {
+    month: "2026-12",
+    receivable: {
+      total: 30_000_000,
+      paid: 5_000_000,
+      remaining: 25_000_000,
+      caseCount: 3,
+      remainingBy: { customer: 20_000_000, insurer: 5_000_000 },
+    },
+    payable: {
+      total: 30_000_000,
+      paid: 10_000_000,
+      remaining: 20_000_000,
+      caseCount: 2,
+      remainingBy: {
+        parts: 11_000_000,
+        outsource: 6_000_000,
+        commission: 3_000_000,
+        unclassified: 0,
+      },
+    },
+  },
+];

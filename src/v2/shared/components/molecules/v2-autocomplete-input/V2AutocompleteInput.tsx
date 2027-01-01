@@ -5,6 +5,7 @@ import { V2Input } from "@/v2/shared/components/atoms";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useViewport } from "@/v2/shared/hooks/useViewport";
 import { cn } from "@/v2/shared/utils/cn";
+import { withEscapeClaim } from "@/v2/shared/utils/escapeLayer";
 import { V2ComboboxList } from "../v2-combobox/V2ComboboxList";
 import { V2AutocompleteTextarea } from "./V2AutocompleteTextarea";
 import { useV2AutocompleteInput } from "./V2AutocompleteInput.hook";
@@ -115,6 +116,7 @@ export const V2AutocompleteInput: React.FC<V2AutocompleteInputProps> = ({
           // Focus ở lại ô nhập: không tự focus vào khung gợi ý khi mở/đóng.
           onOpenAutoFocus={(e) => e.preventDefault()}
           onCloseAutoFocus={(e) => e.preventDefault()}
+          onEscapeKeyDown={withEscapeClaim()}
           // Bấm lại vào ô nhập không tính là bấm ngoài (không đóng danh sách).
           onInteractOutside={(e) => {
             if (anchorRef.current?.contains(e.target as Node))

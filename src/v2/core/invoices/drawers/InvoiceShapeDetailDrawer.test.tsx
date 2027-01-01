@@ -297,7 +297,7 @@ describe("InvoiceShapeDetailDrawer", () => {
     expect(screen.getByText("Khách hàng: Công ty A")).toBeInTheDocument();
   });
 
-  it("dòng PDF gốc ở cột phải mở tab tài liệu; tab này có thanh PDF gốc, cột phải thu gọn sẵn và mở lại được", () => {
+  it("dòng PDF gốc ở cột phải mở tab tài liệu; tab này có thanh PDF gốc, cột phải vẫn mở", () => {
     renderDrawer({
       originalPdfSection: <p>thanh pdf</p>,
       invoice: { ...sampleInvoice, pdfStatus: "AVAILABLE" },
@@ -311,16 +311,54 @@ describe("InvoiceShapeDetailDrawer", () => {
       "true",
     );
     const side = () => screen.getByTestId("drawer-desktop-right-panel");
-    expect(side()).toHaveAttribute("aria-hidden", "true");
-    fireEvent.click(screen.getByRole("button", { name: /cột thông tin phải/ }));
     expect(side()).toHaveAttribute("aria-hidden", "false");
 
-    // Tab khác giữ trạng thái riêng, quay lại vẫn nhớ
-    fireEvent.click(screen.getByRole("tab", { name: /Dòng hàng/ }));
+    // Thu gọn một lần thì mọi tab con cùng thu gọn.
     fireEvent.click(screen.getByRole("button", { name: /cột thông tin phải/ }));
     expect(side()).toHaveAttribute("aria-hidden", "true");
+    fireEvent.click(screen.getByRole("tab", { name: /Dòng hàng/ }));
+    expect(side()).toHaveAttribute("aria-hidden", "true");
+    fireEvent.click(screen.getByRole("button", { name: /cột thông tin phải/ }));
     fireEvent.click(screen.getByRole("tab", { name: /Tài liệu & PDF/ }));
     expect(side()).toHaveAttribute("aria-hidden", "false");
+  });
+
+  it("chứng từ liên kết hiện từng phần; nút cấn trừ chỉ có ở phần Cấn trừ", () => {
+    renderDrawer({
+      panels: { traceability: <p>sơ đồ</p> },
+      netoffTab: {
+        content: <p>nội dung cấn trừ</p>,
+        count: 2,
+        links: <p>liên kết dòng tiền</p>,
+        actions: [{ label: "Cấn trừ ngay", onClick: vi.fn() }],
+      },
+    });
+    fireEvent.click(screen.getByRole("tab", { name: "Chứng từ liên kết" }));
+    expect(screen.getByText("sơ đồ")).toBeInTheDocument();
+    expect(screen.queryByText("nội dung cấn trừ")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Cấn trừ ngay" })).toBeNull();
+
+    fireEvent.click(screen.getByRole("tab", { name: /^Cấn trừ.*2/ }));
+    expect(screen.getByText("nội dung cấn trừ")).toBeInTheDocument();
+    expect(screen.queryByText("sơ đồ")).toBeNull();
+    expect(
+      screen.getByRole("button", { name: "Cấn trừ ngay" }),
+    ).toBeInTheDocument();
+
+    // Đổi tab rồi quay lại vẫn ở phần đang xem.
+    fireEvent.click(screen.getByRole("tab", { name: /Dòng hàng/ }));
+    fireEvent.click(screen.getByRole("tab", { name: "Chứng từ liên kết" }));
+    expect(screen.getByText("nội dung cấn trừ")).toBeInTheDocument();
+  });
+
+  it("link mở thẳng cấn trừ vào đúng phần Cấn trừ, không phải sơ đồ", () => {
+    renderDrawer({
+      initialTab: "netoff",
+      panels: { traceability: <p>sơ đồ</p> },
+      netoffTab: { content: <p>nội dung cấn trừ</p> },
+    });
+    expect(screen.getByText("nội dung cấn trừ")).toBeInTheDocument();
+    expect(screen.queryByText("sơ đồ")).toBeNull();
   });
 
   it("phân loại nằm trong Thông tin chung, không còn tài khoản ở cột phải", () => {

@@ -78,4 +78,17 @@ describe("V2 Dialog Primitive", () => {
     fireEvent.click(closeAction);
     expect(handleOpenChange).toHaveBeenCalledWith(false);
   });
+
+  it("dùng lớp phủ và bóng riêng của modal, không blur nền", () => {
+    render(<TestDialogWrapper />);
+    const overlay = document.querySelector(
+      '[class*="--modal-overlay-bg"]',
+    ) as HTMLElement;
+    expect(overlay).toHaveClass("fixed", "inset-0");
+    expect(overlay.className).not.toContain("backdrop-blur");
+
+    const content = screen.getByRole("dialog");
+    expect(content.className).toContain("--modal-shadow");
+    expect(content.className).not.toContain("--drawer-shadow");
+  });
 });

@@ -16,6 +16,9 @@ describe("useInvoiceHeaderOverlays", () => {
     expect(directionOfTab("out")).toBe("OUT");
     expect(directionOfTab("in")).toBe("IN");
     expect(directionOfTab("overview")).toBe("IN");
+    expect(directionOfTab("out-lines")).toBe("OUT");
+    expect(directionOfTab("out-items")).toBe("OUT");
+    expect(directionOfTab("in-lines")).toBe("IN");
   });
 
   it("đọc tab và từ khóa của bảng trên URL; đổi tab thì theo tab mới", () => {

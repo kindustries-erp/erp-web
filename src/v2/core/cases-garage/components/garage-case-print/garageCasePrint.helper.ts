@@ -5,6 +5,7 @@ import type {
   GarageCaseLine,
   GarageCaseOrigin,
 } from "../../cases";
+import { savedGarageCaseInternalPaid } from "../garage-case-entry/garageCaseInternalPayment.helper";
 import { splitGarageQuoteLines } from "../garage-case-quote/garage-quote-lines-table";
 import {
   formatPrintDomesticPhone,
@@ -150,7 +151,9 @@ function buildTotals(record: GarageCaseDetail, all: GarageCaseLine[]) {
   const vat = num(record.vatAmount);
   const total = record.totalAmountWithTax ?? subtotal - discount + vat;
   const payment = garageWholePayment(total, num(record.paidAmount));
-  return { subtotal, discount, vat, total, ...payment };
+  /** Nội bộ thanh toán: không có thuế, không nằm trong `total` (số khách và bảo hiểm phải trả). */
+  const internalPaid = savedGarageCaseInternalPaid(record);
+  return { subtotal, discount, internalPaid, vat, total, ...payment };
 }
 
 /** Dữ liệu bản in Báo giá sửa chữa. */
@@ -214,7 +217,7 @@ export function buildGarageExpectedProfitPrint(record: GarageCaseDetail) {
       vat: totals.vat,
       customerPay: num(record.customerReceivableAmount),
       insurerPay: num(record.insurerReceivableAmount),
-      afterVat: totals.total,
+      afterVat: totals.total + totals.internalPaid,
       commissions,
       costs,
       totalCost,

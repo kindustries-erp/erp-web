@@ -26,24 +26,28 @@ export const InvoiceDashboardKpis: React.FC<InvoiceDashboardKpisProps> = ({
   return (
     <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
       <V2StatCard
+        elevated
         label={t("v2.invoices.dashboard.kpiSales")}
         value={formatMillion(kpis.sales)}
         unit={unit}
         trend={trend(kpis.sales, before?.sales)}
       />
       <V2StatCard
+        elevated
         label={t("v2.invoices.dashboard.kpiPurchases")}
         value={formatMillion(kpis.purchases)}
         unit={unit}
         trend={trend(kpis.purchases, before?.purchases, { neutral: true })}
       />
       <V2StatCard
+        elevated
         label={t("v2.invoices.dashboard.kpiMargin")}
         value={formatMillion(kpis.margin)}
         unit={unit}
         trend={trend(kpis.margin, before?.margin)}
       />
       <V2StatCard
+        elevated
         label={t("v2.invoices.dashboard.kpiVatNet")}
         value={formatMillion(kpis.vatNet)}
         unit={unit}

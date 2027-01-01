@@ -39,7 +39,6 @@ export function FinancialStatementsPage() {
     <V2PermissionGate permission={FINANCIAL_STATEMENTS_PERMISSIONS}>
       <V2ModulePage<never>
         title={t("v2.financialStatements.title")}
-        description={t("v2.financialStatements.description")}
         icon={<FileSpreadsheet className="h-4 w-4" />}
         tabs={tabs}
       />

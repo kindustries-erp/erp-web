@@ -13,6 +13,7 @@ import {
   insurerLine,
   settlementResult,
   settlementStatement,
+  unnettedLine,
 } from "@/v2/core/cases-garage/components/garage-case-settlement/mocks/garageCaseSettlement.fixture";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
@@ -130,7 +131,13 @@ describe("GarageCaseSettlementPanel", () => {
 
   it("hủy phiếu và gỡ hóa đơn gửi đúng lệnh gỡ", async () => {
     setup();
-    fireEvent.click(screen.getByRole("button", { name: "Hủy phiếu PT-0012" }));
+    const choose = (name: string) => {
+      fireEvent.click(
+        screen.getByRole("button", { name: /^Thao tác khác: Bảo hiểm/ }),
+      );
+      fireEvent.click(screen.getByRole("button", { name }));
+    };
+    choose("Hủy phiếu PT-0012");
     const dialog = within(await screen.findByRole("dialog"));
     const confirm = dialog.getByRole("button", { name: "Hủy phiếu" });
     await waitFor(() => expect(confirm).toBeEnabled());
@@ -142,7 +149,7 @@ describe("GarageCaseSettlementPanel", () => {
       ),
     );
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-    fireEvent.click(screen.getByRole("button", { name: "Gỡ C26T-102" }));
+    choose("Gỡ hóa đơn C26T-102");
     await waitFor(() =>
       expect(api.release).toHaveBeenLastCalledWith(
         { debtId: "d-ins", allocationIds: ["a-102"] },
@@ -160,6 +167,28 @@ describe("GarageCaseSettlementPanel", () => {
       kind: "settlement",
       record: expect.objectContaining({ id: "st" }),
     });
+  });
+
+  it("sao kê, hóa đơn ngoài danh sách của phiếu vẫn mở được chứng từ gốc", () => {
+    const { onOpenDocument } = setup(
+      caseSettlement({ lines: [unnettedLine()] }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Xem BNK-0720" }));
+    fireEvent.click(screen.getByRole("button", { name: "Xem C26T-102" }));
+    expect(onOpenDocument.mock.calls.map(([ref]) => ref)).toEqual([
+      {
+        kind: "node",
+        node: expect.objectContaining({
+          id: "b-720",
+          docType: "BANK_TXN",
+          metadata: { sourceType: "BANK" },
+        }),
+      },
+      {
+        kind: "node",
+        node: expect.objectContaining({ id: "i-102", docType: "INVOICE" }),
+      },
+    ]);
   });
 
   it("phiếu xe ngoài chưa vào công nợ: gắn hóa đơn đầu ra tại chỗ, theo quyền", () => {

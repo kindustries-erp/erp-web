@@ -4,10 +4,12 @@ import type {
   SpreadsheetMerge,
   SpreadsheetSheet,
 } from "../domain/types/spreadsheet.types";
+import {
+  SPREADSHEET_MAX_COLS as MAX_COLS,
+  SPREADSHEET_MAX_ROWS as MAX_ROWS,
+} from "../domain/spreadsheet.constants";
 import { SPREADSHEET_MAX_NOTE_LENGTH } from "../engine/spreadsheet-note.helper";
 
-const MAX_ROWS = 500;
-const MAX_COLS = 52;
 /** Tác giả ghi chú khi xuất (Excel cần trường này). */
 const NOTE_AUTHOR = "ERP";
 
@@ -26,7 +28,7 @@ const hiddenIndexes = (
   return out.length ? out : undefined;
 };
 
-/** Đọc dòng/cột ẩn và vùng gộp của worksheet SheetJS (giới hạn 500 dòng × 52 cột). */
+/** Đọc dòng/cột ẩn và vùng gộp của worksheet SheetJS (theo giới hạn chung). */
 export function readSheetStructure(ws: XLSX.WorkSheet): SheetStructure {
   const merges: SpreadsheetMerge[] = (ws["!merges"] ?? [])
     .filter((m) => m.s.r < MAX_ROWS && m.s.c < MAX_COLS)

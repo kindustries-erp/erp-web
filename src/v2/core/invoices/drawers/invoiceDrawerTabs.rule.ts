@@ -25,6 +25,21 @@ export const toInvoiceDetailTabKey = (
   key: string | null | undefined,
 ): InvoiceDetailTabKey => TAB_KEYS.find((item) => item === key) ?? "info";
 
+/** Ba phần của tab con Chứng từ liên kết, mỗi lần hiện một phần. */
+export type InvoiceLinkedView = "diagram" | "netoff" | "links";
+
+/** Link mở thẳng cấn trừ thì vào phần Cấn trừ, còn lại bắt đầu từ sơ đồ. */
+export const initialLinkedView = (
+  tab: InvoiceDetailTabKey,
+): InvoiceLinkedView => (tab === "netoff" ? "netoff" : "diagram");
+
+/** Phần đang chọn không được cấp (thiếu quyền) thì về phần đầu tiên còn lại. */
+export const resolveLinkedView = (
+  view: InvoiceLinkedView,
+  available: readonly InvoiceLinkedView[],
+): InvoiceLinkedView | undefined =>
+  available.includes(view) ? view : available[0];
+
 export const mainTabOf = (tab: InvoiceDetailTabKey): InvoiceDrawerMainTab => {
   if (tab === "partnerLines" || tab === "partnerDebt") return "partner";
   return tab === "partner" || tab === "history" ? tab : "detail";

@@ -1,5 +1,5 @@
-import * as React from "react";
-import { V2Button, V2ChatBubble } from "@/v2/shared/components/atoms";
+import type * as React from "react";
+import { V2ChatBubble, V2ChatChoices } from "@/v2/shared/components";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { formatAmount } from "@/v2/shared/utils/v2TableFormat";
 import {
@@ -12,18 +12,23 @@ import type {
   DebtDiagnosisConfirmInput,
   DebtDiagnosisReceiptSource,
 } from "../../../domain/types/debtDiagnosis.types";
+import { debtMatchText } from "../../../domain/rules/debtDiagnosisMatch.rule";
 import { DebtDiagnosisCaseCard } from "./DebtDiagnosisCaseCard";
+import { DebtDiagnosisNoDebt } from "./DebtDiagnosisNoDebt";
 
 export interface DebtDiagnosisAnswerViewProps {
   answer: DebtDiagnosisAnswer;
   disabled?: boolean;
-  onAsk: (question: string) => void;
+  onAsk: (question: string, label?: string, caseId?: string) => void;
   onConfirm: (input: DebtDiagnosisConfirmInput) => void;
   onRemove: (confirmationId: string) => void;
   onCreateReceipt?: (source: DebtDiagnosisReceiptSource) => void;
 }
 
-/** Câu trả lời: danh sách xe để chọn, hoặc dòng tóm tắt và bảng kiểm từng phiếu (phiếu cần xử lý đứng trước). */
+const joinText = (...parts: (string | null)[]) =>
+  parts.filter(Boolean).join(" · ");
+
+/** Câu trả lời: danh sách xe hoặc phiếu để chọn, hoặc dòng tóm tắt và bảng kiểm từng phiếu (phiếu cần xử lý đứng trước). */
 export const DebtDiagnosisAnswerView: React.FC<
   DebtDiagnosisAnswerViewProps
 > = ({ answer, disabled, onAsk, onConfirm, onRemove, onCreateReceipt }) => {
@@ -31,32 +36,39 @@ export const DebtDiagnosisAnswerView: React.FC<
   if (answer.type === "NOT_FOUND") {
     return <V2ChatBubble>{t("v2.debts.diagnosis.notFound")}</V2ChatBubble>;
   }
+  if (answer.type === "NO_DEBT") return <DebtDiagnosisNoDebt answer={answer} />;
   if (answer.type === "CHOICES") {
+    const byCase = answer.choices.some((c) => c.match);
     return (
-      <>
-        <V2ChatBubble>
-          {t("v2.debts.diagnosis.choose", {
-            count: answer.total,
-            shown: answer.choices.length,
-          })}
-        </V2ChatBubble>
-        <V2ChatBubble plain>
-          <div className="flex flex-col gap-2">
-            {answer.choices.map((c) => (
-              <V2Button
-                key={c.key}
-                variant="outline"
-                fullWidth
-                disabled={disabled}
-                onClick={() => onAsk(c.query)}
-                className="h-auto min-h-11 justify-between gap-2 py-2 text-left whitespace-normal"
-              >
-                {`${c.licensePlate ?? c.query} · ${c.customerName ?? ""} · ${formatAmount(c.outstanding)}`}
-              </V2Button>
-            ))}
-          </div>
-        </V2ChatBubble>
-      </>
+      <V2ChatChoices
+        message={t(`v2.debts.diagnosis.${byCase ? "chooseCase" : "choose"}`, {
+          count: answer.total,
+          shown: answer.choices.length,
+        })}
+        disabled={disabled}
+        choices={answer.choices.map(({ match, ...c }) =>
+          match
+            ? {
+                key: c.key,
+                label: joinText(match.caseCode, c.licensePlate),
+                description: joinText(
+                  debtMatchText(t, match.matchedBy, match.voucherCodes),
+                  c.outstanding > 0
+                    ? t("v2.debts.diagnosis.owes", {
+                        amount: formatAmount(c.outstanding),
+                      })
+                    : t("v2.debts.diagnosis.paidUp"),
+                ),
+                onSelect: () =>
+                  onAsk(match.caseCode, match.caseCode, match.caseId),
+              }
+            : {
+                key: c.key,
+                label: `${c.licensePlate ?? c.query} · ${c.customerName ?? ""} · ${formatAmount(c.outstanding)}`,
+                onSelect: () => onAsk(c.query),
+              },
+        )}
+      />
     );
   }
   const { coverage } = answer;
@@ -66,7 +78,10 @@ export const DebtDiagnosisAnswerView: React.FC<
     <>
       <V2ChatBubble data-testid="debt-diagnosis-summary">
         {t("v2.debts.diagnosis.summary", {
-          subject: answer.licensePlate ?? answer.customerName ?? "",
+          subject: joinText(
+            cases.length === 1 ? cases[0].caseCode : null,
+            answer.licensePlate ?? answer.customerName,
+          ),
           amount: formatAmount(answer.outstanding),
           count: cases.length,
           todo,

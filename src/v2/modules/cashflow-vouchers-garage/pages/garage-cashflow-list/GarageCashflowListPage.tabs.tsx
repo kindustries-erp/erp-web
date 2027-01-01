@@ -1,5 +1,8 @@
 import { LayoutGrid, Receipt } from "lucide-react";
-import type { CashflowVoucherRecord } from "@/v2/core/cashflow-vouchers";
+import {
+  getCashflowRowClassName,
+  type CashflowVoucherRecord,
+} from "@/v2/core/cashflow-vouchers";
 import type { V2ModuleTab } from "@/v2/shared/components";
 import {
   v2ColumnPreferencesStorage,
@@ -41,11 +44,13 @@ export function buildGarageCashflowTabs(
     icon: Receipt,
     tone: "success",
     kind: "list",
+    resetKey: state.resetKeyOf(key),
     ...stats[key],
     table: {
       tableId,
       columns,
       getRowKey: (row: CashflowVoucherRecord) => row.id,
+      getRowClassName: getCashflowRowClassName,
       mode: "server",
       fetchOptions: garageCashflowApi.options,
       rowActions: state.rowActions,
@@ -106,6 +111,7 @@ export function buildGarageCashflowTabs(
           <GarageCashflowOverviewTab
             period={state.period}
             onPeriodChange={state.setPeriod}
+            onOpenMonth={state.openMonth}
           />
           {overview?.section}
         </div>

@@ -9,6 +9,8 @@ import {
 
 export function buildHistoryColumns(
   text: ReconciliationTranslate,
+  /** Module có cả hai cách đối soát mới cần cột Nguồn. */
+  withSource = false,
 ): V2Column<ReconciliationBatch>[] {
   const k = (key: string) => text(`history.${key}`);
   return [
@@ -24,8 +26,22 @@ export function buildHistoryColumns(
       label: k("kind"),
       size: 110,
       mobileSlot: "subtitle",
-      cell: (row) => k(`kinds.${row.kind}`),
+      cell: (row) =>
+        k(
+          `kinds.${row.channel === "WEB" && row.kind === "UPLOAD" ? "WEB" : row.kind}`,
+        ),
     },
+    ...(withSource
+      ? [
+          {
+            key: "channel",
+            label: k("source"),
+            size: 90,
+            cell: (row: ReconciliationBatch) =>
+              k(`sources.${row.channel ?? "FILE"}`),
+          },
+        ]
+      : []),
     {
       key: "status",
       label: k("status"),

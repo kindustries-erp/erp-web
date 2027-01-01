@@ -35,7 +35,7 @@ const EMAIL = process.env.E2E_ADMIN_EMAIL ?? "ai-test-admin@example.com";
 const tag = Date.now().toString().slice(-6);
 const YEAR = new Date().getFullYear();
 const B03 = "Lưu chuyển tiền tệ";
-const LEDGER_TABS = ["Cân đối phát sinh", "Kết quả kinh doanh"];
+const LEDGER_TABS = ["Kết quả kinh doanh", "Cân đối phát sinh"];
 
 const seen = (loc, timeout = 15000) =>
   loc
@@ -259,9 +259,9 @@ try {
     const parent = sidebar.getByText(group, { exact: true }).nth(nth);
     await parent.evaluate((el) => el.scrollIntoView({ block: "center" }));
     await parent.click();
-    // Nhóm con mở ra ở cuối trang; nhãn có thể kèm "(v2)" khi người xem là quản trị
+    // Nhóm con mở ra ở cuối trang
     const child = page
-      .getByText(new RegExp(`^${item}( \\(v2\\))?$`))
+      .getByText(item, { exact: true })
       .locator("visible=true")
       .last();
     await child.waitFor();
@@ -299,7 +299,7 @@ try {
       .isVisible()
       .catch(() => false)) &&
       !(await page
-        .getByText("Gồm bút toán chờ duyệt")
+        .getByText("Gồm chờ duyệt")
         .isVisible()
         .catch(() => false)),
   );

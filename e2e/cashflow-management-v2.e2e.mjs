@@ -140,6 +140,9 @@ const desktop = await browser.newContext({
   viewport: { width: 1600, height: 1000 },
 });
 const page = await uiLogin(desktop);
+// Bảng mở ở "tháng này": đứng ở ngày của dòng thử thì mới thấy nó
+const now = new Date(`${String(target.transDate).slice(0, 10)}T10:00`);
+await page.clock.setFixedTime(now);
 const drawer = page.getByTestId("cashflow-management-drawer");
 /** Tab con Liên kết gồm hóa đơn tra cứu và sơ đồ chứng từ (chỉ gọi API khi mở). */
 const openLinks = (target = page) =>
@@ -164,6 +167,9 @@ try {
   });
 
   await step("B1 lọc Chưa link", page, async () => {
+    // Cột hóa đơn nằm ở chế độ Đối soát hóa đơn (KINDU-6917)
+    await page.getByRole("button", { name: "Chế độ xem", exact: true }).click();
+    await page.getByText("Đối soát hóa đơn", { exact: true }).last().click();
     const header = page.locator("thead th", { hasText: "Liên kết HĐ" });
     await header.scrollIntoViewIfNeeded();
     await header.getByRole("button").last().click();
@@ -180,7 +186,7 @@ try {
   });
 
   await step("C1 gắn hóa đơn gợi ý", page, async () => {
-    const box = page.getByPlaceholder("Tìm diễn giải, mã giao dịch, đối tác");
+    const box = page.getByPlaceholder(/^Tìm số tiền, số hóa đơn/);
     const wait = listResponse(
       page,
       (u) => u.searchParams.get("search") === target.referenceNumber,
@@ -268,7 +274,7 @@ try {
   await step("C2 bảng hiện hóa đơn đã link", page, async () => {
     await page.goto(`${PAGE_URL}?tab=bank`, { waitUntil: "domcontentloaded" });
     await page.locator("tbody tr").first().waitFor();
-    const box = page.getByPlaceholder("Tìm diễn giải, mã giao dịch, đối tác");
+    const box = page.getByPlaceholder(/^Tìm số tiền, số hóa đơn/);
     await box.first().fill(target.referenceNumber);
     await row.getByText("Đã link").waitFor();
     check("C2 bảng hiện hóa đơn đã link", true);
@@ -313,6 +319,7 @@ try {
     hasTouch: true,
   });
   const m = await uiLogin(mobile);
+  await m.clock.setFixedTime(now);
   await step("G1 mobile: trang và drawer", m, async () => {
     const wait = listResponse(m);
     await m.goto(`${PAGE_URL}?tab=bank`, { waitUntil: "domcontentloaded" });

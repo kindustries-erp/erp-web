@@ -17,7 +17,12 @@ import type { InvoiceMatchActions } from "../components/organisms/invoice-relate
 /** Phần cấn trừ trong tab con Chứng từ liên kết, do module cấp. */
 export interface InvoiceDrawerNetoffTab {
   content: React.ReactNode;
-  /** Nút ở footer khi đang mở tab này. */
+  /** Số khoản đang cấn, hiện cạnh tên phần */
+  count?: number;
+  /** Liên kết tra cứu dòng tiền, không trừ công nợ */
+  links?: React.ReactNode;
+  linksCount?: number;
+  /** Nút ở footer khi đang mở phần cấn trừ. */
   actions?: DrawerAction[];
   /** Còn phiếu nháp chưa cấn: đóng drawer phải hỏi. */
   dirty?: boolean;
@@ -26,7 +31,7 @@ export interface InvoiceDrawerNetoffTab {
 /** Nội dung cần gọi API, module cấp. Thiếu mục nào thì tab tương ứng ẩn. */
 export interface InvoiceDrawerPanels {
   accounting?: React.ReactNode;
-  /** Sơ đồ chứng từ liên kết, hiện trên phần cấn trừ */
+  /** Sơ đồ chứng từ liên kết, một phần của tab con Chứng từ liên kết */
   traceability?: React.ReactNode;
   /** Danh sách hóa đơn cùng đối tác */
   partnerInvoices?: React.ReactNode;

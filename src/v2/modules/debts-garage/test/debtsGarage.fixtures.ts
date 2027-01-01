@@ -40,6 +40,30 @@ export const debtsAnalyticsFixture: DebtAnalytics = {
     defaultRiskProvision: { receivableRisk: 0, payableRisk: 0, netRisk: 0 },
   },
   cashTrend: [],
+  months: [
+    {
+      month: "2026-12",
+      receivable: {
+        total: 100_000_000,
+        paid: 60_000_000,
+        remaining: 40_000_000,
+        caseCount: 9,
+        remainingBy: { customer: 32_000_000, insurer: 8_000_000 },
+      },
+      payable: {
+        total: 80_000_000,
+        paid: 30_000_000,
+        remaining: 50_000_000,
+        caseCount: 5,
+        remainingBy: {
+          parts: 29_000_000,
+          outsource: 14_000_000,
+          commission: 7_000_000,
+          unclassified: 2_000_000,
+        },
+      },
+    },
+  ],
   topReceivableCustomers: [
     {
       groupBy: "vehicle",

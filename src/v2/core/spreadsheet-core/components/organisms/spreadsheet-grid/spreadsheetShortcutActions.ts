@@ -51,6 +51,7 @@ export function buildSpreadsheetShortcutActions(
     onInsertRows,
     onInsertCols,
     onEditNote,
+    onStepSheet,
   } = params;
   const active = selection.start;
   const shortcuts: Partial<Record<SpreadsheetShortcut, () => void>> = {
@@ -85,6 +86,8 @@ export function buildSpreadsheetShortcutActions(
       else onInsertRows?.();
     },
     [SpreadsheetShortcut.EDIT_NOTE]: onEditNote,
+    [SpreadsheetShortcut.PREV_SHEET]: () => onStepSheet?.(-1),
+    [SpreadsheetShortcut.NEXT_SHEET]: () => onStepSheet?.(1),
     [SpreadsheetShortcut.FIND]: onOpenFind && (() => onOpenFind(false)),
     [SpreadsheetShortcut.REPLACE]: onOpenFind && (() => onOpenFind(true)),
     [SpreadsheetShortcut.SELECT_ALL]: () =>

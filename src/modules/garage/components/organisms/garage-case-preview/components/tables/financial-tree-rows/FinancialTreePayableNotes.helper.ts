@@ -1,6 +1,5 @@
 import type { TFunction } from "i18next";
 import type { PayableAdjustment } from "../../../../../../utils/garageCasePayable";
-import { calculatePercentage } from "./FinancialTreeReceivables.helper";
 import type { FinancialTreeItem } from "./FinancialTree.type";
 
 /**
@@ -9,7 +8,6 @@ import type { FinancialTreeItem } from "./FinancialTree.type";
  */
 export function buildPayableNoteItems(
   adjustment: PayableAdjustment,
-  payableAmount: number,
   t: TFunction,
 ): FinancialTreeItem[] {
   const notes: [string, number | undefined, string, string][] = [
@@ -43,6 +41,5 @@ export function buildPayableNoteItems(
       iconType: "CASH",
       isNote: true,
       amount: Number(amount),
-      percentOfTotal: calculatePercentage(Number(amount), payableAmount),
     }));
 }

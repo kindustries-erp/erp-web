@@ -5,6 +5,7 @@ import { V2Button, V2Text } from "@/v2/shared/components/atoms";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useV2OverlayZIndex } from "@/v2/shared/context/V2DrawerLayerContext";
 import { cn } from "@/v2/shared/utils/cn";
+import { withEscapeClaim } from "@/v2/shared/utils/escapeLayer";
 import type { V2BottomSheetProps } from "./V2BottomSheet.type";
 
 export const V2BottomSheet: React.FC<V2BottomSheetProps> = ({
@@ -35,6 +36,7 @@ export const V2BottomSheet: React.FC<V2BottomSheetProps> = ({
       <SheetContent
         side="bottom"
         hideCloseButton
+        onEscapeKeyDown={withEscapeClaim()}
         style={zIndex ? { zIndex } : undefined}
         overlayStyle={zIndex ? { zIndex } : undefined}
         data-testid="v2-bottom-sheet-content"

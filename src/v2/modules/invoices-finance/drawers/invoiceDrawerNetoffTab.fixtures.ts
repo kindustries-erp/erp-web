@@ -1,11 +1,13 @@
 import type { InvoiceDrawerNetoffTabProps } from "./InvoiceDrawerNetoffTab";
+import type { InvoiceDrawerVoucherLinksProps } from "./InvoiceDrawerVoucherLinks";
 
 const noop = (): undefined => undefined;
 
-/** State giả của tab cấn trừ cho test và story. */
+/** State giả của phần cấn trừ và liên kết tra cứu cho test và story. */
 export function netoffTabFixture({
   hiddenAmount = 0,
-}: { hiddenAmount?: number } = {}): InvoiceDrawerNetoffTabProps {
+}: { hiddenAmount?: number } = {}): InvoiceDrawerNetoffTabProps &
+  InvoiceDrawerVoucherLinksProps {
   return {
     invoice: {
       id: "inv-1",

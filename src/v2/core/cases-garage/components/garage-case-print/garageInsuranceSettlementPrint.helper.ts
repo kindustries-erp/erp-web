@@ -1,5 +1,6 @@
 import type { GarageCaseDetail, GarageCaseInvoiceLine } from "../../cases";
 import { computeGarageCaseEntrySummary } from "../garage-case-entry/garageCaseEntrySummary.helper";
+import { sumGarageEntryLinesTotals } from "../garage-case-entry/garageCaseEntryLines.helper";
 import { createGarageCaseQuoteDraft } from "../garage-case-entry/garageCaseEntryQuote.helper";
 import { buildGarageInvoiceQuotePrint } from "./garageCaseInvoicePrint.helper";
 import {
@@ -31,6 +32,22 @@ export interface GarageSettlementPartyAmounts {
   afterTax: number;
 }
 
+/** Nội bộ thanh toán không có thuế. */
+const untaxed = (value: number): GarageSettlementPartyAmounts => ({
+  preTax: value,
+  tax: 0,
+  afterTax: value,
+});
+/** Tổng phiếu: phần khách và bảo hiểm phải trả cộng nội bộ thanh toán. */
+const withInternal = (
+  due: GarageSettlementPartyAmounts,
+  internalPaid: number,
+): GarageSettlementPartyAmounts => ({
+  preTax: r2(due.preTax + internalPaid),
+  tax: due.tax,
+  afterTax: r2(due.afterTax + internalPaid),
+});
+
 const NONE: GarageSettlementPartyAmounts = {
   preTax: 0,
   tax: 0,
@@ -46,11 +63,22 @@ function buildSettlementSplit(record: GarageCaseDetail) {
   const { services, parts } = buildGarageRepairQuotePrint(record);
   const lines = [...services.rows, ...parts.rows];
   const lineTotal = sumBy(lines, (row) => row.afterDiscount);
+  // Phiếu KGara in số đã lưu nên đối chiếu bằng đúng tổng các dòng đang lưu, không bằng số đã làm tròn để in.
+  const amounts =
+    record.origin === "KGARA_SYNC"
+      ? sumGarageEntryLinesTotals(record.services)
+      : {
+          beforeTax: lineTotal,
+          withTax: sumBy(
+            lines,
+            (row) => row.afterDiscount * (1 + (row.taxRate ?? 0) / 100),
+          ),
+        };
   const s = computeGarageCaseEntrySummary(
     record,
     createGarageCaseQuoteDraft(record),
-    lineTotal,
-    sumBy(lines, (row) => row.afterDiscount * (1 + (row.taxRate ?? 0) / 100)),
+    amounts.beforeTax,
+    amounts.withTax,
   );
   // KGara lưu tỷ lệ 0 khi giảm giá bằng số tiền: suy tỷ lệ từ số tiền để không in 0%.
   const base = record.quoteDetail?.preTaxAmount || lineTotal;
@@ -67,11 +95,18 @@ function buildSettlementSplit(record: GarageCaseDetail) {
         lines.some((row) => row.taxRate) || total.preTax <= 0
           ? 0
           : r2((afterTax / total.preTax - 1) * 100),
-      split: { internal: NONE, customer: total, insurer: NONE, total },
+      split: {
+        internal: untaxed(s.internalPaid),
+        customer: total,
+        insurer: NONE,
+        total: withInternal(total, s.internalPaid),
+      },
     };
   }
   const tax = s.fromKgara ? (record.vatAmount ?? s.totalTax) : s.totalTax;
-  const preTax = s.fromKgara ? r2(s.totalWithTax - tax) : s.afterDiscount;
+  const preTax = s.fromKgara
+    ? r2(s.totalWithTax - tax)
+    : r2(s.afterDiscount - s.internalPaid);
   const ratio = preTax > 0 ? s.totalWithTax / preTax : 1;
   const insurerPreTax = s.fromKgara
     ? r2(s.insurerAfterTax / ratio)
@@ -81,7 +116,7 @@ function buildSettlementSplit(record: GarageCaseDetail) {
     displayRate,
     ratePercent: s.fromKgara ? r2((ratio - 1) * 100) : s.insurerRate,
     split: {
-      internal: NONE,
+      internal: untaxed(s.internalPaid),
       customer: s.fromKgara
         ? {
             preTax: r2(preTax - insurerPreTax),
@@ -99,7 +134,10 @@ function buildSettlementSplit(record: GarageCaseDetail) {
         tax: insurerTax,
         afterTax: s.insurerAfterTax,
       },
-      total: { preTax, tax, afterTax: s.totalWithTax },
+      total: withInternal(
+        { preTax, tax, afterTax: s.totalWithTax },
+        s.internalPaid,
+      ),
     } satisfies Record<string, GarageSettlementPartyAmounts>,
   };
 }
@@ -161,7 +199,8 @@ export function buildGarageInsuranceSettlementPrint(
       due: {
         customer: split.customer.afterTax,
         insurer: split.insurer.afterTax,
-        total: split.total.afterTax,
+        // Nội bộ thanh toán không phải khoản chờ thu.
+        total: r2(split.total.afterTax - split.internal.afterTax),
       },
       paid: record.paidAmount ?? 0,
       payerCollection: record.payerCollection,

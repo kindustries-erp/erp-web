@@ -1,4 +1,5 @@
 import * as React from "react";
+import { V2_ELEVATED_SURFACE_CLASS } from "@/v2/shared/constants/v2Surface";
 import { cn } from "@/v2/shared/utils/cn";
 
 export interface V2OverviewCardProps extends React.HTMLAttributes<HTMLElement> {
@@ -12,7 +13,7 @@ const PADDING: Record<NonNullable<V2OverviewCardProps["padding"]>, string> = {
   lg: "p-5",
 };
 
-/** Card chuẩn cho trang tổng quan V2: nền surface, bo góc và box-shadow `var(--card-shadow)`. */
+/** Card chuẩn cho trang tổng quan V2: nền surface, bo góc và box-shadow `var(--panel-shadow)`. */
 export const V2OverviewCard: React.FC<V2OverviewCardProps> = ({
   as: Tag = "section",
   padding = "lg",
@@ -21,11 +22,7 @@ export const V2OverviewCard: React.FC<V2OverviewCardProps> = ({
   ...rest
 }) => (
   <Tag
-    className={cn(
-      "rounded-xl border border-border/60 dark:border-white/[0.06] bg-surface [box-shadow:var(--panel-shadow)] transition-shadow duration-150",
-      PADDING[padding],
-      className,
-    )}
+    className={cn(V2_ELEVATED_SURFACE_CLASS, PADDING[padding], className)}
     {...rest}
   >
     {children}

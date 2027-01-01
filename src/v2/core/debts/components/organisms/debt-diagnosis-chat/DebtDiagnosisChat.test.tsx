@@ -64,7 +64,7 @@ describe("DebtDiagnosisChat", () => {
     fireEvent.click(
       screen.getByRole("button", { name: "Hỏi vì sao khách còn nợ" }),
     );
-    const input = screen.getByPlaceholderText(/50E95703/);
+    const input = screen.getByPlaceholderText(/số phiếu hoặc số tiền/);
     fireEvent.change(input, { target: { value: "30A12345" } });
     fireEvent.submit(input.closest("form")!);
     const card = await screen.findByTestId("debt-diagnosis-case-PDV-0001");
@@ -86,7 +86,7 @@ describe("DebtDiagnosisChat", () => {
       /Việc cần làm: .*còn thiếu 148\.700/,
     );
     expect(screen.getByTestId("debt-diagnosis-summary").textContent).toMatch(
-      /30A12345: 1 phiếu, 1 cần xử lý, 0 đã xong/,
+      /PDV-0001 · 30A12345: 1 phiếu, 1 cần xử lý, 0 đã xong/,
     );
     expect(screen.getByText(/đến 17\/12\/2026/)).toBeDefined();
   });
@@ -204,6 +204,60 @@ describe("DebtDiagnosisChat", () => {
     fireEvent.click(await screen.findByRole("button", { name: /30A12345 ·/ }));
     await screen.findByTestId("debt-diagnosis-case-PDV-0001");
     expect(api.ask).toHaveBeenLastCalledWith("30A12345");
+  });
+
+  it("số tiền khớp nhiều phiếu: ghi khoản khớp, chọn thì hỏi theo id phiếu", async () => {
+    api.ask.mockResolvedValueOnce({
+      type: "CHOICES",
+      total: 12,
+      choices: [
+        {
+          key: "c1",
+          licensePlate: "30A12345",
+          customerName: "Khách mẫu A",
+          caseCount: 1,
+          outstanding: 5000,
+          query: "PDV-0001",
+          match: {
+            caseId: "c1",
+            caseCode: "PDV-0001",
+            matchedBy: ["CUSTOMER", "RECEIPT"],
+            voucherCodes: ["PT-0001"],
+          },
+        },
+      ],
+    });
+    render(tree({ question: "12tr5" }));
+    const choice = await screen.findByRole("button", {
+      name: /PDV-0001 · 30A12345/,
+    });
+    expect(screen.getByText(/Có 12 phiếu khớp, hiện 1 phiếu/)).toBeDefined();
+    expect(choice.textContent).toMatch(
+      /Khớp phần khách trả, phiếu thu PT-0001 · Còn nợ 5\.000/,
+    );
+    fireEvent.click(choice);
+    await screen.findByTestId("debt-diagnosis-case-PDV-0001");
+    expect(api.ask).toHaveBeenLastCalledWith("PDV-0001", "c1");
+  });
+
+  it("phiếu chưa có khoản phải thu: nêu trạng thái và cho mở phiếu", async () => {
+    api.ask.mockResolvedValue({
+      type: "NO_DEBT",
+      total: 1,
+      cases: [
+        {
+          caseId: "c9",
+          caseCode: "PDV-0009",
+          licensePlate: null,
+          statusName: "Báo giá",
+        },
+      ],
+    });
+    render(tree({ question: "PDV-0009" }));
+    expect(
+      await screen.findByText(/PDV-0009 đang ở trạng thái Báo giá/),
+    ).toBeDefined();
+    expect(screen.getByRole("button", { name: "Mở PDV-0009" })).toBeDefined();
   });
 
   it("hiện lỗi của server; mọi kết luận đều có chữ", async () => {

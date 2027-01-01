@@ -10,6 +10,8 @@ import type { ReconciliationReviewCellFormat } from "../../molecules/reconciliat
 export interface ReconciliationReviewView extends ReconciliationReviewCellFormat {
   /** Cột nghiệp vụ, chen giữa cột Trạng thái và cột Thông báo. */
   rowColumns: V2Column<ReconciliationReviewRow>[];
+  /** Cột Thông báo đứng ngay sau Trạng thái, không phải cuộn mới thấy. */
+  messagesFirst?: boolean;
 }
 
 export interface ReconciliationReviewDrawerProps {

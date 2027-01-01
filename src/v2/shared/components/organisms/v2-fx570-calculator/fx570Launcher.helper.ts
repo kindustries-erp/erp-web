@@ -5,6 +5,7 @@ export {
   FX570_RECORD_ID,
   getFx570MiniViewStatus,
   openFx570Calculator,
+  openNewFx570Calculator,
   toggleFx570Calculator,
   type OpenFx570Options,
 } from "@/v2/shared/utils/fx570Launcher";

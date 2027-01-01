@@ -83,7 +83,33 @@ export interface DebtCashTrendPoint {
   netCash: number;
 }
 
-/** Response `GET analytics`. */
+/** Phát sinh, đã thanh toán, còn lại của các khoản nợ phát sinh trong một tháng. */
+export interface DebtMonthAmounts {
+  total: number;
+  paid: number;
+  remaining: number;
+  caseCount: number;
+}
+
+export interface DebtMonth {
+  /** `yyyy-MM`, tháng phát sinh nợ (không phải tháng thu chi) */
+  month: string;
+  receivable: DebtMonthAmounts & {
+    /** Còn thu theo bên, cộng lại bằng `remaining` */
+    remainingBy: { customer: number; insurer: number };
+  };
+  payable: DebtMonthAmounts & {
+    /** Còn trả theo bên; `parts` đã gồm `unclassified` (chưa rõ phụ tùng hay gia công ngoài) */
+    remainingBy: {
+      parts: number;
+      outsource: number;
+      commission: number;
+      unclassified: number;
+    };
+  };
+}
+
+/** Response `GET overview`. */
 export interface DebtAnalytics {
   summary: DebtAnalyticsSummary;
   agingComparison: DebtAgingComparisonItem[];
@@ -102,6 +128,8 @@ export interface DebtAnalytics {
     };
   };
   cashTrend: DebtCashTrendPoint[];
+  /** Mọi tháng có phát sinh nợ, cũ trước mới sau; API cũ chưa trả. */
+  months?: DebtMonth[];
   topReceivableCustomers: DebtTopGroup[];
   topPayableSuppliers: DebtTopGroup[];
 }

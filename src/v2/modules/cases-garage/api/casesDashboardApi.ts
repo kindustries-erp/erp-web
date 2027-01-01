@@ -30,7 +30,7 @@ export const casesDashboardApi = {
     return data.sections ?? (data as unknown as CasesDashboardOverview);
   },
 
-  /** Số liệu chip tab của tháng hiện tại. */
+  /** Số liệu chip tab: số đếm theo tab và KPI của tháng hiện tại. */
   getStats: async (): Promise<V2StatsResponse> =>
     (await v2HttpClient.get<V2StatsResponse>(`${BASE}/stats`)).data,
 

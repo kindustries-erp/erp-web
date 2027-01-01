@@ -22,10 +22,11 @@ describe("DebtHorizonGrid", () => {
     render(<DebtHorizonGrid timeHorizons={horizons} onSelect={vi.fn()} />);
     expect(screen.getAllByRole("button")).toHaveLength(5);
     const card = screen.getByTestId("debt-horizon-criticalOverdue90Plus");
-    expect(card).toHaveTextContent("Quá hạn trên 90 ngày");
+    expect(card).toHaveTextContent("Trên 90 ngày");
+    expect(card).toHaveAttribute("title", "Quá hạn trên 90 ngày");
     expect(card).toHaveTextContent("Cảnh báo");
-    expect(card).toHaveTextContent("4.000.000 đ");
-    expect(card).toHaveTextContent("1.000.000 đ");
+    expect(card).toHaveTextContent("Phải thu4 tr");
+    expect(card).toHaveTextContent("Phải trả1 tr");
   });
 
   it("bấm thẻ gọi onSelect với mốc", () => {
@@ -39,6 +40,6 @@ describe("DebtHorizonGrid", () => {
     render(<DebtHorizonGrid loading onSelect={vi.fn()} />);
     expect(
       screen.getByTestId("debt-horizon-nextWeekDue"),
-    ).not.toHaveTextContent("đ");
+    ).not.toHaveTextContent("Phải thu");
   });
 });

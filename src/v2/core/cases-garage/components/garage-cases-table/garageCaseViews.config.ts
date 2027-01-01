@@ -67,8 +67,8 @@ const PROGRESS = [
 ];
 
 /**
- * Cột nhận diện phiếu, đứng đầu Tổng quan và Hiệu quả kinh doanh (bố cục KGara). Hãng xe không nằm ở đây:
- * các view đặt Hãng xe ngay trước cột Cảnh báo.
+ * Cột nhận diện phiếu, đứng đầu Tổng quan, Hiệu quả kinh doanh và Đối soát (bố cục KGara). Hãng xe không nằm
+ * ở đây: các view đặt Hãng xe ngay trước cột Cảnh báo.
  */
 const IDENTITY = [
   Key.STATUS_NAME,
@@ -105,6 +105,9 @@ const VISIBLE: Partial<Record<GarageCaseViewKey, Key[]>> = {
   ],
 };
 
+/** Số còn lại đã nằm trong ô phải thu, phải trả nên Đối soát tắt hai cột riêng. */
+export const AUDIT_BALANCE_COLUMNS = [Key.OUTSTANDING, Key.REMAINING_PAYABLE];
+
 // Đối soát dòng tiền: chỉ cột thu chi; lãi lỗ nằm ở Hiệu quả kinh doanh.
 const AUDIT_HIDDEN = [
   Key.VOUCHER_CUSTOMER,
@@ -121,6 +124,40 @@ const AUDIT_HIDDEN = [
   Key.PROFIT,
   Key.MARGIN,
   ...AMOUNT,
+  ...AUDIT_BALANCE_COLUMNS,
+];
+
+/** Các cột nhận diện, Thuế GTGT, Số hóa đơn, rồi tới thu chi. */
+const AUDIT_LEAD = [...IDENTITY, Key.VAT, Key.INVOICE_NUMBERS, ...PROGRESS];
+const AUDIT_TAIL = [Key.EINVOICES, Key.VEHICLE_BRAND, Key.DATA_WARNINGS];
+
+const ALL = [...INFO, ...AMOUNT, ...PROFIT, ...PROGRESS, Key.DATA_WARNINGS];
+/** Các cột cho trước, rồi mọi cột còn lại. */
+const withRest = (keys: Key[]) => [
+  ...keys,
+  ...ALL.filter((k) => !keys.includes(k)),
+];
+
+/** Các thứ tự mặc định cũ của Đối soát, để nhận ra bảng đã lưu mà người dùng chưa tự kéo cột. */
+export const PREVIOUS_AUDIT_ORDERS: readonly (readonly string[])[] = [
+  // Trước 2026-12-30.
+  [
+    ...INFO.filter((k) => k !== Key.VEHICLE_BRAND),
+    ...PROGRESS,
+    ...PROFIT,
+    ...AMOUNT,
+    Key.VEHICLE_BRAND,
+    Key.DATA_WARNINGS,
+  ],
+  // KINDU-6850: Thuế GTGT, Số hóa đơn ngay sau Trạng thái.
+  withRest([
+    Key.STATUS_NAME,
+    Key.VAT,
+    Key.INVOICE_NUMBERS,
+    ...IDENTITY.filter((k) => k !== Key.STATUS_NAME),
+    ...PROGRESS,
+    ...AUDIT_TAIL,
+  ]),
 ];
 
 export interface GarageCaseViewColumns {
@@ -128,32 +165,23 @@ export interface GarageCaseViewColumns {
   order: string[];
 }
 
-/** Tổng quan, Hiệu quả kinh doanh theo danh sách cố định; Đối soát đưa cột thu chi lên trước. */
+/** Tổng quan, Hiệu quả kinh doanh theo danh sách cố định; Đối soát xếp cột nhận diện, thu chi, rồi cột ẩn ở cuối. */
 export function garageCaseViewColumns(
   view: GarageCaseViewKey,
 ): GarageCaseViewColumns {
-  const all = [...INFO, ...AMOUNT, ...PROFIT, ...PROGRESS, Key.DATA_WARNINGS];
   const fixed = VISIBLE[view];
   if (fixed) {
     const shown = new Set<string>(fixed);
-    const order = [...fixed, ...all.filter((k) => !shown.has(k))];
+    const order = withRest(fixed);
     return {
       order,
       visibility: Object.fromEntries(order.map((k) => [k, shown.has(k)])),
     };
   }
-  // Đối soát: Ngày kết thúc sau Dòng xe (theo INFO), Hãng xe ngay trước Cảnh báo như Tổng quan.
   const order =
     view === GarageCaseViewKey.AUDIT
-      ? [
-          ...INFO.filter((k) => k !== Key.VEHICLE_BRAND),
-          ...PROGRESS,
-          ...PROFIT,
-          ...AMOUNT,
-          Key.VEHICLE_BRAND,
-          Key.DATA_WARNINGS,
-        ]
-      : all;
+      ? withRest([...AUDIT_LEAD, ...AUDIT_TAIL])
+      : ALL;
   // Kỳ chủ yếu để lọc, trùng Ngày tiếp nhận hoặc Ngày kết thúc: ẩn ở mọi view, tự bật khi cần.
   const hidden = new Set<string>([
     Key.PERIOD_DATE,

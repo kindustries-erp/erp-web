@@ -42,6 +42,7 @@ export function applyV2SystemView(
     views: {
       customViews: current?.views?.customViews ?? [],
       pinnedFilters: current?.views?.pinnedFilters,
+      leadInfoKeys: current?.views?.leadInfoKeys,
       activeKey: key,
     },
   });

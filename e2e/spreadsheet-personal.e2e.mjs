@@ -1,9 +1,10 @@
 // E2E Personal Spreadsheets (/spreadsheet-personal):
 // Đăng nhập, mở /spreadsheet-personal từ menu CÁ NHÂN, nhập số kiểu VN & công thức =SUM(A1:A2),
 // Enter/mũi tên theo Excel không cuộn trang, giữ nháp khi rời trang rồi quay lại,
-// lưu bảng tính, F5 tải lại theo ?id=, xuất Excel (.xlsx) qua menu "Tệp" và dọn dữ liệu test.
+// lưu bảng tính, F5 tải lại theo ?id=, tải Excel (.xlsx) ở nút "Tải xuống" và dọn dữ liệu test.
 // Kiểm thêm: khối lệnh 2 x 44px, sheet bar 44px, khoảng cách tới navbar = tới footer,
 // nền/viền vùng quét A1:B2, đường lưới dark theme theo token --border.
+import { downloader } from "./spreadsheet-download.mjs";
 import { chromium } from "playwright-core";
 import { resolveApiUrl, resolveWebUrl } from "./e2e-ports.mjs";
 import { runSpreadsheetOpsChecks } from "./spreadsheet-personal-ops.mjs";
@@ -388,21 +389,13 @@ async function main() {
       new URL(savedUrl).search,
     );
 
-    // Export Excel qua menu "Tệp"
-    await page.getByRole("button", { name: "Tệp", exact: true }).click();
-    const [download] = await Promise.all([
-      page.waitForEvent("download", { timeout: 15000 }),
-      page
-        .locator("[data-v2-dropdown-panel]")
-        .getByRole("button", { name: "Xuất Excel" })
-        .click(),
-    ]);
-    if (!download.suggestedFilename().endsWith(".xlsx")) {
-      throw new Error(
-        `Unexpected download filename: ${download.suggestedFilename()}`,
-      );
-    }
-    console.log("PASS  exported .xlsx:", download.suggestedFilename());
+    // Tải Excel ở nút "Tải xuống"
+    const files = downloader(page);
+    await files.open("Excel");
+    const { name } = await files.save();
+    if (!name.endsWith(".xlsx"))
+      throw new Error(`Unexpected download filename: ${name}`);
+    console.log("PASS  exported .xlsx:", name);
 
     // Thao tác kiểu Excel (chạy sau khi lưu vì chèn dòng làm dời A3)
     await runSpreadsheetOpsChecks(page);

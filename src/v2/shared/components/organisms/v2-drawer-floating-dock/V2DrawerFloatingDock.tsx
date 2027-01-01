@@ -7,7 +7,7 @@ import { V2PopoverSide } from "@/v2/shared/types/v2-popover.type";
 import { cn } from "@/v2/shared/utils/cn";
 import { V2_FLOATING_DOCK_CONFIG } from "./V2DrawerFloatingDock.config";
 import {
-  useHasFloatingChatLauncher,
+  useFloatingChatLauncher,
   useMinimizedDockItems,
 } from "./V2DrawerFloatingDock.hook";
 import type { V2DrawerFloatingDockProps } from "./V2DrawerFloatingDock.type";
@@ -24,7 +24,7 @@ export const V2DrawerFloatingDock: React.FC<V2DrawerFloatingDockProps> = ({
   const { t } = useV2Translation();
   const { isMobile } = useViewport();
   const minimizedItems = useMinimizedDockItems();
-  const hasChatLauncher = useHasFloatingChatLauncher(minimizedItems.length > 0);
+  const chatLauncher = useFloatingChatLauncher(minimizedItems.length > 0);
 
   if (minimizedItems.length === 0) return null;
 
@@ -32,11 +32,13 @@ export const V2DrawerFloatingDock: React.FC<V2DrawerFloatingDockProps> = ({
   const hiddenCount = Math.max(0, minimizedItems.length - visibleItems.length);
 
   const positionClass = isMobile
-    ? hasChatLauncher
+    ? chatLauncher
       ? "right-4 bottom-[calc(env(safe-area-inset-bottom,0px)+9.5rem)]"
       : "right-4 bottom-[calc(env(safe-area-inset-bottom,0px)+5.5rem)]"
-    : hasChatLauncher
-      ? "right-6 bottom-24"
+    : chatLauncher
+      ? chatLauncher === "raised"
+        ? "right-6 bottom-40"
+        : "right-6 bottom-24"
       : "right-6 bottom-10";
 
   return (

@@ -8,27 +8,45 @@ import { SPREADSHEET_TONE as TONE } from "../../../utils/spreadsheetTone";
 import { SpreadsheetToolbarButton } from "../spreadsheet-toolbar";
 
 export interface SheetTabsBarProps {
-  sheets: SpreadsheetSheet[];
+  sheets: Pick<SpreadsheetSheet, "id" | "name">[];
   activeSheetId: string;
-  stats: { sum: number; avg: number; count: number; numericCount: number };
+  stats?: {
+    sum: number;
+    avg: number;
+    count: number;
+    numericCount: number;
+  } | null;
   onSelectSheet: (id: string) => void;
-  onAddSheet: () => void;
-  onRenameSheet: (id: string, name: string) => void;
-  onRemoveSheet: (id: string) => void;
+  /** Ba hàm dưới không truyền thì thanh chỉ để chuyển sheet. */
+  onAddSheet?: () => void;
+  onRenameSheet?: (id: string, name: string) => void;
+  onRemoveSheet?: (id: string) => void;
 }
+
+const NO_STATS = { sum: 0, avg: 0, count: 0, numericCount: 0 };
+const chipTone = (active: boolean) =>
+  active
+    ? cn(TONE.activeChip, "font-semibold")
+    : cn("border-transparent text-muted-foreground", TONE.hoverBg);
 
 export const SheetTabsBar: React.FC<SheetTabsBarProps> = ({
   sheets,
   activeSheetId,
-  stats,
+  stats: shownStats,
   onSelectSheet,
   onAddSheet,
   onRenameSheet,
   onRemoveSheet,
 }) => {
   const { t } = useV2Translation();
+  const stats = shownStats ?? NO_STATS;
+  const selectOnly = !onRenameSheet && !onRemoveSheet;
   const [editingId, setEditingId] = React.useState<string | null>(null);
   const [draftName, setDraftName] = React.useState("");
+  const rename = (id: string) => {
+    if (draftName.trim()) onRenameSheet?.(id, draftName.trim());
+    setEditingId(null);
+  };
 
   const fmt = (n: number) =>
     new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 4 }).format(n);
@@ -38,7 +56,11 @@ export const SheetTabsBar: React.FC<SheetTabsBarProps> = ({
       data-sheet-tabs-bar="true"
       className="flex h-11 shrink-0 items-center justify-between gap-2 rounded-xl border border-border bg-card px-2 shadow-xs"
     >
-      <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto [scrollbar-width:none]">
+      <div
+        role={selectOnly ? "tablist" : undefined}
+        title={t("v2.spreadsheet.action.switchSheetHint")}
+        className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto [scrollbar-width:none]"
+      >
         {sheets.map((sheet) => {
           const isActive = sheet.id === activeSheetId;
           if (editingId === sheet.id) {
@@ -48,22 +70,32 @@ export const SheetTabsBar: React.FC<SheetTabsBarProps> = ({
                 value={draftName}
                 autoFocus
                 onChange={(e) => setDraftName(e.target.value)}
-                onBlur={() => {
-                  if (draftName.trim())
-                    onRenameSheet(sheet.id, draftName.trim());
-                  setEditingId(null);
-                }}
+                onBlur={() => rename(sheet.id)}
                 onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    if (draftName.trim())
-                      onRenameSheet(sheet.id, draftName.trim());
-                    setEditingId(null);
-                  } else if (e.key === "Escape") {
-                    setEditingId(null);
-                  }
+                  if (e.key === "Enter") rename(sheet.id);
+                  else if (e.key === "Escape") setEditingId(null);
                 }}
                 className="h-7 w-28 text-xs"
               />
+            );
+          }
+
+          if (selectOnly) {
+            return (
+              <V2Button
+                key={sheet.id}
+                role="tab"
+                variant="ghost"
+                size="xs"
+                aria-selected={isActive}
+                onClick={() => onSelectSheet(sheet.id)}
+                className={cn(
+                  "h-auto shrink-0 rounded-md border px-2.5 py-1 text-xs",
+                  chipTone(isActive),
+                )}
+              >
+                {sheet.name}
+              </V2Button>
             );
           }
 
@@ -72,15 +104,11 @@ export const SheetTabsBar: React.FC<SheetTabsBarProps> = ({
               key={sheet.id}
               className={cn(
                 "group flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs cursor-pointer transition-colors",
-                isActive
-                  ? cn(TONE.activeChip, "font-semibold")
-                  : cn(
-                      "border-transparent text-muted-foreground",
-                      TONE.hoverBg,
-                    ),
+                chipTone(isActive),
               )}
               onClick={() => onSelectSheet(sheet.id)}
               onDoubleClick={() => {
+                if (!onRenameSheet) return;
                 setEditingId(sheet.id);
                 setDraftName(sheet.name);
               }}
@@ -88,7 +116,7 @@ export const SheetTabsBar: React.FC<SheetTabsBarProps> = ({
               <V2Text as="span" variant="body-sm" color="inherit">
                 {sheet.name}
               </V2Text>
-              {sheets.length > 1 && (
+              {onRemoveSheet && sheets.length > 1 && (
                 <V2Button
                   type="button"
                   variant="ghost"
@@ -109,7 +137,7 @@ export const SheetTabsBar: React.FC<SheetTabsBarProps> = ({
           );
         })}
 
-        {sheets.length < 10 && (
+        {onAddSheet && sheets.length < 10 && (
           <SpreadsheetToolbarButton
             label={t("v2.spreadsheet.action.addSheet", "Thêm trang tính")}
             icon={<Plus className="h-3.5 w-3.5" />}

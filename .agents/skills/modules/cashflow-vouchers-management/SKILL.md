@@ -47,11 +47,17 @@ description: Module tri thức Sao kê & sổ quỹ V2 trong erp-web (src/v2/mod
 - Phân loại / Mục đích chỉ phục vụ báo cáo; nhập sao kê không tự phân loại.
 - "Đã link" gồm link V2 (`LINK`) và cấn trừ V1 (`NET_OFF`, chỉ đọc). Link không trừ công nợ, không sinh bút toán.
 
+- Cột Loại (2026-12-31, KINDU-6984): khóa `voucherType` (Thu / Chi), đứng đầu bảng ở cả ba chế độ xem vì trang này không có cột Trạng thái; dựng bằng `buildCashflowKindColumn` của lõi (garage dùng khóa `cashflowKind` với bốn giá trị). Không ghim sẵn bộ lọc Loại.
+- Chế độ xem và hàng bộ lọc (2026-12-31, KINDU-6917): bảng Sao kê và Sổ quỹ có ba chế độ `CashflowManagementView` (Tổng quan, Đối soát hóa đơn, Tất cả cột) ở `cashflowManagement.views.ts`. `applyCashflowViewLayout` đặt thứ tự và `defaultHidden`, item dropdown mang `columns` rỗng nên "Đặt lại cột" về đúng chế độ đang chọn. Thêm cột mới phải khai vào đây.
+- Chế độ ban đầu (`useCashflowManagementViews`): đã chọn thì theo lựa chọn; chưa chọn mà đã tự ẩn hoặc sắp cột thì Tất cả cột; còn lại là Tổng quan. Mỗi tab nhớ riêng.
+- Ghim sẵn Kỳ, Mục đích, Cấn trừ (`cashflowManagementList.toolbar.ts`). Kỳ (`periodDate`, cột ẩn sẵn, theo ngày giao dịch) mở ở tháng này cho cả Sao kê và Sổ quỹ (`useCashflowTabQueries.ts`, KINDU-6971); số trên tab vẫn đếm mọi giao dịch. Biểu đồ Tổng quan theo tháng mở bảng bằng Kỳ, theo quý hoặc năm mở bằng khoảng `transDate`. Ô tài khoản/sổ quỹ không phải cột nên nằm ở `toolbarExtra` đầu hàng, không còn trong ngăn Bộ lọc; ô rộng 160px bằng ô tìm kiếm, chữ "Tài khoản: Tất cả" (KINDU-6990). Cột Ngày ghi ngày giờ một dòng (`inline`, 160px), cột Mã giao dịch 208px đủ hiện mã 18 ký tự. Gợi ý trong popup lọc chưa theo tài khoản đang chọn vì API chưa nhận tham số.
+
 ## Cấn trừ và đối chiếu (API `/api/v2/netoff-flow-finance`)
 
 - Mục "Cấn trừ hóa đơn" trong drawer (cần `INVOICES:READ`): `NetoffPanel` của `core/netoff`; module chỉ nối API (`cashflowNetoffApi`, `useCashflowNetoff`). Cấn trừ trừ công nợ thật, khác mục liên kết. Drawer hóa đơn dùng cùng panel với `perspective="target"` (hóa đơn chọn dòng tiền); thêm chữ đổi nghĩa thì khai ở `netoffText.hook.ts`.
 - Cấn theo đối tượng: dòng chưa có đối tượng thì chọn ngay trong tab (`.partner.tsx`, `BusinessPartnerPicker`, lưu qua sửa nhãn). Có đối tượng thì `NetoffPanel` nhận `partner` (thẻ công nợ, "Phân bổ tự động" đổ đề xuất của server vào phiếu nháp, "Để trên đối tượng" kèm link `/invoice-debts`, cảnh báo HĐ khác đối tượng). Tab Lịch sử dùng `NetoffHistoryList`.
 - Nút "Đối chiếu" trên trang: `ReconciliationFinanceDrawer` + `ReconciliationPanel` của `core/reconciliation`; core nhận `ReconciliationPort`, không biết URL. Drawer gọi `useReconciliationPanel(port, open)` và truyền `state` cho panel; nút "Áp dụng N thay đổi" ở footer.
+- Bước tải file (`ReconciliationFileStep`, dùng chung với đối soát phiếu dịch vụ): nút Theo tháng / Tùy chỉnh (`ReconciliationRangeField`, `useReconciliationRange`). Khoảng mặc định trọn tháng thì mở ở Theo tháng, còn lại mở ở Tùy chỉnh; thiếu một ngày thì khóa nút tải; `hideRange` ẩn cả cụm. E2E: `bun run e2e:period-filter-finance`.
 - `core/reconciliation` dùng chung với đối chiếu thu chi PDV (skill `garage-cases`): thêm loại `CREATE`/`MISMATCH`/`MISSING`, `selectable: false` là mục chỉ xem, `textScope` của port thay chữ chung theo module, `hideRange`/`accounts` rỗng ẩn ô ngày và ô tài khoản ở bước tải file.
 - KINDU-5149 (2026-12-18): core thêm drawer xem trước `ReconciliationReviewDrawer` (khi `preview.review` có và panel nhận `reviewView`) và `ReconciliationChange.warning` (mặc định không chọn). Đối chiếu sao kê không trả `review`, không truyền `reviewView`: vẫn dùng bảng khác biệt và nút áp dụng ở footer như cũ.
 - KINDU-5162 (2026-12-18): core lịch sử đổi nhãn theo loại lô (`historyStatusKey`: Đã xuất file, Chưa áp dụng, Đã áp dụng, Đã bỏ, Đã hoàn tác), cột "Đã áp / thay đổi", gợi ý "Ý nghĩa trạng thái". Port thêm tùy chọn `discard`, `downloadResult` (sao kê có từ KINDU-5193, xem dưới).
@@ -62,6 +68,7 @@ description: Module tri thức Sao kê & sổ quỹ V2 trong erp-web (src/v2/mod
 ## 4. Kiểm tra
 
 - Unit: `bunx vitest run src/v2/modules/cashflow-vouchers-management src/v2/core/cashflow-vouchers`
+- E2E: `bun run e2e:statement-invoice-filter-row` (chế độ xem, hàng bộ lọc; chung với Hóa đơn, không sửa chứng từ)
 - E2E: `bun run e2e:cashflow-netoff-v2` (cấn trừ, đối chiếu, hoàn tác, 390px; CÓ GHI DB và R2)
 - E2E: `bun run e2e:cashflow-management-v2` (xem, sửa nhãn, link) và `bun run e2e:cashflow-management-write-v2` (CÓ GHI DB: nhập tay BANK/CASH, file mẫu, xem tệp, kiểm tra, import, kiểm tra lại ra trùng, lịch sử, hoàn tác lô, khoảng thiếu sao kê, xuất Excel hai chế độ, mobile 390×844; 25/25 PASS ngày 2026-12-18 trên `erp_demo`). Xem skill `erp-e2e-playwright`.
 
@@ -94,3 +101,12 @@ description: Module tri thức Sao kê & sổ quỹ V2 trong erp-web (src/v2/mod
 - QR (`CashflowManagementPaymentQr`, chỉ ngân hàng): tiền vào lấy tài khoản công ty của dòng, tiền ra lấy ngân hàng và số tài khoản đối ứng. Thiếu số tài khoản hoặc không nhận ra ngân hàng thì ghi rõ thiếu gì (`cashflow-management-qr-gap`), không dựng mã đoán. Tạo tay tiền ra có thêm ô Ngân hàng nhận, Số tài khoản nhận.
 - Thẻ QR trên màn hình chỉ có mã và logo (`TransferQrCardVariant.QR_ONLY`), dùng chung với thu chi Garage. `CashflowQrDetails` chọn dòng thông tin phía trên mã: `NONE` khi form đã có ô, `ACCOUNT` hoặc `FULL` ở màn xem. Nút Tải ảnh QR nằm ở chân thẻ (`footer` của `TransferQrPreview`), chụp thẻ `FULL` dựng ẩn ngoài màn hình, nên ảnh vẫn đủ thông tin.
 - Ô chọn ngân hàng chỉ dựng phần đang thấy: E2E phải gõ tên để lọc.
+
+## Tìm theo số và chat "Hỏi về dòng tiền" (2026-12-30, KINDU-6797)
+
+- Ô tìm kiếm nhận số tiền và số hóa đơn; xử lý ở API, web chỉ đổi placeholder.
+- Khung hỏi đáp dùng chung với chat công nợ garage: `V2QuestionChat`, `V2ChatChoices`, `useV2QuestionChat` (`src/v2/shared`). Thẻ trả lời, kiểu, locale ở lõi: `core/cashflow-vouchers/components/organisms/cashflow-question-chat/`, `v2.cashflowVouchers.question.*`. Module giữ `api/cashflowQuestionApi.ts` (`POST /ask`) và gắn chat trong `overlays` của `CashflowManagementListPage`, nên chat có ở mọi tab.
+- Mã hiện cho người dùng là `referenceNumber || voucherCode` (`answerLineCode`), giống bảng và drawer. Chọn một dòng thì gửi `voucherCode` vì mã giao dịch có thể trùng.
+- "Mở chi tiết" gọi `drawer.openDetail(id)`; trên điện thoại chat đóng trước.
+- `V2FloatingChat` có `launcherAbovePagination`: nâng nút lên trên thanh phân trang (desktop). `V2DrawerFloatingDock` tự xếp cao hơn khi nút ở vị trí này. Trang có bảng nên bật.
+- E2E: `bun run e2e:cashflow-question` (10 kiểm tra, chỉ đọc).

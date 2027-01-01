@@ -38,8 +38,10 @@ export function useGarageCashflowListQuery(
 export const useGarageCashflowDashboardQuery = (
   dateFrom?: string,
   dateTo?: string,
+  enabled = true,
 ) =>
   useQuery({
+    enabled,
     queryKey: keys.dashboard(dateFrom, dateTo),
     queryFn: () => api.dashboard(dateFrom, dateTo),
     staleTime: 30_000,

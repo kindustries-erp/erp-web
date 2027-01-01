@@ -39,7 +39,6 @@ describe("QuoteReceivablesTable", () => {
 
     expect(screen.getByText("Tổng phải thu vụ việc")).toBeInTheDocument();
     expect(screen.getByText("1.296.000 ₫")).toBeInTheDocument();
-    expect(screen.getByText("100.0%")).toBeInTheDocument();
 
     const collectBtn = screen.getByRole("button", { name: /Thu tiền/i });
     expect(collectBtn).toBeInTheDocument();
@@ -104,13 +103,12 @@ describe("QuoteReceivablesTable", () => {
       />,
     );
 
-    expect(screen.getByText("HĐ Đầu ra #375")).toBeInTheDocument();
-    expect(screen.getByText("1.000.000 ₫")).toBeInTheDocument();
-    expect(screen.getByText("77.2%")).toBeInTheDocument();
-
+    // Khoản thu 296.000 ghép vào hóa đơn 375, phần còn lại là dòng chưa thu.
     expect(screen.getByText("Tiền mặt ngoài")).toBeInTheDocument();
     expect(screen.getByText("296.000 ₫")).toBeInTheDocument();
-    expect(screen.getByText("22.8%")).toBeInTheDocument();
+    expect(screen.getAllByText("HĐ 375")).toHaveLength(2);
+    expect(screen.getByText("704.000")).toBeInTheDocument();
+    expect(screen.getAllByText("Chưa thu")).toHaveLength(1);
   });
 
   it("calls onRemoveInvoice and onRemoveSettlement when delete buttons are clicked", () => {

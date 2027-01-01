@@ -7,5 +7,7 @@ export interface V2PanelProps {
   /** Phần tử bên phải tiêu đề (bộ chuyển, nút) */
   extra?: React.ReactNode;
   children: React.ReactNode;
+  /** Đổ bóng như `V2OverviewCard`; chỉ bật ở trang tổng quan, trong drawer để phẳng */
+  elevated?: boolean;
   className?: string;
 }

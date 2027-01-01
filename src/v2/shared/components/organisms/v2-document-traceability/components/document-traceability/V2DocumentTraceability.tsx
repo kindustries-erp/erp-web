@@ -122,6 +122,7 @@ export function V2DocumentTraceability(props: V2DocumentTraceabilityProps) {
         direction={direction}
         allowEdit={allowEdit}
         isFullscreen={isFullscreen}
+        heightClassName={props.heightClassName}
         allowedDocTypes={allowedDocTypes}
         canLink={canLink}
         onToggleDirection={trace.toggleDirection}

@@ -9,11 +9,14 @@ import {
   Workflow,
   MessageSquareText,
   ClipboardCheck,
+  Percent,
 } from "lucide-react";
 import { useAppStore, STATIC_TABS } from "@/core/config/appStore";
+import { useAuthStore } from "@/modules/auth/domain/authStore";
 import type { PageKey } from "@/shared/types";
 import { pageToUrl } from "@/shared/utils/pageUrl";
 import { useT } from "@/core/i18n";
+import { isAdminEmail as checkAdminEmail } from "@/v2/shared/utils/v2AdminEmail";
 import {
   type V2TabEntry,
   type V2TabItemData,
@@ -101,6 +104,7 @@ const TAB_ICONS: Partial<Record<PageKey, LucideIcon>> = {
   "settings-cash-fund": Banknote,
   "sys-tags": Settings,
   "custom-fields": Sliders,
+  "vat-rate-settings": Percent,
   "vehicle-check-settings": ClipboardList,
   "garage-customer-profiles": Contact,
   "garage-customer-care": MessageSquareText,
@@ -129,6 +133,7 @@ export function useV2AdaptedTabs(): {
     setTabOrder,
   } = useAppStore();
   const t = useT();
+  const isAdminEmail = checkAdminEmail(useAuthStore((s) => s.employee?.email));
 
   const tabLabel = (key: PageKey): string => {
     switch (key) {
@@ -141,13 +146,17 @@ export function useV2AdaptedTabs(): {
       case "erp-sales-orders":
         return t("nav.items.erpSalesOrders", "Đơn bán hàng");
       case "erp-customers":
-        return t("nav.items.customers", "Khách hàng");
+        return isAdminEmail
+          ? t("nav.items.customersOld", "Khách hàng (cũ)")
+          : t("nav.items.customers", "Khách hàng");
       case "after-sales":
         return t("nav.items.afterSales", "Sau bán hàng");
       case "purchasing":
         return t("nav.items.purchasing", "Mua hàng");
       case "erp-suppliers":
-        return t("nav.items.suppliers", "Nhà cung cấp");
+        return isAdminEmail
+          ? t("nav.items.suppliersOld", "Nhà cung cấp (cũ)")
+          : t("nav.items.suppliers", "Nhà cung cấp");
       case "inventory-dashboard":
         return t("nav.items.inventoryDashboard", "Tổng quan kho");
       case "erp-inventory-stock":
@@ -199,7 +208,9 @@ export function useV2AdaptedTabs(): {
       case "spreadsheet-personal":
         return t("nav.items.spreadsheetPersonal", "Bảng tính cá nhân");
       case "erp-invoices":
-        return t("nav.items.invoices", "Hóa đơn");
+        return isAdminEmail
+          ? t("nav.items.erpInvoicesLegacy", "Hóa đơn (legacy)")
+          : t("nav.items.invoices", "Hóa đơn");
       case "invoice-debts":
         return t("nav.items.debts", "Công nợ");
       case "opex":
@@ -211,7 +222,7 @@ export function useV2AdaptedTabs(): {
       case "journal-entries-finance":
         return t("nav.items.journalV2", "Nhật ký chung");
       case "financial-statements-finance":
-        return t("nav.items.financialStatementsV2", "Báo cáo tài chính (v2)");
+        return t("nav.items.financialStatementsV2", "Báo cáo tài chính");
       case "procurement-orders-erp":
         return t("nav.items.procurementOrdersErp", "Đơn mua chung");
       case "fixed-assets-finance":
@@ -234,7 +245,9 @@ export function useV2AdaptedTabs(): {
       case "erp-permissions-core":
         return t("nav.items.phanquyen", "Phân quyền");
       case "erp-activity-logs":
-        return t("nav.items.activitylog", "Nhật ký hoạt động");
+        return isAdminEmail
+          ? t("nav.items.activitylogOld", "Nhật ký hoạt động (cũ)")
+          : t("nav.items.activitylog", "Nhật ký hoạt động");
       case "settings-branch":
         return t("thietlap.tabs.chi-nhanh", "Chi nhánh");
       case "settings-bank":
@@ -245,6 +258,8 @@ export function useV2AdaptedTabs(): {
         return t("nav.items.sysTags", "Tags");
       case "custom-fields":
         return t("nav.items.customFields", "Trường tùy chỉnh");
+      case "vat-rate-settings":
+        return t("nav.items.vatRateSettings", "Thuế suất VAT");
       case "vehicle-check-settings":
         return t("nav.items.vehicleCheckSettings", "Cấu hình tiếp nhận xe");
       case "garage-customer-profiles":
@@ -252,15 +267,15 @@ export function useV2AdaptedTabs(): {
       case "garage-customer-care":
         return t("nav.items.garageCustomerCare", "Chăm sóc khách Zalo");
       case "customers-v2":
-        return t("nav.items.customersV2", "Khách hàng (v2)");
+        return t("nav.items.customersV2", "Khách hàng");
       case "suppliers-v2":
-        return t("nav.items.suppliersV2", "Nhà cung cấp (v2)");
+        return t("nav.items.suppliersV2", "Nhà cung cấp");
       case "invoices-finance":
-        return t("nav.items.invoicesV2", "Hóa đơn điện tử (v2)");
+        return t("nav.items.invoicesV2", "Hóa đơn");
       case "audit-logs-v2":
-        return t("nav.items.auditLogsV2", "Nhật ký hoạt động (v2)");
+        return t("nav.items.auditLogsV2", "Nhật ký hoạt động");
       case "admin-dashboard-v2":
-        return t("nav.items.adminDashboardV2", "Tổng quan Quản trị (v2)");
+        return t("nav.items.adminDashboardV2", "Tổng quan Quản trị");
       default:
         return key;
     }
@@ -282,7 +297,7 @@ export function useV2AdaptedTabs(): {
         isClosable: canCloseAny && !isStatic && !tab.pinned,
       };
     });
-  }, [openTabs, t]);
+  }, [openTabs, t, isAdminEmail]);
 
   const handleTabSelect = (instanceId: string) => {
     const target = openTabs.find((t) => t.instanceId === instanceId);

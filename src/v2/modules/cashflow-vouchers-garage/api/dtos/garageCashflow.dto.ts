@@ -3,6 +3,7 @@
  * `create-cashflow-voucher-garage.dto.ts` của erp-api). Tiền là number.
  */
 import type {
+  CashflowMonthFlow,
   CashflowVoucherQrFields,
   CashflowVoucherRecord,
 } from "@/v2/core/cashflow-vouchers";
@@ -79,7 +80,7 @@ export interface GarageCashflowListResultDto {
   summaries?: Record<string, V2SummaryMetric | null>;
 }
 
-/** `GET dashboard`: phiếu đã hủy không tính. */
+/** `GET overview`: phiếu đã hủy không tính. */
 export interface GarageCashflowDashboard {
   receiptPaid: number;
   paymentPaid: number;
@@ -87,6 +88,8 @@ export interface GarageCashflowDashboard {
   receiptExpected: number;
   paymentExpected: number;
   voucherCount: number;
+  /** Tiền vào, tiền ra 12 tháng (cũ trước, mới sau); API cũ chưa trả, và `stats` không có. */
+  months?: CashflowMonthFlow[];
 }
 
 /** `GET :id/allocations`: dòng có `reversedAt` là đã đảo (không còn trừ nợ). */

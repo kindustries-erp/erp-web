@@ -4,6 +4,7 @@ import {
   garageCaseQuoteDiscountAmount,
   type GarageCaseQuoteDraft,
 } from "./garageCaseEntryQuote.helper";
+import { computeGarageCaseUninsuredTotal } from "./garageCaseKgaraPricing.helper";
 
 const r2 = (v: number) => Math.round((v + Number.EPSILON) * 100) / 100;
 
@@ -12,7 +13,12 @@ export interface GarageCaseSummaryFigures {
   displayRate: number | null;
   afterDiscount: number;
   totalTax: number;
+  /** Số phải thu: bảo hiểm và khách, không gồm nội bộ thanh toán. */
   totalWithTax: number;
+  /** Nội bộ thanh toán, không có thuế. */
+  internalPaid: number;
+  /** Tổng phiếu: số phải thu cộng nội bộ thanh toán. */
+  grandTotal: number;
   fromKgara: boolean;
   insurerRate: number;
   insurerPreTax: number;
@@ -46,17 +52,20 @@ export function computeGarageCaseEntrySummary(
     preTaxAmount,
     linesWithTax,
   );
-  const afterDiscount = figures.afterDiscount;
-  const nonInsWithTax =
-    preTaxAmount > 0
-      ? r2((linesWithTax * afterDiscount) / preTaxAmount)
-      : linesWithTax;
+  const { afterDiscount, internalPaid } = figures;
   const totalWithTax = values.isInsuranceVehicle
     ? figures.totalWithTax
-    : preTaxAmount === 0 && linesWithTax === 0
-      ? (record.totalAmountWithTax ?? 0)
-      : nonInsWithTax;
-  const totalTax = Math.max(r2(totalWithTax - afterDiscount), 0);
+    : computeGarageCaseUninsuredTotal(
+        record,
+        values,
+        preTaxAmount,
+        linesWithTax,
+        afterDiscount,
+      );
+  const totalTax = Math.max(
+    r2(totalWithTax - (afterDiscount - internalPaid)),
+    0,
+  );
 
   const insurerRate = figures.withTax ? figures.ratePercent : 0;
   const insurerPreTax = figures.fromKgara
@@ -65,7 +74,10 @@ export function computeGarageCaseEntrySummary(
       : figures.insurer
     : figures.afterPenalty;
   const insurerTax = Math.max(r2(figures.insurer - insurerPreTax), 0);
-  const customerPreTax = Math.max(r2(afterDiscount - insurerPreTax), 0);
+  const customerPreTax = Math.max(
+    r2(afterDiscount - insurerPreTax - internalPaid),
+    0,
+  );
   const customerTax = Math.max(r2(figures.customer - customerPreTax), 0);
 
   return {
@@ -74,6 +86,8 @@ export function computeGarageCaseEntrySummary(
     afterDiscount,
     totalTax,
     totalWithTax,
+    internalPaid,
+    grandTotal: r2(totalWithTax + internalPaid),
     fromKgara: figures.fromKgara,
     insurerRate,
     insurerPreTax,

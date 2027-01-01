@@ -94,7 +94,7 @@ export const accountingGuideEn = {
   },
   "financial-statements-finance": {
     purpose:
-      "View the trial balance, income statement (B02), balance sheet (B01) and cash flow (B03) by month.",
+      "View the income statement (B02), cash flow (B03) and balance sheet (B01) by month, and the trial balance by period.",
     steps: [
       "Choose the year and the book (financial or management); turn on “Include pending entries” to preview.",
       "Trial balance tab: expand a split account to see each child account by branch.",

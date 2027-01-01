@@ -52,6 +52,12 @@ describe("V2StandardDrawer Organism - Desktop stack", () => {
       zIndex: "60",
       transform: "translateX(-20px)",
     });
+
+    const tinted = [
+      ...document.querySelectorAll<HTMLElement>("[data-v2-sheet-overlay]"),
+    ].filter((el) => !el.classList.contains("bg-transparent"));
+    expect(tinted).toHaveLength(1);
+    expect(tinted[0]).toHaveStyle({ zIndex: "59" });
   });
 
   it("closes only the topmost drawer when Escape key is pressed", () => {

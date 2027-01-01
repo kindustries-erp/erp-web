@@ -7,8 +7,8 @@ vi.mock("@/v2/shared/hooks/useV2HasPermission", () => ({
   useV2HasPermission: () => permission.value,
 }));
 vi.mock("@/v2/modules/cases-garage", () => ({
-  ReconciliationGarageDrawer: ({ target }: { target: unknown }) => (
-    <span data-testid="recon-drawer">{JSON.stringify(target)}</span>
+  ReconciliationGarageDrawer: ({ open }: { open: boolean }) => (
+    <span data-testid="recon-drawer">{String(open)}</span>
   ),
 }));
 
@@ -17,12 +17,12 @@ describe("useGarageReconcileLookup", () => {
     permission.value = true;
   });
 
-  it("có quyền: có mục Đối chiếu thu chi, bấm mở drawer theo kỳ", () => {
+  it("có quyền: có mục Đối soát thu chi & hóa đơn, bấm mở drawer theo kỳ", () => {
     const { result } = renderHook(() => useGarageReconcileLookup());
     expect(result.current.lookupItems.map((i) => i.key)).toEqual(["reconcile"]);
     act(() => result.current.lookupItems[0].onClick?.());
     render(<>{result.current.overlay}</>);
-    expect(screen.getByTestId("recon-drawer").textContent).toBe("{}");
+    expect(screen.getByTestId("recon-drawer").textContent).toBe("true");
   });
 
   it("không quyền: không có mục và không có drawer", () => {

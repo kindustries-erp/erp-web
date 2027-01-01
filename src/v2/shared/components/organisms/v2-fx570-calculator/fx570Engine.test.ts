@@ -165,4 +165,32 @@ describe("evaluateFx570Expression", () => {
     }
     expect(expr).toBe("1.500.000");
   });
+
+  it.each([
+    ["-3^2", -9],
+    ["-3²", -9],
+    ["(-3)^2", 9],
+    ["2^-1", 0.5],
+    ["2^3^2", 512],
+    ["2 × -3^2", -18],
+    ["5 - -3", 8],
+  ])("binds power tighter than unary minus: %s = %d", (expr, value) => {
+    expect(evaluateFx570Expression(expr)).toMatchObject({ ok: true, value });
+  });
+
+  it.each([
+    ["1000000 + 10%", 1100000],
+    ["1000000 - 5%", 950000],
+    ["100 + 10% + 10%", 121],
+    ["200 × 10%", 20],
+    ["100 + 50 × 10%", 105],
+    ["100 + (10%)", 100.1],
+    ["100 × (1 + 10%)", 110],
+    ["10%", 0.1],
+  ])(
+    "applies %% to the left side only right after +/-: %s = %d",
+    (e, value) => {
+      expect(evaluateFx570Expression(e)).toMatchObject({ ok: true, value });
+    },
+  );
 });

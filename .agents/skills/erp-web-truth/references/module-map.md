@@ -30,7 +30,7 @@ Tra module cần sửa ở bảng dưới, rồi đọc `../../modules/<module>/
 | `erp-invoice` | Module tri thức Quản lý Hóa đơn Điện tử & Dashboard Hóa đơn (ERP Invoices & Dashboard) trong erp-web |
 | `erp-suppliers` | Module tri thức Quản lý Đối Tác Kinh Doanh (Khách Hàng & Nhà Cung Cấp / Business Partners) trong erp-web |
 | `file-attachments` | Module web V2 file đính kèm dùng chung - client/hook src/v2/shared/files, organism V2AttachmentsPanel, tab "Tài liệu" ở drawer hóa đơn V2 và… |
-| `financial-statements-finance` | Trang Báo cáo tài chính (v2) /financial-statements-finance - 4 tab cân đối phát sinh, kết quả kinh doanh (B02), cân đối kế toán (B01), lưu c… |
+| `financial-statements-finance` | Trang Báo cáo tài chính /financial-statements-finance - 4 tab kết quả kinh doanh (B02), lưu chuyển tiền tệ (B03), cân đối kế toán (B01), cân… |
 | `fixed-assets-finance` | Module tri thức Tài sản và công cụ dụng cụ V2 trong erp-web (route /fixed-assets-finance, lõi src/v2/core/fixed-assets, module src/v2/module… |
 | `garage-cases` | Module tri thức Quản lý Vụ việc Dịch vụ Garage & Sửa chữa xe trên erp-web (Frontend) |
 | `garage-customers` | Module Frontend V2 Khách hàng garage (garage-customers, PageKey garage-customer-profiles) và ô SĐT khách dùng trên phiếu tiếp nhận, phiếu dị… |
@@ -53,6 +53,7 @@ Tra module cần sửa ở bảng dưới, rồi đọc `../../modules/<module>/
 | `v2-auth` | Module tri thức Đăng nhập V2 (V2LoginPage) theo kiến trúc ERP Web v2 (Atomic Design 5 tầng, Platform Split Desktop/Mobile, < 180 LoC, No Blu… |
 | `v2-foundation` | Module tri thức nền tảng V2 để dựng một module hoàn chỉnh (lấy erp-invoice làm chuẩn đối chiếu) trong erp-web: router và guard quyền, hook U… |
 | `v2-layout` | Module tri thức Kiến trúc Layout V2 (Floating 2-Cards, Platform Split Desktop/Mobile, Topbar 36px, Right Panel, TabBar, Sidebar) trong erp-w… |
+| `vat-rate-settings` | Trang Thuế suất VAT (`/vat-rate-settings`, Thiết lập chung) và mức VAT mặc định dùng chung cho phiếu dịch vụ, hóa đơn nháp - core `src/v2/co… |
 | `vehicle-receptions-garage` | Module Frontend V2 Phiếu tiếp nhận và bàn giao xe Garage (vehicle-receptions-garage) trong erp-web, ghép lõi họ vehicle-receptions (`src/v2/… |
 | `vinfast-parts-dashboard` | Module tri thức Giao diện Dashboard Tổng quan Phụ tùng VinFast trong erp-web |
 | `vinfast-parts-stock` | Module tri thức Giao diện Kho Phụ tùng VinFast (Tổng quan, Ô tô & Xe máy) trong erp-web |

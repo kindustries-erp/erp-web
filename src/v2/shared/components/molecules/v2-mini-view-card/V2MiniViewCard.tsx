@@ -3,7 +3,10 @@ import { useCanReadMiniViewDoc } from "@/v2/shared/context/miniViewPermissions";
 import { useMiniViewAdapterForType } from "@/v2/shared/context/V2MiniViewRegistryContext";
 import { useMiniCardTransform } from "@/v2/shared/hooks/useMiniCardTransform";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
-import { useV2MiniViewStore } from "@/v2/shared/stores/useV2MiniViewStore";
+import {
+  getMiniViewMaxHeight,
+  useV2MiniViewStore,
+} from "@/v2/shared/stores/useV2MiniViewStore";
 import { cn } from "@/v2/shared/utils/cn";
 import { V2MiniViewBody } from "./V2MiniViewBody";
 import type { V2MiniViewCardProps } from "./V2MiniViewCard.type";
@@ -47,6 +50,7 @@ export const V2MiniViewCard: React.FC<V2MiniViewCardProps> = ({
         width: effectiveEntry.width,
         height: effectiveEntry.height,
       },
+      maxHeight: getMiniViewMaxHeight(effectiveEntry.docType),
       onCommitBounds: (next) => updateBounds(effectiveEntry.instanceId, next),
       onFocus: () => bringToFront(effectiveEntry.instanceId),
     });

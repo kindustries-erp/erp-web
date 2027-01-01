@@ -24,6 +24,8 @@ export interface V2TraceViewContentProps {
   direction: TraceabilityLayoutDirection;
   allowEdit: boolean;
   isFullscreen: boolean;
+  /** Class chiều cao của sơ đồ khi không toàn màn hình */
+  heightClassName?: string;
   allowedDocTypes?: TraceabilityNodeType[];
   canLink: boolean;
   onToggleDirection: () => void;
@@ -44,6 +46,7 @@ export function V2TraceViewContent({
   direction,
   allowEdit,
   isFullscreen,
+  heightClassName = CANVAS_HEIGHT,
   allowedDocTypes,
   canLink,
   onToggleDirection,
@@ -57,7 +60,7 @@ export function V2TraceViewContent({
       <V2Skeleton
         className={cn(
           "w-full rounded-xl",
-          isFullscreen ? FULLSCREEN_HEIGHT : CANVAS_HEIGHT,
+          isFullscreen ? FULLSCREEN_HEIGHT : heightClassName,
         )}
       />
     );
@@ -67,7 +70,7 @@ export function V2TraceViewContent({
       <div
         className={cn(
           "w-full overflow-hidden rounded-xl border border-border bg-background",
-          isFullscreen ? FULLSCREEN_HEIGHT : CANVAS_HEIGHT,
+          isFullscreen ? FULLSCREEN_HEIGHT : heightClassName,
         )}
       >
         <V2TraceabilityCanvas

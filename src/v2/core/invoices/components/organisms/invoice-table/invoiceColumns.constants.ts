@@ -1,3 +1,4 @@
+import { VAT_PERCENT_RATES } from "@/v2/core/vat-rates";
 import type { V2FilterOption } from "@/v2/shared/types/v2-table";
 
 export const TAX_INVOICE_STATUS_OPTIONS: V2FilterOption[] = [
@@ -16,10 +17,10 @@ export const TAX_PROCESS_STATUS_OPTIONS: V2FilterOption[] = [
 ];
 
 export const VAT_RATE_OPTIONS: V2FilterOption[] = [
-  { value: "0", label: "0%" },
-  { value: "5", label: "5%" },
-  { value: "8", label: "8%" },
-  { value: "10", label: "10%" },
+  ...VAT_PERCENT_RATES.map((rate) => ({
+    value: String(rate),
+    label: `${rate}%`,
+  })),
   { value: "-1", label: "KCT (Không chịu thuế)" },
   { value: "-2", label: "KTT (Không tính thuế)" },
 ];

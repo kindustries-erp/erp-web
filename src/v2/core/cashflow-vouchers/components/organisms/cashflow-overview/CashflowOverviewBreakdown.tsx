@@ -43,7 +43,7 @@ export const CashflowOverviewBreakdown: React.FC<
     emptyLabel = o("empty"),
     extra?: React.ReactNode,
   ) => (
-    <V2Panel title={title} extra={extra}>
+    <V2Panel elevated title={title} extra={extra}>
       <V2RankedBarList
         items={items}
         color={color}

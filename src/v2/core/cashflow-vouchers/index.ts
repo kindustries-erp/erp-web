@@ -10,6 +10,7 @@ export * from "./domain/types/cashflowB03.types";
 export * from "./domain/types/cashflowOverview.types";
 export * from "./domain/types/cashflowPartnerFlow.types";
 export * from "./domain/rules/cashflowOverview.rule";
+export * from "./domain/types/cashflowQuestion.types";
 export { cashflowAttributeLabels } from "./locales/cashflowAttributeLabels";
 export * from "./components/molecules";
 export * from "./components/organisms";

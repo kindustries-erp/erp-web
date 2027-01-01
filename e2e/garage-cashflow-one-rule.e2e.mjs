@@ -217,14 +217,16 @@ try {
     JSON.stringify(paid).slice(0, 300),
   );
   const { tab } = await openFinancials();
-  const customerLine = page.getByTestId(`settlement-${customer.debtId}`);
-  await customerLine.getByText("Xong").waitFor();
+  const customerRow = page
+    .getByTestId("garage-reconciliation")
+    .getByRole("row", { name: new RegExp(paid.vouchers[0].code) });
+  await customerRow.getByText("Khớp", { exact: true }).waitFor();
   await flow.shot(
     page,
     "A",
     "same",
     [[tab, "Mở phiếu dịch vụ, chọn tab Tài chính"]],
-    { show: [customerLine] },
+    { show: [customerRow] },
   );
 
   // ---------- B. Gỡ sao kê, hủy phiếu ----------
@@ -333,16 +335,18 @@ try {
       note: "E2E",
     });
   await openFinancials();
-  const insurerLine = page.getByTestId(`settlement-${insurer.debtId}`);
-  await insurerLine.getByText("Chưa cấn với hóa đơn").waitFor();
+  const insurerRow = page
+    .getByTestId("garage-reconciliation")
+    .getByRole("row", { name: new RegExp(forInsurer.no) });
+  await insurerRow.getByText("Chưa cấn", { exact: true }).waitFor();
   flow.check(
     "C",
-    "Thiếu phần cấn thì không báo Xong",
-    (await insurerLine.getByText("Xong").count()) === 0,
+    "Thiếu phần cấn thì không báo Khớp",
+    (await insurerRow.getByText("Khớp", { exact: true }).count()) === 0,
   );
-  const fill = insurerLine.getByRole("button", { name: /^Bổ sung/ });
+  const fill = insurerRow.getByRole("button", { name: /^Bổ sung/ });
   await flow.shot(page, "C", "see", [[fill, "Bấm Bổ sung"]], {
-    show: [insurerLine],
+    show: [insurerRow],
   });
   await fill.click();
   const modal = page.getByTestId("settlement-modal");
@@ -363,16 +367,22 @@ try {
   ]);
   await ok.click();
   await modal.waitFor({ state: "detached" });
-  await insurerLine.getByText("Xong").waitFor();
+  await insurerRow.getByText("Khớp", { exact: true }).waitFor();
   flow.check(
     "C",
     "Bổ sung xong: đã cấn, công nợ không đổi",
     (await nettedOf(forInsurer.id)).length === 1 &&
       (await lineOf("INSURER")).outstanding === 0,
   );
-  await flow.shot(page, "C", "done", [[null, "Khoản của bảo hiểm hiện Xong"]], {
-    show: [insurerLine],
-  });
+  await flow.shot(
+    page,
+    "C",
+    "done",
+    [[null, "Dòng tiền của bảo hiểm ghi Khớp"]],
+    {
+      show: [insurerRow],
+    },
+  );
 
   // ---------- D. Khoản khác ----------
   const other = page.getByRole("button", { name: "Khoản khác", exact: true });
@@ -421,8 +431,9 @@ try {
   // ---------- Điện thoại ----------
   await page.setViewportSize({ width: 390, height: 844 });
   await openFinancials();
-  await insurerLine.waitFor();
-  const cancelPhone = await insurerLine.evaluate(
+  const phoneCard = page.getByTestId("settlement-RECEIVABLE");
+  await phoneCard.waitFor();
+  const cancelPhone = await phoneCard.evaluate(
     (el) => el.scrollWidth - el.clientWidth,
   );
   await other.scrollIntoViewIfNeeded();

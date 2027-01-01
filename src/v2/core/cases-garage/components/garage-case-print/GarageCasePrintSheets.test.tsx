@@ -67,12 +67,15 @@ describe("Đã TT, Còn phải TT, Thu dư", () => {
     expect(screen.queryByText("Thu dư:")).toBeNull();
   });
 
-  it("báo giá xe bảo hiểm và quyết toán lệnh tách theo từng bên", () => {
+  it("báo giá xe bảo hiểm dừng ở Tổng cộng; quyết toán lệnh tách đã trả theo từng bên", () => {
     const record = overpaidInsuranceCase();
     const { unmount } = render(<GarageRepairQuotePrintSheet record={record} />);
-    expect(splitRow("Đã TT")).toEqual(["0", "2,105,100", "0", "2,105,100"]);
+    expect(splitRow("Tổng cộng")).not.toBeNull();
+    for (const label of ["Đã TT", "Còn phải TT", "Thu dư"])
+      expect(splitRow(label)).toBeNull();
     unmount();
     render(<GarageInsuranceSettlementPrintSheet record={record} />);
+    expect(splitRow("Đã TT")).toEqual(["0", "2.105.100", "0", "2.105.100"]);
     expect(splitRow("Còn phải TT")).toEqual([
       "0",
       "0",

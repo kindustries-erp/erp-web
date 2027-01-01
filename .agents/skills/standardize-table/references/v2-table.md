@@ -204,6 +204,7 @@ const columns = useMemo<V2Column<Order>[]>(() => [
 ## 7. Hàng tổng (summary row) của V2StandardTable
 
 - Khai báo trên cột: `V2Column.summary = { variant: "qty" | "amount" | "count" | "label", label?, accessor?, total?, metricTitle?, unit? }`. Cột có `variant: "label"` hiển thị ô `Tổng cộng: ⓘ` mở popover số dòng; các cột có `variant` số hiển thị giá trị tương ứng; cột không có `summary` để ô trống.
+- Cần hai số trong một ô tổng (ví dụ tổng phải thu và còn phải thu): khai `summary.secondary = { apiKey, label, accessor? }`. Khung tự gửi `apiKey` trong `summary_keys` và gắn số API trả về; khác 0 thì tô `text-warning`. `label` đã dịch ở nơi gọi.
 - Desktop only: hàng tổng là `<tfoot>` cuối bảng (`summary/V2StandardTable.summary.row.tsx`), dùng `V2SubtotalSummaryCell`. Mobile không render.
 - Ô của hàng tổng `sticky bottom-0` với nền kính `V2_GLASS_SURFACE_CLASS` (cùng nền và `backdrop-blur-[16px]` với header, hằng số định nghĩa trong `V2StandardTable.header.tsx`): bảng ngắn thì hàng tổng nằm sát dòng cuối, bảng phải cuộn thì dính đáy vùng cuộn và dòng bên dưới mờ qua nền kính.
 - Popover của ô tổng (`V2SubtotalSummaryCell`) rộng 320px, giữ glass/blur; nhãn `truncate`, giá trị `shrink-0 whitespace-nowrap` để không tràn.
@@ -216,6 +217,9 @@ const columns = useMemo<V2Column<Order>[]>(() => [
 ## 8. Tìm kiếm toàn cục, query trên URL và dữ liệu từ khung trang
 
 - `V2TableQuery.search?: string` và `toolbar.search = { placeholder? }`: ô tìm kiếm (`V2SearchInput`, debounce 300ms, Enter/nút xóa áp dụng ngay) ở đầu cụm toolbar. Đổi tìm kiếm thì về trang 1; `resetAll` xóa luôn tìm kiếm. Chế độ `client` lọc theo giá trị mọi cột (dấu `;` nhiều từ khóa, `"..."` khớp chính xác); chế độ `server` chỉ báo `query.search`.
+- Từ khóa và bộ lọc cột luôn áp dụng cùng lúc, bảng không tự xóa điều kiện nào (KINDU-6905). Có từ khóa thì ô tìm kiếm đổi viền màu chính.
+- Ô tìm kiếm trên trang rộng cố định 160px (`sm:w-40`, mặc định của `V2SearchInput`), không giãn khi focus; dropdown cạnh hàng bộ lọc (tài khoản, kho) cũng `w-40` (KINDU-6990). Không đặt lại `sm:w-64` hay `focus-within:w-*`. Trong drawer, modal, trang điện thoại thì truyền `className="sm:w-full"`. Phím `Ctrl F` ghi trong tooltip, không có nhãn phím trong ô.
+- `fetchOptions` nhận thêm `tableSearch` (từ khóa của bảng), tách khỏi `search` (chữ gõ trong popup). Module có API hỗ trợ thì chuyển tiếp để popup chỉ đưa ra giá trị nằm trong kết quả tìm; mẫu: `useGarageCasesListColumns.ts`. Hiện chỉ `cases-garage` có. API khác chưa nhận tham số này thì đừng gửi. Đổi từ khóa thì popup bỏ danh sách cũ, không giữ làm dữ liệu tạm.
 - Bảng là uncontrolled: đồng bộ URL bằng `useV2TableUrlState` (truyền `initialQuery`, `onQueryChange`). Khi bảng nằm trong `V2ModulePage`, khung đã làm sẵn với tiền tố là khóa tab.
 - Chế độ `server` với hàng tổng: hook trả `summaries` (metric theo key) trong `useData`, khung gắn vào `summary.total/pageSubtotal/cumulative` của cột. Không tự cộng dồn tổng ở FE khi API đã trả số.
 - Bảng nhúng trong drawer: xem `v2-foundation` mục 5.
@@ -232,7 +236,8 @@ const columns = useMemo<V2Column<Order>[]>(() => [
 ## 10. Trạng thái tải và rỗng
 - Khi `loading` và không có dòng: desktop hiện các dòng skeleton theo từng cột đang hiển thị (`V2TableSkeletonRows`, `skeleton/V2TableSkeletonRows.tsx`, dùng `V2Skeleton`); mobile hiện 3 thẻ skeleton (`V2TableSkeletonCards`). Chữ "Đang tải dữ liệu..." giữ dưới dạng `sr-only` với `role="status"` (chỉ một phần tử).
 - Khi đang tải lại mà còn dòng: giữ dòng cũ, làm mờ (`opacity-60`), không chuyển sang skeleton.
-- Khi không tải và không có dòng: hiện `emptyLabel` (hoặc "Không có dữ liệu").
+- Khi không tải và không có dòng: không có điều kiện nào thì hiện `emptyLabel` (hoặc "Không có dữ liệu"). Có điều kiện thì hiện `V2TableEmptyNotice` (`empty/`, testid `v2-table-empty-notice`): liệt kê từ khóa, nhóm lọc nhanh (`filterGroup`) và từng bộ lọc cột, gỡ được từng cái. Bảng tự gắn, trang không phải khai gì.
+  - Có từ khóa và đang lọc cột ngày thì có nút "Bỏ lọc <tên cột>". "Bỏ tất cả bộ lọc" gọi `state.clearFilters()`, giữ từ khóa và sắp xếp; khác với `resetAll` xóa cả từ khóa.
 
 
 ## 11. Cấu trúc thư mục (cập nhật, mỗi component một folder)
@@ -244,7 +249,7 @@ const columns = useMemo<V2Column<Order>[]>(() => [
 ## 12. Chế độ xem tùy chỉnh và nhóm lọc (đã thay pill tabs)
 
 - **Pill tabs đã bỏ** (`toolbar.pillTabs` không còn). Nhóm lọc nhanh là `toolbar.filterGroup`, hiển thị trong popover chế độ xem dưới tiêu đề "Bộ lọc dữ liệu"; trigger ghép nhãn `"Tổng quan • Mới"` khi filter khác `allKey` (mặc định `"all"`). Chỉ có `filterGroup` (không có `viewModes`) thì trigger chỉ hiện nhãn filter.
-- **Tạo/sửa/xóa do bảng lo**: `toolbar.viewModes` chỉ nhận `items` (view hệ thống, luôn coi là `isSystem`), `activeKey`, `onSelect`. View tùy chỉnh (tên + cột hiện/ẩn + thứ tự) lưu ở `V2ViewPresetStorage`, mặc định `v2ViewPresetStorage` (store `useV2TablePreferencesStore`, đồng bộ server qua `PATCH /api/v1/app/table-preferences/:tableId`). Prop `viewPresetStorage` để thay adapter.
+- **Tạo/sửa/xóa do bảng lo**: `toolbar.viewModes` chỉ nhận `items` (view hệ thống, luôn coi là `isSystem`), `activeKey`, `onSelect`. View tùy chỉnh (tên + cột hiện/ẩn + thứ tự) lưu ở `V2ViewPresetStorage`, mặc định `v2ViewPresetStorage` (store `useV2TablePreferencesStore`, đồng bộ server qua `PATCH /api/v2/table-preferences/:tableId`; cách nạp về: mục 18). Prop `viewPresetStorage` để thay adapter.
 - **Chọn view tùy chỉnh**: bảng gọi `prefs.applyView` (cột + thứ tự, bỏ key lạ, không để ẩn hết cột) rồi gọi `viewModes.onSelect(baseKey)`. `baseKey` là view hệ thống nền lúc tạo. Chọn view hệ thống: item trong `viewModes.items` có `columns` (`{ visibility, order }`) thì bảng áp tại chỗ rồi mới gọi `onSelect`; không có `columns` thì chỉ gọi `onSelect`, không đụng cột. View hệ thống mới nên khai báo `columns` thay cho cách trang tự ghi preferences rồi dựng lại bảng. Chưa lưu cấu hình cột thì truyền `preferencesStorage` trả cột mặc định của view (mẫu: `useGarageCaseTableViews`).
 - **Nhớ lựa chọn**: bảng ghi `activeKey` (view đang chọn), `filterKey` (filter group) vào storage khi đổi, **không gọi callback lúc mount**. Consumer phải khôi phục state ban đầu bằng `readV2ViewState(tableId)` (`utils/v2ViewPresets.ts`) rồi đưa vào `filterGroup.activeKey` và `viewModes.activeKey`. Nếu consumer không làm vậy, bảng sẽ bỏ lựa chọn tùy chỉnh (vì `activeKey` không khớp `baseKey`).
 - **Mobile**: `viewModes` bị bỏ, không có hộp thoại view; `filterGroup` vẫn dùng được và được nhớ.
@@ -298,6 +303,29 @@ const columns = useMemo<V2Column<Order>[]>(() => [
 - **Dùng**: mỗi dòng trong ngăn Bộ lọc có nút ghim (`V2FilterRow`: `pinned`, `onTogglePin`). Cột đang ghim hiện thành nút trên hàng `toolbarExtra`, theo thứ tự ghim; bấm mở đúng popover lọc của cột. Cột ẩn vẫn ghim và lọc được.
 - **Lưu**: `V2ViewPresetState.pinnedFilters` (server: `views.pinnedFilters`, tối đa 50). `undefined` là chưa chọn lần nào nên theo `defaultPinnedKeys`; mảng rỗng là người dùng đã bỏ ghim hết nên giữ rỗng. Khóa không còn trong bảng thì bỏ qua.
 - **Code** (`filterpanel/`): `useV2PinnedFilters` (`V2StandardTable.pinnedfilters.hook.ts`), `V2TablePinnedFilters` (`V2StandardTable.pinnedfilters.tsx`, testid `pinned-filter-<key>`), `buildColumnPanelProps` (`V2StandardTable.columnpanel.ts`, dùng chung với thẻ và dòng lọc).
+- **Từ khóa**: bảng có hàng ghim thì từ khóa đang tìm hiện thành chip đầu hàng (`V2TablePinnedSearch`, testid `pinned-search`). Bảng không có hàng ghim thì không thêm hàng mới.
 - **Khoảng ngày trọn một tháng** hiện "Tháng MM/yyyy" (`v2ActiveFilterChips.ts`, option `monthLabel`).
 - **Cột chỉ lọc theo tháng**: khai `headerFilter.month("Kỳ")` thay cho `headerFilter.date`. Popup có lưới 12 tháng, nút đổi năm, Tháng này, Tháng trước (`V2MonthSlot`); khoảng gửi đi luôn là trọn tháng, bấm tháng là áp dụng và đóng popup. Trong ngăn Bộ lọc cũng là lưới tháng, chờ bấm Áp dụng.
+- **Mở bảng ở tháng này** (KINDU-6971): `useV2MonthDefaultFilter({ tabKey, groupKey, base })` (`shared/hooks`) trả `initialQuery`, `rememberQuery`, `resetKey`. `base` phải là hằng số ngoài component; `useData` gọi `rememberQuery(query)` trong effect; `resetKey` dùng làm `resetKey` của bảng. URL đã có bộ lọc thì không áp (trừ `<tab>.status`, `<tab>.month` và tham số ngoài bảng như `bankAccount`). Sang tháng mới, bảng đang ở tháng này tự chuyển; tháng tự chọn thì giữ. Khóa cột dùng chung `V2_PERIOD_DATE_KEY` = `periodDate`, API phải khai khóa này trước khi deploy web. Mở từ biểu đồ: `withV2MonthFilter`, `v2PeriodDateRanges` (`shared/utils/v2MonthFilter.ts`).
+- **Bộ lọc ngày đang áp dụng luôn hiện ở hàng ghim** dù chưa ghim (`withActiveDates`), để người dùng biết bảng đang thiếu dòng vì sao; gỡ lọc thì nút tự mất, không ghi vào cấu hình ghim.
+- **Chọn một tháng ngoài bảng** (form, drawer): `V2MonthPicker`, cùng lưới 12 tháng.
 - i18n: `v2.table.pinFilter`, `unpinFilter`, `pinnedFilterAll`, `monthLabel` (vi + en). Mẫu: `garageCasesTab.toolbar.ts`.
+- **Ghi chú dài** (`toolbarNote` của bảng, `footnote` của `V2ModuleListData`, KINDU-6917): nằm dòng riêng dưới hàng bộ lọc. Không nhét câu dài vào `toolbarExtra` vì đẩy bộ lọc xuống dòng.
+- **Bộ lọc không phải cột** (ví dụ tài khoản ngân hàng) không ghim được: đặt vào `toolbarExtra`, một ô cao 32px, nhãn nằm trong ô.
+
+## 17. Khối thông tin nổi bên trái khi cuộn ngang (`leadInfo`)
+
+- **Bật**: truyền `leadInfo: { max, defaultKeys, items }` cho `V2StandardTable` (chỉ desktop). Mỗi item có `key` trùng khóa cột, `label`, `value(row)` trả chữ, tùy chọn `className(row)` và `width` (px, để thẳng hàng; bỏ trống thì chiếm phần còn lại). Phải memo cấu hình, đổi tham chiếu là mọi dòng vẽ lại. Không truyền thì bảng không đổi gì.
+- **Khi nào hiện**: cột đã chọn nằm trái nhất đã cuộn khuất (`getLeadInfoThreshold`); các cột đã chọn đều ẩn thì hiện khi bắt đầu cuộn. `useV2LeadInfoScroll` gắn `data-lead-visible` lên khung cuộn (`group/lead`), CSS lo ẩn hiện, không qua React state.
+- **Vẽ**: `V2TableRowLeadInfo` nằm trong ô cuối dòng (`V2TableRowEndCell`, `sticky right-0 z-[5]`, dưới header `z-20` và hàng tổng `z-10`), trải ngược sang trái `100cqw`. Khối rộng cố định `min(400px, 60cqw)`, nền đứng yên và mờ dần ở mép phải, che viền cột bên dưới. Không làm nền bám theo mép cột: viền chạy theo khi cuộn nhìn rối.
+- **Chọn**: ngăn Bộ lọc, tab Chế độ xem, mục "Thông tin nổi bên trái" (`V2TableLeadInfoSection`), chỉ có khi bảng bật `tableSettings`. Đủ `max` thì khóa ô còn lại.
+- **Lưu**: `V2ViewPresetState.leadInfoKeys` (server: `views.leadInfoKeys`, tối đa 10). `undefined` là theo mặc định của trang, mảng rỗng là đã tắt. Chung cho mọi chế độ xem của bảng.
+- **Test**: số chứng từ xuất hiện hai lần trong DOM (ô gốc và khối), dùng `findAllByText` hoặc khoanh vùng theo ô. Testid: `row-lead-info`, `lead-info-section`, `lead-info-count`. Mẫu: `garageCaseLeadInfo.config.ts`.
+
+## 18. Nạp cấu hình bảng từ server (2027-01-01, KINDU-7148)
+
+- **Khi nào nạp**: `src/App.tsx` gọi `useV2TablePreferencesReady(profile?.id)` mỗi lần mở app, đăng nhập hoặc đổi người dùng, rồi mới vẽ trang. Bảng chỉ đọc cấu hình lúc dựng (`useState` khởi tạo), nên không được nạp sau khi bảng đã hiện: bảng giữ bản cũ và có thể ghi ngược lên server. Chờ tối đa 3 giây (`V2_TABLE_PREFERENCES_TIMEOUT_MS`), quá giờ hoặc lỗi mạng thì dùng bản ở trình duyệt.
+- **Ưu tiên**: server ghi đè bản ở trình duyệt cùng `tableId`; bảng chỉ có ở trình duyệt được giữ. Bảng trong `unsynced` (đã đổi nhưng PATCH chưa thành công) giữ bản ở trình duyệt và gửi lại.
+- **Đổi người dùng**: store ghi `ownerId`; khác người thì bỏ hết cấu hình của người trước, không trộn.
+- **Dữ liệu thiếu**: server trả `{}` cho phần chưa lưu. `toTableMap` bù đủ khóa; phần rỗng thành `undefined` để trang dùng mặc định. Trường mới trong `views` phải thêm vào `parseViewPresetState`, không thì bị bỏ lúc nạp.
+- **E2E**: đặt cấu hình bằng API rồi mở lại trang. Sửa thẳng `localStorage` không còn tác dụng vì server được ưu tiên.

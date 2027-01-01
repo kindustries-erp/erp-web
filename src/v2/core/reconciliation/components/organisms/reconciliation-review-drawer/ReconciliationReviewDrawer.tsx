@@ -7,7 +7,10 @@ import {
 } from "@/v2/shared/components";
 import { V2TabBarVariant } from "@/v2/shared/components/molecules/v2-tab-bar";
 import "../../../reconciliation.locale";
-import { RECONCILIATION_REVIEW_TABS } from "../../../domain/rules/reconciliationReview.rule";
+import {
+  RECONCILIATION_REVIEW_TABS,
+  reviewRelinkKind,
+} from "../../../domain/rules/reconciliationReview.rule";
 import type { ReconciliationReviewTab } from "../../../domain/types/reconciliationReview.types";
 import { useReconciliationText } from "../../../hooks/useReconciliationText";
 import { ReconciliationReviewRowDetail } from "../../molecules/reconciliation-review-row-detail";
@@ -37,8 +40,8 @@ export const ReconciliationReviewDrawer: React.FC<
     [text],
   );
   const rowColumns = React.useMemo(
-    () => buildReviewRowColumns(text, view),
-    [text, view],
+    () => buildReviewRowColumns(text, view, props.changes),
+    [text, view, props.changes],
   );
   const rowCount = state.selectedRows.length;
   const rows = review.counts.rows;
@@ -101,7 +104,15 @@ export const ReconciliationReviewDrawer: React.FC<
           </div>
         }
         rightPanel={
-          <ReconciliationReviewRowDetail row={state.activeRow} {...view} />
+          <ReconciliationReviewRowDetail
+            row={state.activeRow}
+            relink={
+              state.activeRow
+                ? reviewRelinkKind(state.activeRow, props.changes)
+                : undefined
+            }
+            {...view}
+          />
         }
         actions={[
           { label: k("close"), variant: "secondary", onClick: onClose },

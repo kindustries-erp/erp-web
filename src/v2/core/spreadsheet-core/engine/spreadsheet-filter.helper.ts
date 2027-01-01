@@ -9,6 +9,17 @@ export function hasActiveColumnFilters(sheet: SpreadsheetSheet): boolean {
   );
 }
 
+/** Danh sách giá trị được giữ có thể dài hàng nghìn: tra bằng Set, nhớ theo chính mảng đó. */
+const allowedSets = new WeakMap<string[], Set<string>>();
+function allowedSet(allowed: string[]): Set<string> {
+  let set = allowedSets.get(allowed);
+  if (!set) {
+    set = new Set(allowed);
+    allowedSets.set(allowed, set);
+  }
+  return set;
+}
+
 /**
  * Dòng `row` có hiện khi lọc không. Dòng tiêu đề lọc và các dòng phía trên luôn hiện.
  * `getDisplay(addr)` trả chuỗi hiển thị của ô để so với giá trị được chọn trong bộ lọc.
@@ -33,7 +44,7 @@ export function rowPassesFilters(
   for (const [colKey, allowed] of Object.entries(sheet.columnFilters ?? {})) {
     if (!allowed || allowed.length === 0) continue;
     const display = getDisplay(formatCellAddress(row, Number(colKey)));
-    if (!allowed.includes(display)) return false;
+    if (!allowedSet(allowed).has(display)) return false;
   }
   return true;
 }

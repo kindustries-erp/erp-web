@@ -10,6 +10,7 @@ import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { V2PopoverSide } from "@/v2/shared/types/v2-popover.type";
 import { cn } from "@/v2/shared/utils/cn";
 import type { Fx570AngleMode } from "./fx570Calculator.type";
+import { V2Fx570AddButton } from "./V2Fx570AddButton";
 
 export interface V2Fx570DisplayToolbarProps {
   angleMode: Fx570AngleMode;
@@ -87,6 +88,7 @@ export const V2Fx570DisplayToolbar: React.FC<V2Fx570DisplayToolbarProps> = ({
       </div>
 
       <div className="flex items-center gap-0.5 shrink-0">
+        <V2Fx570AddButton />
         <AppTooltip
           content={historyLabel}
           side={V2PopoverSide.TOP}

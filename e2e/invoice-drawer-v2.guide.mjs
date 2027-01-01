@@ -186,29 +186,35 @@ export async function captureInvoiceDrawerGuide({
     await page.waitForTimeout(600);
     flow.check(
       "B",
-      "G5 mở đúng tab Tài liệu & PDF, có thanh PDF gốc, cột phải thu gọn sẵn",
+      "G5 mở đúng tab Tài liệu & PDF, có thanh PDF gốc, cột phải vẫn mở",
       (await tab(/Tài liệu & PDF/).getAttribute("aria-selected")) === "true" &&
         (await bar.count()) > 0 &&
-        (await right.getAttribute("aria-hidden")) === "true",
+        (await right.getAttribute("aria-hidden")) === "false" &&
+        (await right.boundingBox()).width > 200,
     );
-    const expand = drawer.getByRole("button", {
-      name: "Mở rộng cột thông tin phải",
+    const collapse = drawer.getByRole("button", {
+      name: "Thu gọn cột thông tin phải",
     });
     await flow.shot(page, "B", "side", [
-      [expand, "Bấm mũi tên ở đầu drawer để mở cột phải"],
+      [collapse, "Cần PDF rộng hơn: bấm mũi tên ở đầu drawer"],
     ]);
-    await expand.click();
+    await collapse.click();
+    await page.waitForTimeout(600);
+    const hiddenOnPdf = await right.getAttribute("aria-hidden");
+    await tab(/Dòng hàng/).click();
+    const hiddenOnLines = await right.getAttribute("aria-hidden");
+    await tab(/Tài liệu & PDF/).click();
+    await drawer
+      .getByRole("button", { name: "Mở rộng cột thông tin phải" })
+      .click();
     await page.waitForTimeout(600);
     flow.check(
       "B",
-      "G5b nút cột phải vẫn có ở tab tài liệu, bấm là mở lại",
-      (await right.getAttribute("aria-hidden")) === "false" &&
-        (await right.boundingBox()).width > 200,
+      "G5b thu gọn một lần thì mọi tab con cùng thu gọn, bấm lại là mở",
+      hiddenOnPdf === "true" &&
+        hiddenOnLines === "true" &&
+        (await right.getAttribute("aria-hidden")) === "false",
     );
-    await drawer
-      .getByRole("button", { name: "Thu gọn cột thông tin phải" })
-      .click();
-    await page.waitForTimeout(600);
     const upload = drawer.locator("input[type=file]").first();
     const uploadBox = drawer.getByText("Tải lên PDF gốc", { exact: true });
     await flow.shot(page, "B", "download", [

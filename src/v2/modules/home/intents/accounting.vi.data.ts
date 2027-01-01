@@ -92,8 +92,8 @@ export const accountingIntentsVi = {
     question: "Xem báo cáo tài chính B01, B02, B03",
     keywords: ["cân đối kế toán", "kết quả kinh doanh", "lưu chuyển tiền tệ"],
     steps: [
-      "Mở “Báo cáo tài chính (v2)”, chọn năm và sổ.",
-      "Xem tab “Cân đối phát sinh”, “Kết quả kinh doanh” (B02) và “Cân đối kế toán” (B01).",
+      "Mở “Báo cáo tài chính”, chọn năm và sổ.",
+      "Xem tab “Kết quả kinh doanh” (B02), “Cân đối kế toán” (B01) và “Cân đối phát sinh”.",
       "Lưu chuyển tiền tệ: xem tab “Lưu chuyển tiền tệ” (B03), lấy từ sao kê và sổ quỹ.",
     ],
   },

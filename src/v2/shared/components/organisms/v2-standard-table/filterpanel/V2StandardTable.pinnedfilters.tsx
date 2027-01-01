@@ -12,12 +12,14 @@ import { ColumnValueType } from "@/v2/shared/types/v2-table";
 import { Popover, PopoverContent, PopoverTrigger } from "@/v2/shared/ui";
 import { cn } from "@/v2/shared/utils/cn";
 import type { V2HeaderFilters } from "../hooks/V2StandardTable.filter.hook";
+import type { V2TableState } from "../hooks/V2StandardTable.state.hook";
 import { buildActiveFilterChips } from "../utils/v2ActiveFilterChips";
 import {
   buildColumnPanelProps,
   type V2ColumnFilterState,
 } from "./V2StandardTable.columnpanel";
 import type { V2FilterColumn } from "./V2StandardTable.filtercards";
+import { V2TablePinnedSearch } from "./V2StandardTable.pinnedsearch";
 import { useV2FilterValueLabels } from "./V2StandardTable.valuelabels.hook";
 
 interface PinnedFilterProps {
@@ -114,7 +116,7 @@ const PinnedFilter: React.FC<PinnedFilterProps> = ({
 
 export interface V2TablePinnedFiltersProps {
   columns: V2FilterColumn[];
-  state: V2ColumnFilterState;
+  state: V2ColumnFilterState & Pick<V2TableState, "setSearch">;
   filters: V2HeaderFilters;
   /** Nội dung sẵn có của hàng (`toolbarExtra`), đứng trước các bộ lọc ghim */
   lead?: React.ReactNode;
@@ -134,10 +136,17 @@ export const V2TablePinnedFilters: React.FC<V2TablePinnedFiltersProps> = ({
       monthLabel: true,
     }).map((chip) => [chip.columnKey, chip.summary]),
   );
+  const keyword = state.query.search?.trim();
   return (
     <div className="flex min-w-0 flex-1 items-center gap-2 max-sm:overflow-x-auto sm:flex-wrap">
       {/* Bọc lại để nội dung sẵn có không chiếm hết hàng, đẩy bộ lọc xuống dòng dưới */}
       {lead && <div className="shrink-0">{lead}</div>}
+      {keyword && (
+        <V2TablePinnedSearch
+          value={keyword}
+          onClear={() => state.setSearch("")}
+        />
+      )}
       {columns.map((column) => (
         <PinnedFilter
           key={column.key}

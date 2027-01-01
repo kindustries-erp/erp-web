@@ -1,107 +1,63 @@
-import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  garageReconWebApi,
+  reconciliationGarageApi,
+} from "../../api/reconciliationGarageApi";
+import { ReconciliationGarageDrawer } from "./ReconciliationGarageDrawer";
 
-const port = vi.hoisted(() => ({
-  queryKey: ["garage-recon-test"],
-  textScope: "v2.reconciliationGarage",
-  exportFile: vi.fn(),
-  preview: vi.fn(),
-  apply: vi.fn(),
-  history: vi.fn(),
-  downloadFile: vi.fn(),
-  revert: vi.fn(),
-  onDataChanged: vi.fn(),
-}));
-vi.mock("../../hooks/useReconciliationGaragePort", () => ({
-  GARAGE_RECON_TEXT_SCOPE: "v2.reconciliationGarage",
-  useReconciliationGaragePort: () => port,
+vi.mock("../../api/reconciliationGarageApi", () => ({
+  garageReconWebApi: { list: vi.fn() },
+  reconciliationGarageApi: { history: vi.fn() },
 }));
 vi.mock("@/v2/shared/hooks/useV2HasPermission", () => ({
   useV2HasPermission: () => true,
 }));
+const list = vi.mocked(garageReconWebApi.list);
+const history = vi.mocked(reconciliationGarageApi.history);
 
-import "../../reconciliationGarage.locale";
-import { ReconciliationGarageDrawer } from "./ReconciliationGarageDrawer";
-
-const renderDrawer = (target: { caseId?: string; caseCode?: string } | null) =>
+const setup = (open: boolean) =>
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <ReconciliationGarageDrawer target={target} onClose={vi.fn()} />
+      <ReconciliationGarageDrawer open={open} onClose={vi.fn()} />
     </QueryClientProvider>,
   );
 
-const change = (id: string, kind: "CREATE" | "MISMATCH" | "LINK_ADD") => ({
-  id,
-  kind,
-  entityCode: "GR-PDV-1",
-  linkCode:
-    kind === "CREATE"
-      ? "Thu 100.000 · Tiền mặt"
-      : kind === "LINK_ADD"
-        ? "Hóa đơn 1C26TAA 123"
-        : "PT-1",
-  field:
-    kind === "MISMATCH" ? "amount" : kind === "LINK_ADD" ? "invoice" : null,
-  before: null,
-  after: "100000.00",
-  current: null,
-  beforeLabel: null,
-  afterLabel: "100.000",
-  currentLabel: null,
-  conflict: false,
-  selectable: kind !== "MISMATCH",
-});
-
 describe("ReconciliationGarageDrawer", () => {
-  it("đang đóng thì không tải lịch sử", () => {
-    renderDrawer(null);
-    expect(port.history).not.toHaveBeenCalled();
-  });
-
-  it("một PDV: tiêu đề có mã, ẩn khoảng ngày", async () => {
-    port.history.mockResolvedValue({
+  beforeEach(() => {
+    list.mockReset().mockResolvedValue([]);
+    history.mockReset().mockResolvedValue({
       items: [],
       pagination: { page: 1, totalPages: 0, total: 0 },
     });
-    renderDrawer({ caseId: "c1", caseCode: "GR-PDV-1" });
+  });
+
+  it("đang đóng thì không gọi máy chủ", () => {
+    setup(false);
+    expect(list).not.toHaveBeenCalled();
+    expect(history).not.toHaveBeenCalled();
+  });
+
+  it("có chọn kỳ, đang điền dở, lịch sử; không còn tải hay nạp file", async () => {
+    setup(true);
+    for (const title of ["Chọn kỳ", "Đang điền dở", "Lịch sử ghi"]) {
+      expect(screen.getByText(title)).toBeInTheDocument();
+    }
     expect(
-      screen.getAllByText("Đối chiếu thu chi GR-PDV-1").length,
+      (await screen.findAllByText("Chưa có lần đối soát nào")).length,
     ).toBeGreaterThan(0);
-    expect(screen.queryByText("Kỳ phiếu dịch vụ")).toBeNull();
+    expect(document.querySelector('input[type="file"]')).toBeNull();
+    expect(screen.queryByText(/Tải file Excel/)).toBeNull();
   });
 
-  it("xem trước: tạo phiếu và gắn chứng từ được chọn, dòng lệch chỉ xem, nút Áp dụng N dòng mở xác nhận", async () => {
-    port.history.mockResolvedValue({
-      items: [],
-      pagination: { page: 1, totalPages: 0, total: 0 },
-    });
-    port.preview.mockResolvedValue({
-      batchId: "b1",
-      errors: [],
-      changes: [
-        change("a", "CREATE"),
-        change("b", "MISMATCH"),
-        change("c", "LINK_ADD"),
-      ],
-    });
-    renderDrawer({});
-    const input = document.querySelector('input[type="file"]')!;
-    fireEvent.change(input, {
-      target: { files: [new File(["x"], "doi-chieu.xlsx")] },
-    });
-    const apply = () =>
-      screen.queryByRole("button", { name: /Áp dụng 2 dòng/ });
-    await waitFor(() => expect(apply()).toBeEnabled());
-    expect(screen.getAllByText("Chỉ xem").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("Gắn chứng từ").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("Hóa đơn 1C26TAA 123").length).toBeGreaterThan(
-      0,
+  it("bấm Tháng này mở trang đối soát ở tab mới", () => {
+    const open = vi.spyOn(window, "open").mockReturnValue(null);
+    setup(true);
+    fireEvent.click(screen.getByRole("button", { name: /Tháng này/ }));
+    expect(open.mock.calls[0][0]).toMatch(
+      /^\/garage-reconciliation\?from=\d{4}-\d{2}-01&to=/,
     );
-    fireEvent.click(apply()!);
-    expect(
-      screen.getAllByText("Áp dụng file đối chiếu").length,
-    ).toBeGreaterThan(0);
-    expect(port.apply).not.toHaveBeenCalled();
+    open.mockRestore();
   });
 });

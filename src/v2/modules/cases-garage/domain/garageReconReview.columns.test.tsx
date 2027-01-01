@@ -26,6 +26,16 @@ describe("garageReconReview.columns", () => {
     expect(formatGarageReconCell("note", "Tiền mặt")).toBe("Tiền mặt");
   });
 
+  it("hàng của sheet Đối soát có Hạng mục và số phải thu/trả", () => {
+    const columns = buildGarageReconReviewColumns((k) => k);
+    const cell = (key: string) =>
+      columns
+        .find((c) => c.key === key)!
+        .cell(row({ category: "Thu bảo hiểm", debtAmount: 6000000 }), 0);
+    expect(cell("category")).toBe("Thu bảo hiểm");
+    expect(cell("debtAmount")).toBe(formatGarageReconCell("amount", 6000000));
+  });
+
   it("cột Hóa đơn gộp chiều, ký hiệu số, MST", () => {
     const invoice = buildGarageReconReviewColumns((k) => k).find(
       (c) => c.key === "invoice",

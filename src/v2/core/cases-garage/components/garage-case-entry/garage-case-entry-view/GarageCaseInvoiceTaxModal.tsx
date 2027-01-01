@@ -6,14 +6,15 @@ import {
   V2Text,
 } from "@/v2/shared/components";
 import { V2Modal } from "@/v2/shared/components/molecules/v2-modal";
+import { VAT_PERCENT_RATES } from "@/v2/core/vat-rates";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { formatQuoteNumber } from "../../garage-case-quote";
 import "../garageCaseEntry.locale";
 
-const QUICK_RATES = [5, 8, 10] as const;
+const QUICK_RATES = VAT_PERCENT_RATES.filter((rate) => rate > 0);
 
 export interface GarageCaseInvoiceTaxModalProps {
-  /** Thuế suất điền sẵn khi một phần hạng mục đã có thuế. */
+  /** Thuế suất điền sẵn: mức chung của các hạng mục đã có thuế, không có thì mức mặc định đang cài. */
   initialRate: number | null;
   /** Tổng phiếu có thuế theo thuế suất; `null` là theo các dòng hiện tại. */
   totalOf: (rate: number | null) => number;

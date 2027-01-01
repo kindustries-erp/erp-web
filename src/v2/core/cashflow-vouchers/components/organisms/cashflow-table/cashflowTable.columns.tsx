@@ -1,3 +1,4 @@
+import { TableColumnAlign } from "@/v2/shared/types/v2-table";
 import {
   V2TableDateCell,
   V2TableText,
@@ -8,7 +9,6 @@ import { headerFilter } from "@/v2/shared/components/organisms/v2-standard-table
 import {
   CashflowKind,
   CashflowOverdueBucket,
-  cashflowKind,
   cashflowOverdueDays,
 } from "../../../domain/rules/cashflowStatus.rule";
 import {
@@ -17,6 +17,7 @@ import {
 } from "../../../domain/types/cashflowVoucher.types";
 import { CashflowStatusBadge } from "../../molecules/cashflow-status-badge";
 import { buildCashflowAmountColumns } from "./cashflowTable.amounts";
+import { buildCashflowKindColumn } from "./cashflowTable.kind";
 import {
   buildCashflowTextColumns,
   type CashflowContentFormatter,
@@ -52,55 +53,6 @@ export const buildCashflowColumns = (
 
   const columns: V2Column<CashflowVoucherRecord>[] = [
     {
-      key: "transDate",
-      ...headerFilter.date(t(k("fields.transDate"), "Ngày")),
-      size: 120,
-      mobileSlot: "subtitle",
-      cell: (row) => (
-        <V2TableDateCell date={row.transDate} timeFallback={row.createdAt} />
-      ),
-    },
-    {
-      key: "voucherCode",
-      ...headerFilter(t(k("fields.voucherCode"), "Mã phiếu")),
-      size: 150,
-      mobileSlot: "title",
-      cell: (row) => (
-        <V2TableText
-          text={row.voucherCode}
-          enableCopy
-          onDetailClick={() => openDetail(row.id)}
-        />
-      ),
-    },
-    {
-      // Thu / Chi / Dự thu / Dự chi; lọc và sắp theo cột tính `cashflowKind` của API
-      key: "cashflowKind",
-      ...headerFilter.select(
-        t(k("fields.voucherType"), "Loại"),
-        opt("kind", Object.values(CashflowKind)),
-      ),
-      size: 90,
-      mobileSlot: "hidden",
-      accessor: cashflowKind,
-      cell: (row) => {
-        const kind = cashflowKind(row);
-        const expected =
-          kind === CashflowKind.EXPECTED_RECEIPT ||
-          kind === CashflowKind.EXPECTED_PAYMENT;
-        return (
-          <V2Text
-            as="span"
-            weight={expected ? undefined : "medium"}
-            color={row.voucherType === "PAYMENT" ? "destructive" : "success"}
-            className={expected ? "italic opacity-80" : undefined}
-          >
-            {t(k(`kind.${kind}`), kind)}
-          </V2Text>
-        );
-      },
-    },
-    {
       key: "status",
       ...headerFilter.select(
         t(k("fields.status"), "Trạng thái"),
@@ -112,6 +64,39 @@ export const buildCashflowColumns = (
         <CashflowStatusBadge
           status={row.status}
           voucherType={row.voucherType}
+        />
+      ),
+    },
+    // Thu / Chi / Dự thu / Dự chi; lọc và sắp theo cột tính `cashflowKind` của API
+    buildCashflowKindColumn(t, {
+      key: "cashflowKind",
+      kinds: Object.values(CashflowKind),
+    }),
+    {
+      key: "voucherCode",
+      ...headerFilter(t(k("fields.voucherCode"), "Mã phiếu")),
+      // Đủ cho mã 21 ký tự (DT-GARA-yymmdd-nnnnnn) cạnh nút xem và sao chép
+      size: 220,
+      mobileSlot: "title",
+      cell: (row) => (
+        <V2TableText
+          text={row.voucherCode}
+          enableCopy
+          onDetailClick={() => openDetail(row.id)}
+        />
+      ),
+    },
+    {
+      key: "transDate",
+      ...headerFilter.date(t(k("fields.transDate"), "Ngày")),
+      size: 160,
+      align: TableColumnAlign.RIGHT,
+      mobileSlot: "subtitle",
+      cell: (row) => (
+        <V2TableDateCell
+          date={row.transDate}
+          timeFallback={row.createdAt}
+          inline
         />
       ),
     },
@@ -151,3 +136,9 @@ export const buildCashflowColumns = (
     ...buildCashflowTextColumns(t, formatContent, showCaseCode),
   ];
 };
+
+/** Làm mờ phiếu đã hủy, cùng mức với bảng phiếu dịch vụ garage. */
+export const getCashflowRowClassName = (
+  row: Pick<CashflowVoucherRecord, "status">,
+) =>
+  row.status === CashflowVoucherStatus.CANCELLED ? "opacity-50" : undefined;

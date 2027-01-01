@@ -31,6 +31,7 @@ export const V2DatePicker: React.FC<V2DatePickerProps> = ({
   disabled = false,
   className,
   triggerClassName,
+  panelClassName,
   "aria-label": ariaLabel,
   open: controlledOpen,
   onOpenChange,
@@ -107,7 +108,7 @@ export const V2DatePicker: React.FC<V2DatePickerProps> = ({
           glass={false}
           hideCloseButton
           title={hint}
-          className="w-auto p-2"
+          className={cn("w-auto p-2", panelClassName)}
           triggerClassName="w-full"
           content={calendarNode}
         />

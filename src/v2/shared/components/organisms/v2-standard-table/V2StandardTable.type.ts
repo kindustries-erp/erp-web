@@ -2,6 +2,7 @@ import type {
   V2LinkedSelectFilter,
   V2QuickOperatorPreset,
 } from "@/v2/shared/components/molecules/v2-column-header-filter";
+import type { V2LeadInfoItem } from "@/v2/shared/components/molecules/v2-table-row-lead-info";
 import type { V2SelectionSummaryMetric } from "@/v2/shared/components/molecules/v2-selection-summary";
 import type { V2SubtotalVariant } from "@/v2/shared/components/molecules/v2-subtotal-summary-cell";
 import type { ReactNode } from "react";
@@ -44,6 +45,19 @@ export interface V2ColumnFilterSpec {
 }
 
 /** Ô tổng (subtotal + lũy kế + tổng toàn bộ) của một cột, hiện ở hàng tổng cuối bảng (desktop) */
+/** Số thứ hai trong ô tổng, hiện dưới số chính (ví dụ còn phải thu dưới tổng phải thu). */
+export interface V2ColumnSecondarySummary<T> {
+  /** Khóa tổng của API */
+  apiKey: string;
+  /** Chữ đứng trước số, ví dụ "Còn" */
+  label: string;
+  /** Lấy số để cộng theo dòng; mặc định đọc theo `apiKey` */
+  accessor?: (row: T) => unknown;
+  /** Chế độ `server`: do API trả, cùng nghĩa với số chính */
+  total?: number | null;
+  pageSubtotal?: number | null;
+}
+
 export interface V2ColumnSummary<T> {
   /** Loại số liệu hiển thị trong ô tổng */
   variant: V2SubtotalVariant;
@@ -66,6 +80,7 @@ export interface V2ColumnSummary<T> {
   metricTitle?: string;
   /** Đơn vị sau số, ví dụ "kg", "dòng" */
   unit?: string;
+  secondary?: V2ColumnSecondarySummary<T>;
 }
 
 export interface V2Column<T> {
@@ -106,6 +121,14 @@ export interface V2ColumnPreferencesStorage {
 export interface V2SelectionSummaryOption<T = unknown> {
   primaryKey?: string;
   extraMetrics?: (rows: T[]) => V2SelectionSummaryMetric[];
+}
+
+/** Khối thông tin nổi bên trái khi cuộn ngang (desktop); nên memo để dòng không vẽ lại */
+export interface V2LeadInfoConfig<T> {
+  /** Số thông tin tối đa người dùng được chọn */
+  max: number;
+  defaultKeys: string[];
+  items: V2LeadInfoItem<T>[];
 }
 
 export interface V2StandardTableProps<T> {
@@ -153,7 +176,11 @@ export interface V2StandardTableProps<T> {
   preferencesStorage?: V2ColumnPreferencesStorage;
   /** Lưu chế độ xem tùy chỉnh và filter group đang chọn; mặc định localStorage theo `tableId` */
   viewPresetStorage?: V2ViewPresetStorage;
+  /** Không truyền thì bảng không có khối nổi và không có mục chọn trong Cài đặt bảng */
+  leadInfo?: V2LeadInfoConfig<T>;
   toolbarExtra?: ReactNode;
+  /** Ghi chú dài, nằm dòng riêng dưới toolbar để không đẩy hàng bộ lọc ghim */
+  toolbarNote?: ReactNode;
   /** Cụm nút toolbar; có slot header của template thì tự hiển thị ở đó */
   toolbar?: V2TableToolbarConfig;
   className?: string;

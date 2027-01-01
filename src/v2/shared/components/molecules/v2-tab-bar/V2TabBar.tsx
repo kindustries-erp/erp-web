@@ -22,6 +22,7 @@ export const V2TabBar: React.FC<V2TabBarProps> = ({
   listClassName,
   ariaLabel,
   stretch,
+  activeLabelOnly,
   density,
   metricMode,
   equalWidth,
@@ -100,6 +101,7 @@ export const V2TabBar: React.FC<V2TabBarProps> = ({
       listClassName={listClassName}
       ariaLabel={ariaLabel}
       stretch={stretch}
+      activeLabelOnly={activeLabelOnly}
     />
   );
 };

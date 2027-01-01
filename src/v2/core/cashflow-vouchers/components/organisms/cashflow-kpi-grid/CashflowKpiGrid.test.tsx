@@ -11,18 +11,48 @@ const summary = {
   paymentExpected: 0,
   voucherCount: 7,
 };
+const range = {
+  from: "2026-12-01",
+  to: "2026-12-30",
+  compareFrom: "2026-11-01",
+  compareTo: "2026-11-30",
+};
+const card = (key: string) => screen.getByTestId(`cashflow-kpi-${key}`);
 
 describe("CashflowKpiGrid", () => {
-  it("hiện năm thẻ, ròng âm tô màu giảm, chú thích số phiếu", () => {
+  it("đủ năm số; ròng âm tô màu giảm và cùng cỡ chữ thẻ khác", () => {
     render(<CashflowKpiGrid summary={summary} />);
-    expect(screen.getAllByTestId(/^cashflow-kpi-/)).toHaveLength(6);
-    const net = within(screen.getByTestId("cashflow-kpi-netPaid"));
-    expect(net.getByText(/2\.000\.000/).className).toContain("text-down-fg");
-    expect(screen.getByText(/7 phiếu/)).toBeInTheDocument();
+    expect(card("receiptExpected")).toHaveTextContent("1.000.000 đ");
+    expect(card("paymentExpected")).toHaveTextContent("0 đ");
+    expect(within(card("netPaid")).getByText(/2\.000\.000/)).toHaveClass(
+      "text-2xl",
+      "text-down-fg",
+    );
+    expect(card("receiptPaid")).not.toHaveTextContent("so với");
   });
 
-  it("chưa có số thì không hiện chú thích", () => {
+  it("so với kỳ trước; tiền ra tăng không tô màu; kỳ trước bằng 0 thì ghi rõ", () => {
+    render(
+      <CashflowKpiGrid
+        summary={summary}
+        previous={{
+          ...summary,
+          receiptPaid: 2_000_000,
+          paymentPaid: 4_000_000,
+          netPaid: 0,
+        }}
+        range={range}
+      />,
+    );
+    expect(card("receiptPaid")).toHaveTextContent("▲ +50% so với 01/11–30/11");
+    expect(within(card("paymentPaid")).getByText(/\+25%/)).toHaveClass(
+      "text-muted-foreground",
+    );
+    expect(card("netPaid")).toHaveTextContent("Kỳ trước chưa có số để so");
+  });
+
+  it("chưa có số thì hiện gạch", () => {
     render(<CashflowKpiGrid />);
-    expect(screen.queryByText(/phiếu trong kỳ/)).not.toBeInTheDocument();
+    expect(card("receiptPaid")).toHaveTextContent("—");
   });
 });

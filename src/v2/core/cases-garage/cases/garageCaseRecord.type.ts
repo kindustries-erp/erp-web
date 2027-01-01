@@ -86,6 +86,8 @@ export interface GarageCaseRecord extends GarageCaseOverrideInfo {
   startedAt: string | null;
   expectedCompletionAt: string | null;
   completedAt: string | null;
+  /** Thuế suất VAT mặc định (%) theo ngày hoàn thành, web gắn vào từ cài đặt; API không trả field này. */
+  defaultVatRate?: number | null;
   deliveredAt: string | null;
   totalAmountWithTax: number | null;
   paidAmount: number | null;

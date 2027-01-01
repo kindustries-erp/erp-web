@@ -10,8 +10,10 @@ import type {
 } from "../../api/dtos/cashflowManagement.dto";
 import { useCashflowBranchOptionsQuery } from "../../api/queries/useCashflowBranchOptionsQuery";
 import {
+  applyCashflowViewLayout,
   buildCashflowManagementColumns,
   buildCashflowManagementRowActions,
+  type CashflowManagementView,
 } from "../../components/organisms/cashflow-management-table";
 import type { useCashflowManagementDrawerState } from "./useCashflowManagementDrawerState";
 
@@ -31,12 +33,15 @@ const SOURCES: CashflowSourceType[] = ["BANK", "CASH"];
 interface Options {
   openDetail: ReturnType<typeof useCashflowManagementDrawerState>["openDetail"];
   openPanel: (panel: CashflowManagementPanel) => void;
+  /** Chế độ xem đang chọn của từng bảng */
+  views: Record<CashflowSourceType, CashflowManagementView>;
 }
 
 /** Cột và hành động dòng của 2 bảng ngân hàng / tiền mặt (giống nhau, khác quyền theo nguồn). */
 export function useCashflowManagementTableConfig({
   openDetail,
   openPanel,
+  views,
 }: Options) {
   const { t } = useV2Translation();
   const can = useV2PermissionChecker();
@@ -48,17 +53,20 @@ export function useCashflowManagementTableConfig({
       Object.fromEntries(
         SOURCES.map((sourceType) => [
           sourceType,
-          buildCashflowManagementColumns(t, {
-            sourceType,
-            openDetail,
-            branchOptions: branchOptions ?? [],
-          }),
+          applyCashflowViewLayout(
+            buildCashflowManagementColumns(t, {
+              sourceType,
+              openDetail,
+              branchOptions: branchOptions ?? [],
+            }),
+            views[sourceType],
+          ),
         ]),
       ) as Record<
         CashflowSourceType,
         ReturnType<typeof buildCashflowManagementColumns>
       >,
-    [branchOptions, openDetail, t],
+    [branchOptions, openDetail, t, views],
   );
 
   const canReadInvoices = can({

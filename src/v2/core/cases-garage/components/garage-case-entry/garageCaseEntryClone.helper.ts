@@ -70,7 +70,10 @@ export function createGarageCaseCloneDraft(
   header.issuedAt = now.toISOString();
   return {
     header,
-    quote: createGarageCaseQuoteDraft(record),
+    quote: {
+      ...createGarageCaseQuoteDraft(record),
+      internalPaymentApplied: true,
+    },
     lines: activeGarageCaseLines(record.services).map((line, i) =>
       cloneLine(line, i, record.origin),
     ),

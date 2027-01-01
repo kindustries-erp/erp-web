@@ -1,6 +1,7 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/v2/shared/utils/cn";
+import { claimEscape } from "@/v2/shared/utils/escapeLayer";
 import { V2Divider } from "@/v2/shared/components/atoms/v2-divider";
 import { V2ContextMenuItemButton } from "./V2ContextMenuItemButton";
 import {
@@ -35,6 +36,7 @@ export const V2ContextMenu: React.FC<V2ContextMenuProps> = ({
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
+        claimEscape(event);
         onClose();
       }
     };
@@ -46,14 +48,15 @@ export const V2ContextMenu: React.FC<V2ContextMenuProps> = ({
     };
 
     const timer = setTimeout(() => {
-      window.addEventListener("keydown", handleKeyDown);
+      // Pha capture trên window: đánh dấu trước khi drawer bên dưới nghe thấy Esc.
+      window.addEventListener("keydown", handleKeyDown, true);
       window.addEventListener("click", handleOutside);
       window.addEventListener("contextmenu", handleOutside, { capture: true });
     }, 0);
 
     return () => {
       clearTimeout(timer);
-      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("keydown", handleKeyDown, true);
       window.removeEventListener("click", handleOutside);
       window.removeEventListener("contextmenu", handleOutside, {
         capture: true,

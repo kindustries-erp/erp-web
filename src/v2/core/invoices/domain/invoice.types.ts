@@ -96,6 +96,12 @@ export interface InvoicePartnerLine extends InvoiceLineItem {
   invoiceDate: string;
   /** `false` = hóa đơn bị thay thế hoặc đã hủy, không cộng vào tổng */
   isCounted: boolean;
+  /** Bán ra là người mua, mua vào là người bán */
+  partner?: string;
+  taxCode?: string;
+  taxInvoiceStatus?: number | null;
+  branchIds?: string[];
+  branches?: InvoiceBranchRef[];
 }
 
 export interface InvoiceRow {
@@ -209,6 +215,11 @@ export interface InvoicePartnerLineDto extends InvoiceItemDto {
   serialNo?: string | null;
   invoiceDate?: string | null;
   isCounted: boolean;
+  partner?: string | null;
+  taxCode?: string | null;
+  taxInvoiceStatus?: number | null;
+  branchIds?: string[];
+  branches?: InvoiceBranchRef[];
 }
 
 /** Một dòng hóa đơn từ API `/api/v2/invoices`; số tiền API có thể trả dạng chuỗi decimal */

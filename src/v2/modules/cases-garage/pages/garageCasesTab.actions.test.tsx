@@ -57,7 +57,7 @@ describe("buildGarageCasesToolbarCreate", () => {
     expect(create?.actions?.[1].hidden).toBe(true);
   });
 
-  it("có Đối chiếu thu chi trong nhóm Tra cứu khi truyền onOpenReconcile", () => {
+  it("có Đối soát thu chi & hóa đơn trong nhóm Tra cứu khi truyền onOpenReconcile", () => {
     const onOpenReconcile = vi.fn();
     const create = buildGarageCasesToolbarCreate({
       t,
@@ -69,7 +69,7 @@ describe("buildGarageCasesToolbarCreate", () => {
     const lookup = create!.actions![0];
     expect(lookup.items.map((i) => i.label)).toEqual([
       "Xuất Excel",
-      "Đối chiếu thu chi",
+      "Đối soát thu chi & hóa đơn",
     ]);
     lookup.items[1].onClick?.();
     expect(onOpenReconcile).toHaveBeenCalledTimes(1);

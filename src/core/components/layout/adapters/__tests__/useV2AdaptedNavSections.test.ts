@@ -12,6 +12,14 @@ import {
   type V2SidebarItem,
 } from "@/v2/shared/components";
 
+/** Trang cũ trùng tên với trang V2 mà chỉ quản trị viên thấy. */
+const LEGACY_IDS = [
+  "erp-customers",
+  "erp-suppliers",
+  "erp-activity-logs",
+  "erp-invoices",
+];
+
 function findNavChild(
   items: V2SidebarItem[] | undefined,
   id: string,
@@ -34,9 +42,10 @@ vi.mock("@/shared/hooks/useHasPermission", () => ({
 let mockEmployeeEmail = "user@example.com";
 
 vi.mock("@/modules/auth/domain/authStore", () => ({
-  useAuthStore: () => ({
-    employee: { email: mockEmployeeEmail },
-  }),
+  useAuthStore: (selector?: (s: unknown) => unknown) => {
+    const state = { employee: { email: mockEmployeeEmail } };
+    return selector ? selector(state) : state;
+  },
 }));
 
 vi.mock("@/core/i18n", () => ({
@@ -455,7 +464,7 @@ describe("useV2AdaptedNavSections - V2 items visibility for admin@liouni.com", (
     mockEmployeeEmail = "user@example.com";
   });
 
-  it("does not show (v2) items for regular users", () => {
+  it("ẩn trang V2 chỉ dành cho quản trị viên với người dùng thường", () => {
     mockEmployeeEmail = "user@example.com";
     vi.mocked(useHasPermission).mockReturnValue(true);
 
@@ -473,9 +482,15 @@ describe("useV2AdaptedNavSections - V2 items visibility for admin@liouni.com", (
     expect(invoicesV2).toBeUndefined();
     expect(auditLogsV2).toBeUndefined();
     expect(adminDashboardV2).toBeUndefined();
+    expect(LEGACY_IDS.map((id) => findNavChild(allItems, id)?.label)).toEqual([
+      "Khách hàng",
+      "Nhà cung cấp",
+      "Nhật ký hoạt động",
+      "Hóa đơn",
+    ]);
   });
 
-  it("shows (v2) items with proper label and href only for admin@liouni.com", () => {
+  it('quản trị viên thấy trang V2 không hậu tố, trang cũ trùng tên ghi "(cũ)" hoặc "(legacy)"', () => {
     mockEmployeeEmail = "admin@liouni.com";
     vi.mocked(useHasPermission).mockReturnValue(true);
 
@@ -489,24 +504,31 @@ describe("useV2AdaptedNavSections - V2 items visibility for admin@liouni.com", (
     const adminDashboardV2 = findNavChild(allItems, "admin-dashboard-v2");
 
     expect(customersV2).toBeDefined();
-    expect(customersV2?.label).toContain("(v2)");
+    expect(customersV2?.label).toBe("Khách hàng");
     expect(customersV2?.href).toBe("/customers-v2");
 
     expect(suppliersV2).toBeDefined();
-    expect(suppliersV2?.label).toContain("(v2)");
+    expect(suppliersV2?.label).toBe("Nhà cung cấp");
     expect(suppliersV2?.href).toBe("/suppliers-v2");
 
     expect(invoicesV2).toBeDefined();
-    expect(invoicesV2?.label).toContain("(v2)");
+    expect(invoicesV2?.label).toBe("Hóa đơn");
     expect(invoicesV2?.href).toBe("/invoices-finance");
 
     expect(auditLogsV2).toBeDefined();
-    expect(auditLogsV2?.label).toContain("(v2)");
+    expect(auditLogsV2?.label).toBe("Nhật ký hoạt động");
     expect(auditLogsV2?.href).toBe("/audit-logs-v2");
 
     expect(adminDashboardV2).toBeDefined();
-    expect(adminDashboardV2?.label).toContain("(v2)");
+    expect(adminDashboardV2?.label).toBe("Tổng quan Quản trị");
     expect(adminDashboardV2?.href).toBe("/admin-dashboard-v2");
+
+    expect(LEGACY_IDS.map((id) => findNavChild(allItems, id)?.label)).toEqual([
+      "Khách hàng (cũ)",
+      "Nhà cung cấp (cũ)",
+      "Nhật ký hoạt động (cũ)",
+      "Hóa đơn (legacy)",
+    ]);
 
     const garageCasesV2 = findNavChild(allItems, "cases-garage");
     expect(garageCasesV2).toBeDefined();

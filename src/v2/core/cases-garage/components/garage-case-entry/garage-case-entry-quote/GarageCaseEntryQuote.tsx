@@ -16,6 +16,11 @@ import {
   type GarageCaseQuoteField,
   type GarageCaseQuoteKey,
 } from "../garageCaseEntryQuote.helper";
+import {
+  garageCaseInternalLimit,
+  isGarageCaseInternalOverLimit,
+} from "../garageCaseInternalPayment.helper";
+import { formatQuoteNumber } from "../../garage-case-quote";
 import "../garageCaseEntry.locale";
 import { GarageCaseEntryQuoteDiscount } from "./GarageCaseEntryQuoteDiscount";
 import { GarageCaseEntryQuoteInput } from "./GarageCaseEntryQuoteInput";
@@ -77,19 +82,41 @@ export function GarageCaseEntryQuote({
   );
   const toItem = (field: GarageCaseQuoteField): V2DrawerFieldItem => {
     const label = t(`v2.garageCaseEntry.quote.fields.${field.key}`, field.key);
-    const invalid = errors.includes(field.key);
+    const isInternal = field.key === "generalCommissionAmount";
+    // Báo ngay khi nhập, không đợi bấm Lưu.
+    const overLimit =
+      editable &&
+      isInternal &&
+      isGarageCaseInternalOverLimit(values, preTaxAmount);
+    // Lỗi vượt mức của lần Lưu trước hết ngay khi số đã hợp lệ.
+    const staleLimit = isInternal && Number(values[field.key] ?? 0) >= 0;
+    const invalid = overLimit || (errors.includes(field.key) && !staleLimit);
     if (field.key === "discountRate")
       return discountItem(invalid || errors.includes("discountAmount"));
     return {
       key: field.key,
       label,
-      error: invalid ? invalidText : undefined,
+      error: overLimit
+        ? t("v2.garageCaseEntry.quote.internalOverLimit", {
+            defaultValue:
+              "Không được lớn hơn phần khách trả trước thuế ({{limit}} đ)",
+            limit: formatQuoteNumber(
+              garageCaseInternalLimit(values, preTaxAmount),
+            ),
+          })
+        : invalid
+          ? invalidText
+          : undefined,
       render: () =>
         editable && field.withRate ? (
           <GarageCaseEntryQuoteRateInput
             label={label}
             value={values[field.key] as number | null}
-            base={garageCaseQuoteRateBase(values, preTaxAmount)}
+            base={
+              isInternal
+                ? garageCaseInternalLimit(values, preTaxAmount)
+                : garageCaseQuoteRateBase(values, preTaxAmount)
+            }
             error={invalid}
             onChange={(value) => change(field.key, value)}
           />

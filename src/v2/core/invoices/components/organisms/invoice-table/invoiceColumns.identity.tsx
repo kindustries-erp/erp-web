@@ -9,6 +9,7 @@ import type {
 } from "../../../domain/invoice.types";
 import { InvoiceCopyCell } from "../../molecules/invoice-copy-cell";
 import { V2InvoiceNoCell } from "../../molecules/v2-invoice-no-cell";
+import { invoicePeriodColumn } from "./invoiceColumns.period";
 import type { InvoiceTranslateFn } from "./invoiceShape.columns";
 
 /** Cột nhận diện hóa đơn: ngày, số, ký hiệu, đối tác, MST; mỗi giá trị một cột để lọc riêng. */
@@ -24,6 +25,7 @@ export const getIdentityInvoiceColumns = (
     mobileSlot: "meta",
     cell: (row) => <V2TableDateCell date={row.invoiceDate} />,
   },
+  invoicePeriodColumn(t),
   {
     key: "invoiceNo",
     ...headerFilter(t("v2.invoices.columns.invoiceNo", "Số HĐ"), {

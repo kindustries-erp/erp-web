@@ -52,6 +52,13 @@ export interface V2ComboboxProps {
   fallbackLabel?: string;
   /** Mở sẵn danh sách ngay khi mount (vd: click-to-edit từ chế độ xem). */
   defaultOpen?: boolean;
+  /** Chữ có sẵn trong ô tìm khi mở bằng `defaultOpen` (vd: gõ thẳng vào ô bảng). */
+  defaultSearch?: string;
   /** Căn lề popover trên desktop (mặc định "start"). */
   popoverAlign?: "start" | "center" | "end";
+  /** Phần thêm nằm giữa ô tìm và danh sách trên desktop (vd. ô tích đổi phạm vi danh sách). */
+  panelExtra?: ReactNode;
+  /** Lớp thêm cho nút mở và cho bảng chọn trên desktop (vd. đổi nền khi nằm trong ô bảng). */
+  triggerClassName?: string;
+  panelClassName?: string;
 }

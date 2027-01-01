@@ -21,12 +21,13 @@ export const AppProviders: React.FC<AppProvidersProps> = ({
   children,
   allowAnonymous = false,
 }) => {
-  const { accessToken } = useAuthStore();
+  const { accessToken, profile } = useAuthStore();
+  const userId = profile?.id;
   const isAuthenticated = Boolean(accessToken);
 
   React.useEffect(() => {
-    if (isAuthenticated) void loadV2ServerPreferences();
-  }, [isAuthenticated]);
+    if (isAuthenticated) void loadV2ServerPreferences(userId);
+  }, [isAuthenticated, userId]);
 
   if (!isAuthenticated && !allowAnonymous) {
     return <V2LoginPage />;

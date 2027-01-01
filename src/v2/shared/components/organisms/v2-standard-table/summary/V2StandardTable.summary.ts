@@ -1,5 +1,5 @@
 import type { V2TableQuery } from "@/v2/shared/types/v2-table";
-import type { V2Column } from "../V2StandardTable.type";
+import type { V2Column, V2TableMode } from "../V2StandardTable.type";
 
 export interface V2ColumnSummaryValues {
   pageValue: number;
@@ -7,6 +7,15 @@ export interface V2ColumnSummaryValues {
   totalValue: number | null;
   /** `null` = API không tính được, hiển thị "—"; `undefined` = để bảng tự tính */
   cumulativeValue?: number | null;
+  /** Số thứ hai của cột (`summary.secondary`) */
+  secondary?: V2SecondarySummaryValues;
+}
+
+export interface V2SecondarySummaryValues {
+  label: string;
+  pageValue: number;
+  /** `null` = API không tính được, hiển thị "—" */
+  totalValue: number | null;
 }
 
 /** Trạng thái tích lũy theo trang của một cột (chế độ server); reset khi signature đổi */
@@ -46,6 +55,28 @@ export const readSummaryNumber = <T>(column: V2Column<T>, row: T): number => {
 
 export const sumRows = <T>(rows: T[], read: (row: T) => number): number =>
   rows.reduce((sum, row) => sum + read(row), 0);
+
+/** Số thứ hai của ô tổng: `server` ưu tiên số của API, `client` tự cộng. Cột không khai báo thì undefined. */
+export const computeSecondarySummary = <T>(
+  column: V2Column<T>,
+  mode: V2TableMode,
+  allRows: T[],
+  pageRows: T[],
+): V2SecondarySummaryValues | undefined => {
+  const secondary = column.summary?.secondary;
+  if (!secondary) return undefined;
+  const { label, apiKey, accessor, total, pageSubtotal } = secondary;
+  const read = (row: T) =>
+    toFiniteNumber(accessor ? accessor(row) : readByPath(row, apiKey));
+  const pageValue = sumRows(pageRows, read);
+  if (mode === "client")
+    return { label, pageValue, totalValue: sumRows(allRows, read) };
+  return {
+    label,
+    pageValue: typeof pageSubtotal === "number" ? pageSubtotal : pageValue,
+    totalValue: total === undefined ? 0 : total,
+  };
+};
 
 /**
  * Chế độ client: bảng có đủ dữ liệu nên tính trực tiếp.

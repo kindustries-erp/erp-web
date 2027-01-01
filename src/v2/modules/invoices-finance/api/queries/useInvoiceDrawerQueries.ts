@@ -8,6 +8,7 @@ import {
 } from "../adapters/invoiceRowAdapter";
 import {
   invoiceDrawerApi,
+  type InvoiceLinesScope,
   type InvoicePartnerScope,
 } from "../invoiceDrawerApi";
 
@@ -60,15 +61,18 @@ export const usePartnerInvoicesQuery = (
     placeholderData: keepPreviousData,
   });
 
+/** Chuỗi rỗng là đối tác không có MST, khác với bỏ trống (mọi đối tác). */
+const hasLinesScope = (scope: InvoiceLinesScope) => scope.taxCode !== "";
+
 /** Khóa cache của bảng kê dòng hàng (story nạp dữ liệu theo khóa này). */
 export const partnerLinesQueryKey = (
-  scope: InvoicePartnerScope,
+  scope: InvoiceLinesScope,
   query: V2TableQuery,
 ) => key("partner-lines", scope.taxCode, scope.direction, query);
 
-/** Bảng kê dòng hàng của mọi hóa đơn cùng đối tác, cùng chiều. */
+/** Bảng kê dòng hàng của mọi hóa đơn cùng chiều, có `taxCode` thì chỉ của đối tác đó. */
 export const usePartnerLinesQuery = (
-  scope: InvoicePartnerScope,
+  scope: InvoiceLinesScope,
   query: V2TableQuery,
 ) =>
   useQuery({
@@ -82,18 +86,18 @@ export const usePartnerLinesQuery = (
         notes: res.extraData,
       };
     },
-    enabled: Boolean(scope.taxCode),
+    enabled: hasLinesScope(scope),
     placeholderData: keepPreviousData,
   });
 
 export const partnerItemsQueryKey = (
-  scope: InvoicePartnerScope,
+  scope: InvoiceLinesScope,
   query: V2TableQuery,
 ) => key("partner-items", scope.taxCode, scope.direction, query);
 
 /** Bảng kê gom theo mặt hàng, cùng phạm vi với bảng kê dòng hàng. */
 export const usePartnerItemsQuery = (
-  scope: InvoicePartnerScope,
+  scope: InvoiceLinesScope,
   query: V2TableQuery,
 ) =>
   useQuery({
@@ -106,7 +110,7 @@ export const usePartnerItemsQuery = (
         summaries: res.summaries,
       };
     },
-    enabled: Boolean(scope.taxCode),
+    enabled: hasLinesScope(scope),
     placeholderData: keepPreviousData,
   });
 

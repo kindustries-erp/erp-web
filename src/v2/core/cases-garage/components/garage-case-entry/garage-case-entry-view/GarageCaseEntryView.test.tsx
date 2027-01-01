@@ -107,6 +107,17 @@ describe("GarageCaseEntryView", () => {
     expect(root().dataset.layout).toBe("scroll");
   });
 
+  it("bố cục cố định: chỉ bảng hạng mục cuộn riêng, hai cột không tự cuộn", () => {
+    render(<GarageCaseEntryView record={record} />);
+    resize(1440, 900);
+    const scrollers = [...root().querySelectorAll("div")].filter((el) =>
+      /(^|\s)overflow(-y)?-(auto|scroll)(\s|$)/.test(el.className),
+    );
+    expect(scrollers).toEqual([
+      section("lines").querySelector("table")!.parentElement,
+    ]);
+  });
+
   it("màn chính không hiện giá vốn, GCN; nút Nội bộ mở modal để xem", () => {
     render(<GarageCaseEntryView record={record} />);
     expect(screen.queryByText("Giá vốn")).toBeNull();
@@ -119,11 +130,11 @@ describe("GarageCaseEntryView", () => {
     expect(modal.getByText("Phụ tùng ngoài phiếu")).toBeTruthy();
   });
 
-  it("xe thường vẫn có đủ hoa hồng KH, MG, GĐV, người môi giới và giám định viên", () => {
+  it("xe thường vẫn có đủ nội bộ thanh toán, hoa hồng MG, GĐV, người môi giới và giám định viên", () => {
     render(<GarageCaseEntryView record={record} form={formOf()} />);
     const quote = within(section("quote"));
     for (const label of [
-      "Hoa hồng KH",
+      "Nội bộ thanh toán",
       "Hoa hồng MG",
       "Hoa hồng GĐV",
       "Người môi giới",

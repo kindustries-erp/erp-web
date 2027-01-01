@@ -21,7 +21,7 @@ const collect = {
       title: "Xem các khoản của phiếu",
       result: "Biết khoản nào còn thiếu gì",
       detail:
-        "Mỗi khoản có ba hàng: Tiền, Sao kê, Hóa đơn. Nút bên phải là việc còn thiếu.",
+        "Thẻ Phải thu là tiền khách và bảo hiểm trả cho garage, thẻ Phải trả là tiền garage trả ra. Mỗi dòng bắt đầu bằng hạng mục và số tiền, nút cuối dòng là việc cần làm.",
     },
     {
       id: "pay",
@@ -47,7 +47,7 @@ const collect = {
       col: 3,
       lane: "acc",
       title: "Kiểm lại khoản",
-      result: "Khoản của khách hiện Xong",
+      result: "Dòng tiền của khách ghi Khớp",
       detail: "Bấm vào mã chứng từ để mở xem.",
     },
   ],
@@ -130,7 +130,7 @@ const release = {
       id: "unlink",
       col: 0,
       lane: "acc",
-      title: "Bấm Gỡ cạnh sao kê",
+      title: "Chọn Gỡ sao kê",
       result: "Phiếu thu giữ nguyên, nợ không đổi",
       detail: "Phần cấn sao kê với hóa đơn của khoản này cũng được gỡ theo.",
     },
@@ -138,7 +138,7 @@ const release = {
       id: "cancel",
       col: 1,
       lane: "acc",
-      title: "Bấm Hủy phiếu",
+      title: "Chọn Hủy phiếu",
       result: "Nợ tăng lại đúng số đã thu",
       detail:
         "Phiếu trả cho nhiều khoản thì hộp xác nhận nói rõ còn khoản nào.",
@@ -147,4 +147,47 @@ const release = {
   edges: [{ from: "unlink", to: "cancel" }],
 };
 
-export const FLOWS = { A: collect, B: complete, C: release };
+const other = {
+  title: "Phiếu chưa theo dõi nợ và màn cũ",
+  lead: "Ví dụ: phiếu có tiền thu nhưng chưa có khoản phải thu trong sổ nợ, và một phiếu xem ở màn cũ.",
+  lanes: [ACC],
+  phases: [
+    { title: "Màn mới", col: 0, tools: TAB },
+    { title: "Màn cũ", col: 1, tools: ["Tài chính & Quyết toán"] },
+  ],
+  nodes: [
+    {
+      id: "untracked",
+      col: 0,
+      lane: "acc",
+      title: "Xem phiếu chưa có khoản nợ",
+      result: "Phiếu thu vẫn nằm trong bảng",
+      detail:
+        "Chia theo Khách hàng và Bảo hiểm. Số phải thu lấy từ phiếu dịch vụ, chỉ để đối chiếu, nên không có nút Thu tiền.",
+    },
+    {
+      id: "legacy",
+      col: 1,
+      lane: "acc",
+      title: "Xem cùng cách đọc ở màn cũ",
+      result: "Thấy sao kê và hóa đơn của từng khoản tiền",
+      detail: "Bấm mã sao kê hoặc số hóa đơn để mở chứng từ.",
+    },
+  ],
+  edges: [{ from: "untracked", to: "legacy" }],
+  lists: [
+    {
+      title: "Cột Tình trạng",
+      items: [
+        "Khớp: có tiền, có sao kê hoặc tiền mặt, đủ hóa đơn.",
+        "Thiếu sao kê, Thiếu hóa đơn: bấm Bổ sung ở cuối dòng.",
+        "Chưa cấn: đủ chứng từ nhưng sao kê chưa nối với hóa đơn.",
+        "Không thuộc phiếu này: sao kê đang cấn với hóa đơn chưa gắn vào phiếu dịch vụ, cần rà lại.",
+        "Chi khác, Thu khác: tiền của phiếu nhưng không nằm trong số phải trả, phải thu.",
+        "Phiếu dự thu và phiếu đã hủy nằm ở dòng cuối bảng, không cộng vào tổng.",
+      ],
+    },
+  ],
+};
+
+export const FLOWS = { A: collect, B: complete, C: release, D: other };

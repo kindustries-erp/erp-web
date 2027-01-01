@@ -10,7 +10,7 @@ export interface GarageCaseEntryRateAmountInputProps {
   onAmountChange: (amount: number | null) => void;
 }
 
-/** Một dòng kiểu KGara: ô % hẹp bên trái, ô tiền bên phải. */
+/** Một dòng kiểu KGara: ô % chỉ vừa hai chữ số bên trái, nhường chỗ cho ô tiền bên phải. */
 export function GarageCaseEntryRateAmountInput({
   label,
   rate,
@@ -22,7 +22,8 @@ export function GarageCaseEntryRateAmountInput({
   return (
     <V2Stack gap="xs" className="w-full flex-row items-start">
       <V2NumberInput
-        className="w-20 shrink-0"
+        className="w-14 shrink-0 px-2"
+        showCalculator={false}
         aria-label={`${label} (%)`}
         aria-invalid={error || undefined}
         placeholder="%"

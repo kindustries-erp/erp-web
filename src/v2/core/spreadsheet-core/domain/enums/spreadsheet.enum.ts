@@ -113,6 +113,8 @@ export enum SpreadsheetShortcut {
   DELETE_SELECTION = "delete-selection",
   INSERT_SELECTION = "insert-selection",
   EDIT_NOTE = "edit-note",
+  PREV_SHEET = "prev-sheet",
+  NEXT_SHEET = "next-sheet",
 }
 
 /** Chế độ cố định dòng/cột trong menu "Cố định". */
@@ -177,4 +179,6 @@ export enum SpreadsheetContextAction {
   UNMERGE_CELLS = "unmerge-cells",
   EDIT_NOTE = "edit-note",
   DELETE_NOTE = "delete-note",
+  CREATE_PIVOT = "create-pivot",
+  PIVOT_DRILL = "pivot-drill",
 }

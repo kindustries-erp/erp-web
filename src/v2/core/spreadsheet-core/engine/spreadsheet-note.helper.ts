@@ -1,3 +1,4 @@
+import { copyCells } from "./copy-cells.helper";
 import type { SpreadsheetSheet } from "../domain/types/spreadsheet.types";
 
 /** Giới hạn ghi chú một ô, khớp `SPREADSHEET_MAX_NOTE_LENGTH` phía API. */
@@ -13,7 +14,7 @@ export function setCellNote(
   const text = note.trim().slice(0, SPREADSHEET_MAX_NOTE_LENGTH);
   const prev = sheet.cells[key];
   if (!text && !prev?.note) return sheet;
-  const cells = { ...sheet.cells };
+  const cells = copyCells(sheet.cells);
   const rest = { ...(prev ?? { raw: "" }) };
   delete rest.note;
   if (text) cells[key] = { ...rest, note: text };

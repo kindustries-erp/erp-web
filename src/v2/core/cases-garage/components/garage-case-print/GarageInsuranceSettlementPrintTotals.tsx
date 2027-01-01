@@ -15,7 +15,7 @@ import {
 } from "./garageRepairQuotePrint.style";
 import "./garageCasePrint.locale";
 
-/** Nội bộ không có phiếu thu riêng nên luôn bằng 0. */
+/** Nội bộ ghi vào chi phí của xưởng, không phải khoản chờ thu, nên luôn bằng 0. */
 const NO_PAYMENT: GaragePrintPayment = { paid: 0, remaining: 0, over: 0 };
 /** Không biết chắc bên nào đã trả thì in gạch, không in số đoán. */
 const UNKNOWN = "—";
@@ -35,6 +35,8 @@ function Cols({ widths }: { widths: number[] }) {
 export interface GarageInsuranceSettlementPrintTotalsProps {
   split: GarageInsuranceSettlementPrintModel["split"];
   payments: GarageInsuranceSettlementPrintModel["payments"];
+  /** In các dòng Đã TT, Còn phải TT, Thu dư; báo giá xe bảo hiểm tắt. */
+  showPayments?: boolean;
   advisorName: string;
   /** Độ rộng 5 cột bảng chia; mặc định theo mẫu Quyết toán lệnh. */
   widths?: number[];
@@ -42,10 +44,11 @@ export interface GarageInsuranceSettlementPrintTotalsProps {
   format?: (value: number) => string;
 }
 
-/** Dưới bảng hạng mục: bảng chia theo bên trả (phải trả, đã trả, còn lại, thu dư khi có) và hai ô chữ ký (dùng chung Quyết toán lệnh, Báo giá bảo hiểm). */
+/** Dưới bảng hạng mục: bảng chia theo bên trả (phải trả; đã trả, còn lại, thu dư khi `showPayments`) và hai ô chữ ký (dùng chung Quyết toán lệnh, Báo giá bảo hiểm). */
 export function GarageInsuranceSettlementPrintTotals({
   split,
   payments,
+  showPayments = true,
   advisorName,
   widths = SETTLEMENT_SPLIT_WIDTHS,
   format = formatPrintNumber,
@@ -75,11 +78,15 @@ export function GarageInsuranceSettlementPrintTotals({
     [s("split.amount", "Thành tiền"), due("preTax")],
     [s("split.tax", "Thuế"), due("tax")],
     [s("split.grandTotal", "Tổng cộng"), due("afterTax")],
-    [q("paid", "Đã TT"), payment("paid")],
-    [q("remaining", "Còn phải TT"), payment("remaining")],
   ];
-  if (hasGarageOverPayment(payments.total))
-    splitRows.push([q("over", "Thu dư"), payment("over")]);
+  if (showPayments) {
+    splitRows.push(
+      [q("paid", "Đã TT"), payment("paid")],
+      [q("remaining", "Còn phải TT"), payment("remaining")],
+    );
+    if (hasGarageOverPayment(payments.total))
+      splitRows.push([q("over", "Thu dư"), payment("over")]);
+  }
   const signers: [string, string][] = [
     [s("signCustomer", "KHÁCH HÀNG"), ""],
     [s("signAdvisor", "CỐ VẤN DỊCH VỤ"), advisorName],

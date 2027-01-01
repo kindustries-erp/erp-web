@@ -1,95 +1,69 @@
-import "../../reconciliationGarage.locale";
-import * as React from "react";
+import type * as React from "react";
+import { ReconciliationHistoryPanel } from "@/v2/core/reconciliation";
 import {
-  ReconciliationPanel,
-  useReconciliationPanel,
-} from "@/v2/core/reconciliation";
-import { V2StandardDrawer } from "@/v2/shared/components";
+  DrawerSection,
+  V2StandardDrawer,
+  V2Text,
+} from "@/v2/shared/components";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import { useViewport } from "@/v2/shared/hooks/useViewport";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
-import { buildGarageReconReviewView } from "../../domain/garageReconReview.columns";
+import { GarageReconPeriods } from "../../components/garage-recon-periods";
+import { GarageReconSessions } from "../../components/garage-recon-sessions";
+import { useGarageReconTabSync } from "../../hooks/useGarageReconTabSync";
 import {
   GARAGE_RECON_TEXT_SCOPE,
   useReconciliationGaragePort,
 } from "../../hooks/useReconciliationGaragePort";
-
-export interface ReconciliationGarageTarget {
-  /** Có: đối chiếu riêng một phiếu dịch vụ. Không: mọi PDV trong kỳ. */
-  caseId?: string;
-  caseCode?: string;
-}
+import { openGarageReconciliation } from "../../pages/garage-reconciliation/garageReconciliationUrl";
+import "../../reconciliationGarage.locale";
 
 export interface ReconciliationGarageDrawerProps {
-  target: ReconciliationGarageTarget | null;
+  open: boolean;
   onClose: () => void;
 }
 
-const pad = (n: number) => String(n).padStart(2, "0");
-const toDay = (date: Date) =>
-  `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-
-/** Đối chiếu thu chi phiếu dịch vụ bằng file Excel: tải file, điền, tải lên, tạo phiếu. */
-export function ReconciliationGarageDrawer({
-  target,
-  onClose,
-}: ReconciliationGarageDrawerProps) {
+/** Cửa vào đối soát garage: chọn kỳ, làm tiếp kỳ đang điền dở, xem và hoàn tác các lần ghi. */
+export const ReconciliationGarageDrawer: React.FC<
+  ReconciliationGarageDrawerProps
+> = ({ open, onClose }) => {
   const { t } = useV2Translation();
-  const open = target !== null;
-  const caseId = target?.caseId;
-  const port = useReconciliationGaragePort({ caseId });
-  const state = useReconciliationPanel(port, open);
-  const canUpdate = useV2HasPermission({
+  const { isMobile } = useViewport();
+  const port = useReconciliationGaragePort({});
+  useGarageReconTabSync();
+  const canRevert = useV2HasPermission({
     collection: V2ErpResource.GARAGE_CASHFLOW,
     action: V2ErpAction.CREATE,
   });
-  const today = new Date();
-  const close = () => {
-    state.reset();
-    onClose();
-  };
-  const scope = GARAGE_RECON_TEXT_SCOPE;
-  const reviewView = React.useMemo(
-    () => buildGarageReconReviewView(t, scope),
-    [t, scope],
-  );
+  const k = (key: string) => t(`${GARAGE_RECON_TEXT_SCOPE}.${key}`);
 
   return (
     <V2StandardDrawer
       open={open}
-      onClose={close}
+      onClose={onClose}
       mode="view"
-      title={
-        target?.caseCode
-          ? t(`${scope}.titleCase`, { code: target.caseCode })
-          : t(`${scope}.title`)
-      }
+      title={k("button")}
       layout="1-column"
       size="lg"
-      actions={
-        canUpdate && state.canApply
-          ? [
-              {
-                label: t(`${scope}.preview.apply`, {
-                  count: state.selected.length,
-                }),
-                primary: true,
-                disabled: !state.selected.length || state.applying.isPending,
-                onClick: () => state.setConfirming(true),
-              },
-            ]
-          : []
-      }
     >
-      <ReconciliationPanel
-        key={caseId ?? "period"}
-        state={state}
-        canUpdate={canUpdate}
-        hideRange={Boolean(caseId)}
-        reviewView={reviewView}
-        defaultFrom={toDay(new Date(today.getFullYear(), today.getMonth(), 1))}
-        defaultTo={toDay(today)}
-      />
+      {open && (
+        <div className="flex min-w-0 flex-col gap-4">
+          <DrawerSection title={k("drawer.pickPeriod")}>
+            <V2Text color="muted" className="mb-2">
+              {k(isMobile ? "drawer.mobileHint" : "drawer.pickHint")}
+            </V2Text>
+            <GarageReconPeriods onOpen={openGarageReconciliation} />
+          </DrawerSection>
+          <DrawerSection title={k("drawer.inProgress")}>
+            <GarageReconSessions onOpen={openGarageReconciliation} />
+          </DrawerSection>
+          <DrawerSection title={k("drawer.history")}>
+            <ReconciliationHistoryPanel port={port} canRevert={canRevert} />
+          </DrawerSection>
+        </div>
+      )}
     </V2StandardDrawer>
   );
-}
+};
+ReconciliationGarageDrawer.displayName = "ReconciliationGarageDrawer";

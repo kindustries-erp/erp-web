@@ -1,7 +1,17 @@
 import * as React from "react";
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, within } from "@testing-library/react";
-import { caseDetail } from "../../garage-case-quote/mocks/garageQuote.fixture";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
+import {
+  caseDetail,
+  caseLineOf,
+  quoteDetail,
+} from "../../garage-case-quote/mocks/garageQuote.fixture";
 import {
   createGarageCaseQuoteDraft,
   type GarageCaseQuoteDraft,
@@ -48,6 +58,54 @@ describe("GarageCaseEntryTotals", () => {
     expect(wrap).toHaveTextContent("Tiền thuế72.000");
     expect(wrap).toHaveTextContent("Tổng thanh toán972.000");
     expect(wrap).not.toHaveTextContent("Bảo hiểm trả");
+  });
+
+  it("nội bộ thanh toán: trừ ở khung khách trả, tổng phiếu gồm cả khoản này", () => {
+    const { onChange, wrap } = setup(
+      {
+        isInsuranceVehicle: true,
+        wantsInvoice: true,
+        discountAmount: 325_000,
+        deductibleAmount: 1_500_000,
+        generalCommissionAmount: 1_000_000,
+        internalPaymentApplied: true,
+      },
+      { preTaxAmount: 3_250_000, linesWithTax: 3_510_000 },
+    );
+    expect(wrap).toHaveTextContent("3.079.000");
+    const customer = screen.getByTestId("garage-case-entry-customer-pays");
+    expect(customer).toHaveTextContent("Trừ: Nội bộ thanh toán(3)1.000.000");
+    expect(customer).toHaveTextContent("Trước thuế= (1) + (2) - (3)");
+    expect(customer).toHaveTextContent("(1) + (2) - (3) + (4)540.000");
+    expect(customer).toHaveTextContent("540.000");
+    // Nhập phần khách thực trả 700.000: miễn thường và chế tài cộng lại thành 1.700.000.
+    type("Khách hàng trả", "700000");
+    expect(onChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        deductibleAmount: 1_500_000,
+        penaltyAmount: 200_000,
+      }),
+    );
+  });
+
+  it("xe thường có nội bộ thanh toán: có khung Khách hàng trả; không có thì ẩn khung", () => {
+    const { wrap } = setup(
+      {
+        wantsInvoice: true,
+        discountAmount: 325_000,
+        generalCommissionAmount: 1_000_000,
+        internalPaymentApplied: true,
+      },
+      { preTaxAmount: 3_250_000, linesWithTax: 3_510_000 },
+    );
+    const customer = screen.getByTestId("garage-case-entry-customer-pays");
+    expect(customer).toHaveTextContent("Trừ: Nội bộ thanh toán(2)1.000.000");
+    expect(customer).toHaveTextContent("(1) - (2) + (3)2.079.000");
+    expect(customer).toHaveTextContent("2.079.000");
+    expect(wrap).toHaveTextContent("3.079.000");
+    cleanup();
+    setup({ wantsInvoice: true }, { preTaxAmount: 100, linesWithTax: 108 });
+    expect(screen.queryByTestId("garage-case-entry-customer-pays")).toBeNull();
   });
 
   it("không xuất hóa đơn, không chiết khấu thì chỉ còn tổng hạng mục và tổng thanh toán", () => {
@@ -112,6 +170,11 @@ describe("GarageCaseEntryTotals", () => {
       { preTaxAmount: 5_050_000, linesWithTax: 5_050_000 },
       caseDetail({
         origin: "KGARA_SYNC",
+        services: [caseLineOf(5_050_000)],
+        quoteDetail: quoteDetail({
+          isInsuranceVehicle: true,
+          deductibleAmount: 500_000,
+        }),
         totalAmountWithTax: 4_908_600,
         insurerReceivableAmount: 3_828_600,
         customerReceivableAmount: 1_080_000,
@@ -134,13 +197,19 @@ describe("GarageCaseEntryTotals", () => {
     setup(
       {
         isInsuranceVehicle: true,
-        wantsInvoice: false,
         deductibleAmount: 500_000,
         penaltyAmount: null,
       },
       { preTaxAmount: 2_000_000, linesWithTax: 2_000_000 },
       caseDetail({
         origin: "KGARA_SYNC",
+        services: [caseLineOf(2_000_000)],
+        quoteDetail: quoteDetail({
+          isInsuranceVehicle: true,
+          discountRate: null,
+          discountAmount: null,
+          deductibleAmount: 500_000,
+        }),
         totalAmountWithTax: 2_000_000,
         insurerReceivableAmount: 1_200_000,
         customerReceivableAmount: 800_000,
@@ -149,9 +218,36 @@ describe("GarageCaseEntryTotals", () => {
     const customer = screen.getByRole("region", { name: "Khách hàng trả" });
     expect(customer).toHaveTextContent("Chênh lệch(3)300.000");
     expect(customer).toHaveTextContent(
-      "Tổng khách hàng trả(1) + (2) + (3)800.000",
+      "Tổng khách hàng trả(1) + (2) + (3) + (4)800.000",
     );
-    expect(customer).not.toHaveTextContent("Tiền thuế");
+    expect(customer).toHaveTextContent("Tiền thuế(4)0");
+  });
+
+  it("phiếu KGara vừa bật xe bảo hiểm: tính lại theo dòng, không trộn với tổng KGara cũ", () => {
+    const { wrap } = setup(
+      {
+        isInsuranceVehicle: true,
+        wantsInvoice: true,
+        discountRate: 10,
+        penaltyAmount: 1_000_000,
+      },
+      { preTaxAmount: 3_250_000, linesWithTax: 3_510_000 },
+      caseDetail({
+        origin: "KGARA_SYNC",
+        services: [caseLineOf(5_550_000)],
+        quoteDetail: quoteDetail({ discountRate: 0, discountAmount: 0 }),
+        totalAmountWithTax: 5_994_000,
+        vatAmount: 444_000,
+        insurerReceivableAmount: 0,
+        customerReceivableAmount: 5_994_000,
+      }),
+    );
+    expect(wrap).toHaveTextContent("Tiền thuế234.000");
+    expect(wrap).toHaveTextContent("Tổng thanh toán3.159.000");
+    const pays = (name: string) => screen.getByRole("region", { name });
+    expect(pays("Bảo hiểm trả")).toHaveTextContent("2.079.000");
+    expect(pays("Khách hàng trả")).toHaveTextContent("1.080.000");
+    expect(wrap).not.toHaveTextContent("Chênh lệch");
   });
 
   it("gõ từng phím vào Khách hàng trả không làm mất Miễn thường đã nhập", () => {

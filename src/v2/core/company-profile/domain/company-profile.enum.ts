@@ -11,8 +11,6 @@ export enum CompanyProfileFieldKey {
   /** Logo trên bản in, PDF, Excel */
   DOCUMENT_LOGO = "documentLogo",
   ACCOUNTING_REGIME = "accountingRegime",
-  PURCHASE_ACCRUAL_ACCOUNT = "purchaseAccrualAccountId",
-  SALE_ACCRUAL_ACCOUNT = "saleAccrualAccountId",
 }
 
 /** Hai trường logo tải ảnh lên được. */

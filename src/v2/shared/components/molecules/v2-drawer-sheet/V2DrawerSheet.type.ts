@@ -23,6 +23,8 @@ export interface V2DrawerSheetProps {
   modal?: boolean;
   /** Ẩn lớp phủ tối nền (dùng khi ghim hoặc thu nhỏ drawer). */
   hideOverlay?: boolean;
+  /** Giữ lớp phủ để bắt click nhưng không tô màu (drawer nằm dưới drawer khác, tránh cộng dồn độ tối). */
+  isOverlayTransparent?: boolean;
   /** Chặn tự đóng khi bấm ra ngoài hoặc nhấn Esc (dùng khi ghim hoặc thu nhỏ). */
   preventOutsideClose?: boolean;
   /** Chặn Radix Escape khi component cha tự xử lý Escape theo stack. */

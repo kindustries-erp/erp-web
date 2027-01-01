@@ -1,6 +1,6 @@
 export const invoicesEn = {
   page: {
-    title: "E-Invoices",
+    title: "Invoices",
     description: "Manage purchase and sales invoices and tax overview",
   },
   tabs: {
@@ -41,6 +41,7 @@ export const invoicesEn = {
     serialNo: "Serial no.",
     invoiceNoSerial: "Invoice / Serial no.",
     invoiceDate: "Invoice date",
+    periodDate: "Period",
     partner: "Partner",
     taxCode: "Tax ID",
     grossAmount: "Goods amount",
@@ -96,6 +97,12 @@ export const invoicesEn = {
       attached: "PDF attached",
       failed: "Download failed",
       none: "No original PDF",
+    },
+    linkedView: {
+      label: "Linked document views",
+      diagram: "Diagram",
+      netoff: "Net off",
+      links: "Reference links",
     },
     openPortal: "Open lookup portal",
     lookupLoading: "Reading lookup info...",
@@ -333,9 +340,6 @@ export const invoicesEn = {
     credit: "Credit",
     total: "Total",
   },
-  linkedDocs: {
-    title: "Linked document map",
-  },
   partnerInvoices: {
     tabsLabel: "Partner data",
     titleIn: "Invoices from this supplier",
@@ -345,6 +349,28 @@ export const invoicesEn = {
     loading: "Loading invoices...",
     loadFailed: "Could not load invoices",
     current: "Viewing",
+  },
+  lineViews: {
+    label: "Invoice view",
+    byInvoice: "By invoice",
+    byLine: "By line",
+    byItem: "By item",
+    linesIn: "Purchased goods & services",
+    linesOut: "Sold goods & services",
+    itemsIn: "Purchased items",
+    itemsOut: "Sold items",
+    allLines: "All lines",
+    goods: "Goods",
+    discount: "Discount",
+    search: "Search invoice no., partner, tax code, item code, description...",
+    exportLinesHint: "Uses the current search and filters",
+    exportItemsHint:
+      "Uses the period and invoice date filters only, not the search or other filters",
+    seller: "Seller",
+    buyer: "Buyer",
+    lastInvoiceDate: "Latest invoice",
+    lastInvoiceDateHint:
+      "Filtering this column limits every figure in the table to invoices in the chosen date range",
   },
   partnerLines: {
     title: "Goods & services",
@@ -471,11 +497,6 @@ export const invoicesEn = {
     lookupCode: "Lookup code",
     lookupUrl: "Lookup portal",
     openPortal: "Open lookup portal",
-    sellerSection: "Seller",
-    buyerSection: "Buyer",
-    partnerName: "Company name",
-    personalName: "Individual buyer",
-    taxCode: "Tax ID",
     cccd: "National ID",
     address: "Address",
     bank: "Bank account",

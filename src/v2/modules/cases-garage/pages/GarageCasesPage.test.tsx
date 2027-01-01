@@ -10,8 +10,10 @@ import {
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useV2SelectionSummaryStore } from "@/v2/shared/stores/useV2SelectionSummaryStore";
 import { caseItem } from "@/v2/core/cases-garage/components/garage-cases-table/mocks/garageCaseColumns.fixture";
+import { answerCase } from "@/v2/core/cases-garage/components/garage-case-question-chat/garageCaseQuestion.fixtures";
 import { updateV2SearchParams } from "@/v2/shared/utils/v2Url";
 import { casesApi } from "../api/casesApi";
+import { caseQuestionApi } from "../api/caseQuestionApi";
 import { caseSyncApi } from "../api/caseSyncApi";
 import { buildCaseDefaultFilter } from "../domain/caseDefaultFilter";
 import { GarageCasesPage, type GarageCasesPageProps } from "./GarageCasesPage";
@@ -33,6 +35,14 @@ vi.mock("../api/casesApi", () => ({
     updateConfig: vi.fn(),
     detail: vi.fn().mockResolvedValue(null),
   },
+}));
+vi.mock("../api/caseQuestionApi", () => ({
+  caseQuestionApi: { ask: vi.fn() },
+}));
+const debtAsk = vi.hoisted(() => vi.fn());
+vi.mock("@/v2/modules/debts-garage", () => ({
+  debtDiagnosisApi: { ask: debtAsk },
+  voucherDrawerStateFromBankLine: vi.fn(),
 }));
 vi.mock("../api/casesDashboardApi", () => ({
   casesDashboardApi: {
@@ -137,6 +147,31 @@ describe("trang phiếu dịch vụ garage V2", () => {
       });
   });
 
+  it.each([
+    ["có quyền xem công nợ thì kiểm tra công nợ dưới thẻ", [], 1],
+    ["không có quyền thì chỉ hiện thẻ phiếu", ["garage_debts"], 0],
+  ])("chat phiếu dịch vụ: %s", async (_name, denied, calls) => {
+    permission.denied = denied;
+    debtAsk.mockReset().mockResolvedValue({ type: "NOT_FOUND" });
+    vi.mocked(caseQuestionApi.ask).mockResolvedValue({
+      type: "CASE",
+      case: answerCase({ status: "COMPLETED", outstandingAmount: 5 }),
+    });
+    renderAt("/cases-garage");
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Hỏi về phiếu dịch vụ" }),
+    );
+    const input = screen.getByPlaceholderText(/Biển số, số phiếu/);
+    fireEvent.change(input, { target: { value: "2612-0065" } });
+    fireEvent.submit(input.closest("form")!);
+    await screen.findByTestId("garage-case-question-card");
+    await waitFor(() => expect(debtAsk).toHaveBeenCalledTimes(calls));
+    fireEvent.click(screen.getByRole("button", { name: "Mở phiếu" }));
+    expect(
+      (await screen.findByTestId("case-drawer")).getAttribute("value"),
+    ).toBe("c1");
+  });
+
   it("mặc định mở Tổng quan, có nút Làm mới (ẩn ở tab khác) và bấm Làm mới invalidate dashboard", async () => {
     window.history.replaceState(null, "", "/cases-garage");
     const qc = new QueryClient({
@@ -180,14 +215,14 @@ describe("trang phiếu dịch vụ garage V2", () => {
     expect(screen.getByText("Phiếu dịch vụ")).toBeTruthy();
   });
 
-  it("chip xếp theo đường đi của xe, Tổng quan ở cuối; phiếu OJ không có chip riêng", () => {
+  it("chip Tổng quan đứng đầu, rồi theo đường đi của xe; phiếu OJ không có chip riêng", () => {
     renderAt("/cases-garage");
     const names = screen.getAllByRole("tab").map((el) => el.textContent ?? "");
     const at = (label: string) =>
       names.findIndex((name) => name.includes(label));
-    expect(at("Phiếu dịch vụ")).toBeGreaterThanOrEqual(0);
+    expect(at("Tổng quan")).toBe(0);
+    expect(at("Phiếu dịch vụ")).toBeGreaterThan(0);
     expect(at("Tiến độ xưởng")).toBeGreaterThan(at("Phiếu dịch vụ"));
-    expect(at("Tổng quan")).toBeGreaterThan(at("Tiến độ xưởng"));
     expect(names.some((name) => name.includes("OJ"))).toBe(false);
     // URL chưa có tab thì vẫn mở Tổng quan.
     expect(screen.getByTestId("dashboard")).toBeInTheDocument();
@@ -231,6 +266,8 @@ describe("trang phiếu dịch vụ garage V2", () => {
         "remainingPayable",
         "customerReceivableAmount",
         "insurerReceivableAmount",
+        "customerOutstandingAmount",
+        "insurerOutstandingAmount",
         "partsAmount",
         "serviceAmount",
         "discountAmount",
@@ -324,7 +361,7 @@ describe("trang phiếu dịch vụ garage V2", () => {
   it("chọn nhiều phiếu đẩy tổng hợp subtotal lên store", async () => {
     useV2SelectionSummaryStore.setState({ owner: null, payload: null });
     renderAt("/cases-garage?tab=cases");
-    await screen.findByText("PDV2611-0001");
+    await screen.findAllByText("PDV2611-0001");
     const checkboxes = screen.getAllByRole("checkbox");
     expect(checkboxes.length).toBeGreaterThanOrEqual(2);
     fireEvent.click(checkboxes[1]);

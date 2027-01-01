@@ -33,7 +33,7 @@ export interface GarageCaseRowActionContext {
   onOpenFinancials: (item: GarageCaseListItem) => void;
   /** Nhân bản: mở form tạo phiếu điền sẵn từ dòng. Bỏ trống thì không có mục này. */
   onClone?: (item: GarageCaseListItem) => void;
-  /** Đối chiếu thu chi của phiếu bằng file Excel. Bỏ trống thì không có mục này. */
+  /** Đối soát thu chi & hóa đơn của phiếu bằng file Excel. Bỏ trống thì không có mục này. */
   onReconcile?: (item: GarageCaseListItem) => void;
   /** Có quyền tạo phiếu (khóa mục Nhân bản khi không có). */
   canCreate?: boolean;
@@ -153,7 +153,7 @@ export const buildGarageCaseRowActions =
                 {
                   label: t(
                     "v2.garageCases.rowActions.reconcilePayments",
-                    "Đối chiếu thu chi (Excel)",
+                    "Đối soát thu chi & hóa đơn (Excel)",
                   ),
                   icon: <FileCheck2 className={ICON} />,
                   onClick: () => ctx.onReconcile!(item),

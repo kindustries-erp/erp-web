@@ -19,6 +19,7 @@ import {
   Paperclip,
   Mail,
   PackageCheck,
+  Percent,
   Receipt,
   ReceiptText,
   ClipboardList,
@@ -93,11 +94,11 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
         inbox: true,
         permission: APPROVAL_INBOX_PERMISSIONS,
       },
-      // Tạm thời tắt page Tổng quan (/dashboard), giữ Tổng quan Quản trị (v2)
+      // Tạm thời tắt page Tổng quan (/dashboard), giữ Tổng quan Quản trị
       {
         id: "admin-dashboard-v2",
         labelKey: "v2.nav.items.adminDashboardV2",
-        fallback: "Tổng quan Quản trị (v2)",
+        fallback: "Tổng quan Quản trị",
         icon: LayoutDashboard,
         href: "/admin-dashboard-v2",
         adminOnly: true,
@@ -139,6 +140,8 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
         id: "erp-customers",
         labelKey: "v2.nav.items.customers",
         fallback: "Khách hàng",
+        adminLabelKey: "v2.nav.items.customersOld",
+        adminFallback: "Khách hàng (cũ)",
         icon: Users,
         href: "/erp-customers",
         permission: {
@@ -149,7 +152,7 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
       {
         id: "customers-v2",
         labelKey: "v2.nav.items.customersV2",
-        fallback: "Khách hàng (v2)",
+        fallback: "Khách hàng",
         icon: Users,
         href: "/customers-v2",
         adminOnly: true,
@@ -203,6 +206,8 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
         id: "erp-suppliers",
         labelKey: "v2.nav.items.suppliers",
         fallback: "Nhà cung cấp",
+        adminLabelKey: "v2.nav.items.suppliersOld",
+        adminFallback: "Nhà cung cấp (cũ)",
         icon: Building2,
         href: "/erp-suppliers",
         permission: {
@@ -213,7 +218,7 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
       {
         id: "suppliers-v2",
         labelKey: "v2.nav.items.suppliersV2",
-        fallback: "Nhà cung cấp (v2)",
+        fallback: "Nhà cung cấp",
         icon: Building2,
         href: "/suppliers-v2",
         adminOnly: true,
@@ -365,6 +370,8 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
             hiddenWhenBranchRestricted: V2ErpResource.INVOICES,
             labelKey: "v2.nav.items.erpInvoices",
             fallback: "Hóa đơn",
+            adminLabelKey: "v2.nav.items.erpInvoicesLegacy",
+            adminFallback: "Hóa đơn (legacy)",
             icon: ReceiptText,
             href: "/erp-invoices",
             permission: {
@@ -377,7 +384,7 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
             isV2: true,
             hiddenWhenBranchRestricted: V2ErpResource.INVOICES,
             labelKey: "v2.nav.items.invoicesV2",
-            fallback: "Hóa đơn điện tử (v2)",
+            fallback: "Hóa đơn",
             icon: ReceiptText,
             href: "/invoices-finance",
             adminOnly: true,
@@ -456,7 +463,7 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
             id: "financial-statements-finance",
             hiddenWhenBranchRestricted: FINANCIAL_STATEMENTS_RESOURCES,
             labelKey: "v2.nav.items.financialStatementsV2",
-            fallback: "Báo cáo tài chính (v2)",
+            fallback: "Báo cáo tài chính",
             icon: FileText,
             href: "/financial-statements-finance",
             permission: FINANCIAL_STATEMENTS_READ,
@@ -872,6 +879,8 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
             id: "erp-activity-logs",
             labelKey: "v2.nav.items.activitylog",
             fallback: "Nhật ký hoạt động",
+            adminLabelKey: "v2.nav.items.activitylogOld",
+            adminFallback: "Nhật ký hoạt động (cũ)",
             icon: FileText,
             href: "/erp-activity-logs",
             permission: {
@@ -882,7 +891,7 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
           {
             id: "audit-logs-v2",
             labelKey: "v2.nav.items.auditLogsV2",
-            fallback: "Nhật ký hoạt động (v2)",
+            fallback: "Nhật ký hoạt động",
             icon: FileText,
             href: "/audit-logs-v2",
             adminOnly: true,
@@ -951,6 +960,17 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
             icon: Sliders,
             href: "/custom-fields",
             permission: CUSTOM_FIELDS_PERMS,
+          },
+          {
+            id: "vat-rate-settings",
+            labelKey: "v2.nav.items.vatRateSettings",
+            fallback: "Thuế suất VAT",
+            icon: Percent,
+            href: "/vat-rate-settings",
+            permission: {
+              collection: V2ErpResource.COMPANY_PROFILE,
+              action: V2ErpAction.READ,
+            },
           },
           {
             id: "vehicle-check-settings",

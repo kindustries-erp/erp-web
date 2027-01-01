@@ -1,5 +1,6 @@
 import * as React from "react";
 import {
+  copyCells,
   applyFillHandle,
   expandRangeCoords,
   formatCellAddress,
@@ -27,6 +28,7 @@ export interface UseSpreadsheetEditOpsParams {
   updateActiveSheet: (
     updater: (sheet: SpreadsheetSheet) => SpreadsheetSheet,
   ) => void;
+  onPivotLocked?: () => void;
 }
 
 /** Gom các thao tác sửa kiểu Excel (chèn/xóa dòng cột, fill handle, Ctrl+Enter, tìm/thay thế) để trang chỉ ghép một hook. */
@@ -57,7 +59,7 @@ export function useSpreadsheetEditOps(state: UseSpreadsheetEditOpsParams) {
   const clearContents = React.useCallback(() => {
     const coords = expandRangeCoords(selection.start, selection.end);
     updateActiveSheet((sheet) => {
-      const nextCells = { ...sheet.cells };
+      const nextCells = copyCells(sheet.cells);
       for (const { row, col } of coords) {
         const addr = formatCellAddress(row, col);
         if (nextCells[addr]) nextCells[addr] = { ...nextCells[addr], raw: "" };

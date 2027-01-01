@@ -1,8 +1,9 @@
-// E2E thanh toán theo khoản của phiếu dịch vụ garage (KINDU-6622). CÓ GHI DB (chỉ dev/demo): tự tạo một phiếu xe
+// E2E bảng đối soát thu chi và thu, chi theo khoản của phiếu dịch vụ garage (KINDU-6622, KINDU-6815, KINDU-6841). CÓ GHI DB (chỉ dev/demo): tự tạo một phiếu xe
 // bảo hiểm, hai hóa đơn và ba dòng sổ quỹ thử; thu tiền, bổ sung, gỡ, hủy trên giao diện. Cuối lượt hủy phiếu, gỡ
 // cấn, gỡ liên kết, xóa hóa đơn, phiếu, khách và hoàn tác lô sổ quỹ. Phiếu và sổ cấn trừ chỉ thêm dòng nên còn
 // phiếu đã hủy, dòng đã đảo.
-// Trả về e2e/.artifacts/thanh-toan-theo-khoan-garage/index.html (lời: garage-case-settlement.flows.mjs).
+// Lưu đồ D còn xem một phiếu có sẵn ở màn cũ (V1), chỉ đọc, đổi bằng E2E_V1_CASE.
+// Trả về e2e/.artifacts/doi-soat-tai-chinh-garage/index.html (lời: garage-case-settlement.flows.mjs).
 // Cấu hình: E2E_WEB_URL, E2E_API_URL, E2E_PASSWORD (bắt buộc), E2E_CHROME_PATH.
 import {
   makeChecker,
@@ -22,8 +23,8 @@ import {
 
 const flow = createFlowPage({
   root: SHOTS,
-  name: "thanh-toan-theo-khoan-garage",
-  title: "Thanh toán theo khoản trong phiếu dịch vụ",
+  name: "doi-soat-tai-chinh-garage",
+  title: "Đối soát tài chính phiếu dịch vụ garage",
   web: WEB,
   flows: FLOWS,
   checker: makeChecker(),
@@ -45,12 +46,30 @@ const summary = () => send("GET", `${CASES}/${record.id}/financial-summary`);
 
 const session = await openBrowser({ email: admin });
 const errors = [];
+let legacySession;
 let page;
 const button = (name) => page.getByRole("button", { name, exact: true });
+/** Dòng đối soát chứa mã chứng từ. */
+const rowOf = (code) =>
+  page.getByTestId("garage-reconciliation").getByRole("row", {
+    name: new RegExp(code),
+  });
+const card = (kind) => page.getByTestId(`settlement-${kind}`);
+/** Mở menu cuối dòng, trả về mục cần bấm. */
+const menuItem = async (row, name) => {
+  await row.getByRole("button", { name: /^Thao tác khác/ }).click();
+  const item = button(name);
+  await item.waitFor();
+  return item;
+};
+const has = async (row, ...texts) => {
+  const text = (await row.innerText()).replace(/\s+/g, " ");
+  return texts.every((part) => text.includes(part));
+};
 
-async function openFinancials() {
+async function openFinancials(code = record.caseCode) {
   await page.goto(
-    `${WEB}/cases-garage?tab=cases&open=${encodeURIComponent(record.caseCode)}`,
+    `${WEB}/cases-garage?tab=cases&open=${encodeURIComponent(code)}`,
     { waitUntil: "domcontentloaded" },
   );
   // Danh sách phía sau ngăn là dữ liệu thật: làm mờ.
@@ -61,7 +80,10 @@ async function openFinancials() {
   const tab = page.getByRole("tab", { name: /Tài chính/ }).first();
   await tab.click();
   const section = page.getByTestId("garage-case-financials");
-  await section.locator('[data-testid^="settlement-"]').first().waitFor();
+  await section
+    .locator('[data-testid^="settlement-"]')
+    .first()
+    .waitFor({ timeout: 30000 });
   return { tab, section };
 }
 
@@ -128,17 +150,44 @@ try {
     [tab, "Chọn tab Tài chính"],
   ]);
   const totals = await summary();
-  const shown = (await section.innerText()).replace(/\s+/g, " ");
+  const shown = (await card("RECEIVABLE").innerText()).replace(/\s+/g, " ");
   flow.check(
     "A",
-    "Tổng phải thu, còn phải thu bằng số của API tổng hợp",
+    "Tổng và số còn lại trên thẻ Phải thu bằng số của API tổng hợp",
     shown.includes(vnd(totals.receivable.total)) &&
       shown.includes(vnd(totals.receivable.outstanding)),
     shown.slice(0, 150),
   );
+  const amounts = await card("RECEIVABLE")
+    .locator("tbody tr td:nth-child(2)")
+    .allInnerTexts();
+  flow.check(
+    "A",
+    "Cộng cột Số tiền của thẻ Phải thu ra đúng tổng phải thu",
+    amounts.reduce((sum, a) => sum + Number(a.replace(/\D/g, "")), 0) ===
+      totals.receivable.total,
+    amounts.join(" + "),
+  );
+  flow.check(
+    "A",
+    "Tổng chỉ ghi một lần ở đầu thẻ, không còn hai dòng tổng cũ",
+    (await page.getByTestId("garage-case-receivables").count()) === 0 &&
+      (await page.getByTestId("garage-case-payables").count()) === 0,
+  );
+  const wide = await section.evaluate((el) =>
+    [el, ...el.querySelectorAll("section > div")].map(
+      (box) => box.scrollWidth - box.clientWidth,
+    ),
+  );
+  flow.check(
+    "A",
+    "Màn 1440px: các thẻ không phải cuộn ngang",
+    wide.every((over) => over <= 0),
+    wide.join(),
+  );
   const collect = section.getByRole("button", { name: /^Thu tiền: Khách/ });
   await flow.shot(page, "A", "open", [
-    [collect, "Bấm Thu tiền ở khoản của khách"],
+    [collect, "Bấm Thu tiền ở dòng Khách hàng"],
   ]);
   await collect.click();
   const modal = page.getByTestId("settlement-modal");
@@ -192,8 +241,24 @@ try {
   await button("Lưu").click();
   await modal.waitFor({ state: "detached" });
   const paid = await lineOf("CUSTOMER");
-  const doneLine = page.getByTestId(`settlement-${paid.debtId}`);
-  await doneLine.getByText("Xong").waitFor();
+  const doneRow = rowOf(paid.vouchers[0].code);
+  await doneRow.getByText("Khớp", { exact: true }).waitFor();
+  flow.check(
+    "A",
+    "Một dòng có đủ phiếu thu, sao kê, hóa đơn, số tiền và ghi Khớp",
+    await has(
+      doneRow,
+      paid.vouchers[0].statement.code,
+      forCustomer.no,
+      vnd(due.customer),
+    ),
+    await doneRow.innerText(),
+  );
+  flow.check(
+    "A",
+    "Không còn khối Phiếu thu chi khác",
+    (await page.getByTestId("garage-case-vouchers").count()) === 0,
+  );
   flow.check(
     "A",
     "Một lần Lưu: một phiếu thu, có sao kê, đủ hóa đơn, hết nợ",
@@ -217,7 +282,7 @@ try {
     "A",
     "done",
     [[null, "Khoản của khách đã đủ tiền, sao kê, hóa đơn"]],
-    { show: [doneLine] },
+    { show: [doneRow] },
   );
 
   // ---------- B. Bổ sung ----------
@@ -247,9 +312,7 @@ try {
     name: /^Bổ sung: Bảo hiểm/,
   });
   await fill.scrollIntoViewIfNeeded();
-  await flow.shot(page, "B", "fill", [
-    [fill, "Bấm Bổ sung ở khoản của bảo hiểm"],
-  ]);
+  await flow.shot(page, "B", "fill", [[fill, "Bấm Bổ sung ở dòng Bảo hiểm"]]);
   await fill.click();
   await modal.waitFor();
   const second = await pickStatement(modal, due.insurer);
@@ -287,8 +350,8 @@ try {
   await button("Lưu").click();
   await modal.waitFor({ state: "detached" });
   const filled = await lineOf("INSURER");
-  const filledLine = page.getByTestId(`settlement-${filled.debtId}`);
-  await filledLine.getByText("Xong").waitFor();
+  const filledRow = rowOf(filled.vouchers[0].code);
+  await filledRow.getByText("Khớp", { exact: true }).waitFor();
   flow.check(
     "B",
     "Bổ sung xong: vẫn một phiếu thu, công nợ không đổi, đủ sao kê và hóa đơn",
@@ -303,14 +366,20 @@ try {
     page,
     "B",
     "filled",
-    [[null, "Khoản của bảo hiểm hiện Xong"]],
-    { show: [filledLine] },
+    [[null, "Dòng tiền của bảo hiểm ghi Khớp"]],
+    { show: [filledRow] },
   );
 
   // ---------- C. Gỡ ----------
   const statementCode = paid.vouchers[0].statement.code;
-  const unlink = button(`Gỡ ${statementCode}`);
-  await flow.shot(page, "C", "unlink", [[unlink, "Bấm Gỡ cạnh mã sao kê"]]);
+  const unlink = await menuItem(doneRow, `Gỡ sao kê ${statementCode}`);
+  await flow.shot(page, "C", "unlink", [
+    [
+      doneRow.getByRole("button", { name: /^Thao tác khác/ }),
+      "Bấm nút ba chấm cuối dòng",
+    ],
+    [unlink, "Chọn Gỡ sao kê"],
+  ]);
   await unlink.click();
   const agree = button("Gỡ");
   await page.getByTestId("settlement-preview").locator("li").first().waitFor();
@@ -323,9 +392,9 @@ try {
     [agree, "Bấm Gỡ"],
   ]);
   await agree.click();
-  // Dòng thử là sổ quỹ nên phiếu là tiền mặt: gỡ xong thì hàng Sao kê ẩn luôn.
+  // Dòng thử là sổ quỹ nên phiếu là tiền mặt: gỡ xong thì cột Sao kê ghi Tiền mặt.
   await page.getByTestId("settlement-preview").waitFor({ state: "detached" });
-  await doneLine.getByText(statementCode).waitFor({ state: "detached" });
+  await doneRow.getByText(statementCode).waitFor({ state: "detached" });
   const unlinked = await lineOf("CUSTOMER");
   flow.check(
     "C",
@@ -336,8 +405,8 @@ try {
       effects.some((e) => e.includes("Công nợ không đổi")),
     effects.join(" | "),
   );
-  const cancel = button(`Hủy phiếu ${paid.vouchers[0].code}`);
-  await flow.shot(page, "C", "cancel", [[cancel, "Bấm Hủy phiếu"]]);
+  const cancel = await menuItem(doneRow, `Hủy phiếu ${paid.vouchers[0].code}`);
+  await flow.shot(page, "C", "cancel", [[cancel, "Chọn Hủy phiếu"]]);
   await cancel.click();
   const confirm = button("Hủy phiếu");
   await page.getByTestId("settlement-preview").locator("li").first().waitFor();
@@ -346,7 +415,7 @@ try {
     [confirm, "Bấm Hủy phiếu"],
   ]);
   await confirm.click();
-  await doneLine.getByText("Chưa thu").waitFor();
+  await rowOf(forCustomer.no).getByText("Chưa thu").waitFor();
   const cancelled = await lineOf("CUSTOMER");
   flow.check(
     "C",
@@ -356,6 +425,118 @@ try {
     cancelled.outstanding,
   );
 
+  // ---------- D. Phiếu chưa vào sổ nợ, và màn cũ ----------
+  // Phiếu thu có trước khi xe hoàn thành: phiếu dịch vụ chưa có khoản phải thu, giống phiếu cũ trước tháng 7/2026.
+  const open = await fixture.createCase({ completed: false });
+  const deposit = await send("POST", "/api/v2/cashflow-garage/vouchers", {
+    voucherType: "RECEIPT",
+    status: "PAID",
+    amount: 500_000,
+    transDate: today,
+    caseId: open.id,
+    licensePlate: open.licensePlate,
+    paymentMethod: "Tiền mặt",
+    paymentContent: "2. Tất toán",
+    partnerName: "Khách thử thanh toán",
+    payerType: "KH",
+    note: `E2E ${tag}`,
+  });
+  const loose = await openFinancials(open.caseCode);
+  const group = card("RECEIVABLE");
+  const depositCode = (deposit.data ?? deposit).voucherCode;
+  const depositRow = rowOf(depositCode);
+  await depositRow.waitFor();
+  flow.check(
+    "D",
+    "Chưa có khoản nợ: phiếu thu vẫn nằm trong bảng, thẻ Phải thu, hạng mục Khách hàng, không có nút Thu tiền",
+    (await has(depositRow, "Khách hàng", "Tiền mặt", "500.000")) &&
+      (await loose.section
+        .getByRole("button", { name: /^Thu tiền/ })
+        .count()) === 0,
+    await loose.section.innerText(),
+  );
+  await flow.shot(
+    page,
+    "D",
+    "untracked",
+    [[loose.tab, "Mở phiếu dịch vụ, chọn tab Tài chính"]],
+    { show: [group, depositRow] },
+  );
+
+  const legacyCode = process.env.E2E_V1_CASE ?? "GR-PDV2606-0041";
+  // Phiên riêng: tab đang dùng còn nhớ phiếu V2 đang mở.
+  legacySession = await openBrowser({ email: admin });
+  const old = await newSharpPage(legacySession.browser, legacySession.page, {
+    width: 1440,
+    height: 900,
+  });
+  old.setDefaultTimeout(20000);
+  old.on("pageerror", (e) => errors.push(e.message));
+  await old.route(/page=/, (route) => {
+    const url = new URL(route.request().url());
+    if (/cases/.test(url.pathname)) url.searchParams.set("q", legacyCode);
+    return route.continue({ url: url.href });
+  });
+  await old.goto(`${WEB}/garage-cases-legacy`, {
+    waitUntil: "domcontentloaded",
+  });
+  await old.getByText("Hoạt động garage", { exact: true }).last().click();
+  const settled = old.waitForResponse((r) =>
+    /\/cases\/[^/]+\/settlements$/.test(new URL(r.url()).pathname),
+  );
+  await old.getByText(legacyCode).first().click();
+  const settledBody = await (await settled).json();
+  const legacy = settledBody.data ?? settledBody;
+  // Phiếu thật: chỉ để rõ bảng đối soát, tên và biển số làm mờ.
+  await old.addStyleTag({
+    content:
+      '[data-testid^="financial-row-"] span[class*="11px"] { filter: blur(6px) !important; }',
+  });
+  await old.unroute(/page=/);
+  const legacyTab = old.getByText(/Tài chính & Quyết toán/).last();
+  await legacyTab.click();
+  const legacyRows = old.locator('[data-testid^="financial-row-set-"]');
+  await legacyRows.first().waitFor();
+  const hidden = await old.evaluate(() => {
+    const labels = ["Biển số xe", "Khách hàng"];
+    const found = [...document.querySelectorAll("body *")].filter(
+      (el) =>
+        !el.children.length &&
+        labels.includes(el.textContent.trim()) &&
+        !el.closest("table") &&
+        el.nextElementSibling?.textContent.trim(),
+    );
+    for (const el of found) el.nextElementSibling.style.filter = "blur(6px)";
+    return found.length;
+  });
+  flow.check("D", "Ảnh màn cũ đã làm mờ biển số và tên", hidden >= 2, hidden);
+  const legacyText = await legacyRows.allInnerTexts();
+  flow.check(
+    "D",
+    "Màn cũ: mỗi khoản tiền có mã phiếu, mã sao kê và số hóa đơn trên cùng dòng",
+    legacy.length === legacyText.length &&
+      legacy.every((s) =>
+        legacyText.some((text) =>
+          [
+            s.voucherCode,
+            s.referenceNumber,
+            ...s.invoices.map((i) => i.invoiceNo),
+            vnd(Number(s.amount)),
+          ]
+            .filter(Boolean)
+            .every((part) => text.includes(part)),
+        ),
+      ),
+    legacyText.join(" | "),
+  );
+  await flow.shot(
+    old,
+    "D",
+    "legacy",
+    [[legacyTab, "Mở phiếu ở màn cũ, chọn Tài chính & Quyết toán"]],
+    { show: [legacyRows.first()] },
+  );
+
   // ---------- Điện thoại ----------
   await page.setViewportSize({ width: 390, height: 844 });
   const phone = await openFinancials();
@@ -363,11 +544,12 @@ try {
     locator.evaluate((el) => ({
       over: el.scrollWidth - el.clientWidth,
       right: Math.round(el.getBoundingClientRect().right),
-      small: [...el.querySelectorAll("li button")]
+      small: [...el.querySelectorAll("button")]
         .filter((b) => b.getBoundingClientRect().height < 44)
         .map((b) => b.textContent),
     }));
   const fit = await measure(phone.section);
+  await phone.section.scrollIntoViewIfNeeded();
   await page.screenshot({ path: `${SHOTS}garage-case-settlement-390.png` });
   await phone.section.getByRole("button", { name: /^Thu tiền/ }).click();
   await modal.waitFor();
@@ -398,6 +580,7 @@ try {
   await flow.shotError(page);
 } finally {
   await session.browser.close();
+  await legacySession?.browser.close();
   const left = await fixture.cleanup();
   flow.check("C", "Dọn hết dữ liệu thử", !left.length, left.join(" | "));
 }

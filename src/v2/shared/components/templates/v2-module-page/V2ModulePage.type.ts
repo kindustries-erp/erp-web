@@ -70,6 +70,8 @@ export interface V2ModuleListData<T> {
   summaries?: Record<string, V2SummaryMetric | null>;
   /** Ghi chú theo kết quả đang lọc (ví dụ phần đã loại khỏi dòng tổng), hiện ở đầu bảng */
   note?: React.ReactNode;
+  /** Ghi chú dài, nằm dòng riêng dưới `note` và hàng bộ lọc ghim */
+  footnote?: React.ReactNode;
 }
 
 /**

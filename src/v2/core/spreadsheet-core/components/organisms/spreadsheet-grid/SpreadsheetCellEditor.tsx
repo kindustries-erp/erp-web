@@ -1,7 +1,10 @@
 import * as React from "react";
 import { V2Input } from "@/v2/shared/components";
 import type { CellCoord, SpreadsheetEditMode } from "../../../model";
-import { useFormulaInputKeys } from "../../../hooks/useFormulaInputKeys";
+import {
+  isStaleSelect,
+  useFormulaInputKeys,
+} from "../../../hooks/useFormulaInputKeys";
 import type { FormulaPointBounds } from "../../../hooks/useFormulaPointKeys";
 import { FormulaAssistFloating } from "../../molecules/formula-assist";
 
@@ -91,7 +94,9 @@ export const SpreadsheetCellEditor: React.FC<SpreadsheetCellEditorProps> = ({
             onChangeValue(e.target.value);
             syncCaret(e.target);
           }}
-          onSelect={(e) => syncCaret(e.currentTarget)}
+          onSelect={(e) => {
+            if (!isStaleSelect(e)) syncCaret(e.currentTarget);
+          }}
           onKeyUp={(e) => {
             if (e.key !== "Tab" && e.key !== "Enter" && e.key !== "F4")
               syncCaret(e.currentTarget);

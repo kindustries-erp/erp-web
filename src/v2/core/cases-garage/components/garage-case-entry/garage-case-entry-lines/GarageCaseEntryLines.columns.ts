@@ -99,7 +99,7 @@ const COMPACT_LAYOUT: Partial<
   [C.INDEX]: { width: 28 },
   [C.TYPE]: { width: 48 },
   [C.CODE]: { width: 88 },
-  [C.NAME]: { minWidth: 130 },
+  [C.NAME]: { minWidth: 118 },
   [C.UNIT]: { width: 48 },
   [C.QUANTITY]: { width: 56 },
   [C.UNIT_PRICE]: { width: 108 },

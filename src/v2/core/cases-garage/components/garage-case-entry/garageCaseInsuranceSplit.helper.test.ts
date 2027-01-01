@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   caseDetail,
+  caseLineOf,
   quoteDetail,
 } from "../garage-case-quote/mocks/garageQuote.fixture";
 import {
@@ -9,6 +10,7 @@ import {
 } from "./garageCaseEntryQuote.helper";
 import {
   computeGarageCaseInsuranceFigures,
+  isGarageCaseVatRateMissing,
   resolveGarageCaseInsuranceSplitWithTax,
 } from "./garageCaseInsuranceSplit.helper";
 
@@ -17,6 +19,7 @@ const PRE_TAX = 24_920_000;
 const gr0032 = (origin: "NATIVE" | "KGARA_SYNC", wantsInvoice: boolean) =>
   caseDetail({
     origin,
+    services: [caseLineOf(PRE_TAX)],
     totalAmountWithTax: 26_913_600,
     insurerReceivableAmount: 26_913_600,
     customerReceivableAmount: 0,
@@ -48,8 +51,37 @@ describe("resolveGarageCaseInsuranceSplitWithTax", () => {
 });
 
 describe("computeGarageCaseInsuranceFigures", () => {
-  it("NATIVE có hóa đơn, dòng không VAT: tính thuế 8%", () => {
+  it("dòng không VAT thì theo thuế suất đang cài của phiếu", () => {
+    const record = { ...gr0032("NATIVE", true), defaultVatRate: 10 };
+    const f = computeGarageCaseInsuranceFigures(
+      record,
+      createGarageCaseQuoteDraft(record),
+      PRE_TAX,
+      PRE_TAX,
+    );
+    expect(f).toMatchObject({
+      ratePercent: 10,
+      totalWithTax: 24_194_005,
+      missingVatRate: false,
+    });
+  });
+
+  it("chưa tải được thuế suất thì báo thiếu, chỉ với phiếu thật sự cần mức mặc định", () => {
     const record = gr0032("NATIVE", true);
+    expect(isGarageCaseVatRateMissing(record)).toBe(true);
+    expect(isGarageCaseVatRateMissing({ ...record, defaultVatRate: 0 })).toBe(
+      false,
+    );
+    expect(
+      isGarageCaseVatRateMissing({
+        ...record,
+        quoteDetail: { ...record.quoteDetail, isInsuranceVehicle: false },
+      } as never),
+    ).toBe(false);
+  });
+
+  it("NATIVE có hóa đơn, dòng không VAT: tính thuế 8%", () => {
+    const record = { ...gr0032("NATIVE", true), defaultVatRate: 8 };
     const f = computeGarageCaseInsuranceFigures(
       record,
       createGarageCaseQuoteDraft(record),
@@ -97,7 +129,7 @@ describe("computeGarageCaseInsuranceFigures", () => {
     expect(f.ratePercent).toBe(10);
   });
 
-  it("KGara: giữ tổng, BH trả và khách trả theo KGara", () => {
+  it("KGara chưa đổi gì: giữ tổng, BH trả và khách trả đang lưu", () => {
     const record = gr0032("KGARA_SYNC", true);
     expect(
       computeGarageCaseInsuranceFigures(

@@ -6,7 +6,7 @@ export const cashflowManagementEn: typeof cashflowManagementVi = {
     subtitle: "Bank and cash flow with linked invoices",
     empty: "No transactions",
     loadError: "Could not load transactions",
-    search: "Search description, reference, partner",
+    search: "Search amount, invoice no., description, reference, partner",
   },
   tabs: {
     BANK: "Bank statements",
@@ -20,8 +20,14 @@ export const cashflowManagementEn: typeof cashflowManagementVi = {
       cashGroup: "Cash book summary",
     },
   },
+  views: {
+    overview: "Overview",
+    reconcile: "Invoice reconciliation",
+    all_columns: "All columns",
+  },
   filter: {
     bankAccount: "Bank account",
+    bankAccountShort: "Account",
     cashBook: "Cash book",
     all: "All",
   },
@@ -96,6 +102,7 @@ export const cashflowManagementEn: typeof cashflowManagementVi = {
   },
   columns: {
     transDate: "Date",
+    periodDate: "Period",
     account: "Account / cash book",
     bankCode: "Bank code",
     accountNumber: "Account number",
@@ -106,7 +113,7 @@ export const cashflowManagementEn: typeof cashflowManagementVi = {
     partner: "Partner",
     classification: "Classification",
     purpose: "Purpose",
-    hasInvoice: "Invoice",
+    hasInvoice: "Invoice status",
     invoice: "Invoice",
     linkStatus: "Invoice link",
     netoffStatus: "Netoff",

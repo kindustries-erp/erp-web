@@ -126,8 +126,9 @@ export function GarageCaseEntryInsurance({
     "v2.garageCaseEntry.quote.fields.insurerReceivableAmount",
     "Bảo hiểm trả (sau thuế)",
   );
-  // Phiếu NATIVE: BH trả do server tự tính, chỉ hiển thị. Phiếu KGara giữ ô nhập.
-  const insurerItem: V2DrawerFieldItem = figures.fromKgara
+  // BH trả do server tự tính, chỉ hiển thị. Phiếu KGara đang xem thì hiện số đã lưu.
+  const savedAmounts = figures.fromKgara && !editable;
+  const insurerItem: V2DrawerFieldItem = savedAmounts
     ? fieldItem(
         "insurerReceivableAmount",
         insurerLabel,
@@ -213,9 +214,10 @@ export function GarageCaseEntryInsurance({
       )}
       {values.isInsuranceVehicle && (
         <>
-          {!figures.fromKgara && (
+          {!savedAmounts && (
             <GarageCaseInsuranceSplitToggle
               checked={figures.withTax}
+              defaultVatRate={record.defaultVatRate}
               editable={editable}
               onChange={(checked) => change("insuranceSplitWithTax", checked)}
             />

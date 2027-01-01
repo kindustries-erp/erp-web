@@ -120,7 +120,7 @@ export const GarageCashflowStatementPicker: React.FC<
       }
     >
       <V2SearchInput
-        className="sm:w-full sm:focus-within:w-full lg:w-full"
+        className="sm:w-full"
         value={query.search}
         placeholder={k("search")}
         onChange={(search) => picker.change({ search })}

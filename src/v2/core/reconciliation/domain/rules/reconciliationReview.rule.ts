@@ -1,5 +1,6 @@
 import type { ReconciliationChange } from "../types/reconciliation.types";
 import type {
+  ReconciliationRelinkKind,
   ReconciliationReview,
   ReconciliationReviewRow,
   ReconciliationReviewStatus,
@@ -64,10 +65,34 @@ export function reviewTabCounts(
   ) as Record<ReconciliationReviewTab, number>;
 }
 
-/** Nhóm có lỗi hoặc cảnh báo mở sẵn. */
-export const defaultExpandedGroups = (review: ReconciliationReview): string[] =>
+/** Dòng đổi hoặc gỡ chứng từ đã gắn: loại việc để ghi đúng trạng thái; dòng chỉ gắn mới thì không có. */
+export function reviewRelinkKind(
+  row: ReconciliationReviewRow,
+  changes: ReconciliationChange[],
+): ReconciliationRelinkKind | undefined {
+  const ids = new Set(row.changeIds);
+  const kinds = new Set(
+    changes
+      .filter((c) => ids.has(c.id) && c.kind.startsWith("LINK_"))
+      .map((c) => c.kind),
+  );
+  if (!kinds.has("LINK_CHANGE") && !kinds.has("LINK_REMOVE")) return undefined;
+  if (kinds.size > 1) return "LINK_MIXED";
+  return kinds.has("LINK_REMOVE") ? "LINK_REMOVE" : "LINK_CHANGE";
+}
+
+/** Nhóm có lỗi, cảnh báo, hoặc có đổi, gỡ chứng từ đã gắn thì mở sẵn. */
+export const defaultExpandedGroups = (
+  review: ReconciliationReview,
+  changes: ReconciliationChange[] = [],
+): string[] =>
   review.groups
-    .filter((g) => g.counts.error > 0 || g.counts.warning > 0)
+    .filter(
+      (g) =>
+        g.counts.error > 0 ||
+        g.counts.warning > 0 ||
+        g.rows.some((r) => reviewRelinkKind(r, changes)),
+    )
     .map((g) => g.key);
 
 /** Id thay đổi chọn được của các dòng đã chọn (bỏ phần chỉ xem, vd. lệch ô). */

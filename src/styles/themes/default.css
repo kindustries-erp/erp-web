@@ -28,6 +28,8 @@
   --down-fg: #c2410c;
   --warn-bg: #fffbeb;
   --warn-fg: #b45309;
+  /* Hàng, ô đã sửa mà chưa ghi; giữ nguyên ở mọi bộ màu */
+  --edited: #f97316;
   --approve-bg: #ecfdf5;
   --approve-fg: #059669;
   --destructive: #ef4444;
@@ -52,6 +54,11 @@
 
   /* ── Modals & Tooltips ── */
   --modal-bg: #f6f8fc;
+  --modal-overlay-bg: rgba(15, 23, 42, 0.32);
+  --overlay-bg: rgba(15, 23, 42, 0.2);
+  --modal-shadow:
+    0 24px 64px -12px rgba(15, 23, 42, 0.32),
+    0 8px 24px -8px rgba(15, 23, 42, 0.18), 0 0 0 1px rgba(15, 23, 42, 0.06);
   --tooltip-bg: #ffffff;
   --tooltip-fg: #0f172a;
   --tooltip-border: rgba(15, 23, 42, 0.12);

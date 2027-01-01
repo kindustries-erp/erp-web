@@ -21,6 +21,12 @@ export interface ReconciliationReviewMessage {
 
 export type ReconciliationReviewCells = Record<string, string | number | null>;
 
+/** Việc của dòng đụng tới chứng từ đã gắn; `LINK_MIXED`: một dòng vừa gắn vừa đổi hoặc gỡ. */
+export type ReconciliationRelinkKind =
+  | "LINK_CHANGE"
+  | "LINK_REMOVE"
+  | "LINK_MIXED";
+
 export interface ReconciliationReviewRow {
   id: string;
   /** Mã sheet do module đặt; module tự đổi sang nhãn. */

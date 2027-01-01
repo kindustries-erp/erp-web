@@ -1,7 +1,7 @@
 import * as React from "react";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
-import { useV2FloatingCalculatorStore } from "@/v2/shared/stores/useV2FloatingCalculatorStore";
 import { openFx570Calculator } from "@/v2/shared/utils/fx570Launcher";
+import { matchV2Fx570Shortcut } from "@/v2/shared/utils/matchV2Fx570Shortcut";
 import {
   clampNumber,
   formatNumberValue,
@@ -10,6 +10,7 @@ import {
   sanitizeNumberText,
   toEditableText,
 } from "./V2NumberInput.helper";
+import { useFx570FieldTarget } from "./useFx570FieldTarget";
 
 interface UseV2NumberInputOptions {
   value: number | null;
@@ -23,6 +24,7 @@ interface UseV2NumberInputOptions {
   calculatorLabel?: string;
   onFocus?: React.FocusEventHandler<HTMLInputElement>;
   onBlur?: React.FocusEventHandler<HTMLInputElement>;
+  onKeyDown?: React.KeyboardEventHandler<HTMLInputElement>;
 }
 
 /** Quản lý state draft khi nhập số và liên kết mở nhanh máy tính fx-570ES */
@@ -38,43 +40,30 @@ export function useV2NumberInput({
   calculatorLabel,
   onFocus,
   onBlur,
+  onKeyDown,
 }: UseV2NumberInputOptions) {
   const { t } = useV2Translation();
-  const targetId = React.useId();
+  const inputRef = React.useRef<HTMLInputElement>(null);
   const [focused, setFocused] = React.useState(false);
   const [draft, setDraft] = React.useState("");
   const formatOptions = { decimals, allowNegative };
   const shown = focused ? draft : formatNumberValue(value, decimals, locale);
 
-  const isLinkedToCalculator = useV2FloatingCalculatorStore(
-    (s) => s.activeTarget?.id === targetId,
-  );
-
-  const latestRef = React.useRef({
-    onValueChange,
-    decimals,
-    allowNegative,
-    min,
-    max,
-    focused,
+  const { isLinked: isLinkedToCalculator, createTarget } = useFx570FieldTarget({
+    inputRef,
+    enabled: canShowCalculator,
+    label: calculatorLabel,
+    onInsert: (rawVal) => {
+      const nextVal = normalizeCalculatedValue(rawVal, {
+        decimals,
+        allowNegative,
+        min,
+        max,
+      });
+      if (focused) setDraft(toEditableText(nextVal));
+      onValueChange(nextVal);
+    },
   });
-  latestRef.current = {
-    onValueChange,
-    decimals,
-    allowNegative,
-    min,
-    max,
-    focused,
-  };
-
-  React.useEffect(() => {
-    if (!canShowCalculator) {
-      useV2FloatingCalculatorStore.getState().clearTargetIfMatch(targetId);
-    }
-    return () => {
-      useV2FloatingCalculatorStore.getState().clearTargetIfMatch(targetId);
-    };
-  }, [canShowCalculator, targetId]);
 
   const handleOpenCalculator = () => {
     const initialExpr =
@@ -84,24 +73,19 @@ export function useV2NumberInput({
 
     openFx570Calculator(initialExpr, {
       title: t("v2.fx570Calculator.title", "CASIO fx-570ES"),
-      target: {
-        id: targetId,
-        label: calculatorLabel,
-        onInsert: (rawVal) => {
-          const cur = latestRef.current;
-          const nextVal = normalizeCalculatedValue(rawVal, {
-            decimals: cur.decimals,
-            allowNegative: cur.allowNegative,
-            min: cur.min,
-            max: cur.max,
-          });
-          if (cur.focused) {
-            setDraft(toEditableText(nextVal));
-          }
-          cur.onValueChange(nextVal);
-        },
-      },
+      target: createTarget(),
     });
+  };
+
+  const handleKeyDown: React.KeyboardEventHandler<HTMLInputElement> = (
+    event,
+  ) => {
+    if (canShowCalculator && matchV2Fx570Shortcut(event) === "toggle") {
+      event.preventDefault();
+      if (!event.repeat) handleOpenCalculator();
+      return;
+    }
+    onKeyDown?.(event);
   };
 
   const handleFocus: React.FocusEventHandler<HTMLInputElement> = (event) => {
@@ -127,9 +111,11 @@ export function useV2NumberInput({
   };
 
   return {
+    inputRef,
     shown,
     isLinkedToCalculator,
     handleOpenCalculator,
+    handleKeyDown,
     handleFocus,
     handleChange,
     handleBlur,

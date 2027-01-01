@@ -7,8 +7,10 @@ import {
   v2ViewPresetStorage,
 } from "@/v2/shared/preferences/v2TablePreferenceStorages";
 import {
+  AUDIT_BALANCE_COLUMNS,
   GARAGE_CASE_VIEW_KEYS,
   GarageCaseViewKey,
+  PREVIOUS_AUDIT_ORDERS,
   garageCaseViewColumns,
   isGarageCaseViewKey,
 } from "./garageCaseViews.config";
@@ -39,12 +41,33 @@ const isCurrentSchema = (saved: {
   saved.order.includes(GARAGE_CASE_COLUMNS_SCHEMA_KEY) ||
   GARAGE_CASE_COLUMNS_SCHEMA_KEY in saved.visibility;
 
-/** Chưa lưu hoặc lưu theo bố cục cũ thì dùng cột của view đang chọn thay vì hiện tất cả. */
+/**
+ * Đang ở Đối soát (không phải view tùy chỉnh) và chưa tự kéo cột: thứ tự đã lưu đúng bằng một mặc định cũ. Bảng
+ * chỉ lưu cột nó có, nên bỏ qua cột vắng mặt.
+ */
+function isUntouchedPreviousAudit(tableId: string, savedOrder: string[]) {
+  const { activeKey } = readV2ViewState(tableId, v2ViewPresetStorage);
+  if (activeKey !== GarageCaseViewKey.AUDIT) return false;
+  const known = new Set(savedOrder);
+  return PREVIOUS_AUDIT_ORDERS.some(
+    (order) =>
+      savedOrder.join() === order.filter((key) => known.has(key)).join(),
+  );
+}
+
+/** Chưa lưu hoặc lưu theo bố cục cũ thì dùng cột của view đang chọn thay vì hiện tất cả.
+ * Bảng đang ở Đối soát với thứ tự mặc định cũ thì đổi thứ tự và tắt hai cột còn lại, giữ phần khác. */
 export const garageCaseColumnStorage: V2ColumnPreferencesStorage = {
   ...v2ColumnPreferencesStorage,
   load: (tableId) => {
     const saved = v2ColumnPreferencesStorage.load(tableId);
-    if (saved && isCurrentSchema(saved)) return saved;
+    if (saved && isCurrentSchema(saved)) {
+      if (!isUntouchedPreviousAudit(tableId, saved.order)) return saved;
+      const { order } = garageCaseViewColumns(GarageCaseViewKey.AUDIT);
+      const visibility = { ...saved.visibility };
+      for (const key of AUDIT_BALANCE_COLUMNS) visibility[key] = false;
+      return { ...saved, order, visibility };
+    }
     return {
       sizing: saved?.sizing ?? {},
       ...garageCaseViewColumns(readGarageCaseBaseView(tableId)),

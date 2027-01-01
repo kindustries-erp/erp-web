@@ -49,8 +49,8 @@ export const StatementFilterBar: React.FC<StatementFilterBarProps> = ({
     onChange({ ...value, ...patch });
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <div className="w-28">
+    <div className="flex flex-wrap items-center gap-1.5">
+      <div className="w-24">
         <V2Combobox
           aria-label={f("year")}
           options={statementYearOptions(currentYear).map((y) => ({
@@ -63,7 +63,7 @@ export const StatementFilterBar: React.FC<StatementFilterBarProps> = ({
         />
       </div>
       {showMonth && (
-        <div className="w-32">
+        <div className="w-28">
           <V2Combobox
             aria-label={f("period")}
             options={[0, ...Array.from({ length: 12 }, (_, i) => i + 1)].map(
@@ -97,7 +97,7 @@ export const StatementFilterBar: React.FC<StatementFilterBarProps> = ({
         </div>
       )}
       {showRegime && (
-        <div className="w-28">
+        <div className="w-24">
           <V2Combobox
             aria-label={f("regime")}
             options={V2_ACCOUNTING_REGIMES.map((r) => ({

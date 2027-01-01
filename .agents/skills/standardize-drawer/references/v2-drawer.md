@@ -6,7 +6,7 @@
 
 1. **Atomic Design 5 Tầng Phân Minh**:
    - **L1 (Atoms & UI Primitives)**:
-     - `src/v2/shared/ui/sheet/`: Radix Dialog nâng cấp với keyframes `slide-in-from-right`, `slide-out-to-right`, `slide-in-from-bottom`, `slide-out-to-bottom` sử dụng đường cong gia tốc `cubic-bezier(0.16, 1, 0.3, 1)`. Biến thể `floating` (Desktop) và `fullscreen` (Esc/Maximize). `SheetOverlay` lấy màu từ `--drawer-overlay-bg`, hiện dùng alpha 0.2 và blur nhẹ 1px.
+     - `src/v2/shared/ui/sheet/`: Radix Dialog nâng cấp với keyframes `slide-in-from-right`, `slide-out-to-right`, `slide-in-from-bottom`, `slide-out-to-bottom` sử dụng đường cong gia tốc `cubic-bezier(0.16, 1, 0.3, 1)`. Biến thể `floating` (Desktop) và `fullscreen` (Esc/Maximize). `SheetOverlay` lấy màu từ `--overlay-bg`, không blur (xem mục Glass surface và theme tokens).
      - `src/v2/shared/components/atoms/v2-button/`: 100% buttons trong Drawer đều sử dụng `V2Button` (nút đóng, maximize, toggle right panel, chevron collapse, copy row, trigger action popover, actions footer).
      - `src/v2/shared/components/atoms/v2-text/`: 100% text/nhãn/title trong Drawer đều sử dụng `V2Text` (`drawer-title`, `drawer-subtitle`, `section-title`, `body-sm`).
    - **L2 (Molecules)**:
@@ -95,6 +95,7 @@
 3. **Esc Key & Click Outside Priority Guard**:
    - Chỉ duy nhất Drawer đang hiển thị ở trên cùng (`isTopmost === true`) mới lắng nghe sự kiện phím `Escape` và click outside overlay.
    - Bấm `Escape` lần 1 chỉ đóng Drawer con trên cùng, phục hồi Drawer cha nguyên vẹn.
+   - Có hộp thoại, popover, combobox hoặc menu mở phía trên thì Esc thuộc về lớp đó; drawer bỏ qua nhờ `isEscapeClaimed` (`shared/utils/escapeLayer.ts`). Test: `desktop/V2StandardDrawer.escape-layer.test.tsx`, E2E `e2e:v2-esc-layers`.
 
 ---
 
@@ -321,7 +322,11 @@ export function ErpInvoiceDetailDrawer({ open, onClose, invoice }) {
 
 ### Glass surface và theme tokens
 
-- `SheetContent` dùng `--drawer-bg` cho bề mặt gần như đặc (độ đục `0.96`), `--drawer-blur: 8px`, saturate `140%`, contrast `101%`, shadow nhẹ theo theme (`--drawer-shadow`). Cả light surface và dark surface đều dùng alpha `0.96` để tránh lộ chữ/bảng phía sau; overlay mặc định `transparent` (`--overlay-bg`, `--overlay-blur: 0px`) hoặc dim nhẹ theo biến `--drawer-overlay-bg`.
+- `SheetContent` dùng `--drawer-bg` cho bề mặt gần như đặc (độ đục `0.96`), `--drawer-blur: 8px`, saturate `140%`, contrast `101%`, shadow nhẹ theo theme (`--drawer-shadow`). Cả light surface và dark surface đều dùng alpha `0.96` để tránh lộ chữ/bảng phía sau.
+- Lớp phủ nền dùng `FLOATING_OVERLAY_CLASS` (`--overlay-bg`): sáng 20%, tối 45%, màu theo theme, không blur, nhạt hơn modal (32% và 60%) để modal mở trên drawer vẫn nổi. `--drawer-overlay-bg` là token của drawer V1.
+- `V2DrawerSheet` render lớp phủ qua `SheetPortal`. Không vẽ inline, vì khung nội dung của theme Modern giới hạn vùng `fixed`.
+- Drawer chồng nhau chỉ phủ một lớp: drawer có `isUnderlying` nhận `isOverlayTransparent`. Drawer thu nhỏ không có lớp phủ.
+- Thêm hoặc đổi token phải sửa cả `src/v2/shared/styles/v2-theme.css` (chỉ nạp ở route `/v2`) và `src/styles/themes/*.css` (app chính). `--drawer-shadow` còn bị ghi đè trong `src/styles/panels.css`. Theme Modern trên desktop giữ bóng gọn, vì `clip-path` cắt bóng rộng thành vệt.
 - Light và dark theme định nghĩa alpha background riêng để giữ độ đọc tối đa. V2 drawer mount trên route V1 nhận fallback token từ `src/styles/panels.css`.
 - OrcaQ dùng cùng blur `8px` theo chuẩn glass tinh gọn đồng nhất giữa theme.
 - `SheetOverlay` là lớp phủ độc lập (`FLOATING_OVERLAY_CLASS`), tách biệt với blur `8px` trên Sheet content.
