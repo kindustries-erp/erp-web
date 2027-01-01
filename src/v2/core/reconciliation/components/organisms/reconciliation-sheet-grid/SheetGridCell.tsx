@@ -15,7 +15,7 @@ import type {
 } from "../../../domain/types/sheetGrid.types";
 import type { SheetGridActiveCell } from "./ReconciliationSheetGrid.type";
 import { SheetGridCellEditor } from "./SheetGridCellEditor";
-import { sheetCellClass } from "./SheetGrid.styles";
+import { SHEET_FLOW_CLASS, sheetCellClass } from "./SheetGrid.styles";
 import type { SheetGridActions } from "./useSheetGridEditing";
 
 export interface SheetGridCellProps {
@@ -45,6 +45,7 @@ export const SheetGridCell: React.FC<SheetGridCellProps> = (props) => {
   const { key } = column;
   const text = formatSheetCell(value, column.format);
   const editable = Boolean(cell?.editable);
+  const flow = cell?.flow ?? column.flow;
   const active = props.activeId !== undefined;
   return (
     <td
@@ -59,8 +60,8 @@ export const SheetGridCell: React.FC<SheetGridCellProps> = (props) => {
       className={sheetCellClass(column, {
         pinned: props.left !== undefined,
         lastPinned: props.lastPinned,
-        editable,
-        filled: Boolean(cell?.filled),
+        editable: editable && !cell?.plain,
+        filled: Boolean(cell?.filled) && !cell?.plain,
         highlighted: props.highlighted,
         editing: Boolean(editing),
         active,
@@ -113,9 +114,12 @@ export const SheetGridCell: React.FC<SheetGridCellProps> = (props) => {
           className={cn(
             "block truncate",
             !text && "text-muted-foreground",
+            flow && SHEET_FLOW_CLASS[flow],
+            cell?.flow && "font-semibold",
             column.pinned && column.tone === "fill" && "font-medium",
           )}
         >
+          {cell?.flow && text && (cell.flow === "in" ? "↓ " : "↑ ")}
           {text || cell?.placeholder}
         </V2Text>
       )}

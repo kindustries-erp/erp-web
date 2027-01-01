@@ -201,7 +201,7 @@ describe("ReconciliationSheetGrid", () => {
       expect(spy).toHaveBeenCalledTimes(1);
     }
     fireEvent.click(screen.getByRole("button", { name: /cột Số tiền/ }));
-    fireEvent.keyDown(screen.getByPlaceholderText("Có chứa..."), {
+    fireEvent.keyDown(screen.getByPlaceholderText("Tìm kiếm..."), {
       key: "Delete",
     });
     expect(onEdit).not.toHaveBeenCalled();
@@ -225,11 +225,82 @@ describe("ReconciliationSheetGrid", () => {
     fireEvent.click(screen.getByRole("button", { name: "PDV-1" }));
     expect(onOpenLink).toHaveBeenCalledWith("r1", "code");
     fireEvent.click(screen.getByRole("button", { name: /cột Số tiền/ }));
-    fireEvent.click(screen.getByRole("button", { name: "Tăng dần" }));
+    fireEvent.click(screen.getByRole("button", { name: /Sắp xếp tăng dần/ }));
     expect(onViewChange).toHaveBeenCalledWith({
       sort: { key: "amount", direction: "asc" },
       filters: {},
     });
+  });
+
+  it("lọc cột: danh sách chỉ lấy khi mở, tích rồi Áp dụng; chọn hết kết quả tìm", () => {
+    const getFilterOptions = vi.fn(() =>
+      ["", "1000", "1200000"].map((value) => ({
+        value: value || "__BLANK__",
+        label: value,
+      })),
+    );
+    const { onViewChange } = setup({ getFilterOptions });
+    const open = () =>
+      fireEvent.click(screen.getByRole("button", { name: /cột Số tiền/ }));
+    const apply = () =>
+      fireEvent.click(screen.getByRole("button", { name: "Áp dụng" }));
+    expect(getFilterOptions).not.toHaveBeenCalled();
+    open();
+    fireEvent.click(screen.getByRole("checkbox", { name: "1.200.000" }));
+    apply();
+    expect(onViewChange).toHaveBeenLastCalledWith({
+      sort: null,
+      filters: { amount: { values: ["1200000"] } },
+    });
+    open();
+    fireEvent.click(screen.getByRole("checkbox", { name: /Trống/ }));
+    apply();
+    expect(onViewChange).toHaveBeenLastCalledWith({
+      sort: null,
+      filters: { amount: { values: ["__BLANK__"] } },
+    });
+  });
+
+  it("chuột phải: lọc theo giá trị ô, ẩn cột; cột bắt buộc không ẩn được", () => {
+    const onHideColumns = vi.fn();
+    const { cell, onViewChange } = setup({
+      onHideColumns,
+      columns: [{ ...columns[0], required: true }, ...columns.slice(1)],
+    });
+    const item = (name: RegExp) => screen.getByRole("menuitem", { name });
+    fireEvent.contextMenu(cell("r1", "code"));
+    expect(item(/Ẩn cột/)).toBeDisabled();
+    fireEvent.click(item(/Lọc theo giá trị ô này/));
+    expect(onViewChange).toHaveBeenCalledWith({
+      sort: null,
+      filters: { code: { values: ["PDV-1"] } },
+    });
+    fireEvent.contextMenu(cell("r1", "note"));
+    fireEvent.click(item(/Ẩn cột/));
+    expect(onHideColumns).toHaveBeenCalledWith(["note"]);
+  });
+
+  it("ẩn cột thì chữ cột nhảy như Excel; tô sáng hàng, cột của ô đang đứng", () => {
+    const { grid, pick } = setup({
+      columns: [
+        { ...columns[0], position: 0 },
+        { ...columns[2], position: 2 },
+      ],
+    });
+    expect(grid.querySelector('[data-col-header="1"]')).toHaveTextContent("C");
+    pick("r1", "note");
+    expect(screen.getByText("C2")).toBeInTheDocument();
+    expect(grid.querySelector("style")?.textContent).toContain(
+      '[aria-rowindex="2"] td[data-key]:not([data-key="note"])',
+    );
+  });
+
+  it("hàng tổng ghi hai số ở cột có cả thu lẫn chi", () => {
+    setup({
+      totals: [{ label: "Tổng", cells: { amount: { in: 5, out: 7 } } }],
+    });
+    expect(screen.getByText("↓ 5")).toBeInTheDocument();
+    expect(screen.getByText("↑ 7")).toBeInTheDocument();
   });
 
   it("không còn hàng nào thì hiện thông báo", () => {

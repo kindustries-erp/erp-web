@@ -14,6 +14,7 @@ import type {
   SpreadsheetEditingSource,
   SpreadsheetEditMode,
 } from "../../../model";
+import { SpreadsheetCrosshair } from "../../molecules/spreadsheet-crosshair";
 import { useSpreadsheetGrid } from "./SpreadsheetGrid.hook";
 import { SpreadsheetGridHeaderRow } from "./SpreadsheetGridHeaderRow";
 import { SpreadsheetGridRow, type GridLatest } from "./SpreadsheetGridRow";
@@ -141,6 +142,11 @@ export const SpreadsheetGrid: React.FC<SpreadsheetGridProps> = (props) => {
       onContextMenu={grid.handleContextMenu}
       className="relative flex-1 overflow-auto overscroll-contain rounded-xl border border-border bg-card shadow-xs focus:outline-none"
     >
+      <SpreadsheetCrosshair
+        row={`[data-grid-row="${selection.start.row}"]`}
+        col={`[data-col="${selection.start.col}"]`}
+        cell="td[data-cell]"
+      />
       <table className="border-collapse table-fixed">
         <SpreadsheetGridHeaderRow
           sheet={sheet}

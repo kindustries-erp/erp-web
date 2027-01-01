@@ -32,7 +32,7 @@ export const SheetGridLetterRow: React.FC<SheetGridLetterRowProps> = ({
         title={k("sheetGrid.selectAll")}
         className={cn(sheetRulerClass(false), "left-0 top-0 z-[5]")}
       />
-      {columns.map(({ key }, col) => (
+      {columns.map(({ key, position }, col) => (
         <th
           key={key}
           data-col-header={col}
@@ -45,7 +45,7 @@ export const SheetGridLetterRow: React.FC<SheetGridLetterRowProps> = ({
             key in offsets ? "z-[4]" : "z-[3]",
           )}
         >
-          {colIndexToLetters(col)}
+          {colIndexToLetters(position ?? col)}
           <div
             aria-hidden
             data-col-resize={key}

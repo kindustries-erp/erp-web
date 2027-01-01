@@ -1,5 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { PivotRangeError } from "../model";
 import { ROWS, sheetOf } from "../engine/pivot/pivot.fixtures";
 import { useSpreadsheetEditOps } from "./useSpreadsheetEditOps";
 import {
@@ -49,7 +50,7 @@ describe("useSpreadsheetPivotOps", () => {
     expect(state.sheets.map((s) => s.name)).toEqual(["Data", "Pivot 1"]);
     expect(state.activeSheet.name).toBe("Pivot 1");
     expect(state.activeSheet.cells.B6.raw).toBe("5020000");
-    expect(pivot.sourceName).toBe("Data");
+    expect(pivot.range.text).toBe("Data!A1:E8");
     expect(state.isDirty).toBe(true);
     act(() => state.undo());
     expect(result.current.state.sheets).toHaveLength(1);
@@ -135,5 +136,57 @@ describe("useSpreadsheetPivotOps", () => {
     expect(result.current.state.sheets).toHaveLength(1);
     expect(left.pivot).toBeUndefined();
     expect(left.cells.B6.raw).toBe("5020000");
+  });
+
+  it("gõ vùng khác: pivot tính lại, báo cột bị bỏ; hoàn tác một bước", () => {
+    const { result } = created();
+    act(() => result.current.pivot.range.submit("B1:E4"));
+    expect(result.current.pivot.range.text).toBe("Data!B1:E4");
+    expect(result.current.state.activeSheet.cells.B4.raw).toBe("2500000");
+    act(() => result.current.pivot.range.submit("A1:C8"));
+    expect(result.current.pivot.range.dropped).toEqual(["Số tiền"]);
+    act(() => result.current.state.undo());
+    expect(result.current.pivot.range.text).toBe("Data!B1:E4");
+    expect(result.current.pivot.range.dropped).toEqual([]);
+  });
+
+  it("gõ vùng sai: báo lỗi, pivot giữ nguyên", () => {
+    const { result } = created();
+    const before = result.current.state.activeSheet.cells;
+    act(() => result.current.pivot.range.submit("Khác!A1:B2"));
+    expect(result.current.pivot.range.issue).toEqual({
+      code: PivotRangeError.SHEET_MISSING,
+      sheetName: "Khác",
+    });
+    expect(result.current.state.activeSheet.cells).toBe(before);
+  });
+
+  it("quét lại: sang sheet nguồn, dùng vùng quét hoặc hủy", () => {
+    const { result } = created();
+    act(() => result.current.pivot.range.startPick());
+    expect(result.current.state.activeSheet.id).toBe("Data");
+    expect(result.current.pivot.range.picking).toMatchObject({
+      name: "Pivot 1",
+      text: "Data!A1:E8",
+    });
+    act(() => result.current.state.setSelection(at(40, 9)));
+    act(() => result.current.pivot.range.confirmPick());
+    expect(result.current.pivot.range.picking?.issue?.code).toBe(
+      PivotRangeError.NO_DATA,
+    );
+    act(() =>
+      result.current.state.setSelection({
+        start: { row: 0, col: 0 },
+        end: { row: 3, col: 4 },
+      }),
+    );
+    act(() => result.current.pivot.range.confirmPick());
+    expect(result.current.pivot.range.picking).toBeNull();
+    expect(result.current.state.activeSheet.name).toBe("Pivot 1");
+    expect(result.current.pivot.range.text).toBe("Data!A1:E4");
+    act(() => result.current.pivot.range.startPick());
+    act(() => void result.current.pivot.range.cancelPick());
+    expect(result.current.pivot.range.text).toBe("Data!A1:E4");
+    expect(result.current.state.activeSheet.name).toBe("Pivot 1");
   });
 });

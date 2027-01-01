@@ -169,6 +169,7 @@ export function useSpreadsheetState(
       setIsDirty(true);
     },
     sheets,
+    evaluated,
     pivots,
     activeSheet,
     activeSheetId: activeSheet.id,

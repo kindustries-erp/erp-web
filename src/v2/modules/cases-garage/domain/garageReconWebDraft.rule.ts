@@ -1,6 +1,7 @@
 import {
   GARAGE_RECON_DRAFT_KEYS,
   GARAGE_RECON_IDENTITY_KEYS,
+  GARAGE_RECON_MEMO_KEY,
   type GarageReconCellValue,
   type GarageReconDraftKey,
   type GarageReconDraftRow,
@@ -19,10 +20,11 @@ export const isAddedDraftRow = (row: Pick<GarageReconDraftRow, "id">) =>
 
 const isBlank = (value: unknown) => String(value ?? "").trim() === "";
 
-/** Ô nào điền được: hàng thêm mọi ô vàng; hàng có sẵn chỉ các ô chưa có chứng từ. */
+/** Ô nào điền được: ghi chú riêng ở mọi hàng; hàng thêm mọi ô vàng; hàng có sẵn chỉ các ô chưa có chứng từ. */
 export function canFillCell(record: GarageReconRecord, key: string): boolean {
   if (isIdentityKey(key)) return record.added;
   if (!isDraftKey(key)) return false;
+  if (key === GARAGE_RECON_MEMO_KEY) return true;
   if (key === "statementCode" || key === "invoiceCode") {
     return isBlank(record.base[key]);
   }
@@ -80,9 +82,13 @@ export function setDraftCell(
     : draft.map((d) => (d.id === next.id ? next : d));
 }
 
+/** Có ô sẽ thành chứng từ; ghi chú riêng không tính. */
+export const hasFills = ({ cells }: Pick<GarageReconDraftRow, "cells">) =>
+  Object.keys(cells).some((key) => key !== GARAGE_RECON_MEMO_KEY);
+
 /** Số hàng có ô đã điền: đúng số hàng gửi đi kiểm tra. */
 export const countFilledRows = (draft: GarageReconDraftRow[]) =>
-  draft.filter((d) => Object.keys(d.cells).length > 0).length;
+  draft.filter(hasFills).length;
 
 export const removeDraftRow = (draft: GarageReconDraftRow[], id: string) =>
   draft.filter((d) => d.id !== id);

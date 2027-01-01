@@ -6,7 +6,7 @@ import type {
   GarageReconSheetKey,
   GarageReconWebView,
 } from "./garageReconWeb.type";
-import { isAddedDraftRow } from "./garageReconWebDraft.rule";
+import { hasFills, isAddedDraftRow } from "./garageReconWebDraft.rule";
 
 /**
  * Tính lại sáu sheet ngay khi điền. Quy tắc phải khớp công thức file Excel của API
@@ -67,7 +67,7 @@ function mergeDraft(view: GarageReconWebView, draft: GarageReconDraftRow[]) {
   let stt = work.length;
   for (const d of draft.filter(isAddedDraftRow)) {
     const { caseCode, category, party } = d;
-    const filled = Object.keys(d.cells).length > 0;
+    const filled = hasFills(d);
     rows.push(
       make(
         d.id,

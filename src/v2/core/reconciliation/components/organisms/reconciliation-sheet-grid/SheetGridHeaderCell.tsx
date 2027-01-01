@@ -1,110 +1,121 @@
 import * as React from "react";
-import { ArrowDown, ArrowUp, ListFilter } from "lucide-react";
 import {
-  V2Button,
-  V2Popover,
-  V2SearchInput,
-  V2Text,
+  V2ColumnHeaderFilter,
+  V2_IDLE_OPTIONS_STATE,
 } from "@/v2/shared/components";
-import { cn } from "@/v2/shared/utils/cn";
+import {
+  TableColumnAlign,
+  TableSortState,
+  V2_ALL_MATCHING_VALUE,
+  type V2FilterOption,
+} from "@/v2/shared/types/v2-table";
+import { matchesNormalizedText } from "@/v2/shared/utils/v2SearchNormalize";
+import {
+  sheetValueType,
+  withSheetFilter,
+} from "../../../domain/rules/sheetFilter.rule";
+import { formatFilterValue } from "../../../domain/rules/sheetGrid.rule";
 import type {
   SheetGridColumn,
-  SheetGridSort,
+  SheetGridFilter,
   SheetGridViewState,
 } from "../../../domain/types/sheetGrid.types";
-import { useReconciliationText } from "../../../hooks/useReconciliationText";
 
 export interface SheetGridHeaderCellProps {
   column: SheetGridColumn;
   view: SheetGridViewState;
   onViewChange: (view: SheetGridViewState) => void;
+  getFilterOptions?: (key: string) => V2FilterOption[];
+  onHide?: () => void;
 }
 
-/** Tên cột; bấm mở ô lọc và sắp xếp. */
+/** Cột tiền có thể có hàng nghìn giá trị khác nhau: chỉ vẽ dần khi cuộn. */
+const PAGE = 100;
+const EMPTY: string[] = [];
+
+/** Tên cột; bấm mở bảng lọc như Excel: sắp xếp, tìm, tích giá trị, điều kiện, khoảng ngày. */
 export const SheetGridHeaderCell: React.FC<SheetGridHeaderCellProps> = ({
   column,
   view,
   onViewChange,
+  getFilterOptions,
+  onHide,
 }) => {
-  const k = useReconciliationText();
-  const [open, setOpen] = React.useState(false);
   const { key, header } = column;
-  const filter = view.filters[key] ?? "";
-  const sorted = view.sort?.key === key ? view.sort.direction : null;
-  const Icon =
-    sorted === "asc" ? ArrowUp : sorted === "desc" ? ArrowDown : ListFilter;
-  const active = Boolean(sorted || filter);
-  const sort = (direction: SheetGridSort["direction"]) => {
-    onViewChange({
-      ...view,
-      sort: sorted === direction ? null : { key, direction },
-    });
-    setOpen(false);
+  const filter = view.filters[key];
+  const [options, setOptions] = React.useState<V2FilterOption[] | null>(null);
+  const [search, setSearch] = React.useState("");
+  const [limit, setLimit] = React.useState(PAGE);
+  // Bấm Áp dụng gọi lần lượt từng phần trong cùng một lần vẽ: gộp vào đây để phần sau không đè phần trước.
+  const draft = React.useRef<SheetGridFilter>({});
+  React.useLayoutEffect(() => {
+    draft.current = filter ?? {};
+  });
+  const change = (patch: SheetGridFilter) => {
+    draft.current = { ...draft.current, ...patch };
+    onViewChange(withSheetFilter(view, key, draft.current));
   };
+  const labelOf = (value: string) => formatFilterValue(value, column);
+  const find = (text: string) =>
+    (options ?? []).filter(
+      (o) =>
+        matchesNormalizedText(labelOf(o.value), text) ||
+        matchesNormalizedText(o.value, text),
+    );
+  const found = find(search);
 
   return (
-    <V2Popover
-      open={open}
-      onOpenChange={setOpen}
-      align="start"
-      arrow={false}
-      glass={false}
-      title={header}
-      className="w-64 p-3"
-      trigger={
-        <V2Button
-          variant="ghost"
-          size="xs"
-          title={header}
-          aria-label={k("sheetGrid.columnMenu", { name: header })}
-          className="h-6 w-full min-w-0 justify-between gap-1 px-0 hover:bg-transparent"
-        >
-          <V2Text
-            as="span"
-            variant="body-sm"
-            weight="semibold"
-            className="min-w-0 truncate"
-          >
-            {header}
-          </V2Text>
-          <Icon
-            aria-hidden
-            className={cn(
-              "h-3 w-3 shrink-0",
-              active ? "text-primary" : "opacity-40",
-            )}
-          />
-        </V2Button>
+    <V2ColumnHeaderFilter
+      columnKey={key}
+      label={header}
+      valueType={sheetValueType(column)}
+      align={TableColumnAlign.LEFT}
+      // Nút lọc luôn hiện, không đợi rê chuột, để biết cột nào cũng lọc được.
+      className="h-7 [&_.opacity-0]:opacity-60 [&_span]:normal-case [&_span]:tracking-normal"
+      sort={
+        view.sort?.key === key
+          ? (view.sort.direction as TableSortState)
+          : TableSortState.NONE
       }
-      content={
-        <div className="flex flex-col gap-2">
-          <V2SearchInput
-            value={filter}
-            placeholder={k("sheetGrid.filter")}
-            className="sm:w-full"
-            onChange={(value) =>
-              onViewChange({
-                ...view,
-                filters: { ...view.filters, [key]: value },
-              })
-            }
-          />
-          <div className="flex gap-2">
-            {(["asc", "desc"] as const).map((direction) => (
-              <V2Button
-                key={direction}
-                size="sm"
-                variant={sorted === direction ? "default" : "outline"}
-                aria-pressed={sorted === direction}
-                className="flex-1"
-                onClick={() => sort(direction)}
-              >
-                {k(`sheetGrid.${direction}`)}
-              </V2Button>
-            ))}
-          </div>
-        </div>
+      onSortChange={(direction) =>
+        onViewChange({
+          ...view,
+          sort: direction === TableSortState.NONE ? null : { key, direction },
+        })
       }
+      selected={filter?.values ?? EMPTY}
+      onSelectedChange={(values) =>
+        change({
+          // "Chọn tất cả kết quả tìm": danh sách có đủ ở máy nên tích đúng các giá trị đang thấy.
+          values:
+            values[0] === V2_ALL_MATCHING_VALUE
+              ? find(values[1] ?? "").map((o) => o.value)
+              : values,
+        })
+      }
+      search={filter?.search ?? ""}
+      onSearchChange={(next) => change({ search: next })}
+      operator={filter?.operator}
+      onOperatorChange={(operator) =>
+        change({ operator: operator ?? undefined })
+      }
+      dateRange={filter?.dateRange}
+      onDateRangeChange={(range) => change({ dateRange: range ?? undefined })}
+      onClear={() => onViewChange(withSheetFilter(view, key, null))}
+      onHideColumn={column.required ? undefined : onHide}
+      formatOptionLabel={labelOf}
+      onOpenChange={(open) => {
+        setOptions(open ? (getFilterOptions?.(key) ?? []) : null);
+        setLimit(PAGE);
+      }}
+      onOptionsSearchChange={setSearch}
+      optionsState={{
+        ...V2_IDLE_OPTIONS_STATE,
+        status: "ready",
+        options: found.slice(0, limit),
+        hasNextPage: found.length > limit,
+        onLoadMore: () => setLimit((n) => n + PAGE),
+      }}
     />
   );
 };

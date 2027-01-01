@@ -31,10 +31,10 @@ vi.mock("html-to-image", () => ({
   toPng: toPngMock,
 }));
 
-vi.mock("./guide/guidePdfFonts", () => ({
-  GUIDE_PDF_FONT: "DejaVuSans",
-  loadGuideFonts: vi.fn().mockResolvedValue({ regular: "r", bold: "b" }),
-  registerGuideFonts: vi.fn(),
+vi.mock("@/v2/shared/utils/v2PdfFonts", () => ({
+  V2_PDF_FONT: "DejaVuSans",
+  loadV2PdfFonts: vi.fn().mockResolvedValue({ regular: "r", bold: "b" }),
+  registerV2PdfFonts: vi.fn(),
 }));
 
 vi.mock("./guide/guidePdfVector", () => ({

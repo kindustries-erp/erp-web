@@ -8,6 +8,7 @@ import {
   SpreadsheetMergeConfirm,
   SpreadsheetNoteEditor,
   SpreadsheetPivotPanel,
+  SpreadsheetPivotRangePicker,
   SpreadsheetPivotRemoveConfirm,
   createDefaultSheet,
   useSpreadsheetContextMenu,
@@ -34,6 +35,10 @@ const SpreadsheetWorkspaceContent: React.FC<SpreadsheetWorkspacePageProps> = ({
     onPasteBlocked: () => notify.error(t("v2.spreadsheet.toast.pasteBlocked")),
   });
 
+  // Đang quét vùng thì nhường chỗ cho hộp chọn vùng.
+  const panelConfig =
+    ws.pivot.panelOpen && !ws.pivot.range.picking ? ws.pivot.config : null;
+
   return (
     <V2PageLayout
       title={t("v2.spreadsheetPersonal.page.title")}
@@ -54,14 +59,21 @@ const SpreadsheetWorkspaceContent: React.FC<SpreadsheetWorkspacePageProps> = ({
 
       <div className="relative flex min-h-0 flex-1 gap-1.5">
         <WorkspaceGrid ws={ws} onOpenContextMenu={menu.open} />
-        {ws.pivot.panelOpen && ws.pivot.config && ws.pivot.result && (
+        {panelConfig && ws.pivot.result && (
           <SpreadsheetPivotPanel
-            config={ws.pivot.config}
+            config={panelConfig}
             result={ws.pivot.result}
-            sourceName={ws.pivot.sourceName}
+            range={ws.pivot.range}
             onChange={ws.pivot.update}
             onHide={() => ws.pivot.setPanelOpen(false)}
             onDetach={ws.pivot.detach}
+          />
+        )}
+        {ws.pivot.range.picking && (
+          <SpreadsheetPivotRangePicker
+            picking={ws.pivot.range.picking}
+            onConfirm={ws.pivot.range.confirmPick}
+            onCancel={ws.pivot.range.cancelPick}
           />
         )}
       </div>

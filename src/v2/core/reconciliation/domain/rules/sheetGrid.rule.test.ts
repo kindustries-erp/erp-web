@@ -48,7 +48,15 @@ describe("sheetGrid.rule", () => {
       );
     expect(view("asc")).toBe("cab");
     expect(view("desc")).toBe("acb");
-    expect(view("asc", { code: "khach" })).toBe("cb");
+    expect(view("asc", { code: { search: "khach" } })).toBe("cb");
+  });
+
+  it("hàng vừa điền ở lại dù không khớp bộ lọc hay ô tìm", () => {
+    const view = { sort: null, filters: { code: { values: ["Thợ Sơn"] } } };
+    expect(ids(applySheetView(rows, columns, view))).toBe("a");
+    expect(
+      ids(applySheetView(rows, columns, view, "sơn", (r) => r.id === "b")),
+    ).toBe("ab");
   });
 
   it("cộng cột có tổng", () => {

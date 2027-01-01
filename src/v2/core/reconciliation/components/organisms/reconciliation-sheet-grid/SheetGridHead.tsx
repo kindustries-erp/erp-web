@@ -2,17 +2,22 @@ import type * as React from "react";
 import type { NormalizedRange } from "@/v2/core/spreadsheet-core";
 import { V2Text } from "@/v2/shared/components";
 import { cn } from "@/v2/shared/utils/cn";
-import { formatSheetCell } from "../../../domain/rules/sheetGrid.rule";
 import type { ReconciliationSheetGridProps } from "./ReconciliationSheetGrid.type";
 import { sheetHeadClass, sheetRulerClass } from "./SheetGrid.styles";
 import { SheetGridHeaderCell } from "./SheetGridHeaderCell";
 import { SheetGridLetterRow } from "./SheetGridLetterRow";
+import { SheetGridTotalCell } from "./SheetGridTotalCell";
 import { SHEET_ROW_HEIGHT } from "./sheetGridMetrics";
 import type { SheetGridWidths } from "./useSheetGridWidths";
 
 export interface SheetGridHeadProps extends Pick<
   ReconciliationSheetGridProps,
-  "columns" | "totals" | "view" | "onViewChange"
+  | "columns"
+  | "totals"
+  | "view"
+  | "onViewChange"
+  | "getFilterOptions"
+  | "onHideColumns"
 > {
   offsets: Record<string, number>;
   lastPinnedKey?: string;
@@ -20,12 +25,14 @@ export interface SheetGridHeadProps extends Pick<
   widths: SheetGridWidths;
 }
 
-/** Hàng chữ cột, hàng tổng rồi tới tên cột, dính trên khi cuộn. */
+/** Hàng chữ cột, tên cột rồi tới hàng tổng, dính trên khi cuộn. */
 export const SheetGridHead: React.FC<SheetGridHeadProps> = ({
   columns,
   totals = [],
   view,
   onViewChange,
+  getFilterOptions,
+  onHideColumns,
   offsets,
   lastPinnedKey,
   range,
@@ -54,29 +61,8 @@ export const SheetGridHead: React.FC<SheetGridHeadProps> = ({
         range={range}
         widths={widths}
       />
-      {totals.map((total, i) => (
-        <tr key={total.label}>
-          {blank(i)}
-          {columns.map((c) => (
-            <th key={c.key} style={cell(c.key, i)} className={head(c)}>
-              <V2Text
-                as="span"
-                variant="body-sm"
-                weight="semibold"
-                className="block truncate"
-              >
-                {c.key === labelKey
-                  ? total.label
-                  : c.sum
-                    ? formatSheetCell(total.cells[c.key] ?? 0, c.format)
-                    : null}
-              </V2Text>
-            </th>
-          ))}
-        </tr>
-      ))}
       <tr>
-        {blank(totals.length)}
+        {blank(0)}
         {columns.map((c) => (
           <th
             key={c.key}
@@ -88,17 +74,35 @@ export const SheetGridHead: React.FC<SheetGridHeadProps> = ({
                   ? "ascending"
                   : "descending"
             }
-            style={cell(c.key, totals.length)}
+            style={cell(c.key, 0)}
             className={head(c)}
           >
             <SheetGridHeaderCell
               column={c}
               view={view}
               onViewChange={onViewChange}
+              getFilterOptions={getFilterOptions}
+              onHide={onHideColumns && (() => onHideColumns([c.key]))}
             />
           </th>
         ))}
       </tr>
+      {totals.map((total, i) => (
+        <tr key={total.label}>
+          {blank(i + 1)}
+          {columns.map((c) => (
+            <th key={c.key} style={cell(c.key, i + 1)} className={head(c)}>
+              {c.key === labelKey ? (
+                <V2Text as="span" variant="body-sm" weight="semibold" truncate>
+                  {total.label}
+                </V2Text>
+              ) : (
+                <SheetGridTotalCell column={c} value={total.cells[c.key]} />
+              )}
+            </th>
+          ))}
+        </tr>
+      ))}
     </thead>
   );
 };

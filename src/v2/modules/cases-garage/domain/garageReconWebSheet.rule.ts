@@ -4,6 +4,7 @@ import {
   sumSheetRows,
   type SheetGridBadge,
   type SheetGridColumn,
+  type SheetGridFlow,
   type SheetGridTotal,
 } from "@/v2/core/reconciliation";
 import type {
@@ -13,11 +14,13 @@ import type {
   GarageReconWebColumn,
   GarageReconWebView,
 } from "./garageReconWeb.type";
+import { isMatchedVerdict, isOpenVerdict } from "./garageReconWebCalc.rule";
 import {
-  isMatchedVerdict,
-  isOpenVerdict,
-  isReceivable,
-} from "./garageReconWebCalc.rule";
+  flowKey,
+  flowOf,
+  splitFlowColumns,
+  type GarageReconFlowColumn,
+} from "./garageReconWebFlow.rule";
 import type { GarageReconUiState } from "./garageReconUi.type";
 
 export type GarageReconVerdictFilter = "all" | "open" | "matched";
@@ -25,6 +28,7 @@ export type GarageReconVerdictFilter = "all" | "open" | "matched";
 const PX_PER_CHAR = 7;
 const CELL_PADDING = 18;
 const MAX_WIDTH = 300;
+const HEADER_PADDING = 44;
 /** Màn rộng ghim tới Kết luận; hẹp hơn chỉ ghim STT và mã để còn chỗ cho phần cuộn. */
 const PINNED: Record<GarageReconSheetKey, { wide: number; narrow: number }> = {
   work: { wide: 5, narrow: 2 },
@@ -36,7 +40,7 @@ const PINNED: Record<GarageReconSheetKey, { wide: number; narrow: number }> = {
 };
 /** Hẹp hơn độ rộng Excel để năm cột ghim không chiếm hết màn hình. */
 const WIDTHS: Record<string, number> = {
-  stt: 62,
+  stt: 78,
   "work.category": 138,
   "work.party": 160,
   "work.verdict": 210,
@@ -46,9 +50,9 @@ export const toGridColumns = (
   sheet: GarageReconSheetKey,
   columns: GarageReconWebColumn[],
   wide: boolean,
-  headerOf: (column: GarageReconWebColumn) => string,
+  headerOf: (column: GarageReconFlowColumn) => string,
 ): SheetGridColumn[] =>
-  columns
+  splitFlowColumns(sheet, columns)
     .filter((c) => !c.hidden)
     .map((c, i) => ({
       key: c.key,
@@ -56,10 +60,16 @@ export const toGridColumns = (
       width:
         WIDTHS[c.key] ??
         WIDTHS[`${sheet}.${c.key}`] ??
-        Math.min(MAX_WIDTH, c.width * PX_PER_CHAR + CELL_PADDING),
+        Math.max(
+          Math.min(MAX_WIDTH, c.width * PX_PER_CHAR + CELL_PADDING),
+          // Đủ chỗ cho tên cột và nút lọc.
+          headerOf(c).length * PX_PER_CHAR + HEADER_PADDING,
+        ),
       format: c.format,
       tone: c.tone,
       sum: c.sum,
+      flow: c.flow,
+      required: i === 0 || c.key === "caseCode",
       pinned: i < PINNED[sheet][wide ? "wide" : "narrow"],
     }));
 
@@ -94,49 +104,50 @@ export function shownRecords(
   columns: SheetGridColumn[],
   ui: Pick<GarageReconUiState, "query" | "verdict" | "views">,
   hasDraft: (id: string) => boolean,
+  /** Hàng vừa điền hoặc vừa thêm: ở lại tới khi đổi bộ lọc. */
+  isKept: (id: string) => boolean = () => false,
 ): GarageReconRecord[] {
   return applySheetView(
-    sheet === "work" ? filterByVerdict(records, ui.verdict, hasDraft) : records,
+    sheet === "work"
+      ? filterByVerdict(records, ui.verdict, (id) => hasDraft(id) || isKept(id))
+      : records,
     columns,
     ui.views[sheet] ?? EMPTY_SHEET_VIEW,
     ui.query,
+    (r) => isKept(r.id),
   );
 }
 
 const CANCELLED = "Đã hủy";
 
-/** Đối soát và Thu chi tách tổng thu, tổng chi; Thông tin phiếu không cộng phiếu đã hủy. */
+/** Một hàng tổng. Cột chứa cả thu lẫn chi ghi hai số, không cộng lẫn; Thông tin phiếu không cộng phiếu đã hủy. */
 export function sheetTotals(
   sheet: GarageReconSheetKey,
   rows: GarageReconRecord[],
   columns: SheetGridColumn[],
-  labels: { in: string; out: string; all: string },
+  label: string,
 ): SheetGridTotal[] {
-  const total = (label: string, list: GarageReconRecord[]) => ({
-    label,
-    cells: sumSheetRows(list, columns),
-  });
-  const by = { work: "category", cash: "type" }[sheet as "work" | "cash"];
-  if (by) {
-    return [
-      total(
-        labels.in,
-        rows.filter((r) => isReceivable(r.cells[by])),
-      ),
-      total(
-        labels.out,
-        rows.filter((r) => String(r.cells[by] ?? "").startsWith("Chi")),
-      ),
-    ];
-  }
-  return [
-    total(
-      labels.all,
+  if (!flowKey(sheet)) {
+    const counted =
       sheet === "info"
         ? rows.filter((r) => r.cells.status !== CANCELLED)
-        : rows,
-    ),
-  ];
+        : rows;
+    return [{ label, cells: sumSheetRows(counted, columns) }];
+  }
+  const sumOf = (flow: SheetGridFlow) =>
+    sumSheetRows(
+      rows.filter((r) => flowOf(sheet, r.cells) === flow),
+      columns,
+    );
+  const totals = { in: sumOf("in"), out: sumOf("out") };
+  const cells: SheetGridTotal["cells"] = {};
+  for (const { key, sum, flow } of columns) {
+    if (!sum) continue;
+    cells[key] = flow
+      ? totals[flow][key]
+      : { in: totals.in[key], out: totals.out[key] };
+  }
+  return [{ label, cells }];
 }
 
 export const verdictBadge = (verdict: string): SheetGridBadge =>

@@ -4,6 +4,7 @@ import {
   formatSelectionRef,
   normalizeSelectionRange,
   useSpreadsheetFillDrag,
+  type CellCoord,
 } from "@/v2/core/spreadsheet-core";
 import { pinnedOffsets } from "../../../domain/rules/sheetGrid.rule";
 import {
@@ -100,6 +101,12 @@ export function useReconciliationSheetGrid(
   const editable = (row: number, col: number) =>
     Boolean(describeCell?.(rows[row]?.id, columns[col]?.key)?.editable);
 
+  /** Địa chỉ theo chữ cột đang hiện, tính cả cột bị ẩn. */
+  const lettered = ({ row, col }: CellCoord) => ({
+    row,
+    col: columns[col]?.position ?? col,
+  });
+
   return {
     scrollRef,
     selection,
@@ -124,7 +131,12 @@ export function useReconciliationSheetGrid(
     input: {
       // Đổi ô hoặc đổi nội dung thì ô nhập lấy lại chữ mới.
       cellKey: active ? formatCellAddress(active.row, active.col) : "",
-      selectionRef: selection ? formatSelectionRef(selection) : "",
+      selectionRef: selection
+        ? formatSelectionRef({
+            start: lettered(selection.start),
+            end: lettered(selection.end),
+          })
+        : "",
       text: active ? cellInputText(props, active) : "",
       editable: active ? editable(active.row, active.col) : false,
       onCommit: (raw: string | null, step?: SheetGridStep) => {

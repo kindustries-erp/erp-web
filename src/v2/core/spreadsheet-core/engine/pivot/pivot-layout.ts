@@ -1,5 +1,6 @@
 import {
   SpreadsheetPivotAggregate as Aggregate,
+  SpreadsheetPivotLayout,
   SpreadsheetPivotShowAs as ShowAs,
   SpreadsheetPivotSort as Sort,
 } from "../../domain/enums/pivot.enum";
@@ -21,20 +22,10 @@ import {
   type PivotAggregation,
   type PivotNode,
 } from "./pivot-aggregate";
-import {
-  comparePivotKeys,
-  pivotPathKey,
-  type PivotKey,
-} from "./pivot-key.helper";
+import { pivotDisplay } from "./pivot-display";
+import { comparePivotKeys, type PivotKey } from "./pivot-key.helper";
+import { buildPivotRows, type PivotRowMeta } from "./pivot-rows";
 import type { ResolvedPivotFields } from "./pivot-source";
-
-/** Dòng kết quả ứng với nhóm nào, để thu gọn và xem dòng gốc. */
-export interface PivotRowMeta {
-  /** Khóa nhóm từ ngoài vào trong; rỗng là tổng cộng. */
-  path: string[];
-  /** Cột chứa nút thu gọn, và nhóm đó đang thu gọn hay không. */
-  toggles: { col: number; id: string; collapsed: boolean }[];
-}
 
 export interface PivotColumnMeta {
   /** Khóa cột; null là cột tổng cộng (hoặc pivot không có trường Cột). */
@@ -71,8 +62,10 @@ export function buildPivotLayout(params: {
   const { rows: rowFields, cols: colFields, values } = fields;
   const { root } = aggregation;
   const { options } = pivot;
-  const collapsed = new Set(pivot.collapsed ?? []);
-  const labelCols = Math.max(1, rowFields.length);
+  const display = pivotDisplay(options);
+  const isCompact =
+    display.layout === SpreadsheetPivotLayout.COMPACT && rowFields.length > 1;
+  const labelCols = isCompact ? 1 : Math.max(1, rowFields.length);
   const labelOf = (key: PivotKey) =>
     key.key === "" ? labels.blank : key.label;
   const keyCell = (key: PivotKey, style?: CellStyle): CellRawData =>
@@ -86,7 +79,7 @@ export function buildPivotLayout(params: {
           align: SpreadsheetCellAlign.LEFT,
         });
 
-  const showTotalCol = colFields.length > 0 && options.grandTotal;
+  const showTotalCol = colFields.length > 0 && display.totalColumn;
   const columnIds = colFields.length
     ? [
         ...aggregation.columns.map((c) => c.id),
@@ -157,7 +150,8 @@ export function buildPivotLayout(params: {
       ),
     ]);
   const lastHeader = cells[cells.length - 1];
-  if (rowFields.length)
+  if (isCompact) lastHeader[0] = textCell(labels.rowLabels, HEADER);
+  else
     rowFields.forEach((f, i) => {
       lastHeader[i] = textCell(f.title, HEADER);
     });
@@ -187,54 +181,24 @@ export function buildPivotLayout(params: {
     });
   };
 
-  const walk = (
-    node: PivotNode,
-    depth: number,
-    path: string[],
-    /** Nhãn của nhóm ngoài, chỉ ghi ở dòng đầu tiên của nhóm đó. */
-    lead: { cells: CellRawData[]; toggles: PivotRowMeta["toggles"] },
-  ) => {
-    let pending = lead;
-    for (const child of sortNodes([...node.children.values()])) {
-      const childPath = [...path, child.key.key];
-      const isLeaf = depth === rowFields.length - 1;
-      const id = pivotPathKey(childPath);
-      const isCollapsed = !isLeaf && collapsed.has(id);
-      const own = {
-        cells: [...pending.cells, keyCell(child.key)],
-        toggles: isLeaf
-          ? pending.toggles
-          : [...pending.toggles, { col: depth, id, collapsed: isCollapsed }],
-      };
-      if (isLeaf || isCollapsed) {
-        const rest = Array.from({ length: labelCols - depth - 1 }, () =>
-          textCell(""),
-        );
-        cells.push([...own.cells, ...rest, ...valueCells(child)]);
-        rowsMeta.push({ path: childPath, toggles: own.toggles });
-      } else {
-        walk(child, depth + 1, childPath, own);
-        if (options.subtotal) {
-          const row = Array.from({ length: labelCols }, () =>
-            textCell("", BOLD),
-          );
-          row[depth] = textCell(
-            `${labels.subtotal} ${labelOf(child.key)}`,
-            BOLD,
-          );
-          cells.push([...row, ...valueCells(child, BOLD)]);
-          rowsMeta.push({ path: childPath, toggles: [] });
-        }
-      }
-      pending = {
-        cells: Array.from({ length: depth }, () => textCell("")),
-        toggles: [],
-      };
-    }
-  };
-  if (rowFields.length) walk(root, 0, [], { cells: [], toggles: [] });
+  if (rowFields.length) {
+    const body = buildPivotRows({
+      root,
+      levels: rowFields.length,
+      labelCols,
+      display,
+      collapsed: new Set(pivot.collapsed ?? []),
+      sortNodes,
+      keyCell,
+      subtotalCell: (key) =>
+        textCell(`${labels.subtotal} ${labelOf(key)}`, BOLD),
+      valueCells,
+    });
+    cells.push(...body.cells);
+    rowsMeta.push(...body.rows);
+  }
 
-  if (options.grandTotal || !rowFields.length) {
+  if (display.totalRow || !rowFields.length) {
     const row = Array.from({ length: labelCols }, () => textCell("", TOTAL));
     row[0] = textCell(labels.total, TOTAL);
     cells.push([...row, ...valueCells(root, TOTAL)]);

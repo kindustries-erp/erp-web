@@ -61,9 +61,23 @@ export const reconciliationGarageWebLocale = {
       sameParty: "Cùng đối tượng",
       otherParty: "Khác",
       documentLeft: "Còn lại {{left}} · {{date}}",
-      totalIn: "Tổng thu",
-      totalOut: "Tổng chi",
+      flowColumns: {
+        work: {
+          amountIn: "Phải thu",
+          amountOut: "Phải trả",
+          paidIn: "Đã thu",
+          paidOut: "Đã trả",
+          leftIn: "Còn phải thu",
+          leftOut: "Còn phải trả",
+        },
+        cash: { amountIn: "Tiền thu", amountOut: "Tiền chi" },
+      },
+      memoPlaceholder: "Ghi chú…",
+      queryChip: "Tìm kiếm",
+      verdictChip: "Kết luận",
       total: "Tổng",
+      downloadNote:
+        "Sheet {{sheet}} đang hiện {{rows}} hàng và {{columns}} cột. File chỉ gồm phần đang hiện, kèm ô đã điền. File này để xem; muốn điền rồi nạp lại thì dùng 'Đối soát bằng file Excel'.",
       workbook: "Mở thành bảng tính",
       workbookTitle: "Mở thành Bảng tính cá nhân?",
       workbookMessage:
@@ -138,9 +152,23 @@ export const reconciliationGarageWebLocale = {
       sameParty: "Same party",
       otherParty: "Others",
       documentLeft: "{{left}} left · {{date}}",
-      totalIn: "Total in",
-      totalOut: "Total out",
+      flowColumns: {
+        work: {
+          amountIn: "Receivable",
+          amountOut: "Payable",
+          paidIn: "Received",
+          paidOut: "Paid",
+          leftIn: "Left to receive",
+          leftOut: "Left to pay",
+        },
+        cash: { amountIn: "Cash in", amountOut: "Cash out" },
+      },
+      memoPlaceholder: "Note…",
+      queryChip: "Search",
+      verdictChip: "Conclusion",
       total: "Total",
+      downloadNote:
+        "Sheet {{sheet}} shows {{rows}} rows and {{columns}} columns. The file has only what is shown, with your filled cells. It is for viewing; to fill and upload again, use 'Reconcile with an Excel file'.",
       workbook: "Open as spreadsheet",
       workbookTitle: "Open as a personal spreadsheet?",
       workbookMessage:

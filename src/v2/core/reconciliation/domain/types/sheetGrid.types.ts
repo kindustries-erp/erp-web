@@ -1,5 +1,8 @@
+import type { V2DateRange, V2OperatorFilter } from "@/v2/shared/types/v2-table";
+
 /** Lưới đối soát trên web: cột cố định như file Excel, chỉ một số ô điền được. */
 export type SheetGridValue = string | number | null;
+export type SheetGridFlow = "in" | "out";
 export type SheetGridFormat = "money" | "percent" | "date" | "int" | "text";
 
 export interface SheetGridColumn {
@@ -14,6 +17,12 @@ export interface SheetGridColumn {
   sum?: boolean;
   /** Ghim bên trái; các cột ghim phải đứng đầu. */
   pinned?: boolean;
+  /** Cột chỉ chứa tiền thu hoặc chỉ tiền chi: chữ xanh lá hoặc đỏ. */
+  flow?: SheetGridFlow;
+  /** Không ẩn được. */
+  required?: boolean;
+  /** Vị trí khi chưa ẩn cột nào; chữ A, B, C theo vị trí này nên nhảy chữ như Excel. */
+  position?: number;
 }
 
 export interface SheetGridRow {
@@ -47,7 +56,11 @@ export interface SheetGridCellView {
   editable?: boolean;
   /** Vừa điền, chưa ghi vào hệ thống. */
   filled?: boolean;
+  /** Điền được nhưng không thành chứng từ: nền trắng như ô thường. */
+  plain?: boolean;
   badge?: SheetGridBadge;
+  /** Thu: mũi tên xuống, xanh lá; chi: mũi tên lên, đỏ. */
+  flow?: SheetGridFlow;
   /** Chữ mờ khi ô điền đang trống (vd. "Chọn"). */
   placeholder?: string;
   /** Có: ô là liên kết, bấm để mở chứng từ. */
@@ -67,13 +80,24 @@ export interface SheetGridSort {
   direction: "asc" | "desc";
 }
 
+/** Điều kiện lọc của một cột; nhiều phần cùng lúc thì hàng phải đạt hết. */
+export interface SheetGridFilter {
+  /** Giá trị đã tích; ô trống là `V2_BLANK_VALUE`. */
+  values?: string[];
+  search?: string;
+  operator?: V2OperatorFilter;
+  dateRange?: V2DateRange;
+}
+export type SheetGridFilters = Record<string, SheetGridFilter>;
+
 export interface SheetGridViewState {
   sort: SheetGridSort | null;
-  /** Lọc "có chứa" theo cột. */
-  filters: Record<string, string>;
+  /** Chỉ chứa cột đang lọc. */
+  filters: SheetGridFilters;
 }
 
 export interface SheetGridTotal {
   label: string;
-  cells: Record<string, number>;
+  /** Cột chứa cả thu lẫn chi ghi hai tổng, không cộng lẫn. */
+  cells: Record<string, number | Record<SheetGridFlow, number>>;
 }

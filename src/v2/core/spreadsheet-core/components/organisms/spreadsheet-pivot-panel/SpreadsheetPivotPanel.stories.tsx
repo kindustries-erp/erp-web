@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { materializePivots } from "../../../model";
+import { materializePivots, SpreadsheetPivotLayout } from "../../../model";
 import {
   LABELS,
   pivotOf,
@@ -17,7 +17,13 @@ const story = (config = pivotOf(), rows = ROWS) => ({
       [sheetOf("Data", rows), pivotSheet(config)],
       LABELS,
     ).pivots.Pivot,
-    sourceName: "Dữ liệu",
+    range: {
+      text: "'Dữ liệu'!A1:E8",
+      issue: null,
+      dropped: [] as string[],
+      submit: noop,
+      startPick: noop,
+    },
     onChange: noop,
     onHide: noop,
     onDetach: noop,
@@ -44,6 +50,18 @@ export const WithFilter: Story = story(
 );
 export const NoFields: Story = story(
   pivotOf({ rows: [], cols: [], values: [] }),
+);
+export const Compact: Story = story(
+  pivotOf({
+    rows: [
+      { col: 2, title: "Loại" },
+      { col: 1, title: "Đối tượng" },
+    ],
+    options: {
+      ...pivotOf().options,
+      layout: SpreadsheetPivotLayout.COMPACT,
+    },
+  }),
 );
 export const SkippedCells: Story = story(
   pivotOf(),

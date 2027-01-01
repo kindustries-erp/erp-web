@@ -4,17 +4,19 @@ import type {
 } from "@/v2/core/reconciliation";
 import { formatDisplayDate } from "@/v2/shared/components";
 import { formatNumber } from "@/v2/shared/utils/v2TableFormat";
-import type {
-  GarageReconComputed,
-  GarageReconDraftRow,
-  GarageReconSheetKey,
-  GarageReconWebView,
+import {
+  GARAGE_RECON_MEMO_KEY,
+  type GarageReconComputed,
+  type GarageReconDraftRow,
+  type GarageReconSheetKey,
+  type GarageReconWebView,
 } from "../../domain/garageReconWeb.type";
 import {
   canFillCell,
   isDraftKey,
   isIdentityKey,
 } from "../../domain/garageReconWebDraft.rule";
+import { flowKey, flowOf } from "../../domain/garageReconWebFlow.rule";
 import { listDocumentCandidates } from "../../domain/garageReconWebPicker.rule";
 import {
   linkTarget,
@@ -62,6 +64,8 @@ export function createGarageReconCells(input: Input) {
     if (!record) return undefined;
     const value = record.cells[key];
     if (key === "verdict") return { badge: verdictBadge(String(value ?? "")) };
+    const flow =
+      key === flowKey(sheet) ? flowOf(sheet, record.cells) : undefined;
     if (sheet === "work") {
       if (key === "stt" && record.added && canFill) {
         return { removeLabel: k("page.removeRow") };
@@ -74,11 +78,21 @@ export function createGarageReconCells(input: Input) {
         return {
           editable: true,
           filled,
-          placeholder: SELECTS.has(key) ? k("page.choose") : undefined,
+          flow,
+          plain: key === GARAGE_RECON_MEMO_KEY,
+          placeholder:
+            key === GARAGE_RECON_MEMO_KEY
+              ? k("page.memoPlaceholder")
+              : SELECTS.has(key)
+                ? k("page.choose")
+                : undefined,
         };
       }
-      if (filled) return { filled };
+      if (filled) {
+        return { filled, flow, plain: key === GARAGE_RECON_MEMO_KEY };
+      }
     }
+    if (flow) return { flow };
     // Mã phiếu ở sheet Thông tin phiếu là chính hàng đó, không cần liên kết.
     const isLink =
       LINKS.has(key) && !(sheet === "info" && key === "caseCode") && value;

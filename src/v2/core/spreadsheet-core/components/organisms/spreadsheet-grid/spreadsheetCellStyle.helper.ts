@@ -39,6 +39,7 @@ export function buildGridCellStyle({
     width,
     minWidth: width,
     maxWidth: width,
+    paddingLeft: style?.indent ? 6 + style.indent * 16 : undefined,
     fontWeight: style?.bold ? 700 : undefined,
     fontStyle: style?.italic ? "italic" : undefined,
     textDecorationLine: decoration.length ? decoration.join(" ") : undefined,

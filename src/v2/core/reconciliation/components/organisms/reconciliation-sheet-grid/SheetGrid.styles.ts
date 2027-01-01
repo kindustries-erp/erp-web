@@ -10,6 +10,12 @@ const isNumeric = (column: SheetGridColumn) =>
 export const sheetAlignClass = (column: SheetGridColumn) =>
   isNumeric(column) ? "text-right tabular-nums" : "text-left";
 
+/** Cùng màu với cột Loại ở trang Thu chi. */
+export const SHEET_FLOW_CLASS = {
+  in: "text-success",
+  out: "text-destructive",
+} as const;
+
 /** Cột ghim nằm trên nội dung cuộn nên nền phải đặc: màu nhạt trộn với nền trang, không dùng màu trong suốt. */
 const FILL = "bg-[color-mix(in_srgb,var(--warn-fg)_10%,var(--surface))]";
 const FILLED = "bg-[color-mix(in_srgb,var(--warn-fg)_32%,var(--surface))]";

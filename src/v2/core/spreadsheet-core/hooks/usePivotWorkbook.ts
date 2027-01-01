@@ -16,6 +16,7 @@ export function usePivotLabels(): SpreadsheetPivotLabels {
       blank: t("v2.spreadsheet.pivot.blank", "(trống)"),
       total: t("v2.spreadsheet.pivot.grandTotal", "Tổng cộng"),
       subtotal: t("v2.spreadsheet.pivot.subtotalPrefix", "Tổng"),
+      rowLabels: t("v2.spreadsheet.pivot.rowLabels", "Nhãn hàng"),
       column: t("v2.spreadsheet.pivot.column", "Cột"),
       aggregates: Object.fromEntries(
         Object.values(SpreadsheetPivotAggregate).map((a) => [

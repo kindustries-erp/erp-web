@@ -179,6 +179,31 @@ describe("GarageReconciliationPage", () => {
     ).toBeDisabled();
   });
 
+  it("lọc rồi điền: hàng vừa điền ở lại; bấm × bỏ lọc; ghi chú riêng không tính vào Kiểm tra", async () => {
+    await open();
+    const count = () => document.querySelectorAll("tr[aria-rowindex]").length;
+    const all = count();
+    fireEvent.contextMenu(cell(5, "category"));
+    fireEvent.click(
+      screen.getByRole("menuitem", { name: /Lọc theo giá trị ô này/ }),
+    );
+    const filtered = count();
+    expect(filtered).toBeLessThan(all);
+    fireEvent.click(screen.getByRole("button", { name: "Bỏ hết lọc" }));
+    expect(count()).toBe(all);
+    fireEvent.contextMenu(cell(5, "note"));
+    fireEvent.click(
+      screen.getByRole("menuitem", { name: /Lọc theo giá trị ô này/ }),
+    );
+    const blank = count();
+    fireEvent.doubleClick(cell(5, "note"));
+    const input = screen.getByRole("textbox", { name: "Ghi chú" });
+    fireEvent.change(input, { target: { value: "hẹn trả" } });
+    fireEvent.blur(input);
+    expect(count()).toBe(blank);
+    expect(cell(5, "note")).toHaveTextContent("hẹn trả");
+  });
+
   it("thêm hàng rồi bỏ hàng trống", async () => {
     await open();
     fireEvent.click(screen.getByRole("button", { name: "Thêm hàng" }));

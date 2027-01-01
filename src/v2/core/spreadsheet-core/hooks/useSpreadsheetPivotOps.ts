@@ -13,6 +13,7 @@ import {
   type SpreadsheetSheet,
 } from "../model";
 import { usePivotLabels } from "./usePivotWorkbook";
+import { useSpreadsheetPivotRange } from "./useSpreadsheetPivotRange";
 
 /** Lý do không làm được, để trang báo cho người dùng. */
 export enum SpreadsheetPivotNotice {
@@ -26,6 +27,7 @@ export interface UseSpreadsheetPivotOpsParams {
   sheets: SpreadsheetSheet[];
   activeSheet: SpreadsheetSheet;
   activeEvalMap: Record<string, EvaluatedCell>;
+  evaluated: Record<string, Record<string, EvaluatedCell>>;
   pivots: Record<string, PivotResult>;
   selection: SelectionRange;
   setSelection: (range: SelectionRange) => void;
@@ -59,6 +61,10 @@ export function useSpreadsheetPivotOps(params: UseSpreadsheetPivotOpsParams) {
   const { sheets, activeSheet, activeEvalMap, pivots, selection } = params;
   const { commitSheets, setActiveSheetId, setSelection, onNotice } = params;
   const labels = usePivotLabels();
+  const range = useSpreadsheetPivotRange({
+    ...params,
+    columnWord: labels.column,
+  });
   const [panelOpen, setPanelOpen] = React.useState(true);
   const [removingId, setRemovingId] = React.useState<string | null>(null);
 
@@ -91,8 +97,8 @@ export function useSpreadsheetPivotOps(params: UseSpreadsheetPivotOpsParams) {
 
   const create = () => {
     if (activeSheet.pivot) return;
-    const range = detectPivotRange(activeSheet, activeEvalMap, selection);
-    if (!range) {
+    const found = detectPivotRange(activeSheet, activeEvalMap, selection);
+    if (!found) {
       onNotice?.(SpreadsheetPivotNotice.NO_DATA);
       return;
     }
@@ -106,7 +112,7 @@ export function useSpreadsheetPivotOps(params: UseSpreadsheetPivotOpsParams) {
       pivot: createPivotConfig(
         activeSheet,
         activeEvalMap,
-        range,
+        found,
         labels.column,
       ),
     });
@@ -161,8 +167,7 @@ export function useSpreadsheetPivotOps(params: UseSpreadsheetPivotOpsParams) {
     /** Cấu hình của sheet đang mở; null khi không phải sheet pivot. */
     config,
     result,
-    sourceName:
-      sheets.find((s) => s.id === config?.sourceSheetId)?.name ?? null,
+    range,
     panelOpen: Boolean(config) && panelOpen,
     setPanelOpen,
     create,

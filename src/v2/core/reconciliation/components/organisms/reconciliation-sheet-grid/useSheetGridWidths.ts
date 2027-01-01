@@ -4,6 +4,7 @@ import {
   measureCellText,
 } from "@/v2/core/spreadsheet-core";
 import { formatSheetCell } from "../../../domain/rules/sheetGrid.rule";
+import { readSheetMemory, writeSheetMemory } from "../../../utils/sheetMemory";
 import type { ReconciliationSheetGridProps } from "./ReconciliationSheetGrid.type";
 import { MAX_COL_WIDTH, MIN_COL_WIDTH } from "./sheetGridMetrics";
 
@@ -13,23 +14,10 @@ const FONT_SIZE = 13;
 const CELL_PADDING = 20;
 const HEADER_EXTRA = 20;
 
-const storageKey = (key: string) => `v2.sheetGrid.widths.${key}`;
-function read(key?: string): Widths {
-  if (!key) return {};
-  try {
-    return JSON.parse(localStorage.getItem(storageKey(key)) ?? "{}") as Widths;
-  } catch {
-    return {};
-  }
-}
-function write(key: string | undefined, widths: Widths) {
-  if (!key) return;
-  try {
-    localStorage.setItem(storageKey(key), JSON.stringify(widths));
-  } catch {
-    // Trình duyệt chặn bộ nhớ: chỉ không nhớ được độ rộng.
-  }
-}
+const read = (key?: string) =>
+  readSheetMemory<Widths>(key && `widths.${key}`, {});
+const write = (key: string | undefined, widths: Widths) =>
+  writeSheetMemory(key && `widths.${key}`, widths);
 
 /** Kéo mép chữ cột để đổi độ rộng, bấm đúp để vừa nội dung; nhớ trên máy của người dùng. */
 export function useSheetGridWidths({

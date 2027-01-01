@@ -161,4 +161,68 @@ const copy = {
   edges: [{ from: "copy", to: "pivot" }],
 };
 
-export const FLOWS = { A: work, B: undo, C: copy };
+const view = {
+  title: "Lọc, ẩn cột, ghi chú riêng",
+  lead: "Ví dụ: chỉ muốn xem khoản khách trả và ghi nhớ việc phải hỏi lại.",
+  lanes: [ACC],
+  phases: [
+    { title: "Lọc", col: 0, tools: ["Tên cột"] },
+    { title: "Cột", col: 1, tools: ["Chuột phải"] },
+    { title: "Ghi chú", col: 2, tools: ["Ghi chú riêng"] },
+    { title: "Tải file", col: 3, tools: ["Tải xuống"] },
+  ],
+  nodes: [
+    {
+      id: "filter",
+      col: 0,
+      lane: "acc",
+      title: "Lọc theo cột",
+      result: "Thấy đang lọc gì, còn bao nhiêu hàng",
+      detail:
+        "Tích giá trị, đặt khoảng tiền hoặc khoảng ngày; có cả ô trống. Chuột phải vào một ô để lọc theo đúng giá trị đó. Hàng vừa điền ở lại tới khi đổi bộ lọc.",
+    },
+    {
+      id: "columns",
+      col: 1,
+      lane: "acc",
+      title: "Ẩn cột không cần",
+      result: "Máy này nhớ cho lần sau",
+      detail:
+        "Không ẩn được STT và Mã PDV. Cột ẩn mà có ô đã điền thì nút báo rõ.",
+    },
+    {
+      id: "memo",
+      col: 2,
+      lane: "acc",
+      title: "Ghi chú riêng",
+      result: "Chỉ mình xem, không vào phiếu",
+      detail:
+        "Điền được ở mọi hàng, kể cả hàng đã có phiếu. Ghi chú thuộc đúng kỳ đang mở và còn sau khi ghi.",
+    },
+    {
+      id: "download",
+      col: 3,
+      lane: "acc",
+      title: "Tải Excel, CSV, PDF",
+      result: "Đúng phần đang hiện",
+      detail:
+        "Theo bộ lọc và cột đang hiện, kèm ô đã điền. PDF có hàng tổng. File này để xem; muốn điền rồi nạp lại thì dùng Đối soát bằng file Excel.",
+    },
+  ],
+  edges: [
+    { from: "filter", to: "columns" },
+    { from: "columns", to: "memo" },
+    { from: "memo", to: "download" },
+  ],
+  lists: [
+    {
+      title: "Đọc bảng",
+      items: [
+        "Thu chữ xanh lá mũi tên xuống, chi chữ đỏ mũi tên lên, tiền nằm ở hai cột riêng.",
+        "Hàng tổng nằm ngay dưới tên cột. Cột dùng chung như Tiền sao kê ghi cả hai tổng.",
+      ],
+    },
+  ],
+};
+
+export const FLOWS = { A: work, D: view, B: undo, C: copy };

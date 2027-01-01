@@ -68,6 +68,25 @@ describe("buildGarageReconWorkbook", () => {
     expect(one(1500000, "money")[0].cells.A2.raw).toBe("1500000");
   });
 
+  it("dòng tổng chỉ có khi in; thu và chi ghi riêng", () => {
+    const source = {
+      key: "work",
+      label: "Đối soát",
+      columns: [
+        column("a", "text"),
+        column("b", "money"),
+        column("c", "money"),
+      ],
+      rows: [{ id: "1", cells: { a: "x", b: 5, c: 7 } }],
+      totals: [{ label: "Tổng", cells: { b: 5000, c: { in: 7000, out: 0 } } }],
+    };
+    expect(buildGarageReconWorkbook([source])[0].cells.A3).toBeUndefined();
+    const { cells } = buildGarageReconWorkbook([source], true)[0];
+    expect(cells.A3.raw).toBe("Tổng");
+    expect(cells.B3.raw).toBe("5000");
+    expect(cells.C3.raw).toBe("↓ 7.000\n↑ 0");
+  });
+
   it("báo sheet dài hơn mức bảng tính, tính cả dòng tiêu đề", () => {
     const rows = (count: number) =>
       Array.from({ length: count }, (_, i) => ({ id: `${i}`, cells: {} }));

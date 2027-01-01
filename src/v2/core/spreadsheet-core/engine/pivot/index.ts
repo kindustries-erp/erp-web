@@ -19,3 +19,12 @@ export {
   pivotDrillRecords,
   remapPivotForStructure,
 } from "./pivot-sheet-ops";
+export { pivotDisplay, type PivotDisplay } from "./pivot-display";
+export {
+  changePivotSource,
+  checkPivotRange,
+  formatPivotRange,
+  parsePivotRange,
+  PivotRangeError,
+  type PivotRangeResult,
+} from "./pivot-range";

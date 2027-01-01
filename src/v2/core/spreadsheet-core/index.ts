@@ -17,6 +17,10 @@ export {
   useSpreadsheetPivotOps,
   type SpreadsheetPivotOps,
 } from "./hooks/useSpreadsheetPivotOps";
+export type {
+  PivotRangeIssue,
+  SpreadsheetPivotRangeOps,
+} from "./hooks/useSpreadsheetPivotRange";
 export { useSpreadsheetClipboard } from "./hooks/useSpreadsheetClipboard.hook";
 export { useSpreadsheetStructureOps } from "./hooks/useSpreadsheetStructureOps";
 export {
@@ -38,9 +42,11 @@ export * from "./components/molecules/formula-assist";
 export * from "./components/molecules/formula-bar";
 export * from "./components/molecules/sheet-tabs-bar";
 export * from "./components/molecules/spreadsheet-toolbar";
+export * from "./components/molecules/spreadsheet-crosshair";
 export * from "./components/molecules/spreadsheet-note-editor";
 export * from "./components/organisms/spreadsheet-command-bar";
 export * from "./components/organisms/spreadsheet-grid";
 export * from "./components/organisms/spreadsheet-find-replace";
 export * from "./components/organisms/spreadsheet-context-menu";
 export * from "./components/organisms/spreadsheet-pivot-panel";
+export * from "./components/organisms/spreadsheet-download-menu";

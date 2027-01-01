@@ -1,6 +1,6 @@
 import type { jsPDF } from "jspdf";
 
-export const GUIDE_PDF_FONT = "DejaVuSans";
+export const V2_PDF_FONT = "DejaVuSans";
 
 const FONT_PATHS = {
   regular: "/fonts/DejaVuSans.ttf",
@@ -12,13 +12,13 @@ const VFS_NAMES = {
   bold: "DejaVuSans-Bold.ttf",
 } as const;
 
-export interface GuideFontPair {
+export interface V2PdfFontPair {
   regular: string;
   bold: string;
 }
 
-let cachedFonts: GuideFontPair | null = null;
-let inflightFonts: Promise<GuideFontPair> | null = null;
+let cachedFonts: V2PdfFontPair | null = null;
+let inflightFonts: Promise<V2PdfFontPair> | null = null;
 
 function arrayBufferToBase64(buffer: ArrayBuffer): string {
   const bytes = new Uint8Array(buffer);
@@ -43,9 +43,9 @@ async function fetchFontBase64(
 }
 
 /** Tải bộ font Tiếng Việt (lazy-load 1 lần) và lưu cache trong bộ nhớ. */
-export async function loadGuideFonts(
+export async function loadV2PdfFonts(
   signal?: AbortSignal,
-): Promise<GuideFontPair> {
+): Promise<V2PdfFontPair> {
   if (cachedFonts) return cachedFonts;
   if (!inflightFonts) {
     inflightFonts = Promise.all([
@@ -68,19 +68,19 @@ export async function loadGuideFonts(
 }
 
 /** Đăng ký font Unicode (normal + bold) vào tài liệu jsPDF. */
-export function registerGuideFonts(
+export function registerV2PdfFonts(
   pdf: Pick<jsPDF, "addFileToVFS" | "addFont" | "setFont">,
-  fonts: GuideFontPair,
+  fonts: V2PdfFontPair,
 ): void {
   pdf.addFileToVFS(VFS_NAMES.regular, fonts.regular);
-  pdf.addFont(VFS_NAMES.regular, GUIDE_PDF_FONT, "normal");
+  pdf.addFont(VFS_NAMES.regular, V2_PDF_FONT, "normal");
   pdf.addFileToVFS(VFS_NAMES.bold, fonts.bold);
-  pdf.addFont(VFS_NAMES.bold, GUIDE_PDF_FONT, "bold");
-  pdf.setFont(GUIDE_PDF_FONT, "normal");
+  pdf.addFont(VFS_NAMES.bold, V2_PDF_FONT, "bold");
+  pdf.setFont(V2_PDF_FONT, "normal");
 }
 
 /** Chỉ dùng cho unit test. */
-export function resetGuideFontCache(): void {
+export function resetV2PdfFontCache(): void {
   cachedFonts = null;
   inflightFonts = null;
 }

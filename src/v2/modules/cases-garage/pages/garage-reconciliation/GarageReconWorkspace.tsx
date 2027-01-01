@@ -1,13 +1,15 @@
 import * as React from "react";
 import {
-  ReconciliationReviewDrawer,
+  ReconciliationFilterBar,
+  ReconciliationHiddenColumns,
   ReconciliationSheetGrid,
   ReconciliationTextScope,
 } from "@/v2/core/reconciliation";
-import { SheetTabsBar } from "@/v2/core/spreadsheet-core";
-import { V2ConfirmModal, formatDisplayDate } from "@/v2/shared/components";
-import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
-import { buildGarageReconReviewView } from "../../domain/garageReconReview.columns";
+import {
+  SheetTabsBar,
+  SpreadsheetCrosshairToggle,
+} from "@/v2/core/spreadsheet-core";
+import { V2ConfirmModal } from "@/v2/shared/components";
 import type {
   GarageReconSheetKey,
   GarageReconWebView,
@@ -16,9 +18,11 @@ import {
   GARAGE_RECON_WEB_SCOPE,
   useGarageReconReview,
 } from "../../hooks/useGarageReconReview";
+import { GarageReconDownload } from "../../components/garage-recon-download";
 import { GarageReconNotices } from "../../components/garage-recon-notices";
 import { GarageReconToolbar } from "../../components/garage-recon-toolbar";
 import { GarageReconWorkbookButton } from "../../components/garage-recon-workbook-button";
+import { GarageReconReview } from "./GarageReconReview";
 import { useGarageReconWorkspace } from "./GarageReconWorkspace.hook";
 import type {
   GarageReconUiState,
@@ -48,7 +52,6 @@ export const GarageReconWorkspace: React.FC<GarageReconWorkspaceProps> = ({
   k,
   ...props
 }) => {
-  const { t } = useV2Translation();
   const state = useGarageReconWorkspace(view, ui, setUi, canUpdate, k);
   const { draft } = state;
   const review = useGarageReconReview({
@@ -57,18 +60,6 @@ export const GarageReconWorkspace: React.FC<GarageReconWorkspaceProps> = ({
     getVersion: draft.getVersion,
     onApplied: props.onReload,
   });
-  const reviewView = React.useMemo(
-    () => buildGarageReconReviewView(t, GARAGE_RECON_WEB_SCOPE),
-    [t],
-  );
-  const period = view.dateFrom
-    ? `${formatDisplayDate(view.dateFrom)} - ${formatDisplayDate(view.dateTo)}`
-    : null;
-  const caseCode = view.sheets.find((s) => s.key === "info")?.rows[0]?.caseCode;
-  const title = period
-    ? k("page.title")
-    : `${k("page.titleCase")} ${caseCode ?? ""}`;
-  const { preview } = review;
   const searchRef = React.useRef<HTMLInputElement>(null);
 
   return (
@@ -76,13 +67,16 @@ export const GarageReconWorkspace: React.FC<GarageReconWorkspaceProps> = ({
       <ReconciliationSheetGrid
         sheetKey={state.sheet}
         widthsKey={`garage-recon.${state.sheet}`}
-        ariaLabel={state.sheets.find((s) => s.key === state.sheet)?.label ?? ""}
+        ariaLabel={state.sheetLabel}
         columns={state.columns}
         rows={state.rows}
         totals={state.totals}
         view={state.gridView}
-        onViewChange={(next) =>
-          setUi({ views: { ...ui.views, [state.sheet]: next } })
+        onViewChange={state.setGridView}
+        getFilterOptions={state.getFilterOptions}
+        onHideColumns={state.hideColumns}
+        onShowColumns={
+          state.hidden.columns.length ? () => state.hidden.onShow() : undefined
         }
         describeCell={state.describeCell}
         getEditor={state.getEditor}
@@ -99,18 +93,8 @@ export const GarageReconWorkspace: React.FC<GarageReconWorkspaceProps> = ({
         {({ formulaBar, grid, stats }) => (
           <div className="flex min-h-0 flex-1 flex-col gap-1.5 p-1.5">
             <GarageReconToolbar
-              title={title}
-              subtitle={[
-                period,
-                k("page.snapshotAt", {
-                  time: new Date(view.snapshotAt).toLocaleString("vi-VN", {
-                    dateStyle: "short",
-                    timeStyle: "short",
-                  }),
-                }),
-              ]
-                .filter(Boolean)
-                .join(" · ")}
+              title={state.title}
+              subtitle={state.subtitle}
               ui={ui}
               setUi={setUi}
               searchRef={searchRef}
@@ -126,13 +110,22 @@ export const GarageReconWorkspace: React.FC<GarageReconWorkspaceProps> = ({
               onRedo={draft.redo}
               formula={formulaBar}
               onAddRow={state.addRow}
-              workbook={
-                <GarageReconWorkbookButton
-                  title={[title, period].filter(Boolean).join(" ")}
-                  activeKey={state.sheet}
-                  getSheets={state.workbookSheets}
-                  k={k}
-                />
+              tools={
+                <>
+                  <SpreadsheetCrosshairToggle />
+                  <ReconciliationHiddenColumns {...state.hidden} />
+                  <GarageReconDownload
+                    title={state.fileTitle}
+                    {...state.download}
+                    k={k}
+                  />
+                  <GarageReconWorkbookButton
+                    title={state.fileTitle}
+                    activeKey={state.sheet}
+                    getSheets={state.shownSheets}
+                    k={k}
+                  />
+                </>
               }
               refreshing={props.refreshing}
               checking={review.checking}
@@ -153,6 +146,7 @@ export const GarageReconWorkspace: React.FC<GarageReconWorkspaceProps> = ({
               issues={review.issues}
               k={k}
             />
+            <ReconciliationFilterBar {...state.filterBar} />
             {grid}
             <SheetTabsBar
               sheets={state.sheets.map(({ key, label }) => ({
@@ -176,23 +170,7 @@ export const GarageReconWorkspace: React.FC<GarageReconWorkspaceProps> = ({
         onCancel={state.cancelRemove}
         onConfirm={state.confirmRemove}
       />
-      {preview?.review && (
-        <ReconciliationReviewDrawer
-          key={preview.batchId}
-          open
-          onClose={review.close}
-          review={preview.review}
-          changes={preview.changes}
-          view={reviewView}
-          selected={review.selected}
-          onSelectionChange={review.setSelected}
-          canApply={canUpdate && preview.changes.length > 0}
-          applying={review.applying}
-          confirming={review.confirming}
-          onConfirmingChange={review.setConfirming}
-          onApply={review.apply}
-        />
-      )}
+      <GarageReconReview review={review} canUpdate={canUpdate} />
     </ReconciliationTextScope.Provider>
   );
 };

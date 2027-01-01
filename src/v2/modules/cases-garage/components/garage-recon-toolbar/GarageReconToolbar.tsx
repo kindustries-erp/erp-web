@@ -45,8 +45,8 @@ export interface GarageReconToolbarProps {
   /** Ô địa chỉ và ô nhập của lưới. */
   formula: React.ReactNode;
   onAddRow: () => void;
-  /** Nút chép số liệu sang Bảng tính cá nhân. */
-  workbook?: React.ReactNode;
+  /** Các nút về cách xem và lấy số liệu ra. */
+  tools?: React.ReactNode;
   refreshing: boolean;
   checking: boolean;
   onRefresh: () => void;
@@ -132,7 +132,7 @@ export const GarageReconToolbar: React.FC<GarageReconToolbarProps> = (
       >
         {k("page.refresh")}
       </V2Button>
-      {props.workbook}
+      {props.tools}
     </div>
   );
   const end = (

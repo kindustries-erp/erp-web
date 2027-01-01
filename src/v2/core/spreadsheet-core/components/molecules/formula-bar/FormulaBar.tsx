@@ -3,7 +3,10 @@ import { HelpCircle } from "lucide-react";
 import { V2Input, V2Popover } from "@/v2/shared/components";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import type { CellCoord } from "../../../model";
-import { useFormulaInputKeys } from "../../../hooks/useFormulaInputKeys";
+import {
+  isStaleSelect,
+  useFormulaInputKeys,
+} from "../../../hooks/useFormulaInputKeys";
 import type { FormulaPointBounds } from "../../../hooks/useFormulaPointKeys";
 import { FormulaAssistFloating } from "../formula-assist";
 import { SpreadsheetToolbarButton } from "../spreadsheet-toolbar";
@@ -95,7 +98,9 @@ export const FormulaBar: React.FC<FormulaBarProps> = ({
               onChange(e.target.value);
               syncCaret(e.target);
             }}
-            onSelect={(e) => syncCaret(e.currentTarget)}
+            onSelect={(e) => {
+              if (!isStaleSelect(e)) syncCaret(e.currentTarget);
+            }}
             onKeyUp={(e) => syncCaret(e.currentTarget)}
             onKeyDown={keys.handleKeyDown}
             placeholder={t("v2.spreadsheet.formula.placeholder")}

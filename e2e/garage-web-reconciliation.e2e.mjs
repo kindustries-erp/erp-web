@@ -4,6 +4,8 @@
 // Cấu hình: E2E_WEB_URL, E2E_API_URL, E2E_PASSWORD (bắt buộc), E2E_CHROME_PATH.
 // Chạy: bun run e2e:garage-web-reconciliation
 import { randomUUID } from "node:crypto";
+import { copyFileSync, readFileSync } from "node:fs";
+import * as XLSX from "xlsx";
 import {
   apiCall,
   apiLogin,
@@ -20,6 +22,7 @@ import {
   vnd,
 } from "./garage-settlement-fixture.mjs";
 import { FLOWS } from "./garage-web-reconciliation.flows.mjs";
+import { csvRows, downloader, pdfText } from "./spreadsheet-download.mjs";
 
 const flow = createFlowPage({
   root: SHOTS,
@@ -59,6 +62,17 @@ const responded = (target, method, part) =>
 const row = (text) => sheet.locator("tbody tr", { hasText: text }).first();
 const cell = (line, key) => line.locator(`td[data-key="${key}"]`);
 const verdict = (line) => cell(line, "verdict").innerText();
+/** Cuộn ngang để ô không nằm dưới các cột ghim, rồi mới chụp. */
+const reveal = (target) =>
+  target.evaluate((el) => {
+    const grid = el.closest('[data-testid="reconciliation-sheet-grid"]');
+    const pinned = [...el.parentElement.cells]
+      .filter((c) => getComputedStyle(c).position === "sticky")
+      .at(-1);
+    const gap =
+      el.getBoundingClientRect().left - pinned.getBoundingClientRect().right;
+    if (el !== pinned) grid.scrollLeft += gap - 4;
+  });
 const popup = () => sheet.locator("[data-radix-popper-content-wrapper]").last();
 const saved = () => sheet.getByText(/^Đã lưu nháp/).waitFor();
 
@@ -143,12 +157,13 @@ try {
     "Trang mở đúng một phiếu, đủ sáu sheet, đúng số phải thu",
     tabs.join() ===
       "Đối soát,Thông tin phiếu,Thu chi,HĐ đầu ra,HĐ đầu vào,Sao kê" &&
-      (await cell(customer, "amount").innerText()) === vnd(due.customer) &&
-      (await cell(insurer, "amount").innerText()) === vnd(due.insurer),
+      (await cell(customer, "amountIn").innerText()) === vnd(due.customer) &&
+      (await cell(insurer, "amountIn").innerText()) === vnd(due.insurer),
     tabs.join(),
   );
 
   // ---------- A. Điền ----------
+  await reveal(cell(customer, "newDate"));
   await flow.shot(sheet, "A", "fill", [
     [cell(customer, "newDate"), "Bấm đúp ô Ngày, chọn ngày thu"],
     [cell(customer, "newAmount"), "Bấm ô rồi gõ thẳng số tiền"],
@@ -334,6 +349,98 @@ try {
       (await verdict(customer)) === "Khớp",
   );
 
+  // ---------- D. Lọc, ẩn cột, ghi chú riêng ----------
+  const rowCount = () => sheet.locator("[data-row-header]").count();
+  const all = await rowCount();
+  const head = (name) =>
+    sheet.getByRole("button", { name: `Lọc cột ${name}`, exact: true });
+  await head("Hạng mục").click();
+  const choice = popup().getByRole("checkbox", { name: "Thu khách hàng" });
+  await choice.check();
+  const applyFilter = popup().getByRole("button", { name: "Áp dụng" });
+  await flow.shot(sheet, "D", "filter", [
+    [head("Hạng mục"), "Bấm tên cột"],
+    [choice, "Tích giá trị cần xem"],
+    [applyFilter, "Bấm Áp dụng"],
+  ]);
+  await applyFilter.click();
+  const bar2 = sheet.getByRole("group", { name: "Điều kiện đang lọc" });
+  await bar2.waitFor();
+  const onlyCustomer = await rowCount();
+  const totalCell = await sheet.locator("thead tr").last().innerText();
+  const heads = await sheet.locator("thead tr").count();
+  flow.check(
+    "D",
+    "Lọc Hạng mục: còn đúng hàng của khách, hiện số hàng; một hàng tổng, tổng theo hàng đang hiện",
+    all === 2 &&
+      onlyCustomer === 1 &&
+      (await bar2.innerText()).includes("1 / 2 hàng") &&
+      heads === 3 &&
+      totalCell.includes(vnd(due.customer)) &&
+      !totalCell.includes(vnd(due.customer + due.insurer)),
+    (await bar2.innerText()).replace(/\s+/g, " "),
+  );
+  await flow.shot(sheet, "D", "filter", [
+    [bar2, "Đang lọc gì và còn bao nhiêu hàng; bấm × bỏ từng điều kiện"],
+  ]);
+  await bar2.getByRole("button", { name: "Bỏ hết lọc" }).click();
+  await cell(insurer, "note").click({ button: "right" });
+  await sheet.getByRole("menuitem", { name: /Lọc theo giá trị ô này/ }).click();
+  await type(insurer, "note", "hẹn trả tuần sau");
+  flow.check(
+    "D",
+    "Lọc ô trống rồi điền chính ô đó: hàng vừa điền không biến mất",
+    (await rowCount()) === 2,
+  );
+  await press("ControlOrMeta+z");
+  await bar2.getByRole("button", { name: "Bỏ hết lọc" }).click();
+
+  await cell(insurer, "plate").click({ button: "right" });
+  const hide = sheet.getByRole("menuitem", { name: "Ẩn cột" });
+  await flow.shot(sheet, "D", "columns", [[hide, "Chuột phải, chọn Ẩn cột"]]);
+  await hide.click();
+  await sheet.reload();
+  await sheet.getByRole("table", { name: "Đối soát" }).waitFor();
+  const hiddenButton = sheet.getByRole("button", { name: "1 cột đang ẩn" });
+  await hiddenButton.waitFor();
+  const gone = (await cell(insurer, "plate").count()) === 0;
+  await flow.shot(sheet, "D", "columns", [
+    [hiddenButton, "Nút này cho biết số cột đang ẩn, bấm để hiện lại"],
+  ]);
+  await hiddenButton.click();
+  await sheet
+    .locator("[data-v2-dropdown-panel]")
+    .getByText("Hiện tất cả")
+    .click();
+  flow.check(
+    "D",
+    "Ẩn cột Biển số: tải lại trang vẫn ẩn, bấm Hiện tất cả thì có lại",
+    gone && (await cell(insurer, "plate").count()) === 1,
+  );
+
+  const MEMO = "gọi lại bảo hiểm";
+  await type(insurer, "memo", MEMO);
+  await cell(insurer, "memo").click();
+  const tint = (target) =>
+    target.evaluate((el) => getComputedStyle(el).backgroundImage !== "none");
+  const lit =
+    (await tint(cell(insurer, "verdict"))) &&
+    (await tint(cell(customer, "memo"))) &&
+    !(await tint(cell(customer, "verdict")));
+  await flow.shot(sheet, "D", "memo", [
+    [cell(insurer, "memo"), "Gõ ghi chú riêng, chỉ mình xem"],
+  ]);
+  const cross = sheet.getByRole("button", { name: "Tô sáng hàng, cột" });
+  await cross.click();
+  const off = !(await tint(cell(insurer, "verdict")));
+  await cross.click();
+  flow.check(
+    "D",
+    "Hàng và cột của ô đang đứng sáng lên; bấm nút thì tắt",
+    lit && off,
+  );
+  await saved();
+
   // ---------- C. Mở thành bảng tính ----------
   const toWorkbook = sheet.getByRole("button", { name: "Mở thành bảng tính" });
   await flow.shot(sheet, "C", "copy", [
@@ -356,7 +463,7 @@ try {
   ).body;
   const first = (stored.data ?? stored).sheets[0];
   const amountCol = Object.keys(first.cells)
-    .find((ref) => first.cells[ref].raw === "Phải thu / phải trả")
+    .find((ref) => first.cells[ref].raw === "Phải thu")
     ?.replace(/\d+/, "");
   const amounts = Object.entries(first.cells)
     .filter(([ref]) => new RegExp(`^${amountCol}(?!1$)\\d+$`).test(ref))
@@ -487,6 +594,52 @@ try {
     code.length > 0 && (await verdict(customer)) === "Khớp",
     code,
   );
+  flow.check(
+    "D",
+    "Ghi xong ghi chú riêng vẫn còn trên trang và không nằm trong phiếu nào",
+    (await cell(insurer, "memo").innerText()).trim() === MEMO &&
+      !JSON.stringify(await fixture.stateOf(record.id)).includes(MEMO),
+  );
+
+  // ---------- D. Tải xuống ----------
+  const files = downloader(sheet);
+  await files.open("CSV");
+  const note = await files.box.innerText();
+  const [, shownRows, shownColumns] =
+    /hiện ([\d.]+) hàng và (\d+) cột/.exec(note) ?? [];
+  const csv = csvRows((await files.save()).path);
+  flow.check(
+    "D",
+    "CSV: số hàng và cột đúng bằng đang hiện, có ghi chú riêng",
+    csv.length - 1 === Number(shownRows) &&
+      csv[0].length === Number(shownColumns) &&
+      csv.some((line) => line.includes(MEMO)),
+    `${csv.length - 1}/${shownRows} hàng, ${csv[0].length}/${shownColumns} cột`,
+  );
+  await files.open("Excel");
+  const book = XLSX.read(readFileSync((await files.save()).path));
+  flow.check(
+    "D",
+    "Excel: đủ các sheet đang có trên trang",
+    book.SheetNames.length === (await sheet.getByRole("tab").count()) &&
+      XLSX.utils.sheet_to_json(book.Sheets["Đối soát"]).length ===
+        Number(shownRows),
+    book.SheetNames.join(", "),
+  );
+  await files.open("PDF");
+  await flow.shot(sheet, "D", "download", [
+    [files.box, "Xem số hàng, cột sẽ tải, chọn khổ giấy"],
+    [files.confirm, "Bấm Tải PDF"],
+  ]);
+  const pdfFile = (await files.save()).path;
+  copyFileSync(pdfFile, `${SHOTS}doi-soat-web.pdf`);
+  const pdf = pdfText(pdfFile);
+  flow.check(
+    "D",
+    "PDF: có hàng tổng, ghi riêng thu và chi",
+    /Tổng/.test(pdf) && pdf.includes("↓") && pdf.includes("↑"),
+  );
+  await reveal(cell(customer, "voucherCode"));
   await flow.shot(sheet, "A", "after", [
     [
       cell(customer, "voucherCode").getByRole("button"),

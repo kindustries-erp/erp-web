@@ -1,4 +1,5 @@
 import * as React from "react";
+import { SpreadsheetCrosshair } from "@/v2/core/spreadsheet-core";
 import { V2ContextMenu, V2Text } from "@/v2/shared/components";
 import "../../../reconciliation.locale";
 import { useReconciliationSheetGrid } from "./ReconciliationSheetGrid.hook";
@@ -56,6 +57,13 @@ export const ReconciliationSheetGrid: React.FC<ReconciliationSheetGridProps> = (
       className="relative min-h-0 flex-1 overflow-auto overscroll-contain rounded-xl border border-border bg-card shadow-xs outline-none"
       {...grid.handlers}
     >
+      {active && columns[active.col] && (
+        <SpreadsheetCrosshair
+          row={`[aria-rowindex="${active.row + 1}"]`}
+          col={`[data-key="${columns[active.col].key}"]`}
+          cell="td[data-key]"
+        />
+      )}
       <table
         aria-label={props.ariaLabel}
         aria-rowcount={rows.length}
@@ -75,6 +83,8 @@ export const ReconciliationSheetGrid: React.FC<ReconciliationSheetGridProps> = (
           totals={props.totals}
           view={props.view}
           onViewChange={props.onViewChange}
+          getFilterOptions={props.getFilterOptions}
+          onHideColumns={props.onHideColumns}
           offsets={grid.offsets}
           lastPinnedKey={lastPinnedKey}
           range={range}

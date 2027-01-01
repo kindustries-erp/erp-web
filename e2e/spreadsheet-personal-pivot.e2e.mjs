@@ -1,5 +1,5 @@
 // E2E pivot của Bảng tính cá nhân (KINDU-7035): tạo, đổi cấu hình, so với SUMIFS, sửa nguồn, hoàn tác, dòng gốc,
-// lưu rồi mở ở phiên khác, xuất Excel. Dùng số liệu ví dụ; cuối lượt xóa bảng tính đã tạo.
+// lưu rồi mở ở phiên khác, trình bày, đổi vùng dữ liệu, tải Excel, CSV, PDF. Dùng số liệu ví dụ; cuối lượt xóa bảng tính đã tạo.
 // Trả về e2e/.artifacts/pivot-bang-tinh/index.html (lời: spreadsheet-personal-pivot.flows.mjs).
 // Cấu hình: E2E_WEB_URL, E2E_API_URL, E2E_PASSWORD (bắt buộc), E2E_CHROME_PATH.
 // Chạy: bun run e2e:spreadsheet-personal-pivot
@@ -15,6 +15,7 @@ import {
 } from "./file-attachments-helpers.mjs";
 import { createFlowPage, newSharpPage } from "./flow-page.mjs";
 import { FLOWS } from "./spreadsheet-personal-pivot.flows.mjs";
+import { csvRows, downloader, pdfText } from "./spreadsheet-download.mjs";
 import { cell, setCell, waitCellText } from "./spreadsheet-personal-ops.mjs";
 
 const flow = createFlowPage({
@@ -198,6 +199,57 @@ try {
     (await text("E2")) === "850.000",
     await text("E2"),
   );
+  await toggle.click();
+  await waitCellText(page, "A4", "Tổng Phụ tùng B");
+
+  // ---------- Trình bày ----------
+  const choose = async (name, value) => {
+    await combo(name).click();
+    await option(value).click();
+  };
+  const grand = async () =>
+    (await table()).find((line) => line[0] === "Tổng cộng")?.at(-1);
+  const total = await grand();
+  await choose("Kiểu bảng", "Phân cấp (Outline)");
+  await choose("Tổng phụ", "Đầu nhóm");
+  await waitCellText(page, "A2", "Phụ tùng B");
+  const outline = await table();
+  await choose("Kiểu bảng", "Gọn (Compact)");
+  await panel().getByText("Dòng trống sau mỗi nhóm").click();
+  await waitCellText(page, "A3", "Dầu nhớt");
+  const compact = await table();
+  await combo("Kiểu bảng").scrollIntoViewIfNeeded();
+  await flow.shot(page, "A", "display", [
+    [combo("Kiểu bảng"), "Chọn Gọn: các nhóm nằm chung một cột"],
+    [combo("Tổng phụ"), "Tổng phụ ở Đầu nhóm"],
+  ]);
+  flow.check(
+    "A",
+    "Đổi kiểu bảng, tổng phụ, dòng trống: tổng cộng không đổi",
+    (await grand()) === total &&
+      outline[1].at(-1) === "850.000" &&
+      compact[1].at(-1) === "850.000" &&
+      compact[4].length === 0,
+    JSON.stringify(compact),
+  );
+  await cell(page, "B6").dblclick();
+  await tab("Chi tiết 1").waitFor();
+  await waitCellText(page, "B2", "Thợ sơn A");
+  const group = await table();
+  flow.check(
+    "A",
+    "Kiểu Gọn: bấm đúp số của nhóm ra đúng dòng gốc",
+    group.length === 2 && group[1][0] === "03/09/2026",
+    JSON.stringify(group),
+  );
+  await page.getByRole("button", { name: /^(Đóng|Xóa).*Chi tiết 1/ }).click();
+  const sure = page.getByRole("button", { name: "Xóa sheet" });
+  await sure.waitFor({ timeout: 2000 }).catch(() => undefined);
+  if (await sure.count()) await sure.click();
+  await tab("Chi tiết 1").waitFor({ state: "detached" });
+  await tab("Pivot 1").click();
+  await panel().getByText("Dòng trống sau mỗi nhóm").click();
+  await choose("Kiểu bảng", "Dạng bảng (Tabular)");
   await panel().getByRole("button", { name: "Bỏ Hạng mục" }).click();
   await waitCellText(page, "A4", "Tổng cộng");
   await flow.shot(page, "A", "drill", [
@@ -219,15 +271,62 @@ try {
     JSON.stringify(detail),
   );
 
-  // ---------- Lưu, mở phiên khác, xuất ----------
+  // ---------- Vùng dữ liệu ----------
   await tab("Pivot 1").click();
+  const range = panel().getByRole("textbox", { name: "Vùng dữ liệu" });
+  const whole = await range.inputValue();
+  await range.fill("Không có!A1:B5");
+  await range.press("Enter");
+  await panel().locator("[data-pivot-range-issue]").waitFor();
+  flow.check(
+    "A",
+    "Gõ vùng sai: báo ngay tại ô, pivot giữ nguyên",
+    (await text("D4")) === "2.950.000",
+    await panel().locator("[data-pivot-range-issue]").innerText(),
+  );
+  await range.fill(whole.replace(/E\d+$/, "E4"));
+  await range.press("Enter");
+  await waitCellText(page, "D4", "2.500.000");
+  flow.check("A", "Gõ vùng ngắn hơn: chỉ tính các dòng trong vùng", true);
+  const again = panel().getByRole("button", { name: "Quét lại" });
+  await flow.shot(page, "A", "range", [
+    [range, "Gõ lại vùng rồi Enter"],
+    [again, "Hoặc bấm Quét lại"],
+  ]);
+  await again.click();
+  const picker = page.locator("[data-pivot-range-picker]");
+  await picker.waitFor();
+  await cell(page, "A1").hover();
+  await page.mouse.down();
+  await cell(page, "C5").hover();
+  await cell(page, "E6").hover();
+  await page.mouse.up();
+  const use = picker.getByRole("button", { name: "Dùng vùng này" });
+  await flow.shot(page, "A", "range", [
+    [cell(page, "E6"), "Kéo chuột từ tên cột tới dòng cuối cần lấy"],
+    [use, "Bấm Dùng vùng này"],
+  ]);
+  await use.click();
+  await waitCellText(page, "D4", "2.850.000");
+  flow.check(
+    "A",
+    "Quét lại trên sheet nguồn: pivot theo vùng mới, dừng đúng dòng đã quét",
+    /A1:E6$/.test(await range.inputValue()),
+    await range.inputValue(),
+  );
+  await range.fill(whole);
+  await range.press("Enter");
+  await waitCellText(page, "D4", "2.950.000");
+  await choose("Kiểu bảng", "Gọn (Compact)");
+
+  // ---------- Lưu, mở phiên khác, tải ----------
   const before = await table();
   const save = page.getByRole("button", { name: "Lưu", exact: true });
   await flow.shot(page, "A", "save", [
     [save, "Bấm Lưu"],
     [
-      page.getByRole("button", { name: "Tệp", exact: true }),
-      "Vào Tệp, chọn Xuất Excel để tải về",
+      page.getByRole("button", { name: "Tải xuống", exact: true }),
+      "Bấm Tải xuống, chọn Excel, CSV hoặc PDF",
     ],
   ]);
   const saving = page.waitForResponse(
@@ -251,22 +350,19 @@ try {
   await fresh.locator("[data-pivot-panel]").waitFor();
   flow.check(
     "A",
-    "Mở ở phiên khác: số như cũ, vẫn còn cấu hình để sửa",
+    "Mở ở phiên khác: số như cũ, còn cấu hình và kiểu trình bày để sửa",
     same(await table(fresh), before) &&
+      (
+        await fresh.getByRole("combobox", { name: "Kiểu bảng" }).textContent()
+      ).includes("Gọn") &&
       (await fresh.locator("[data-pivot-panel]").count()) === 1,
     `${res.status()}`,
   );
   await other.close();
 
-  await page.getByRole("button", { name: "Tệp", exact: true }).click();
-  const [download] = await Promise.all([
-    page.waitForEvent("download"),
-    page
-      .locator("[data-v2-dropdown-panel]")
-      .getByRole("button", { name: "Xuất Excel" })
-      .click(),
-  ]);
-  const saved = await download.path();
+  const files = downloader(page);
+  await files.open("Excel");
+  const { path: saved } = await files.save();
   const out = XLSX.read(readFileSync(saved));
   const rows = XLSX.utils.sheet_to_json(out.Sheets["Pivot 1"], { header: 1 });
   flow.check(
@@ -274,6 +370,29 @@ try {
     "File Excel có sheet Pivot 1 với số là số, tổng 2.950.000",
     rows[3]?.[0] === "Tổng cộng" && rows[3]?.[3] === 2_950_000,
     JSON.stringify(rows.slice(0, 5)),
+  );
+  await files.open("CSV");
+  const csv = csvRows((await files.save()).path);
+  flow.check(
+    "A",
+    "CSV của sheet đang mở: đủ dòng, số không có dấu ngăn nghìn",
+    csv.length === 4 && csv[3].join() === "Tổng cộng,1700000,1250000,2950000",
+    JSON.stringify(csv),
+  );
+  await files.open("PDF");
+  await page.getByRole("radio", { name: /^Cả file/ }).click();
+  await flow.shot(page, "A", "download", [
+    [files.box, "Chọn phạm vi và khổ giấy"],
+    [files.confirm, "Bấm Tải PDF"],
+  ]);
+  const pdf = pdfText((await files.save()).path);
+  flow.check(
+    "A",
+    "PDF cả file: đủ sheet, đúng tổng, chữ tiếng Việt đọc được",
+    pdf.includes("Sheet Dữ liệu.") &&
+      pdf.includes("Sheet Pivot 1.") &&
+      pdf.includes("Thợ sơn A") &&
+      pdf.includes("2.950.000"),
   );
 
   // ---------- Xóa sheet nguồn ----------

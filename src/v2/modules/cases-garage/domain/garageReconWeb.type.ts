@@ -36,8 +36,12 @@ export const GARAGE_RECON_DRAFT_KEYS = [
   "statementCode",
   "invoiceCode",
   "note",
+  "memo",
 ] as const;
 export type GarageReconDraftKey = (typeof GARAGE_RECON_DRAFT_KEYS)[number];
+
+/** Ghi chú riêng của người điền: lưu nháp, không đi vào phiếu nào. */
+export const GARAGE_RECON_MEMO_KEY = "memo";
 
 /** Ba cột định danh, chỉ điền được ở hàng thêm. */
 export const GARAGE_RECON_IDENTITY_KEYS = [

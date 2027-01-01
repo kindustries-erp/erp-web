@@ -44,6 +44,14 @@ describe("nháp đối soát web", () => {
     expect(setDraftCell(draft, work[0], "newAmount", 1)).toBe(draft);
   });
 
+  it("ghi chú riêng điền ở mọi hàng, không tính là đã điền", () => {
+    const draft = setDraftCell([], work[0], "memo", "hỏi lại thợ");
+    expect(draft[0].cells).toEqual({ memo: "hỏi lại thợ" });
+    expect(countFilledRows(draft)).toBe(0);
+    const both = setDraftCell(draft, work[5], "note", "x");
+    expect(countFilledRows(both)).toBe(1);
+  });
+
   it("hàng thêm giữ lại dù trống, chưa tính là đã điền", () => {
     const draft = addDraftRow([], "a");
     const added = computeGarageRecon(view, draft).work![9];

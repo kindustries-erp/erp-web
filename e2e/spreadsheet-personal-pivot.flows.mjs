@@ -9,8 +9,14 @@ const pivot = {
   phases: [
     { title: "Tạo", col: 0, tools: ["Nút Pivot"] },
     { title: "Chọn cột", col: 1, tools: ["Cấu hình pivot"] },
-    { title: "Xem và kiểm lại", col: 2, span: 2, tools: ["Sheet pivot"] },
-    { title: "Lưu, xuất", col: 4, tools: ["Lưu", "Tệp"] },
+    {
+      title: "Trình bày, vùng dữ liệu",
+      col: 2,
+      span: 2,
+      tools: ["Cấu hình pivot"],
+    },
+    { title: "Xem và kiểm lại", col: 4, tools: ["Sheet pivot"] },
+    { title: "Lưu, tải", col: 5, span: 2, tools: ["Lưu", "Tải xuống"] },
   ],
   nodes: [
     {
@@ -32,6 +38,24 @@ const pivot = {
         "Hàng là thứ liệt kê theo chiều dọc, Cột là chiều ngang, Giá trị là số cần tính. Cột ngày tự nhóm theo tháng, đổi được sang quý hoặc năm.",
     },
     {
+      id: "display",
+      col: 2,
+      lane: "user",
+      title: "Chọn cách trình bày",
+      result: "Số không đổi, chỉ đổi bố cục",
+      detail:
+        "Ba kiểu như Excel: Dạng bảng, Phân cấp, Gọn. Chọn chỗ đặt tổng phụ, tổng cộng, lặp nhãn, dòng trống giữa các nhóm.",
+    },
+    {
+      id: "range",
+      col: 3,
+      lane: "user",
+      title: "Đổi vùng dữ liệu",
+      result: "Pivot tính theo vùng mới",
+      detail:
+        "Ô Vùng dữ liệu cho biết pivot đang lấy số từ đâu. Gõ lại hoặc quét lại trên sheet nguồn. Quét một phần bảng thì pivot dừng đúng chỗ đã quét; lấy cả bảng thì dòng gõ thêm bên dưới tự được tính.",
+    },
+    {
       id: "auto",
       col: 2,
       lane: "sys",
@@ -43,7 +67,7 @@ const pivot = {
     },
     {
       id: "drill",
-      col: 3,
+      col: 4,
       lane: "user",
       title: "Bấm đúp xem dòng gốc",
       result: "Sheet mới liệt kê các dòng",
@@ -52,19 +76,30 @@ const pivot = {
     },
     {
       id: "save",
-      col: 4,
+      col: 5,
       lane: "user",
-      title: "Lưu và xuất Excel",
+      title: "Lưu bảng tính",
       result: "Mở lại vẫn sửa được pivot",
+      detail: "Cấu hình và kiểu trình bày lưu cùng bảng tính.",
+    },
+    {
+      id: "download",
+      col: 6,
+      lane: "user",
+      title: "Tải Excel, CSV, PDF",
+      result: "File về máy",
       detail:
-        "Cấu hình lưu cùng bảng tính. File Excel chứa kết quả của pivot dưới dạng số, không phải PivotTable của Excel.",
+        "Excel gồm mọi sheet; pivot trong file là số, không phải PivotTable của Excel. CSV và PDF chỉ gồm dòng, cột đang hiện.",
     },
   ],
   edges: [
     { from: "create", to: "config" },
     { from: "config", to: "auto", toSide: "l" },
-    { from: "config", to: "drill" },
+    { from: "config", to: "display" },
+    { from: "display", to: "range" },
+    { from: "range", to: "drill" },
     { from: "drill", to: "save" },
+    { from: "save", to: "download" },
   ],
   lists: [
     {

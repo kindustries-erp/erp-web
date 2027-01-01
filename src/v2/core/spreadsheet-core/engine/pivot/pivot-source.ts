@@ -57,6 +57,7 @@ export function readPivotSource(
   const { minRow, minCol, maxCol } = range;
   let maxRow = Math.min(range.maxRow, sheet.rowCount - 1);
   while (
+    !range.exact &&
     maxRow + 1 < sheet.rowCount &&
     !rowIsBlank(evalMap, maxRow + 1, minCol, maxCol)
   )
@@ -135,6 +136,19 @@ export const recordPath = (
   fields: SpreadsheetPivotField[],
 ) => fields.map((f) => pivotKeyOf(record.cell(f.col), f.dateGroup));
 
+/** Ngay dưới vùng chọn còn dữ liệu nghĩa là người dùng cố ý lấy một phần: giữ đúng vùng đó. */
+export function markExactRange(
+  sheet: Pick<SpreadsheetSheet, "rowCount">,
+  evalMap: EvalMap,
+  range: SpreadsheetPivotRange,
+): SpreadsheetPivotRange {
+  const { minRow, maxRow, minCol, maxCol } = range;
+  const more =
+    maxRow + 1 < sheet.rowCount &&
+    !rowIsBlank(evalMap, maxRow + 1, minCol, maxCol);
+  return { minRow, maxRow, minCol, maxCol, ...(more ? { exact: true } : {}) };
+}
+
 /** Bảng quanh ô đang đứng: nới ra bốn phía tới khi gặp dòng và cột trống. */
 function regionAround(
   sheet: SpreadsheetSheet,
@@ -203,5 +217,7 @@ export function detectPivotRange(
     range.minCol += 1;
   while (range.maxCol > range.minCol && blankCol(range.maxCol))
     range.maxCol -= 1;
-  return range.maxRow > range.minRow ? range : null;
+  return range.maxRow > range.minRow
+    ? markExactRange(sheet, evalMap, range)
+    : null;
 }

@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import {
   materializePivots,
+  PivotRangeError,
   SpreadsheetPivotZone as Zone,
   type SpreadsheetPivot,
 } from "../../../model";
@@ -12,22 +13,35 @@ import {
   ROWS,
   sheetOf,
 } from "../../../engine/pivot/pivot.fixtures";
+import type { SpreadsheetPivotRangeOps } from "../../../hooks/useSpreadsheetPivotRange";
 import "../../../spreadsheet.locale";
 import { addField, filterOptions, moveField } from "./pivotPanel.helper";
 import { SpreadsheetPivotPanel } from "./SpreadsheetPivotPanel";
+import { SpreadsheetPivotRangePicker } from "./SpreadsheetPivotRangePicker";
 import { SpreadsheetPivotRemoveConfirm } from "./SpreadsheetPivotRemoveConfirm";
 
 const resultOf = (config: SpreadsheetPivot, rows = ROWS) =>
   materializePivots([sheetOf("Data", rows), pivotSheet(config)], LABELS).pivots
     .Pivot;
 
-const setup = (config = pivotOf(), rows = ROWS) => {
+const range = {
+  text: "'Dữ liệu'!A1:E8",
+  issue: null,
+  dropped: [] as string[],
+  submit: vi.fn(),
+  startPick: vi.fn(),
+};
+const setup = (
+  config = pivotOf(),
+  rows = ROWS,
+  rangePatch: Partial<SpreadsheetPivotRangeOps> = {},
+) => {
   const props = { onChange: vi.fn(), onHide: vi.fn(), onDetach: vi.fn() };
   render(
     <SpreadsheetPivotPanel
       config={config}
       result={resultOf(config, rows)}
-      sourceName="Dữ liệu"
+      range={{ ...range, ...rangePatch }}
       {...props}
     />,
   );
@@ -39,9 +53,8 @@ const zone = (name: Zone) =>
 describe("SpreadsheetPivotPanel", () => {
   it("hiện nguồn, các ô và cột đã chọn", () => {
     setup();
-    expect(
-      screen.getByText("Lấy từ sheet Dữ liệu, 7 dòng"),
-    ).toBeInTheDocument();
+    expect(screen.getByLabelText("Vùng dữ liệu")).toHaveValue(range.text);
+    expect(screen.getByText("7 dòng")).toBeInTheDocument();
     expect(zone(Zone.ROWS).getByText("Đối tượng")).toBeInTheDocument();
     expect(
       zone(Zone.COLS).getByRole("combobox", { name: "Nhóm ngày của Ngày" }),
@@ -83,10 +96,55 @@ describe("SpreadsheetPivotPanel", () => {
     });
   });
 
+  it("vùng dữ liệu: Enter để đổi, Quét lại, báo lỗi và cột bị bỏ", () => {
+    setup(pivotOf(), ROWS, {
+      issue: { code: PivotRangeError.SHEET_MISSING, sheetName: "Khác" },
+      dropped: ["Ngày"],
+    });
+    const input = screen.getByLabelText("Vùng dữ liệu");
+    fireEvent.change(input, { target: { value: "A1:B4" } });
+    fireEvent.keyDown(input, { key: "Enter" });
+    expect(range.submit).toHaveBeenLastCalledWith("A1:B4");
+    fireEvent.click(screen.getByRole("button", { name: "Quét lại" }));
+    expect(range.startPick).toHaveBeenCalled();
+    expect(screen.getByRole("alert")).toHaveTextContent("Không có sheet Khác.");
+    expect(screen.getByText(/không có cột Ngày/)).toBeInTheDocument();
+  });
+
+  it("trình bày: đổi kiểu bảng, tổng phụ; lựa chọn không hợp thì mờ", () => {
+    const party = { col: 1, title: "Đối tượng" };
+    const { onChange } = setup(
+      pivotOf({ rows: [party, { col: 3, title: "Hạng mục" }] }),
+    );
+    const last = () => onChange.mock.lastCall?.[0].options;
+    fireEvent.click(screen.getByRole("combobox", { name: "Tổng phụ" }));
+    expect(screen.getByRole("option", { name: "Đầu nhóm" })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+    fireEvent.click(screen.getByRole("option", { name: "Không hiện" }));
+    expect(last().subtotal).toBe(false);
+    fireEvent.click(screen.getByRole("combobox", { name: "Kiểu bảng" }));
+    fireEvent.click(screen.getByRole("option", { name: "Gọn (Compact)" }));
+    expect(last().layout).toBe("compact");
+    fireEvent.click(screen.getByRole("checkbox", { name: /Dòng trống/ }));
+    expect(last().blankRows).toBe(true);
+  });
+
+  it("một cột ở Hàng thì không có nhóm: tổng phụ, lặp nhãn, dòng trống mờ", () => {
+    setup();
+    expect(screen.getByRole("combobox", { name: "Tổng phụ" })).toBeDisabled();
+    expect(screen.getByRole("checkbox", { name: /Lặp lại/ })).toBeDisabled();
+  });
+
   it("tổng cộng, ẩn, chuyển thành bảng thường", () => {
     const { onChange, onHide, onDetach } = setup();
-    fireEvent.click(screen.getByRole("switch", { name: "Tổng cộng" }));
-    expect(onChange.mock.lastCall?.[0].options.grandTotal).toBe(false);
+    fireEvent.click(screen.getByRole("combobox", { name: "Tổng cộng" }));
+    fireEvent.click(screen.getByRole("option", { name: "Chỉ cột bên phải" }));
+    expect(onChange.mock.lastCall?.[0].options).toMatchObject({
+      grandTotal: true,
+      grandTotalScope: "right_column",
+    });
     fireEvent.click(screen.getByRole("button", { name: "Ẩn" }));
     fireEvent.click(
       screen.getByRole("button", { name: "Chuyển thành bảng thường" }),
@@ -133,6 +191,24 @@ describe("pivotPanel.helper", () => {
       "01/2027",
       "",
     ]);
+  });
+});
+
+describe("SpreadsheetPivotRangePicker", () => {
+  it("hiện vùng đang quét, dùng hoặc hủy", () => {
+    const [onConfirm, onCancel] = [vi.fn(), vi.fn()];
+    render(
+      <SpreadsheetPivotRangePicker
+        picking={{ name: "Pivot 1", text: "Data!A1:C9", issue: null }}
+        onConfirm={onConfirm}
+        onCancel={onCancel}
+      />,
+    );
+    expect(screen.getByText("Data!A1:C9")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Dùng vùng này" }));
+    fireEvent.click(screen.getByRole("button", { name: "Hủy" }));
+    expect(onConfirm).toHaveBeenCalledTimes(1);
+    expect(onCancel).toHaveBeenCalledTimes(1);
   });
 });
 

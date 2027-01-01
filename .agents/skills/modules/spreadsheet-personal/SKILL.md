@@ -55,7 +55,7 @@ Chiều phụ thuộc `modules/spreadsheet-personal → core/spreadsheet-core �
 
 - Nháp `sessionStorage` (debounce 400ms, flush khi unmount/`pagehide`). Đóng tab trình duyệt thì mất nháp chưa lưu.
 - Workbook đã lưu có `?id=<uuid>`; luôn tải `GET /api/v2/spreadsheet-personal/:id` kể cả khi có nháp. Nháp sạch thì nạp bản server mới hơn; nháp đang sửa thì hiện banner "Tải bản mới / Giữ bản của tôi". Bỏ qua refetch khi đang lưu (`useIsMutating` với `spreadsheetPersonalKeys.save`).
-- Nhập/xuất `.xlsx` phía client (`utils/xlsx-structure.helper.ts`, SheetJS đọc với `cellStyles: true`) giữ dòng/cột ẩn, vùng gộp và ghi chú.
+- Nhập `.xlsx`, và xuất dự phòng khi máy chủ lỗi, ở phía client (`utils/xlsx-structure.helper.ts`, SheetJS đọc với `cellStyles: true`) giữ dòng/cột ẩn, vùng gộp và ghi chú.
 
 ## 5. Giao diện
 
@@ -83,7 +83,7 @@ bun run e2e:spreadsheet-personal-pivot   # pivot, trả về trang lưu đồ e2
 E2E (`e2e/spreadsheet-personal.e2e.mjs` + `e2e/spreadsheet-personal-ops.mjs`) kiểm:
 - URL cũ chuyển hướng, layout 44px và khoảng cách đều, vùng quét, lưới dark.
 - Số kiểu VN, `=SUM`, autocomplete + kéo chọn vùng, Ctrl+R/D/Arrow, Enter rồi mũi tên không cuộn.
-- Nháp còn sau khi rời trang, lưu, F5 tải qua route mới, xuất `.xlsx`.
+- Nháp còn sau khi rời trang, lưu, F5 tải qua route mới, tải `.xlsx` ở nút Tải xuống.
 - Gợi ý hàm hiển thị trong viewport + Tab ↓ ↓ Shift+↓, fill handle 1,2→3,4, Ctrl+H thay tất cả, VLOOKUP, nút In đậm active khác nút thường, menu chuột phải chèn dòng làm dời công thức.
 - `e2e/spreadsheet-personal-fixes.mjs`: Enter tự đóng ngoặc, `=SUM(` + Ctrl+Shift+↑, Ctrl+C/V dời công thức và Ctrl+Shift+V dán giá trị, SUBTOTAL giảm khi lọc. Chạy thêm với `E2E_WEB_URL=http://<IP LAN>:5171` để kiểm clipboard trên origin không secure.
 - `e2e/spreadsheet-personal-story7.mjs`: Alt+= khi lọc ra `SUBTOTAL(109`, hai tab cùng `?id=` (reload thấy bản mới, lưu bản cũ 409 hỏi Ghi đè), kéo header dòng 2 xuống dưới dòng 4 (`=SUM(A1:A2)` → `=SUM(A1:A4)`), Ctrl+9 / Ctrl+Shift+9 với SUBTOTAL 9 và 109, gộp G1:H2, ghi chú qua menu, lưu + tải lại còn gộp và ghi chú.
@@ -93,10 +93,12 @@ E2E (`e2e/spreadsheet-personal.e2e.mjs` + `e2e/spreadsheet-personal-ops.mjs`) ki
 
 - **Dữ liệu**: `SpreadsheetSheet.pivot` `{ sourceSheetId, range, rows, cols, values, filters, options, collapsed }`, khớp `SpreadsheetPivotDto` của API. Trường nhận diện bằng vị trí cột kèm tên tiêu đề. Enum ở `domain/enums/pivot.enum.ts`. Giới hạn: 3 Hàng, 2 Cột, 5 Giá trị, 9 Bộ lọc.
 - **Tính**: `materializePivots(sheets, labels)` tính sheet nguồn, dựng `cells` cho sheet pivot rồi tính công thức trỏ vào pivot. Không có pivot thì chạy đường cũ. Ô pivot không vào lịch sử hoàn tác, chỉ cấu hình vào; khi lưu và xuất thì gửi kèm ô đã dựng.
-- **Mặc định khi tạo**: Hàng là cột chữ đầu tiên (không phải ngày), Giá trị là tổng cột số có tổng lớn nhất. Vùng nguồn là vùng đang quét hoặc bảng quanh ô đang đứng, tự lấy thêm dòng gõ ngay bên dưới.
+- **Mặc định khi tạo**: Hàng là cột chữ đầu tiên (không phải ngày), Giá trị là tổng cột số có tổng lớn nhất. Vùng nguồn là vùng đang quét hoặc bảng quanh ô đang đứng, tự lấy thêm dòng gõ ngay bên dưới. Quét một phần bảng thì lưu `range.exact = true` và dừng đúng chỗ đã quét.
 - **Chỉ xem**: `isLocked` chặn mọi thao tác sửa ở sheet pivot và báo `v2.spreadsheet.pivot.locked`. Thêm thao tác sửa mới vào lõi thì phải chặn theo cờ này. Bấm đúp số mở sheet "Chi tiết n"; "Chuyển thành bảng thường" bỏ `pivot`, giữ ô.
 - **Xóa sheet nguồn** đi qua `ws.pivot.removeSheet` (hỏi trước, pivot thành bảng thường). Chèn, xóa, dời dòng cột ở nguồn thì `remapPivotForStructure` dời vùng.
 - **Không cộng âm thầm**: ô lỗi và ô chữ trong cột giá trị được đếm và báo trên bảng cấu hình. Kết quả vượt 5.000 dòng hoặc 52 cột thì báo, không vẽ một phần.
+- **Vùng dữ liệu** (2027-01-01, KINDU-7055): `engine/pivot/pivot-range.ts` đọc, kiểm và đổi vùng; `hooks/useSpreadsheetPivotRange.ts` giữ trạng thái gõ và quét lại (`ws.pivot.range`). Vùng sai thì báo tại ô, pivot giữ nguyên. Trường tìm lại theo tên cột, cột không còn thì bỏ và báo tên.
+- **Trình bày**: `options.layout` (tabular, outline, compact), `subtotalPosition`, `grandTotalScope`, `repeatLabels`, `blankRows`. Mọi nơi đọc qua `pivotDisplay(options)` để pivot cũ thiếu trường vẫn hiện như trước. Dòng chỉ có nhãn mang cờ `labelOnly`, bấm đúp không mở Chi tiết. Kiểu Gọn thụt lề bằng `style.indent`.
 - File Excel xuất ra chứa kết quả của pivot, không phải PivotTable của Excel.
 
 ## 9. Bảng lớn (5.000 dòng)
@@ -107,3 +109,15 @@ E2E (`e2e/spreadsheet-personal.e2e.mjs` + `e2e/spreadsheet-personal-ops.mjs`) ki
 - Nhập file vượt giới hạn: `importWorkbookFromFile` trả `dropped`, trang báo số dòng, cột, sheet đã bỏ.
 - Thông báo dùng `utils/notify.ts` (V2 toast). `react-hot-toast` không hiện gì trong shell V2.
 - Trang đối soát garage tạo bảng tính qua `POST /api/v2/spreadsheet-personal` (`GarageReconWorkbookButton`): đổi hình dạng sheet thì chạy cả test `garageReconWorkbook.rule`.
+
+## 10. Tải xuống Excel, CSV, PDF (2027-01-01, KINDU-7055)
+
+- `SpreadsheetDownloadMenu` (`components/organisms/spreadsheet-download-menu`) dùng chung với trang đối soát garage. Trang cấp `getSource(kind)` và `exportExcel`; menu Tệp không còn mục Xuất Excel.
+- **Excel**: mọi sheet, `POST …/export`; lỗi thì tạo trong trình duyệt, không kèm định dạng.
+- **CSV, PDF** đi qua `utils/export/sheetView.ts`: chỉ dòng, cột đang hiện, bỏ phần trống phía cuối. CSV có BOM; dấu chấm phẩy đi với số thập phân dấu phẩy; chữ bắt đầu bằng `= + - @` thêm `'`.
+- **PDF**: `pdfLayout.ts` (thuần, chia trang, lặp dòng tên cột; chữ dưới 6pt thì tách nhóm cột và lặp `freezeCol` cột đầu) và `sheetPdf.ts` (vẽ bằng `jspdf` nạp động, nhường lượt mỗi 24 ms, hủy bằng `AbortSignal`). Màu chỉ nhận hex và `var(--muted)`; thêm màu theo giao diện thì bổ sung `pdfColor`. Đo 5.000 dòng x 23 cột: khoảng 2 giây, 214 trang.
+- Font tiếng Việt ở `shared/utils/v2PdfFonts.ts`, chung với PDF hướng dẫn của `core/workflow`.
+
+## 11. Tô sáng hàng, cột
+
+`SpreadsheetCrosshair` và `SpreadsheetCrosshairToggle` (`components/molecules/spreadsheet-crosshair`): mặc định bật, nhớ trên máy, dùng chung với trang đối soát. Tô bằng lớp CSS theo `data-grid-row`, `data-col`, không vẽ lại ô nên bảng 5.000 dòng không chậm đi.

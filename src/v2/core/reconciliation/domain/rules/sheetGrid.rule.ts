@@ -11,6 +11,7 @@ import type {
   SheetGridValue,
   SheetGridViewState,
 } from "../types/sheetGrid.types";
+import { matchSheetFilters } from "./sheetFilter.rule";
 
 export const EMPTY_SHEET_VIEW: SheetGridViewState = { sort: null, filters: {} };
 
@@ -33,13 +34,23 @@ export function formatSheetCell(
   return formatNumber(value);
 }
 
+/** Nhãn của một giá trị trong danh sách lọc. */
+export function formatFilterValue(
+  value: string,
+  { format }: SheetGridColumn,
+): string {
+  if (format === "percent") return `${formatNumber(Number(value))}%`;
+  const numeric = format === "money" || format === "int";
+  return formatSheetCell(numeric ? Number(value) : value, format);
+}
+
 const digits = (value: string) => value.replace(/[.,\s]/g, "");
 /** Có chứa, không phân biệt dấu và hoa thường; số tiền gõ có hay không dấu chấm đều ra. */
 const contains = (haystack: string, needle: string) =>
   normalizeSearchText(haystack).includes(normalizeSearchText(needle)) ||
   (/^\d[\d.,\s]*$/.test(needle) && digits(haystack).includes(digits(needle)));
 
-const compare = (a: SheetGridValue, b: SheetGridValue) =>
+export const compareSheetValues = (a: SheetGridValue, b: SheetGridValue) =>
   typeof a === "number" && typeof b === "number"
     ? a - b
     : String(a).localeCompare(String(b), "vi", { numeric: true });
@@ -50,15 +61,18 @@ export function applySheetView<Row extends SheetGridRow>(
   columns: SheetGridColumn[],
   view: SheetGridViewState,
   query = "",
+  /** Hàng luôn giữ lại dù không khớp (vừa điền). */
+  keep: (row: Row) => boolean = () => false,
 ): Row[] {
   const shown = (row: Row, column: SheetGridColumn) =>
     formatSheetCell(row.cells[column.key], column.format);
-  const filters = columns.filter((c) => view.filters[c.key]?.trim());
+  const matched = new Set(matchSheetFilters(rows, columns, view.filters));
   const needle = query.trim();
   const kept = rows.filter(
     (row) =>
-      filters.every((c) => contains(shown(row, c), view.filters[c.key])) &&
-      (!needle || columns.some((c) => contains(shown(row, c), needle))),
+      keep(row) ||
+      (matched.has(row) &&
+        (!needle || columns.some((c) => contains(shown(row, c), needle)))),
   );
   const { sort } = view;
   if (!sort) return kept;
@@ -67,7 +81,7 @@ export function applySheetView<Row extends SheetGridRow>(
     const [x, y] = [a.cells[sort.key], b.cells[sort.key]];
     if (isBlank(x) || isBlank(y))
       return Number(isBlank(x)) - Number(isBlank(y));
-    return sign * compare(x, y);
+    return sign * compareSheetValues(x, y);
   });
 }
 

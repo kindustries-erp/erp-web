@@ -1,14 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  GUIDE_PDF_FONT,
-  loadGuideFonts,
-  registerGuideFonts,
-  resetGuideFontCache,
-} from "./guidePdfFonts";
+  V2_PDF_FONT,
+  loadV2PdfFonts,
+  registerV2PdfFonts,
+  resetV2PdfFontCache,
+} from "./v2PdfFonts";
 
-describe("guidePdfFonts", () => {
+describe("v2PdfFonts", () => {
   beforeEach(() => {
-    resetGuideFontCache();
+    resetV2PdfFontCache();
     vi.restoreAllMocks();
   });
 
@@ -20,8 +20,8 @@ describe("guidePdfFonts", () => {
     });
     vi.stubGlobal("fetch", fetchMock);
 
-    const first = await loadGuideFonts();
-    const second = await loadGuideFonts();
+    const first = await loadV2PdfFonts();
+    const second = await loadV2PdfFonts();
 
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(first).toEqual({ regular: "QUJD", bold: "QUJD" });
@@ -35,38 +35,38 @@ describe("guidePdfFonts", () => {
     });
     vi.stubGlobal("fetch", fetchMock);
 
-    await expect(loadGuideFonts()).rejects.toThrow("404");
+    await expect(loadV2PdfFonts()).rejects.toThrow("404");
 
     const okPayload = new Uint8Array([68]).buffer;
     fetchMock.mockResolvedValue({
       ok: true,
       arrayBuffer: async () => okPayload,
     });
-    const recovered = await loadGuideFonts();
+    const recovered = await loadV2PdfFonts();
     expect(recovered).toEqual({ regular: "RA==", bold: "RA==" });
   });
 
-  it("registerGuideFonts nạp đủ normal và bold vào jsPDF", () => {
+  it("registerV2PdfFonts nạp đủ normal và bold vào jsPDF", () => {
     const pdf = {
       addFileToVFS: vi.fn(),
       addFont: vi.fn(),
       setFont: vi.fn(),
     };
 
-    registerGuideFonts(pdf, { regular: "reg", bold: "bld" });
+    registerV2PdfFonts(pdf, { regular: "reg", bold: "bld" });
 
     expect(pdf.addFileToVFS).toHaveBeenCalledWith("DejaVuSans.ttf", "reg");
     expect(pdf.addFileToVFS).toHaveBeenCalledWith("DejaVuSans-Bold.ttf", "bld");
     expect(pdf.addFont).toHaveBeenCalledWith(
       "DejaVuSans.ttf",
-      GUIDE_PDF_FONT,
+      V2_PDF_FONT,
       "normal",
     );
     expect(pdf.addFont).toHaveBeenCalledWith(
       "DejaVuSans-Bold.ttf",
-      GUIDE_PDF_FONT,
+      V2_PDF_FONT,
       "bold",
     );
-    expect(pdf.setFont).toHaveBeenCalledWith(GUIDE_PDF_FONT, "normal");
+    expect(pdf.setFont).toHaveBeenCalledWith(V2_PDF_FONT, "normal");
   });
 });

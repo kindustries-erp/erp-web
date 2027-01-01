@@ -16,6 +16,7 @@ export const LABELS: SpreadsheetPivotLabels = {
   blank: "(trống)",
   total: "Tổng cộng",
   subtotal: "Tổng",
+  rowLabels: "Nhãn hàng",
   column: "Cột",
   aggregates: {
     [Aggregate.SUM]: "Tổng",

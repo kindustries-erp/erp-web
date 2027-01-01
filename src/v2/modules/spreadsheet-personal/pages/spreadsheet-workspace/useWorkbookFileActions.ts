@@ -3,21 +3,16 @@ import {
   SPREADSHEET_MAX_COLS,
   SPREADSHEET_MAX_ROWS,
   SPREADSHEET_MAX_SHEETS,
-  downloadWorkbookFallback,
   importWorkbookFromFile,
   createDefaultSheet,
   type useSpreadsheetState,
 } from "@/v2/core/spreadsheet-core";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
-import { spreadsheetPersonalApi } from "../../api/spreadsheetPersonalApi";
 import { useSpreadsheetPersonalMutations } from "../../api/useSpreadsheetPersonalQueries";
 import { SPREADSHEET_STALE_CODE } from "../../api/spreadsheetPersonalApi.types";
 import { notify } from "../../utils/notify";
 
 type SpreadsheetState = ReturnType<typeof useSpreadsheetState>;
-
-const safeFileName = (title: string) =>
-  `${(title || "Bang-tinh-ca-nhan").replace(/[\\/:*?"<>|]/g, "_")}.xlsx`;
 
 export interface WorkbookSaveSync {
   baseUpdatedAt: string | null;
@@ -34,14 +29,13 @@ const isStaleWriteError = (error: unknown) => {
   );
 };
 
-/** Lưu lên server, tạo mới, nhập và xuất file Excel cho workbook đang mở. */
+/** Lưu lên server, tạo mới, nhập file Excel cho workbook đang mở. */
 export function useWorkbookFileActions(
   state: SpreadsheetState,
   sync?: WorkbookSaveSync,
 ) {
   const { t } = useV2Translation();
   const { createMutation, updateMutation } = useSpreadsheetPersonalMutations();
-  const [isExporting, setIsExporting] = React.useState(false);
   const [saveConflict, setSaveConflict] = React.useState(false);
   const untitled = t("v2.spreadsheet.page.untitled", "Bảng tính chưa đặt tên");
 
@@ -83,32 +77,6 @@ export function useWorkbookFileActions(
     },
     [createMutation, state, sync, t, untitled, updateMutation],
   );
-
-  const handleExportExcel = React.useCallback(async () => {
-    setIsExporting(true);
-    const done = () =>
-      notify.success(
-        t("v2.spreadsheet.toast.exportedSuccess", "Đã xuất file Excel (.xlsx)"),
-      );
-    try {
-      const blob = await spreadsheetPersonalApi.exportWorkbookBlob(
-        state.title,
-        state.sheets,
-      );
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = safeFileName(state.title);
-      a.click();
-      URL.revokeObjectURL(url);
-      done();
-    } catch {
-      downloadWorkbookFallback(state.title, state.sheets);
-      done();
-    } finally {
-      setIsExporting(false);
-    }
-  }, [state.sheets, state.title, t]);
 
   const handleImportFile = React.useCallback(
     async (file: File) => {
@@ -163,11 +131,9 @@ export function useWorkbookFileActions(
 
   return {
     isSaving: createMutation.isPending || updateMutation.isPending,
-    isExporting,
     handleSave,
     saveConflict,
     closeSaveConflict: () => setSaveConflict(false),
-    handleExportExcel,
     handleImportFile,
     handleNewWorkbook,
   };

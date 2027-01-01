@@ -115,6 +115,7 @@ export const SpreadsheetGridCell: React.FC<SpreadsheetGridCellProps> =
         <td
           data-spreadsheet-cell="true"
           data-cell={formatCellAddress(row, col)}
+          data-col={col}
           data-merged={rowSpan || colSpan ? "true" : undefined}
           rowSpan={rowSpan}
           colSpan={colSpan}

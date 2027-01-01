@@ -4,6 +4,9 @@ import {
   ClipboardPaste,
   Copy,
   Eraser,
+  Eye,
+  EyeOff,
+  ListFilter,
   Scissors,
 } from "lucide-react";
 import {
@@ -14,6 +17,10 @@ import type {
   V2ContextMenuGroup,
   V2ContextMenuPosition,
 } from "@/v2/shared/components";
+import {
+  filterOfValue,
+  withSheetFilter,
+} from "../../../domain/rules/sheetFilter.rule";
 import { hasEditableCell } from "../../../domain/rules/sheetSelection.rule";
 import { useReconciliationText } from "../../../hooks/useReconciliationText";
 import type { ReconciliationSheetGridProps } from "./ReconciliationSheetGrid.type";
@@ -37,6 +44,50 @@ export function useSheetGridMenu({ props, grid, selection, edits }: Params) {
     null,
   );
   const close = React.useCallback(() => setPosition(null), []);
+
+  const { start, end } = selection;
+  const viewItems = () => {
+    const column = props.columns[start.col];
+    const keys = props.columns
+      .slice(Math.min(start.col, end.col), Math.max(start.col, end.col) + 1)
+      .filter((c) => !c.required)
+      .map((c) => c.key);
+    const items: V2ContextMenuGroup["items"] = [
+      {
+        id: "filterValue",
+        label: k("sheetGrid.menu.filterValue"),
+        icon: ListFilter,
+        onClick: () =>
+          props.onViewChange(
+            withSheetFilter(
+              props.view,
+              column.key,
+              filterOfValue(column, props.rows[start.row].cells[column.key]),
+            ),
+          ),
+      },
+    ];
+    const { onHideColumns, onShowColumns } = props;
+    if (onHideColumns) {
+      items.push({
+        id: "hide",
+        label: k("sheetGrid.menu.hide"),
+        icon: EyeOff,
+        disabled: !keys.length,
+        disabledReason: k("sheetGrid.menu.hideLocked"),
+        onClick: () => onHideColumns(keys),
+      });
+    }
+    if (onShowColumns) {
+      items.push({
+        id: "show",
+        label: k("sheetGrid.menu.show"),
+        icon: Eye,
+        onClick: onShowColumns,
+      });
+    }
+    return items;
+  };
 
   const groups = (): V2ContextMenuGroup[] => {
     const locked = !hasEditableCell(props, selection);
@@ -111,6 +162,7 @@ export function useSheetGridMenu({ props, grid, selection, edits }: Params) {
           },
         ],
       },
+      { id: "view", items: viewItems() },
     ];
   };
 
@@ -122,7 +174,6 @@ export function useSheetGridMenu({ props, grid, selection, edits }: Params) {
       const hit = grid.hitAt(event);
       if (!hit) return;
       event.preventDefault();
-      const { start, end } = selection;
       const between = (n: number, a: number, b: number) =>
         n >= Math.min(a, b) && n <= Math.max(a, b);
       const inside =

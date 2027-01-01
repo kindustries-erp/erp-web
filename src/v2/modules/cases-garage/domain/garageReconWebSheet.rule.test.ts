@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { garageReconWebFixture as view } from "../testing/garageReconWeb.fixture";
 import { computeGarageRecon } from "./garageReconWebCalc.rule";
+import { splitFlowCells } from "./garageReconWebFlow.rule";
 import {
   filterByVerdict,
   linkTarget,
@@ -17,7 +18,7 @@ const columns = toGridColumns(
   true,
   (c) => c.header,
 );
-const labels = { in: "Tổng thu", out: "Tổng chi", all: "Tổng" };
+const shown = splitFlowCells(computed);
 
 describe("garageReconWebSheet.rule", () => {
   it("bỏ cột ẩn, ghim năm cột đầu ở màn rộng và hai cột ở màn hẹp", () => {
@@ -52,15 +53,27 @@ describe("garageReconWebSheet.rule", () => {
     expect(filterByVerdict(computed.work!, "matched", () => false)).toEqual([]);
   });
 
-  it("tổng thu, tổng chi của sheet Đối soát", () => {
-    const [income, expense] = sheetTotals(
-      "work",
-      computed.work!,
-      columns,
-      labels,
-    );
-    expect(income.cells).toMatchObject({ amount: 11_000_000, cash: 5_200_000 });
-    expect(expense.cells).toMatchObject({ amount: 3_300_000, cash: 500_000 });
+  it("một hàng tổng: cột tách ghi một số, cột chung ghi cả thu và chi", () => {
+    const totals = sheetTotals("work", shown.work!, columns, "Tổng");
+    expect(totals).toHaveLength(1);
+    expect(totals[0].cells).toMatchObject({
+      amountIn: 11_000_000,
+      amountOut: 3_300_000,
+      cash: { in: 5_200_000, out: 500_000 },
+    });
+    expect(totals[0].cells).not.toHaveProperty("amount");
+  });
+
+  it("tách cột không làm lệch số: mỗi hàng đúng một bên, tổng bằng cột gốc", () => {
+    for (const sheet of ["work", "cash"] as const) {
+      for (const [i, r] of shown[sheet]!.entries()) {
+        const { amount } = computed[sheet]![i].cells;
+        const sides = [r.cells.amountIn, r.cells.amountOut];
+        expect(sides.filter((v) => v !== null)).toEqual(
+          amount === null ? [] : [amount],
+        );
+      }
+    }
   });
 
   it("mã chứng từ trỏ sang đúng sheet", () => {

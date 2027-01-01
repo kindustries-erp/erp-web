@@ -1,4 +1,5 @@
 import type * as React from "react";
+import type { V2FilterOption } from "@/v2/shared/types/v2-table";
 import type { SheetSelectionStats } from "../../../domain/rules/sheetSelection.rule";
 import type {
   SheetGridCellView,
@@ -33,6 +34,12 @@ export interface ReconciliationSheetGridProps {
   totals?: SheetGridTotal[];
   view: SheetGridViewState;
   onViewChange: (view: SheetGridViewState) => void;
+  /** Giá trị để tích chọn khi mở bảng lọc của một cột. */
+  getFilterOptions?: (key: string) => V2FilterOption[];
+  /** Có: ẩn được cột từ bảng lọc và chuột phải. */
+  onHideColumns?: (keys: string[]) => void;
+  /** Có: đang có cột ẩn, chuột phải hiện lại được. */
+  onShowColumns?: () => void;
   describeCell?: (rowId: string, key: string) => SheetGridCellView | undefined;
   /** Gọi khi mở ô hoặc dán, nên danh sách chọn chỉ dựng lúc cần. */
   getEditor?: (rowId: string, key: string) => SheetGridEditor;

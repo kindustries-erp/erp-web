@@ -33,6 +33,8 @@ export interface CellStyle {
   align?: SpreadsheetCellAlign;
   verticalAlign?: SpreadsheetCellVerticalAlign;
   wrap?: boolean;
+  /** Số nấc thụt lề (nhãn pivot kiểu Gọn). */
+  indent?: number;
   strike?: boolean;
   format?: CellFormatType;
   decimalPlaces?: number;

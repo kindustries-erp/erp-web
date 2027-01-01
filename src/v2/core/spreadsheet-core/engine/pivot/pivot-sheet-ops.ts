@@ -106,7 +106,8 @@ export function pivotDrillRecords(
   const { layout, source, fields } = result;
   const line = layout?.rows[row];
   const column = layout?.columns[col - layout.labelCols];
-  if (!line || !column || !source || !fields.values.length) return null;
+  if (!line || line.labelOnly || !column || !source || !fields.values.length)
+    return null;
   const matches = (path: string[], own: { key: string }[]) =>
     path.every((key, i) => own[i].key === key);
   return filterPivotRecords(source.records, fields.filters).filter(

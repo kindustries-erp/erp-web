@@ -3,6 +3,7 @@
 // Tự xóa bảng tính đã tạo. Chạy riêng: bun e2e/spreadsheet-personal-large.e2e.mjs
 import * as XLSX from "xlsx";
 import { API, openBrowser, WEB } from "./file-attachments-helpers.mjs";
+import { downloader, pdfPages } from "./spreadsheet-download.mjs";
 import { cell, setCell, waitCellText } from "./spreadsheet-personal-ops.mjs";
 
 const EMAIL = process.env.E2E_TAO_EMAIL ?? "ai-test-tao@example.com";
@@ -160,6 +161,42 @@ try {
   await waitCellText(fresh, "B5000", "123456");
   check(true, "mở lại đủ 5.000 dòng, giữ số vừa sửa");
   await other.close();
+
+  // PDF 5.000 dòng: trang không đứng quá 1 giây, hủy giữa chừng không tải gì.
+  await page.evaluate(() => {
+    window.__gap = 0;
+    let last = performance.now();
+    const tick = () => {
+      const now = performance.now();
+      window.__gap = Math.max(window.__gap, now - last);
+      last = now;
+      window.__tick = requestAnimationFrame(tick);
+    };
+    tick();
+  });
+  const files = downloader(page);
+  await files.open("PDF");
+  const start = Date.now();
+  const pdf = await files.save(120000);
+  const took = Date.now() - start;
+  const gap = await page.evaluate(() => {
+    cancelAnimationFrame(window.__tick);
+    return Math.round(window.__gap);
+  });
+  const pages = pdfPages(pdf.path);
+  check(
+    pages > 50 && took < 30000,
+    `PDF 5.000 dòng x 23 cột: ${pages} trang, ${(took / 1000).toFixed(1)} giây, trang đứng lâu nhất ${gap} ms`,
+  );
+  await files.open("PDF");
+  let late = 0;
+  page.on("download", () => (late += 1));
+  await files.confirm.click();
+  await page.getByText("Đang tạo file PDF").waitFor();
+  await page.getByRole("button", { name: "Hủy", exact: true }).click();
+  await files.box.waitFor({ state: "hidden" });
+  await page.waitForTimeout(3000);
+  check(late === 0, "hủy giữa chừng: không tải file nào");
 
   await input.setInputFiles(xlsxFile(5030));
   await page.getByText("bỏ bớt: 30 dòng").waitFor({ timeout: 15000 });
