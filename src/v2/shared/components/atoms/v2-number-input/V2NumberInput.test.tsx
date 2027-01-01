@@ -205,7 +205,7 @@ describe("V2NumberInput", () => {
     });
   });
 
-  it("stays linked and regains focus when V2Modal remounts its content around the calculator", async () => {
+  it("stays linked and regains focus when the calculator opens and closes inside V2Modal", async () => {
     act(() => {
       useV2LocaleStore.getState().setLocale("vi");
       useV2MiniViewStore.getState().resetMiniViews();

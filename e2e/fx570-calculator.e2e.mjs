@@ -1,4 +1,4 @@
-// E2E máy tính fx-570ES (KINDU-7072). CHỈ ĐỌC: nhập thử trên form phiếu dịch vụ mới và hóa đơn nháp, không bấm Lưu.
+// E2E máy tính fx-570ES (KINDU-7072, KINDU-7095). CHỈ ĐỌC: nhập thử trên form phiếu dịch vụ mới và hóa đơn nháp, không bấm Lưu.
 // A. Alt+C ở ô số, % theo số đứng trước, Ctrl+Enter, Esc không đóng drawer; B. ba máy, thu và bật lại;
 // kèm đo bàn phím ở 1440x900, 1366x650, 1366x560, cỡ chữ lớn, 390x844, và Alt+C trong modal.
 // Trả về e2e/.artifacts/fx570-calculator/index.html (lời: fx570-calculator.flows.mjs).
@@ -392,12 +392,119 @@ async function runModal() {
   );
 }
 
+// Hộp thoại khóa nền nhưng không dựng lại nội dung khi máy tính mở hoặc thu (KINDU-7095).
+async function runModalKeep() {
+  // Cửa sổ thấp để thân hộp thoại phải cuộn.
+  const page = await newPage({ width: 1440, height: 560 });
+  const press = (keys) => page.keyboard.press(keys);
+  await page.goto(`${WEB}/invoices-finance?tab=drafts`, {
+    waitUntil: "domcontentloaded",
+  });
+  await page.getByTestId("einvoice-draft-create").click();
+  await page.getByRole("button", { name: "Nhập tay" }).click();
+  const dialog = page.getByRole("dialog").last();
+  const number = dialog
+    .locator('div:has(> [data-testid="v2-number-calc-btn"]) input')
+    .locator("visible=true")
+    .last();
+  const isLocked = () =>
+    page.evaluate(() =>
+      Boolean(document.querySelector("main")?.closest("[inert]")),
+    );
+  const inDialog = () =>
+    dialog.evaluate((el) => el.contains(document.activeElement));
+
+  await number.fill("5000");
+  const scrollTop = () =>
+    dialog.evaluate((el) =>
+      Math.max(0, ...[...el.querySelectorAll("*")].map((n) => n.scrollTop)),
+    );
+  await dialog.evaluate((el) => {
+    el.dataset.e2eKeep = "1";
+  });
+  await number.evaluate((el) => {
+    el.dataset.e2eKeep = "1";
+  });
+  const scrolled = await scrollTop();
+  const locked = await until(isLocked);
+
+  await press("Alt+c");
+  await expr(page).waitFor();
+  const released = await until(async () => !(await isLocked()));
+  await card(page).getByRole("button", { name: "7", exact: true }).click();
+  const typed = await until(async () =>
+    (await expr(page).inputValue()).includes("7"),
+  );
+  flow.check(
+    "A",
+    "Máy tính mở trên hộp thoại: bấm phím được, hộp thoại không đóng",
+    released && typed && (await dialog.isVisible()),
+  );
+  await expr(page).focus();
+  await press("Escape");
+  await until(async () => (await cards(page).count()) === 0);
+  const kept = await page.locator('[data-e2e-keep="1"]').count();
+  flow.check(
+    "A",
+    "Mở rồi thu máy tính: hộp thoại giữ nguyên ô đang nhập, số và vị trí cuộn",
+    kept === 2 &&
+      scrolled > 0 &&
+      (await scrollTop()) === scrolled &&
+      (await number.inputValue()).replace(/\D/g, "") === "5000" &&
+      (await until(() => isFocused(number))),
+    `phần tử giữ lại ${kept}/2, cuộn ${scrolled}px`,
+  );
+
+  let inside = true;
+  for (let i = 0; i < 40; i++) {
+    await press("Tab");
+    inside &&= await inDialog();
+  }
+  flow.check(
+    "A",
+    "Không có máy tính: nền bị khóa, bấm Tab 40 lần vẫn trong hộp thoại",
+    locked && (await until(isLocked)) && inside,
+  );
+
+  const combo = dialog.getByRole("combobox").first();
+  await combo.click();
+  await page.getByRole("option", { name: "8%", exact: true }).click();
+  flow.check(
+    "A",
+    "Chọn thuế suất trong hộp thoại: danh sách mở và chọn được",
+    (await until(async () => (await combo.innerText()).includes("8%"))) &&
+      (await dialog.isVisible()),
+  );
+  await page.mouse.click(20, 300);
+  await page.waitForTimeout(300);
+  const staysOpen = await dialog.isVisible();
+  await dialog.getByRole("button", { name: "Hủy" }).click();
+  await dialog.waitFor({ state: "hidden" });
+
+  await page.getByText("Tất cả").locator("visible=true").first().click();
+  await page.getByText("Tạo mới").locator("visible=true").first().click();
+  const preset = page.getByRole("dialog").last();
+  await until(isLocked);
+  await page.mouse.click(20, 300);
+  const closed = await until(
+    async () => (await page.getByRole("dialog").count()) === 0,
+  );
+  flow.check(
+    "A",
+    "Bấm lớp phủ: hộp thoại thường đóng, hộp thoại hóa đơn nháp không đóng; trang dùng lại được",
+    staysOpen && closed && !(await isLocked()),
+    `hóa đơn nháp còn mở ${staysOpen}, hộp thoại lọc đã đóng ${closed}`,
+  );
+  await preset.waitFor({ state: "hidden" });
+}
+
 try {
   // Chụp ảnh đánh số chung nên hai luồng có ảnh chạy lần lượt, các luồng chỉ đo chạy song song.
   const parts = await Promise.allSettled([
     runField().then(runMany),
     runLayout(),
     runModal(),
+    runModalKeep(),
   ]);
   const broken = parts.filter((p) => p.status === "rejected");
   if (broken.length)

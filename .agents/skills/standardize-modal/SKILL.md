@@ -59,7 +59,11 @@ className={cn(
 - Modal dùng `MODAL_*`, drawer dùng `FLOATING_*`. Không đổi `--overlay-bg` để chỉnh lớp phủ modal, vì token đó thuộc về drawer (sáng 20%, tối 45%).
 - Đổi token phải sửa **cả hai nơi**: `src/v2/shared/styles/v2-theme.css` (chỉ nạp ở route `/v2/...`) và `src/styles/themes/*.css` (nạp ở app chính, nơi chạy phần lớn màn V2). Thiếu một nơi thì modal rơi về giá trị dự phòng của theme sáng.
 - Modal mở trên drawer truyền `className="z-[700]"` và `overlayClassName="z-[699]"` để lớp phủ che cả drawer.
-- Khi máy tính fx-570ES đang mở, `V2Modal` tự vẽ lớp phủ tại chỗ. Ở theme Modern, lớp này chỉ kín vùng nội dung, không phủ sidebar và topbar. Không đưa nó ra portal vì ở `z-[699]` nó sẽ che máy tính.
+- `V2Modal` luôn chạy Radix Dialog với `modal={false}` và tự khóa nền bằng `v2-modal/useV2ModalIsolation.ts` (`inert` + `aria-hidden`, chặn cuộn ở `V2ModalBackdrop.tsx`). Không đổi prop `modal` của Radix lúc đang mở: Radix đổi component bên trong, nội dung bị dựng lại và mất state cục bộ. Prop `modal={false}` của `V2Modal` nghĩa là không khóa nền, không lớp phủ.
+- Bấm ra ngoài chỉ tính khi bấm vào lớp phủ. Vùng phải dùng được khi hộp thoại đang mở (như thông báo nổi) gắn `data-v2-keep-active`.
+- Khóa `inert` qua `v2/shared/utils/inertOthers.ts`, không dùng `inertOthers` của thư viện `aria-hidden`: nó chung bộ đếm với `hideOthers` mà Radix gọi, đóng xong sẽ sót thuộc tính trên trang.
+- jsdom không mô phỏng `inert`: đổi phần khóa nền thì phải chạy `e2e:fx570-calculator` trên trình duyệt thật.
+- Khi máy tính fx-570ES đang mở, `V2Modal` nhả khóa nền và tự vẽ lớp phủ tại chỗ. Ở theme Modern, lớp này chỉ kín vùng nội dung, không phủ sidebar và topbar. Không đưa nó ra portal vì ở `z-[699]` nó sẽ che máy tính.
 
 ---
 

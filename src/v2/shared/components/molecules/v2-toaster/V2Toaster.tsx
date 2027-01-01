@@ -84,7 +84,10 @@ export function V2Toaster() {
           </ToastPrimitive.Close>
         </ToastPrimitive.Root>
       ))}
-      <ToastPrimitive.Viewport className="fixed top-4 left-1/2 -translate-x-1/2 z-[1100] m-0 flex w-auto max-w-[calc(100vw-32px)] list-none flex-col items-center gap-2.5 p-0 outline-none pointer-events-none" />
+      <ToastPrimitive.Viewport
+        data-v2-keep-active
+        className="fixed top-4 left-1/2 -translate-x-1/2 z-[1100] m-0 flex w-auto max-w-[calc(100vw-32px)] list-none flex-col items-center gap-2.5 p-0 outline-none pointer-events-none"
+      />
     </ToastPrimitive.Provider>
   );
 }
