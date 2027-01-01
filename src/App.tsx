@@ -14,6 +14,7 @@ import { SerialGenerationProgress } from "@/shared/components/SerialGenerationPr
 import { useSerialGenerationProgress } from "@/modules/goods-receipts-core/hooks/useSerialGenerationProgress";
 import { V2Toaster } from "@/v2/shared/components";
 import { V2PageFallback } from "@/v2/shared/components/atoms/v2-loading";
+import { useV2TablePreferencesReady } from "@/v2/shared/preferences/useV2TablePreferencesReady";
 import { useV2UiSettingsStore } from "@/v2/shared/stores/useV2UiSettingsStore";
 import { TopProgressBar } from "@/shared/components/TopProgressBar";
 import { V2AppContextMenu, V2DrawerFloatingDock } from "@/v2/shared/components";
@@ -739,6 +740,8 @@ export default function App() {
   const openTabsKey = openTabs.map((t) => t.instanceId).join("|");
   const publicDeckKey = resolvePublicDeckKey();
 
+  const tablePreferencesReady = useV2TablePreferencesReady(profile?.id);
+
   useSerialGenerationProgress();
 
   useEffect(() => {
@@ -1009,6 +1012,8 @@ export default function App() {
 
   // Đang đổi người dùng: chờ quyền và tab mới khớp nhau rồi mới vẽ trang.
   if (isLoggedIn && switchingSession) return PAGE_FALLBACK;
+  // Bảng chỉ đọc cấu hình lúc dựng: chờ cấu hình từ máy chủ (tối đa 3 giây).
+  if (isLoggedIn && !tablePreferencesReady) return PAGE_FALLBACK;
 
   const currentPathNorm =
     typeof window !== "undefined" ? location.pathname.replace(/\/+$/, "") : "";

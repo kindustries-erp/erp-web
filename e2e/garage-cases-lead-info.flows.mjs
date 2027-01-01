@@ -60,7 +60,7 @@ const lead = {
     {
       title: "Trường hợp hay gặp",
       items: [
-        "Lựa chọn được nhớ trên trình duyệt đang dùng, tải lại trang không mất.",
+        "Lựa chọn lưu theo tài khoản, tải lại trang hoặc đăng nhập máy khác vẫn còn.",
         "Tab Phiếu dịch vụ và tab Phiếu dịch vụ OJ chọn riêng.",
         "Cột đang ẩn trong chế độ xem vẫn chọn được.",
         "Điện thoại xem dạng thẻ, không cuộn ngang nên không có khối này.",

@@ -237,22 +237,11 @@ try {
       (await viewButton().innerText()).includes("Tổng quan"),
   );
 
-  // Trang chỉ nạp cấu hình từ máy chủ khi đăng nhập, nên đặt thẳng vào bản lưu trên trình duyệt
-  await page.evaluate(
-    ([id, prefs]) => {
-      const key = "v2_table_preferences";
-      const store = JSON.parse(localStorage.getItem(key));
-      store.state.tables[id] = prefs;
-      localStorage.setItem(key, JSON.stringify(store));
-    },
-    [
-      BANK,
-      {
-        columns: { visibility: { balance: false }, order: [], sizing: {} },
-        views: { customViews: [], pinnedFilters: ["transDate"] },
-      },
-    ],
-  );
+  // Mỗi lần mở trang, cấu hình được tải lại từ máy chủ
+  await setPrefs(BANK, {
+    columns: { visibility: { balance: false }, order: [], sizing: {} },
+    views: { customViews: [], pinnedFilters: ["transDate"] },
+  });
   await open("/cashflow-management?tab=bank", "transDate");
   const old = await headers();
   check(

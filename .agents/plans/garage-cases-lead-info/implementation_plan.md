@@ -93,7 +93,7 @@ graph LR
 - [x] **3.1.1 E2E và trang lưu đồ** · mới `e2e/garage-cases-lead-info.e2e.mjs`, `.flows.mjs` (mẫu: `garage-cases-pinned-filters.*`)
   - DoD: đủ AC-1 đến AC-4 trên DB dev (chạy `SELECT current_database();` và báo tên trước), trả lại cấu hình của tài khoản test sau khi chạy. Xem từng ảnh trước khi gửi link.
 - [x] **3.1.2 Tri thức** · `standardize-table/references/v2-table.md`, `modules/garage-cases/SKILL.md`, `modules/user-preferences` (api), rồi `/sync-agents`; cập nhật note AFFiNE tương ứng nếu có
-- [ ] **3.1.3 Giao hàng** · `/erp-local-changes-audit` từng repo, sửa hết FAIL. Push `erp-api` trước, chờ CI và deploy xanh, rồi mới push `erp-web`.
+- [x] **3.1.3 Giao hàng** · `/erp-local-changes-audit` từng repo, sửa hết FAIL. Push `erp-api` trước, chờ CI và deploy xanh, rồi mới push `erp-web`.
 
 ## Rủi ro và rollback
 
@@ -104,7 +104,6 @@ graph LR
 Consistency Check: đạt, trừ trang demo chưa có do plan mode, đã xử lý bằng cổng duyệt ở Task 0.1.1.
 
 ## ⏸️ Session Checkpoint
-- Plane: Story KINDU-7137; task KINDU-7138 (0.1.1) đến KINDU-7147 (3.1.3).
-- Anh chốt: khối rộng đều, đứng yên khi cuộn, không có viền chạy theo cột.
-- Active Task: 3.1.3 giao hàng. API đã push (5eb8aa6f), chờ CI rồi push web.
-- AC-3 mới đạt một phần: server lưu đúng và tải lại trang vẫn giữ, nhưng khung chính của app không tải cấu hình bảng từ server về (`loadV2ServerPreferences` chỉ gọi trong `AppProviders`, không dùng ở `src/App.tsx`). Lỗi có sẵn cho mọi bảng, chờ anh quyết.
+- Plane: Story KINDU-7137; task KINDU-7138 (0.1.1) đến KINDU-7147 (3.1.3); phát sinh KINDU-7148 (2.3.1).
+- Đã lên master: API 5eb8aa6f, web 4e2b371c2.
+- 2.3.1 (anh duyệt 2027-01-01): khung chính tải cấu hình bảng từ server, áp dụng mọi bảng V2. AC-3 đạt, E2E 18/18.

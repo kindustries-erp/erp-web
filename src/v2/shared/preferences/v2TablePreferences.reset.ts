@@ -8,7 +8,11 @@ import { V1_PREFERENCES_STORAGE_KEY } from "./v2TablePreferences.migrate";
 export function clearV2TablePreferencesCache(
   options: { includeV1?: boolean } = {},
 ): void {
-  useV2TablePreferencesStore.setState({ tables: {}, migrationVersion: 0 });
+  useV2TablePreferencesStore.setState({
+    tables: {},
+    unsynced: {},
+    migrationVersion: 0,
+  });
   try {
     localStorage.removeItem(V2_PREFERENCES_STORAGE_KEY);
     if (options.includeV1) localStorage.removeItem(V1_PREFERENCES_STORAGE_KEY);

@@ -221,6 +221,34 @@ try {
     !again.includes(NAMES[0]) && again.includes("51A-100.10"),
     again.replace(/\s+/g, " "),
   );
+  const other = await openBrowser({ email: EMAIL });
+  try {
+    await other.page.goto(`${WEB}/cases-garage?tab=cases`, {
+      waitUntil: "domcontentloaded",
+    });
+    await other.page.waitForFunction(
+      (id) =>
+        JSON.parse(localStorage.getItem("v2_table_preferences") ?? "{}").state
+          ?.tables?.[id]?.views?.leadInfoKeys,
+      TABLES[0],
+    );
+    const settingsThere = other.page
+      .getByRole("button", { name: /^Bộ lọc/ })
+      .locator("visible=true")
+      .first();
+    await settingsThere.click();
+    const there = other.page.getByRole("dialog");
+    await there.getByRole("tab", { name: /Chế độ xem/ }).click();
+    const list = there.getByTestId("lead-info-section");
+    const on = (name) =>
+      list.getByRole("checkbox", { name, exact: true }).isChecked();
+    check(
+      "Đăng nhập trình duyệt khác vẫn có lựa chọn đã lưu",
+      (await on("Trạng thái")) && !(await on("Khách hàng")),
+    );
+  } finally {
+    await other.browser.close();
+  }
   await flow.shot(page, "A", "use", [[pill(1), "Bấm vào khối"]]);
   await pill(1).click();
   await page.getByRole("dialog").first().waitFor();

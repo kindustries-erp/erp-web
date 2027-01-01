@@ -257,26 +257,14 @@ try {
     `${cashDb.rows[0].count} dòng`,
   );
 
-  // Đã tự kéo thứ tự cột từ trước, lúc chưa có cột Loại. Trang chỉ nạp cấu hình từ máy chủ khi đăng nhập
-  // nên đặt thẳng vào bản lưu trên trình duyệt.
-  await page.evaluate(
-    ([id, value]) => {
-      const key = "v2_table_preferences";
-      const store = JSON.parse(localStorage.getItem(key));
-      store.state.tables[id] = value;
-      localStorage.setItem(key, JSON.stringify(store));
+  // Đã tự kéo thứ tự cột từ trước, lúc chưa có cột Loại.
+  await setPrefs(BANK, {
+    ...EMPTY,
+    columns: {
+      ...EMPTY.columns,
+      order: ["referenceNumber", "transDate", "signedAmount"],
     },
-    [
-      BANK,
-      {
-        ...EMPTY,
-        columns: {
-          ...EMPTY.columns,
-          order: ["referenceNumber", "transDate", "signedAmount"],
-        },
-      },
-    ],
-  );
+  });
   await goto("/cashflow-management?tab=bank")();
   await page.locator("main tbody tr td:nth-child(4)").first().waitFor();
   const own = await headers();
