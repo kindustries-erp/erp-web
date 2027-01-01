@@ -13,6 +13,7 @@ import {
   openBrowser,
   requireEnv,
 } from "./file-attachments-helpers.mjs";
+import { findWorkingMonth } from "./e2e-working-month.mjs";
 import { createFlowPage } from "./flow-page.mjs";
 import { FLOWS } from "./invoice-lines-v2.flows.mjs";
 import { captureInvoiceLinesGuide } from "./invoice-lines-v2.guide.mjs";
@@ -47,7 +48,9 @@ const SUMS = "quantity,preVatAmount,vatAmount,totalAmount";
 const same = (a, b) =>
   SUMS.split(",").every((k) => Math.abs(a[k].total - b[k].total) < 0.5);
 
+const working = await findWorkingMonth(call);
 const { browser, page } = await openBrowser({ email: ADMIN });
+await working.apply(page);
 await page.setViewportSize({ width: 1440, height: 900 });
 const seen = (locator) => locator.locator("visible=true").first();
 const view = (name) => seen(page.getByRole("tab", { name, exact: true }));

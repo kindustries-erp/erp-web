@@ -11,6 +11,7 @@ import {
   SHOTS,
   WEB,
 } from "./file-attachments-helpers.mjs";
+import { findWorkingMonth } from "./e2e-working-month.mjs";
 import { createFlowPage, newSharpPage } from "./flow-page.mjs";
 import { FLOWS } from "./statement-invoice-filter-row.flows.mjs";
 
@@ -46,6 +47,7 @@ const ALL_VIEW = "Tất cả cột";
 const RECONCILE = "Đối soát hóa đơn";
 
 const call = apiCall(await apiLogin(EMAIL));
+const working = await findWorkingMonth(call);
 const get = async (path) => {
   const r = await call("GET", path);
   if (r.status !== 200) throw new Error(`${path}: ${r.status}`);
@@ -123,6 +125,7 @@ try {
   const rows = (await get(`${CASHFLOW}?sourceType=BANK&pageSize=100`)).items;
   const accountId = rows.find((r) => r.bankAccountId)?.bankAccountId;
   page = await newSharpPage(session.browser, session.page);
+  await working.apply(page);
   page.setDefaultTimeout(20000);
   page.on("pageerror", (e) => errors.push(e.message));
 

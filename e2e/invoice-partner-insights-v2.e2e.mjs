@@ -14,6 +14,7 @@ import {
   openBrowser,
   requireEnv,
 } from "./file-attachments-helpers.mjs";
+import { findWorkingMonth } from "./e2e-working-month.mjs";
 
 requireEnv();
 const ADMIN = process.env.E2E_ADMIN_EMAIL ?? "ai-test-admin@example.com";
@@ -68,7 +69,9 @@ console.log(
   `HĐ ${invoice.invoiceNo}: ${lines.pagination.total} dòng, ${items.pagination.total} mặt hàng`,
 );
 
+const working = await findWorkingMonth(call);
 const { browser, page } = await openBrowser({ email: ADMIN });
+await working.apply(page);
 const v1Calls = [];
 page.on("request", (r) => {
   if (/\/api\/v1\/erp-invoices/.test(r.url())) v1Calls.push(r.url());
@@ -296,7 +299,7 @@ await section("D", async () => {
     .last()
     .click();
   // Chọn quý gần nhất có hơn 500 hóa đơn (ô Quý có 3 quý cuối).
-  const now = new Date();
+  const { now } = working;
   const quarters = [0, 1, 2].map((back) => {
     const start = new Date(
       now.getFullYear(),

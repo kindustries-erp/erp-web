@@ -4,12 +4,15 @@
 // Trả về trang lưu đồ e2e/.artifacts/toolbar-compact-v2/index.html.
 // Cấu hình: E2E_WEB_URL, E2E_API_URL, E2E_PASSWORD (bắt buộc), E2E_CHROME_PATH.
 import {
+  apiCall,
+  apiLogin,
   makeChecker,
   openBrowser,
   requireEnv,
   SHOTS,
   WEB,
 } from "./file-attachments-helpers.mjs";
+import { findWorkingMonth } from "./e2e-working-month.mjs";
 import { createFlowPage, newSharpPage } from "./flow-page.mjs";
 import { FLOWS } from "./toolbar-compact-v2.flows.mjs";
 
@@ -26,9 +29,9 @@ if (flow.rebuild) process.exit(await flow.finish());
 
 requireEnv();
 const WIDTH = 160;
-const session = await openBrowser({
-  email: process.env.E2E_ADMIN_EMAIL ?? "ai-test-admin@example.com",
-});
+const EMAIL = process.env.E2E_ADMIN_EMAIL ?? "ai-test-admin@example.com";
+const working = await findWorkingMonth(apiCall(await apiLogin(EMAIL)));
+const session = await openBrowser({ email: EMAIL });
 const errors = [];
 let page;
 let part = "A";
@@ -75,6 +78,7 @@ const fixed = ([a, b]) => a === WIDTH && b === WIDTH;
 
 try {
   page = await newSharpPage(session.browser, session.page);
+  await working.apply(page);
   page.setDefaultTimeout(20000);
   page.on("pageerror", (e) => errors.push(e.message));
   // Dùng độ rộng cột mặc định, không đụng cấu hình đã lưu
