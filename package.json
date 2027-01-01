@@ -35,6 +35,7 @@
     "e2e:garage-entry-pair": "node e2e/garage-entry-pair.e2e.mjs",
     "e2e:fixed-assets": "node e2e/fixed-assets.e2e.mjs",
     "e2e:attendance": "node e2e/attendance-management.e2e.mjs",
+    "e2e:payroll": "node e2e/payroll-finance.e2e.mjs",
     "e2e:garage-warehouses": "node e2e/garage-warehouses.e2e.mjs",
     "e2e:tour-check": "node e2e/tour-check.mjs",
     "e2e:garage-invoice-tour": "node e2e/garage-invoice-tour.e2e.mjs",

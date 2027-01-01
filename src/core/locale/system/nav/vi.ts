@@ -113,6 +113,7 @@ export const navVi = {
     users: "Quản lý người dùng",
     erpEmployees: "Quản lý nhân viên",
     attendance: "Chấm công",
+    payroll: "Tính lương",
     accessControl: "Quản lý truy cập",
     erpAccessControl: "Quản lý truy cập",
     phanquyen: "Phân quyền & Vai trò",

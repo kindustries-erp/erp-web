@@ -9,3 +9,4 @@ export * from "./components/organisms/attendance-grid";
 export * from "./components/organisms/branch-table";
 export * from "./components/organisms/sheet-panel";
 export * from "./drawers/AttendanceImportDrawer";
+export * from "./drawers/ImportIssueTable";

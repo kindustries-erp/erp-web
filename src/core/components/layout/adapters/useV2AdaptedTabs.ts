@@ -94,6 +94,7 @@ const TAB_ICONS: Partial<Record<PageKey, LucideIcon>> = {
   "fixed-assets-finance": Layers,
   "employees-management": UserSquare2,
   "attendance-management": CalendarCheck,
+  "payroll-finance": Banknote,
   "file-attachments": Paperclip,
   approvals: ClipboardCheck,
   "email-inbox": Mail,
@@ -237,6 +238,8 @@ export function useV2AdaptedTabs(): {
         return t("nav.items.erpEmployees", "Nhân sự");
       case "attendance-management":
         return t("nav.items.attendance", "Chấm công");
+      case "payroll-finance":
+        return t("nav.items.payroll", "Tính lương");
       case "file-attachments":
         return t("nav.items.attachments", "Tệp đính kèm");
       case "approvals":

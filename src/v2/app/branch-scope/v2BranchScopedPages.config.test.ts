@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { V2_BRANCH_SCOPED_PAGES } from "./v2BranchScopedPages.config";
 
 describe("V2_BRANCH_SCOPED_PAGES", () => {
-  it("gồm chín trang dùng chung bảng, Nhân sự tự hiện nhãn chi nhánh", () => {
+  it("gồm mười trang dùng chung bảng, Nhân sự tự hiện nhãn chi nhánh", () => {
     expect(Object.keys(V2_BRANCH_SCOPED_PAGES).sort()).toEqual([
       "attendance-management",
       "cashflow-management",
@@ -12,6 +12,7 @@ describe("V2_BRANCH_SCOPED_PAGES", () => {
       "invoice-debts-finance",
       "invoices-finance",
       "journal-entries-finance",
+      "payroll-finance",
       "procurement-orders-erp",
     ]);
     expect(V2_BRANCH_SCOPED_PAGES["employees-management"].banner).toBe(false);

@@ -29,6 +29,21 @@ export const adminGuideVi = {
       "Đã chốt thì không sửa được, muốn sửa phải bỏ chốt và ghi lý do.",
     ],
   },
+  "payroll-finance": {
+    purpose:
+      "Bảng lương từng chi nhánh theo tháng, tính từ bảng công và hồ sơ lương.",
+    steps: [
+      "Tab Mức pháp định: kế toán kiểm tra tỷ lệ bảo hiểm, thuế rồi bấm “Duyệt”.",
+      "Tab Hồ sơ lương: bấm từng người để khai lương, hoặc bấm “Nạp Excel” cho cả chi nhánh.",
+      "Tab Bảng lương: bấm một người để xem phiếu lương, nhập hoa hồng, thưởng, tạm ứng.",
+      "Xong phần nhắc ở đầu bảng thì bấm “Chốt lương”.",
+    ],
+    notes: [
+      "Phải chốt công trước khi chốt lương.",
+      "Người làm nhiều chi nhánh chỉ nằm ở một bảng lương, chi phí chia theo tỷ lệ trong hồ sơ.",
+      "Đã chốt thì đổi hồ sơ không làm thay đổi tháng đó.",
+    ],
+  },
   "file-attachments": {
     purpose: "Nơi tìm lại mọi tệp đã đính kèm vào chứng từ trong ERP.",
     steps: [

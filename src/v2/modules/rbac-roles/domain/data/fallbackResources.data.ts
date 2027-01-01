@@ -13,6 +13,7 @@ const EXTRA_ACTIONS_BY_RESOURCE: Partial<Record<V2ErpResource, string[]>> = {
   [V2ErpResource.JOURNAL_ENTRIES]: APPROVE_REJECT,
   [V2ErpResource.FIXED_ASSETS]: [V2ErpAction.APPROVE],
   [V2ErpResource.ATTENDANCE]: [V2ErpAction.APPROVE],
+  [V2ErpResource.PAYROLL]: [V2ErpAction.APPROVE],
 };
 
 const labels: Record<string, string> = RBAC_RESOURCE_LABELS.vi;

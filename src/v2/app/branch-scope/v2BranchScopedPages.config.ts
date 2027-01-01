@@ -43,5 +43,6 @@ export const V2_BRANCH_SCOPED_PAGES: Readonly<
   "procurement-orders-erp": { collection: V2ErpResource.PROCUREMENT_ORDERS },
   "fixed-assets-finance": { collection: V2ErpResource.FIXED_ASSETS },
   "attendance-management": { collection: V2ErpResource.ATTENDANCE },
+  "payroll-finance": { collection: V2ErpResource.PAYROLL },
   "invoice-debts-finance": { collection: V2ErpResource.INVOICES },
 };

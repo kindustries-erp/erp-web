@@ -32,6 +32,7 @@ export const ROLE_TEMPLATES: RoleTemplate[] = [
         R.GARAGE_PROCUREMENT_ORDERS,
         R.JOURNAL_ENTRIES,
         R.FIXED_ASSETS,
+        R.PAYROLL,
       ],
     },
   },
@@ -43,6 +44,7 @@ export const ROLE_TEMPLATES: RoleTemplate[] = [
         R.DASHBOARD,
         R.EMPLOYEES,
         R.ATTENDANCE,
+        R.PAYROLL,
         R.INVOICES,
         R.INVOICE_DEBTS,
         R.BANK_STATEMENTS,
@@ -52,7 +54,12 @@ export const ROLE_TEMPLATES: RoleTemplate[] = [
         R.ATTACHMENTS,
         R.CALENDAR_EVENTS,
       ],
-      approve: [R.PROCUREMENT_REQUESTS, R.PROCUREMENT_ORDERS, R.ATTENDANCE],
+      approve: [
+        R.PROCUREMENT_REQUESTS,
+        R.PROCUREMENT_ORDERS,
+        R.ATTENDANCE,
+        R.PAYROLL,
+      ],
     },
   },
   {
@@ -67,7 +74,7 @@ export const ROLE_TEMPLATES: RoleTemplate[] = [
         R.SALES_REPORTS,
         R.PURCHASING_REPORTS,
       ],
-      write: [R.BUSINESS_PARTNERS, R.ATTACHMENTS],
+      write: [R.PAYROLL, R.BUSINESS_PARTNERS, R.ATTACHMENTS],
       full: [
         R.INVOICES,
         R.INVOICE_DEBTS,
@@ -77,7 +84,7 @@ export const ROLE_TEMPLATES: RoleTemplate[] = [
         R.FIXED_ASSETS,
         R.ACCOUNTING_CONFIGS,
       ],
-      approve: [R.JOURNAL_ENTRIES, R.FIXED_ASSETS],
+      approve: [R.JOURNAL_ENTRIES, R.FIXED_ASSETS, R.PAYROLL],
     },
   },
   {
@@ -204,7 +211,13 @@ export const ROLE_TEMPLATES: RoleTemplate[] = [
     key: "hrStaff",
     group: "administration",
     grants: {
-      write: [R.EMPLOYEES, R.ATTENDANCE, R.CALENDAR_EVENTS, R.ATTACHMENTS],
+      write: [
+        R.EMPLOYEES,
+        R.ATTENDANCE,
+        R.PAYROLL,
+        R.CALENDAR_EVENTS,
+        R.ATTACHMENTS,
+      ],
     },
   },
   {

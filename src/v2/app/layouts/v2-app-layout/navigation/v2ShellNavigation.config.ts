@@ -546,6 +546,18 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
         },
       },
       {
+        id: "payroll-finance",
+        hiddenWhenBranchRestricted: V2ErpResource.PAYROLL,
+        labelKey: "v2.nav.items.payroll",
+        fallback: "Tính lương",
+        icon: Banknote,
+        href: "/payroll-finance",
+        permission: {
+          collection: V2ErpResource.PAYROLL,
+          action: V2ErpAction.READ,
+        },
+      },
+      {
         id: "file-attachments",
         labelKey: "v2.nav.items.attachments",
         fallback: "Tệp đính kèm",
@@ -771,6 +783,7 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
       },
       GARAGE_BRANCH_NAV.employees,
       GARAGE_BRANCH_NAV.attendance,
+      GARAGE_BRANCH_NAV.payroll,
     ],
   },
   {
@@ -818,6 +831,7 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
       },
       DAO_TRI_BRANCH_NAV.employees,
       DAO_TRI_BRANCH_NAV.attendance,
+      DAO_TRI_BRANCH_NAV.payroll,
     ],
   },
   {

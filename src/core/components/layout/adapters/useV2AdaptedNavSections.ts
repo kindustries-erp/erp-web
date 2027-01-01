@@ -191,6 +191,7 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
     ErpResource.ATTENDANCE,
     ErpAction.READ,
   );
+  const canReadPayroll = useHasPermission(ErpResource.PAYROLL, ErpAction.READ);
   const canReadFixedAssets = useHasPermission(
     ErpResource.FIXED_ASSETS,
     ErpAction.READ,
@@ -223,7 +224,8 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
     ErpAction.READ,
   );
   const showHR = canReadEmployees;
-  const showAdmin = showHR || canReadAttendance || canReadAttachments;
+  const showAdmin =
+    showHR || canReadAttendance || canReadPayroll || canReadAttachments;
 
   // Settings
   const canReadAdminUsers = useHasPermission(
@@ -734,6 +736,14 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
           href: "/attendance-management",
         });
       }
+      if (canReadPayroll) {
+        items.push({
+          id: "payroll-finance",
+          label: t("nav.items.payroll", "Tính lương"),
+          icon: Banknote,
+          href: "/payroll-finance",
+        });
+      }
       if (canReadAttachments) {
         items.push({
           id: "file-attachments",
@@ -943,6 +953,7 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
     showAdmin,
     showHR,
     canReadAttendance,
+    canReadPayroll,
     canReadAttachments,
     showSettings,
     canReadEmailInbox,

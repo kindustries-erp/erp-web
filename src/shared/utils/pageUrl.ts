@@ -62,6 +62,7 @@ export const ALL_PAGE_KEYS: PageKey[] = [
   "erp-goods-issues",
   "employees-management",
   "attendance-management",
+  "payroll-finance",
   "sys-tags",
   "file-attachments",
   "approvals",

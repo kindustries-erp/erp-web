@@ -10,6 +10,7 @@ import { useAuthStore } from "@/modules/auth/domain/authStore";
 import { resolveLandingPage } from "@/v2/app/layouts/v2-app-layout/navigation";
 import { isAdminEmail as checkAdminEmail } from "@/v2/shared/utils/v2AdminEmail";
 import {
+  Banknote,
   CalendarCheck,
   Home,
   Boxes,
@@ -140,6 +141,7 @@ export function useNavItems(): NavSearchItem[] {
     ErpResource.ATTENDANCE,
     ErpAction.READ,
   );
+  const canReadPayroll = useHasPermission(ErpResource.PAYROLL, ErpAction.READ);
   const canReadFixedAssets = useHasPermission(
     ErpResource.FIXED_ASSETS,
     ErpAction.READ,
@@ -561,6 +563,15 @@ export function useNavItems(): NavSearchItem[] {
         icon: <CalendarCheck className="w-4 h-4" />,
       });
     }
+    if (canReadPayroll) {
+      items.push({
+        key: "payroll-finance",
+        label: t("nav.items.payroll"),
+        section: adminSection,
+        keywords: ["tinh luong", "bang luong", "payroll", "salary"],
+        icon: <Banknote className="w-4 h-4" />,
+      });
+    }
     if (canReadAttachments) {
       items.push({
         key: "file-attachments",
@@ -884,6 +895,7 @@ export function useNavItems(): NavSearchItem[] {
     showAccounting,
     showHR,
     canReadAttendance,
+    canReadPayroll,
     canReadAdminUsers,
     canManageAdminUsers,
     canReadActivityLogs,

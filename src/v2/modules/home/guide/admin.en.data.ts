@@ -28,6 +28,21 @@ export const adminGuideEn = {
       "A locked timesheet cannot be edited until you reopen it with a reason.",
     ],
   },
+  "payroll-finance": {
+    purpose:
+      "Monthly payroll per branch, calculated from timesheets and pay profiles.",
+    steps: [
+      "Statutory rates tab: accounting checks insurance and tax rates, then clicks “Approve”.",
+      "Pay profiles tab: click a person to enter their salary, or “Import Excel” for the whole branch.",
+      "Payroll tab: click a person to see the payslip and enter commission, bonus or advances.",
+      "When nothing is left in the notice at the top, click “Lock payroll”.",
+    ],
+    notes: [
+      "Lock the timesheet before locking payroll.",
+      "Someone working at several branches is on one payroll only; the cost is split by the profile's percentages.",
+      "Once locked, profile changes no longer affect that month.",
+    ],
+  },
   "file-attachments": {
     purpose: "Find any file attached to a document in the ERP.",
     steps: [

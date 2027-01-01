@@ -143,6 +143,10 @@ export const SECTION_ROOTS: Partial<Record<PageKey, SectionRoot>> = {
     labelKey: "nav.items.attendance",
     group: "hr",
   },
+  "payroll-finance": {
+    labelKey: "nav.items.payroll",
+    group: "hr",
+  },
   "users-management": {
     labelKey: "nav.items.users",
     group: "settings",
@@ -394,6 +398,7 @@ export const BREADCRUMBS: Partial<Record<PageKey, Array<[string, string?]>>> = {
   ],
   "employees-management": [["breadcrumb.hr"], ["breadcrumb.erpEmployees"]],
   "attendance-management": [["breadcrumb.hr"], ["nav.items.attendance"]],
+  "payroll-finance": [["breadcrumb.hr"], ["nav.items.payroll"]],
   "users-management": [["breadcrumb.settings"], ["breadcrumb.users"]],
   permission: [["breadcrumb.settings"], ["breadcrumb.phanquyen"]],
   "erp-permissions-core": [["breadcrumb.settings"], ["breadcrumb.phanquyen"]],
