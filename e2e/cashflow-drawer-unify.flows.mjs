@@ -89,7 +89,7 @@ const statement = {
 
 const garage = {
   title: "Thu tiền theo từng khoản",
-  lead: "Ví dụ: xe 51A-00001 sửa hết 5.400.000 đ gồm VAT, có hóa đơn. Khách trả 3.240.000 đ, bảo hiểm trả 2.160.000 đ. Hôm nay khách đưa 2.100.000 đ, trong đó 100.000 đ là phí gửi xe.",
+  lead: "Ví dụ: xe 51A-00001 sửa hết 5.500.000 đ gồm VAT, có hóa đơn. Khách trả 3.300.000 đ, bảo hiểm trả 2.200.000 đ. Hôm nay khách đưa 2.100.000 đ, trong đó 100.000 đ là phí gửi xe.",
   lanes: [
     { id: "acc", title: "Kế toán garage", sub: "người lập phiếu" },
     SYSTEM,
@@ -150,7 +150,7 @@ const garage = {
       lane: "sys",
       kind: "auto",
       title: "Trừ đúng khoản đã tick",
-      result: "Khách còn nợ 1.240.000 đ, bảo hiểm giữ nguyên",
+      result: "Khách còn nợ 1.300.000 đ, bảo hiểm giữ nguyên",
       detail: "Phiếu chi chỉ trừ nợ khi đã chi.",
     },
     {
@@ -176,8 +176,8 @@ const garage = {
       title: "Tiền đi đâu trong ví dụ này",
       head: ["Khoản", "Trước khi thu", "Thu lần này", "Còn nợ"],
       rows: [
-        ["Khách hàng", "3.240.000 đ", "2.000.000 đ", "1.240.000 đ"],
-        ["Bảo hiểm", "2.160.000 đ", "0 đ", "2.160.000 đ"],
+        ["Khách hàng", "3.300.000 đ", "2.000.000 đ", "1.300.000 đ"],
+        ["Bảo hiểm", "2.200.000 đ", "0 đ", "2.200.000 đ"],
         ["Khác: phí gửi xe", "Không có nợ", "100.000 đ", "Không trừ nợ"],
       ],
     },
@@ -197,7 +197,7 @@ const garage = {
 
 const excess = {
   title: "Khách trả dư",
-  lead: "Tiếp ví dụ trên: khách còn nợ 1.240.000 đ nhưng đưa 1.500.000 đ. Phần dư 260.000 đ được ghi là khách trả dư, không nhập vào Khác.",
+  lead: "Tiếp ví dụ trên: khách còn nợ 1.300.000 đ nhưng đưa 1.500.000 đ. Phần dư 200.000 đ được ghi là khách trả dư, không nhập vào Khác.",
   lanes: [
     { id: "acc", title: "Kế toán garage", sub: "người lập phiếu" },
     SYSTEM,
@@ -212,7 +212,7 @@ const excess = {
       col: 0,
       lane: "acc",
       title: "Nhập số khách đưa",
-      result: "Cảnh báo Thu dư 260.000 đ",
+      result: "Cảnh báo Thu dư 200.000 đ",
       detail:
         "Khoản đã hết nợ vẫn tick được, ô tiền để trống cho người dùng nhập. Vật tư kho và nhà cung cấp cũng vậy, cảnh báo ghi là Chi dư.",
     },
@@ -222,7 +222,7 @@ const excess = {
       lane: "sys",
       kind: "auto",
       title: "Ghi phần dư",
-      result: "Khách hết nợ, dư 260.000 đ",
+      result: "Khách hết nợ, dư 200.000 đ",
       detail:
         "Phần dư của từng bên nằm ở tab Tài chính của phiếu dịch vụ và ở Tổng quan công nợ. Nếu người khác vừa thu khoản này, hệ thống chưa lưu mà tải lại số còn nợ và hiện cảnh báo. Bấm lưu lần nữa mới ghi.",
     },
@@ -240,7 +240,7 @@ const excess = {
       col: 3,
       lane: "acc",
       title: "Xem ngoài danh sách",
-      result: "Còn phải thu 2.160.000 đ, Thu dư 260.000 đ",
+      result: "Còn phải thu 2.200.000 đ, Thu dư 200.000 đ",
       detail:
         "Hai cột tính riêng khách và bảo hiểm, nên tiền khách trả dư không trừ vào số bảo hiểm còn nợ. Lọc Tình trạng thu theo Thu dư hay Thu một phần đều thấy phiếu này. Phiếu cũ có sổ công nợ lệch tổng phiếu, hoặc chưa có công nợ, thì vẫn tính trên cả phiếu.",
     },

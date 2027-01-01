@@ -84,7 +84,11 @@ async function openMenuItem(page, label) {
   await dialog(page).waitFor({ timeout: 10000 });
 }
 async function pickDay(page, triggerLabel) {
-  await dialog(page).getByRole("button", { name: triggerLabel }).click();
+  const trigger = dialog(page).getByRole("button", { name: triggerLabel });
+  // Ô đã điền sẵn đúng ngày này mà bấm lại thì lịch bỏ chọn
+  if ((await trigger.innerText()).trim().startsWith(SYNC_DAY.padStart(2, "0")))
+    return;
+  await trigger.click();
   await page
     .locator("[data-v2-date-panel] button")
     .filter({ hasText: new RegExp(`^${SYNC_DAY}$`) })

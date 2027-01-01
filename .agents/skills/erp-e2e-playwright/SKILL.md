@@ -116,6 +116,10 @@ Phạm vi: kiểm tra luồng thật trên trình duyệt với API đang chạy
 - Dữ liệu nền tạo qua API (`apiLogin`, `api`) để giảm phụ thuộc UI, nhưng xác nhận kết quả cuối bằng UI.
 
 - **Trang mở ở "tháng này" (Sao kê, Sổ quỹ, Hóa đơn)**: đầu tháng chưa có chứng từ thì bảng trống và kịch bản trượt dù app đúng. Dùng `findWorkingMonth(call)` (`e2e/e2e-working-month.mjs`, 2027-01-01, KINDU-7149): trả `now` của tháng gần nhất có ít nhất 5 dòng sao kê, hóa đơn mua vào, bán ra; gọi `await working.apply(page)` cho **mỗi** page trước khi mở trang (kể cả page tạo bằng `newSharpPage`), và tính số đối chiếu SQL theo cùng `now`, không dùng `new Date()`. Dữ liệu không phải tháng nào cũng có (ví dụ hóa đơn bị hủy) thì gỡ bộ lọc Kỳ.
+- **Kịch bản có dòng thử riêng**: cho trình duyệt đứng ở ngày của dòng đó (`page.clock.setFixedTime`) trước khi mở bảng, như `cashflow-management-v2`, `cashflow-netoff-v2`, `invoice-adjusted-value-v2`.
+- **VAT**: mức thuế đổi theo ngày (10% từ 2027-01-01). Đọc từ `/api/v2/vat-rate-settings`, không ghi cứng 8%. `cashflow-drawer-unify` dùng số tiền tính theo 10%.
+- **Ô chọn ngày**: bấm lại đúng ngày đang chọn thì ô bị xóa; kiểm giá trị sẵn có trước khi bấm.
+- **`invoices-v2-header-actions`** cần phiên Cổng Thuế còn hạn. Gặp `GDT_TOKEN_EXPIRED` thì người dùng phải đăng nhập lại (có captcha) rồi mới chạy được phần B và G.
 - **Trang trắng hoặc quá giờ hàng loạt**: xem `uptime` trước. Load cao hơn số nhân CPU thì mỗi lần mở trang bằng `vite` dev có thể mất hơn 20 giây.
 
 ### 3.1 Trả về trang HTML dạng lưu đồ (bắt buộc)

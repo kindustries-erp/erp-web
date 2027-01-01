@@ -7,6 +7,8 @@ import {
   makeChecker,
   openBrowser,
   requireEnv,
+  apiCall,
+  apiLogin,
 } from "./file-attachments-helpers.mjs";
 
 requireEnv();
@@ -17,6 +19,16 @@ const EMAIL = process.env.E2E_ADMIN_EMAIL ?? "ai-test-admin@example.com";
 const { state, check } = makeChecker();
 const { browser, page } = await openBrowser({ email: EMAIL });
 const errors = [];
+// Form điền sẵn mức VAT của hôm nay, mức này đổi theo trang cài đặt nên đọc từ API
+const rates = await apiCall(await apiLogin(EMAIL))(
+  "GET",
+  "/api/v2/vat-rate-settings",
+);
+const today = new Date().toLocaleDateString("sv-SE");
+const vat = (rates.body.data ?? rates.body)
+  .filter((r) => r.effectiveFrom <= today)
+  .sort((a, b) => b.effectiveFrom.localeCompare(a.effectiveFrom))[0].rate;
+const expected = (1_000_000 * (1 + vat / 100)).toLocaleString("vi-VN");
 page.on("pageerror", (e) => errors.push(e.message));
 const posts = [];
 await page.route("**/api/v2/einvoice-drafts-finance/manual", (route) => {
@@ -88,7 +100,11 @@ try {
   await form.getByLabel("Đơn giá trước thuế 1").fill("500000");
   await form.getByLabel("Tên hàng hóa, dịch vụ 1").click();
   const totals = await page.getByTestId("einvoice-draft-totals").innerText();
-  check("B2 tổng thanh toán 1.080.000", totals.includes("1.080.000"), totals);
+  check(
+    `B2 VAT ${vat}%: tổng thanh toán ${expected}`,
+    totals.includes(expected),
+    totals,
+  );
   await page.screenshot({ path: GUIDE + "04-nhap-tay.png" });
   const submit = form.getByRole("button", { name: "Tạo nháp", exact: true });
   await submit.click();
