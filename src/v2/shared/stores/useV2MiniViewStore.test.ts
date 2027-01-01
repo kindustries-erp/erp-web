@@ -1,4 +1,4 @@
-import { beforeEach, describe, it, expect } from "vitest";
+import { beforeEach, describe, it, expect, vi } from "vitest";
 import { clampMiniViewBounds, useV2MiniViewStore } from "./useV2MiniViewStore";
 
 describe("useV2MiniViewStore", () => {
@@ -151,5 +151,27 @@ describe("useV2MiniViewStore", () => {
     useV2MiniViewStore.getState().togglePinMiniView(calcId);
     entries = useV2MiniViewStore.getState().entries;
     expect(entries[calcId]!.zIndex).toBeGreaterThanOrEqual(615);
+  });
+
+  it("allows a taller calculator while keeping the 640px cap for other mini views", () => {
+    vi.stubGlobal("innerHeight", 1000);
+    const store = useV2MiniViewStore.getState();
+    const calc = store.openMiniView({
+      docType: "calculator",
+      recordId: "fx",
+      title: "fx",
+      height: 700,
+    });
+    const doc = store.openMiniView({
+      docType: "invoice",
+      recordId: "inv",
+      title: "HD",
+      height: 700,
+    });
+    expect(useV2MiniViewStore.getState().entries[calc]?.height).toBe(700);
+    expect(useV2MiniViewStore.getState().entries[doc]?.height).toBe(640);
+    store.updateBounds(calc, { height: 900 });
+    expect(useV2MiniViewStore.getState().entries[calc]?.height).toBe(720);
+    vi.unstubAllGlobals();
   });
 });

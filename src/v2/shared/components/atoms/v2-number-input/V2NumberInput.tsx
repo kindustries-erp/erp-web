@@ -46,6 +46,7 @@ export const V2NumberInput = React.forwardRef<
       className,
       onFocus,
       onBlur,
+      onKeyDown,
       ...props
     },
     ref,
@@ -65,9 +66,11 @@ export const V2NumberInput = React.forwardRef<
       (typeof props.placeholder === "string" ? props.placeholder : undefined);
 
     const {
+      inputRef,
       shown,
       isLinkedToCalculator,
       handleOpenCalculator,
+      handleKeyDown,
       handleFocus,
       handleChange,
       handleBlur,
@@ -83,12 +86,14 @@ export const V2NumberInput = React.forwardRef<
       calculatorLabel: resolvedTargetLabel,
       onFocus,
       onBlur,
+      onKeyDown,
     });
+    React.useImperativeHandle(ref, () => inputRef.current!, [inputRef]);
 
     const inputElement = (
       <Input
         {...props}
-        ref={ref}
+        ref={inputRef}
         type="text"
         inputMode={decimals > 0 ? "decimal" : "numeric"}
         value={shown}
@@ -106,6 +111,7 @@ export const V2NumberInput = React.forwardRef<
         onFocus={handleFocus}
         onChange={handleChange}
         onBlur={handleBlur}
+        onKeyDown={handleKeyDown}
       />
     );
 

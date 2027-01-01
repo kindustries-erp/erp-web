@@ -836,6 +836,8 @@ export const v2En: V2Dictionary = {
       clockTooltipSystem: "System default: {{tz}} ({{offset}})",
       clockTooltipCustom: "Timezone: {{tz}} ({{offset}})",
       openCalculator: "fx-570ES Scientific Calculator",
+      restoreCalculators: "Restore {{count}} hidden calculator(s)",
+      restoreLatestCalculator: "restores the latest one",
     },
     fx570Calculator: {
       title: "CASIO fx-570ES",
@@ -866,6 +868,8 @@ export const v2En: V2Dictionary = {
       insertedBtn: "Inserted",
       insertLineToTarget: "Insert value into field",
       openForField: "Open fx-570ES calculator for this field",
+      openNew: "Open another calculator",
+      openNewLimit: "Up to {{max}} calculators can be open",
     },
   },
 };

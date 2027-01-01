@@ -46,7 +46,7 @@ export const V2Fx570Keypad: React.FC<V2Fx570KeypadProps> = ({
         onClick={() => onPressKey(keyDef)}
         className={cn(
           "relative flex flex-col items-center justify-center gap-0 rounded-md transition-colors select-none",
-          compact ? "h-10 px-0.5 text-sm" : "h-11 px-1 text-base",
+          compact ? "h-full px-0.5 text-sm" : "h-full px-1 text-base",
           TONE_CLASS_MAP[keyDef.tone],
           isShiftKey &&
             shiftActive &&
@@ -83,11 +83,14 @@ export const V2Fx570Keypad: React.FC<V2Fx570KeypadProps> = ({
   return (
     <V2Stack
       data-testid="fx570-keypad"
-      className="shrink-0 gap-1.5 select-none"
+      className="grow shrink-0 basis-[329px] md:basis-[257px] max-h-[400px] gap-1.5 select-none"
     >
-      <div className="space-y-1">
+      <div className="flex flex-col flex-[128] gap-1">
         {FX570_SCIENTIFIC_ROWS.map((row, idx) => (
-          <div key={idx} className="grid grid-cols-6 gap-1">
+          <div
+            key={idx}
+            className="grid grid-cols-6 gap-1 flex-1 min-h-10 md:min-h-8"
+          >
             {row.map((keyDef) => renderKey(keyDef, true))}
           </div>
         ))}
@@ -95,9 +98,12 @@ export const V2Fx570Keypad: React.FC<V2Fx570KeypadProps> = ({
 
       <V2Divider orientation="horizontal" />
 
-      <div className="space-y-1">
+      <div className="flex flex-col flex-[188] gap-1">
         {FX570_NUMPAD_ROWS.map((row, idx) => (
-          <div key={idx} className="grid grid-cols-5 gap-1">
+          <div
+            key={idx}
+            className="grid grid-cols-5 gap-1 flex-1 min-h-11 md:min-h-8"
+          >
             {row.map((keyDef) => renderKey(keyDef, false))}
           </div>
         ))}

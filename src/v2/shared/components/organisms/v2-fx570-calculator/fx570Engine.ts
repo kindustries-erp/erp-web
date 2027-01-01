@@ -361,13 +361,23 @@ function evaluateTokens(
       const tok = peek();
       if (tok?.type === "op" && (tok.value === "+" || tok.value === "-")) {
         consume();
-        const right = parseTerm();
+        const termStart = pos;
+        const term = parseTerm();
+        // Như máy tính điện thoại: `a + 10%` cộng 10% của `a`
+        const right = isPurePercentTerm(termStart) ? left * term : term;
         left = tok.value === "+" ? left + right : left - right;
       } else {
         break;
       }
     }
     return left;
+  };
+
+  const isPurePercentTerm = (start: number): boolean => {
+    if (tokens[start]?.type !== "number" || pos < start + 2) return false;
+    return tokens
+      .slice(start + 1, pos)
+      .every((tok) => tok.type === "postfix" && tok.value === "%");
   };
 
   const parseTerm = (): number => {
@@ -391,12 +401,12 @@ function evaluateTokens(
   };
 
   const parseCombinatoric = (): number => {
-    let left = parsePower();
+    let left = parseUnary();
     while (true) {
       const tok = peek();
       if (tok?.type === "op" && (tok.value === "ncr" || tok.value === "npr")) {
         consume();
-        const right = parsePower();
+        const right = parseUnary();
         left =
           tok.value === "ncr"
             ? combinations(left, right)
@@ -408,12 +418,13 @@ function evaluateTokens(
     return left;
   };
 
+  // Dấu âm đứng dưới lũy thừa như Casio: -3^2 = -9, (-3)^2 = 9
   const parsePower = (): number => {
-    const base = parseUnary();
+    const base = parsePostfix();
     const tok = peek();
     if (tok?.type === "op" && tok.value === "^") {
       consume();
-      const exp = parsePower();
+      const exp = parseUnary();
       if (base < 0 && !Number.isInteger(exp)) {
         throw new EvalErrorWithCode("MathError");
       }
@@ -432,7 +443,7 @@ function evaluateTokens(
       const inner = parseUnary();
       return tok.value === "-" ? -inner : inner;
     }
-    return parsePostfix();
+    return parsePower();
   };
 
   const parsePostfix = (): number => {

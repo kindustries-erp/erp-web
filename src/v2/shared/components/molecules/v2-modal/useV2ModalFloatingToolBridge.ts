@@ -1,6 +1,6 @@
 import * as React from "react";
 import { useV2MiniViewStore } from "@/v2/shared/stores/useV2MiniViewStore";
-import { FX570_MINI_VIEW_INSTANCE_ID } from "@/v2/shared/utils/fx570Launcher";
+import { getFx570MiniViewStatus } from "@/v2/shared/utils/fx570Launcher";
 
 const MINI_VIEW_CARD_SELECTOR = '[data-testid^="v2-mini-view-card-"]';
 
@@ -29,11 +29,8 @@ export function useV2ModalFloatingToolBridge({
   hideOverlay,
   disableInteractOutsideClose,
 }: UseV2ModalFloatingToolBridgeOptions) {
-  const hasOpenCalculator = useV2MiniViewStore((s) =>
-    Boolean(
-      s.entries[FX570_MINI_VIEW_INSTANCE_ID] &&
-      !s.entries[FX570_MINI_VIEW_INSTANCE_ID].isMinimized,
-    ),
+  const hasOpenCalculator = useV2MiniViewStore(
+    (s) => getFx570MiniViewStatus(s.entries).isOpen,
   );
 
   const releaseForFloatingTool = open && modal && hasOpenCalculator;

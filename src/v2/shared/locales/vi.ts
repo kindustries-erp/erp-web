@@ -835,6 +835,8 @@ export const v2Vi = {
       clockTooltipSystem: "Theo hệ thống: {{tz}} ({{offset}})",
       clockTooltipCustom: "Múi giờ: {{tz}} ({{offset}})",
       openCalculator: "Máy tính khoa học fx-570ES",
+      restoreCalculators: "Bật lại {{count}} máy tính đang ẩn",
+      restoreLatestCalculator: "bật máy gần nhất",
     },
     fx570Calculator: {
       title: "CASIO fx-570ES",
@@ -865,6 +867,8 @@ export const v2Vi = {
       insertedBtn: "Đã chèn",
       insertLineToTarget: "Chèn giá trị vào ô nhập",
       openForField: "Mở máy tính fx-570ES cho ô này",
+      openNew: "Mở thêm máy tính",
+      openNewLimit: "Đã mở tối đa {{max}} máy tính",
     },
   },
 };
