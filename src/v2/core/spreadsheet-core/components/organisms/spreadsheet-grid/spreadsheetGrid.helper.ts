@@ -1,4 +1,12 @@
-import type { SelectionRange, SpreadsheetSheet } from "../../../model";
+import {
+  expandSelectionToMerges,
+  formatCellAddress,
+  mergeEdge,
+  type CellCoord,
+  type EvaluatedCell,
+  type SelectionRange,
+  type SpreadsheetSheet,
+} from "../../../model";
 import { SPREADSHEET_RANGE_EDGE_COLOR } from "../../../utils/spreadsheetTone";
 
 export interface FormulaHighlight {
@@ -70,4 +78,32 @@ export function rangeCellDecor(
     col === minCol && `inset 1px 0 0 0 ${edgeColor}`,
   ].filter(Boolean);
   return { inRange: true, shadow: edges.length ? edges.join(", ") : undefined };
+}
+
+/** Vùng chọn sau khi chốt ô và đi tiếp (Enter, Tab): bước qua khỏi ô gộp, không ra ngoài sheet. */
+export function selectionAfterCommit(
+  sheet: SpreadsheetSheet,
+  at: CellCoord,
+  dRow = 0,
+  dCol = 0,
+): SelectionRange {
+  const edge = mergeEdge(sheet.merges, at, dRow, dCol);
+  const next = clampCell(sheet, edge.row + dRow, edge.col + dCol);
+  return expandSelectionToMerges(sheet.merges, { start: next, end: next });
+}
+
+/** Các giá trị hiển thị khác nhau của một cột trong vùng lọc, xếp theo tiếng Việt. */
+export function columnDisplayValues(
+  sheet: SpreadsheetSheet,
+  col: number,
+  evalMap: Record<string, EvaluatedCell>,
+): string[] {
+  const last = sheet.rowCount - 1;
+  const endRow = Math.min(last, sheet.filterRowEnd ?? last);
+  const values = new Set<string>();
+  for (let row = (sheet.filterRow ?? 0) + 1; row <= endRow; row += 1) {
+    const display = evalMap[formatCellAddress(row, col)]?.display ?? "";
+    if (display !== "") values.add(display);
+  }
+  return Array.from(values).sort(new Intl.Collator("vi").compare);
 }

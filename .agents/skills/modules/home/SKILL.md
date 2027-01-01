@@ -46,7 +46,7 @@ description: Module tri thức Trang chủ ERP (/) và trang quy trình hai tầ
 - Chỉ vẽ mũi tên / liên kết khi quan hệ có thật trong `erp-api`.
 - Hướng dẫn chỉ ghi điều đọc được từ màn hình thật; đủ VI và EN (`buildHomeGuide.spec.ts` kiểm tra).
 - Thẻ khóa vẫn xem được hướng dẫn.
-- Xuất PDF hướng dẫn dùng `jsPDF` vector (`guidePdfVector.ts` + font subset `DejaVuSans` tải lazy từ `/fonts/` trong `guidePdfFonts.ts`, không dựng DOM ẩn / không chụp 47 ảnh PNG); khi xuất kèm sơ đồ Canvas, `captureGraph` bật `skipFonts: true` và `pixelRatio: 1.5`.
+- Xuất PDF hướng dẫn dùng `jsPDF` vector (`guidePdfVector.ts` + font subset `DejaVuSans` tải lazy từ `/fonts/` trong `v2PdfFonts.ts`, không dựng DOM ẩn / không chụp 47 ảnh PNG); khi xuất kèm sơ đồ Canvas, `captureGraph` bật `skipFonts: true` và `pixelRatio: 1.5`.
 
 ## 4. Trang đích
 

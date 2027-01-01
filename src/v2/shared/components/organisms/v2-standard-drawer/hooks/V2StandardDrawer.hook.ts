@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
+import { isEscapeClaimed } from "@/v2/shared/utils/escapeLayer";
 import { useV2DrawerStack, bringDrawerToFront } from "../utils/v2DrawerStack";
 import { useTabControl } from "../utils/v2TabControl";
 import { useDrawerScrollShadow } from "./useDrawerScrollShadow";
@@ -106,7 +107,8 @@ export function useStandardDrawer(props: V2StandardDrawerProps) {
   useEffect(() => {
     if (!open || win.isMinimized || !stack.isTopmost) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
+      // Lớp nổi phía trên (hộp thoại, popover, menu) đã nhận phím này.
+      if (e.key === "Escape" && !isEscapeClaimed(e)) {
         e.preventDefault();
         e.stopPropagation();
         if (showConfirmClose) setConfirmAction(null);

@@ -95,4 +95,23 @@ describe("ReconciliationHistory", () => {
     expect(discard).toHaveBeenCalledWith(row);
     expect(p.onDiscard).not.toHaveBeenCalled();
   });
+
+  it("lô làm trên web: có cột Nguồn, không có lệnh tải file", () => {
+    const row = batch({ channel: "WEB", status: "APPLIED", fileName: null });
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <ReconciliationHistory
+          {...props({
+            data: {
+              pagination: { page: 1, totalPages: 1, total: 1 },
+              items: [row],
+            } as never,
+          })}
+        />
+      </QueryClientProvider>,
+    );
+    expect(screen.getAllByText("Nguồn").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Ghi từ web").length).toBeGreaterThan(0);
+    expect(labels(row, props()).join()).not.toMatch(/download/i);
+  });
 });

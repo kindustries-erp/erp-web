@@ -6,7 +6,12 @@ import type { V2TablePreferenceEntry } from "./v2TablePreferences.type";
 export const V2_TABLE_PREFERENCES_V2_PATH = ErpApiEndpoint.TABLE_PREFERENCES_V2;
 const SYNC_DEBOUNCE_MS = 500;
 
-let pending: Record<string, V2TablePreferenceEntry> = {};
+type OnSynced = (tableId: string, entry: V2TablePreferenceEntry) => void;
+
+let pending: Record<
+  string,
+  { entry: V2TablePreferenceEntry; onSynced?: OnSynced }
+> = {};
 let timer: ReturnType<typeof setTimeout> | null = null;
 
 /** Toàn bộ bảng V2 hiện đi qua API v2 */
@@ -28,9 +33,10 @@ const flush = () => {
   pending = {};
   timer = null;
   // Đồng bộ nền: lỗi mạng không chặn thao tác của người dùng (giống V1)
-  for (const [tableId, entry] of Object.entries(batch)) {
+  for (const [tableId, { entry, onSynced }] of Object.entries(batch)) {
     void v2HttpClient
       .patch(v2TablePreferencePath(tableId), entry)
+      .then(() => onSynced?.(tableId, entry))
       .catch(() => undefined);
   }
 };
@@ -38,8 +44,9 @@ const flush = () => {
 export function scheduleTablePreferenceSync(
   tableId: string,
   entry: V2TablePreferenceEntry,
+  onSynced?: OnSynced,
 ) {
-  pending[tableId] = entry;
+  pending[tableId] = { entry, onSynced };
   if (timer) clearTimeout(timer);
   timer = setTimeout(flush, SYNC_DEBOUNCE_MS);
 }

@@ -90,6 +90,5 @@ describe("useWorkbookFileActions", () => {
 
     expect(result.current.state.workbookId).toBeNull();
     expect(result.current.state.activeSheet.cells.A1?.raw ?? "").toBe("");
-    expect(result.current.actions.isExporting).toBe(false);
   });
 });

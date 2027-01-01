@@ -38,7 +38,7 @@ const CASES = "/api/v2/cases-garage";
 const TAG = `MAU${Date.now()}`;
 const TOTAL = 2_100_000;
 const PAID = 2_000_000;
-/** Khách còn nợ 1.240.000 đ sau phiếu đầu, trả 1.500.000 đ thì dư 260.000 đ. */
+/** Nợ tính theo VAT 10% (từ 01/01/2027). Khách còn nợ 1.300.000 đ sau phiếu đầu, trả 1.500.000 đ thì dư 200.000 đ. */
 const SECOND = 1_500_000;
 const ACCOUNT = "0000000001";
 const admin = "ai-test-admin@example.com";
@@ -237,8 +237,8 @@ try {
   const before = await linesOf(record?.id);
   flow.check(
     "A",
-    "Có phiếu dịch vụ khách nợ 3.240.000 đ, bảo hiểm nợ 2.160.000 đ",
-    before.CUSTOMER === 3_240_000 && before.INSURER === 2_160_000,
+    "Có phiếu dịch vụ khách nợ 3.300.000 đ, bảo hiểm nợ 2.200.000 đ",
+    before.CUSTOMER === 3_300_000 && before.INSURER === 2_200_000,
     JSON.stringify(before),
   );
   page = await newSharpPage(session.browser, session.page);
@@ -311,13 +311,13 @@ try {
   flow.check(
     "A",
     "Hiện đủ hai khoản Khách hàng và Bảo hiểm",
-    /Khách hàng[\s\S]*3\.240\.000[\s\S]*Bảo hiểm[\s\S]*2\.160\.000/.test(
+    /Khách hàng[\s\S]*3\.300\.000[\s\S]*Bảo hiểm[\s\S]*2\.200\.000/.test(
       await lines.innerText(),
     ),
     (await lines.innerText()).replace(/\s+/g, " "),
   );
   if (!(await customerAmount.count())) await customer.click();
-  await typeMoney(page, customerAmount, 3_240_001);
+  await typeMoney(page, customerAmount, 3_300_001);
   flow.check(
     "A",
     "Nhập quá số còn nợ thì cảnh báo Thu dư kèm số tiền",
@@ -428,7 +428,7 @@ try {
   flow.check(
     "A",
     "Chỉ khoản Khách hàng giảm 2.000.000 đ, Bảo hiểm và phần Khác không đổi nợ",
-    after.CUSTOMER === 1_240_000 && after.INSURER === 2_160_000,
+    after.CUSTOMER === 1_300_000 && after.INSURER === 2_200_000,
     `${res.status()} ${JSON.stringify(after)}`,
   );
   const linked = await call("GET", `${VOUCHERS}/${voucherId}/management-link`);
@@ -480,7 +480,7 @@ try {
   await option.first().click();
   await customer.click();
   await typeMoney(page, customerAmount, SECOND);
-  const excess = lines.getByText(/Thu dư 260\.000/);
+  const excess = lines.getByText(/Thu dư 200\.000/);
   await excess.waitFor();
   await mask(page);
   await flow.shot(
@@ -512,9 +512,9 @@ try {
   );
   flow.check(
     "C",
-    "Khách hết nợ, phần khách thu dư 260.000 đ, không gồm phí gửi xe",
+    "Khách hết nợ, phần khách thu dư 200.000 đ, không gồm phí gửi xe",
     (await linesOf(record.id)).CUSTOMER === 0 &&
-      payer?.overCollected === 260_000,
+      payer?.overCollected === 200_000,
     `${overRes.status()} ${payer?.overCollected}`,
   );
   await page.goto(`${WEB}/cases-garage?tab=cases&open=${record.id}`, {
@@ -574,13 +574,24 @@ try {
   };
   const owed = await cellOf("insurerReceivableAmount");
   const over = await cellOf("overCollectedAmount");
-  await over.scrollIntoViewIfNeeded();
+  // Thu dư sát mép phải thì Phải thu BH nằm ngoài khối thông tin nổi bên trái
+  await over.evaluate((td) =>
+    td.scrollIntoView({ inline: "end", block: "nearest" }),
+  );
+  // Chừa chỗ cho ô thao tác ghim ở mép phải
+  await over.evaluate((td) => {
+    let box = td.parentElement;
+    while (box.scrollWidth <= box.clientWidth || box.tagName === "TR")
+      box = box.parentElement;
+    box.scrollLeft += 48;
+  });
+  await page.waitForTimeout(400);
   const owedText = (await owed.innerText()).replace(/\s+/g, " ");
   const overText = (await over.innerText()).trim();
   flow.check(
     "C",
-    "Ngoài danh sách: bảo hiểm còn nợ 2.160.000 đ, Thu dư 260.000 đ",
-    /Còn 2\.160\.000/.test(owedText) && /^260\.000/.test(overText),
+    "Ngoài danh sách: bảo hiểm còn nợ 2.200.000 đ, Thu dư 200.000 đ",
+    /Còn 2\.200\.000/.test(owedText) && /^200\.000/.test(overText),
     `${owedText} | ${overText}`,
   );
   await flow.shot(
@@ -874,7 +885,7 @@ try {
     flow.check(
       "A",
       "Hủy phiếu thì công nợ về như cũ",
-      restored.CUSTOMER === 3_240_000 && restored.INSURER === 2_160_000,
+      restored.CUSTOMER === 3_300_000 && restored.INSURER === 2_200_000,
       JSON.stringify(restored),
     );
   }

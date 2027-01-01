@@ -1,5 +1,8 @@
 import type * as React from "react";
-import type { ReconciliationReviewRow } from "../../../domain/types/reconciliationReview.types";
+import type {
+  ReconciliationRelinkKind,
+  ReconciliationReviewRow,
+} from "../../../domain/types/reconciliationReview.types";
 
 /** Cách module hiển thị ô của dòng file: nhãn cột, giá trị, nhãn sheet. */
 export interface ReconciliationReviewCellFormat {
@@ -16,4 +19,5 @@ export interface ReconciliationReviewCellFormat {
 
 export interface ReconciliationReviewRowDetailProps extends ReconciliationReviewCellFormat {
   row: ReconciliationReviewRow | null;
+  relink?: ReconciliationRelinkKind;
 }

@@ -1,6 +1,6 @@
 import type { jsPDF } from "jspdf";
 import { GUIDE_PAGE_MM } from "./guideLayout";
-import { GUIDE_PDF_FONT } from "./guidePdfFonts";
+import { V2_PDF_FONT } from "@/v2/shared/utils/v2PdfFonts";
 import {
   lineHeightMm,
   paginateGuideForPdf,
@@ -40,7 +40,7 @@ function drawChrome(
     PDF_LAYOUT;
   const rightX = GUIDE_PAGE_MM.width - marginX;
 
-  pdf.setFont(GUIDE_PDF_FONT, "normal");
+  pdf.setFont(V2_PDF_FONT, "normal");
   pdf.setFontSize(8.2);
   pdf.setTextColor(COLORS.muted);
   pdf.text(headerTitle, marginX, marginTop, { baseline: "top" });
@@ -73,7 +73,7 @@ function drawUnit(
 
   switch (content.kind) {
     case "docTitle": {
-      pdf.setFont(GUIDE_PDF_FONT, "bold");
+      pdf.setFont(V2_PDF_FONT, "bold");
       pdf.setFontSize(18);
       pdf.setTextColor(COLORS.text);
       pdf.text(item.primaryLines, marginX, y, {
@@ -82,7 +82,7 @@ function drawUnit(
       });
       const subY = y + item.primaryLines.length * lineHeightMm(18, 1.25) + 1.6;
       if (item.secondaryLines.length > 0) {
-        pdf.setFont(GUIDE_PDF_FONT, "normal");
+        pdf.setFont(V2_PDF_FONT, "normal");
         pdf.setFontSize(10.5);
         pdf.setTextColor(COLORS.muted);
         pdf.text(item.secondaryLines, marginX, subY, {
@@ -101,7 +101,7 @@ function drawUnit(
       return;
     }
     case "tocTitle": {
-      pdf.setFont(GUIDE_PDF_FONT, "bold");
+      pdf.setFont(V2_PDF_FONT, "bold");
       pdf.setFontSize(13);
       pdf.setTextColor(COLORS.accent);
       pdf.text(item.primaryLines, marginX, y + 2.6, {
@@ -116,7 +116,7 @@ function drawUnit(
       const topY = y + (isL1 ? 1.1 : 0);
       const leftX = marginX + (isL1 ? 0 : 5.8);
       const rightX = marginX + contentWidth;
-      pdf.setFont(GUIDE_PDF_FONT, isL1 ? "bold" : "normal");
+      pdf.setFont(V2_PDF_FONT, isL1 ? "bold" : "normal");
       pdf.setFontSize(fontSize);
       pdf.setTextColor(COLORS.text);
       pdf.text(content.number, leftX, topY, { baseline: "top" });
@@ -126,7 +126,7 @@ function drawUnit(
       });
       const guidePage = pageByUnitId.get(content.targetId);
       if (guidePage) {
-        pdf.setFont(GUIDE_PDF_FONT, "normal");
+        pdf.setFont(V2_PDF_FONT, "normal");
         pdf.setTextColor(COLORS.muted);
         pdf.text(String(guidePage), rightX, topY, {
           align: "right",
@@ -139,7 +139,7 @@ function drawUnit(
       return;
     }
     case "sectionTitle": {
-      pdf.setFont(GUIDE_PDF_FONT, "bold");
+      pdf.setFont(V2_PDF_FONT, "bold");
       pdf.setFontSize(13);
       pdf.setTextColor(COLORS.accent);
       pdf.text(item.primaryLines, marginX, y + 4.2, {
@@ -157,7 +157,7 @@ function drawUnit(
       return;
     }
     case "paragraph": {
-      pdf.setFont(GUIDE_PDF_FONT, "normal");
+      pdf.setFont(V2_PDF_FONT, "normal");
       pdf.setFontSize(9.8);
       pdf.setTextColor(COLORS.text);
       pdf.text(item.primaryLines, marginX, y, {
@@ -174,7 +174,7 @@ function drawUnit(
       pdf.roundedRect(boxX, y, boxW, boxH, 1, 1, "F");
       pdf.setFillColor(COLORS.accent);
       pdf.rect(boxX, y, 0.8, boxH, "F");
-      pdf.setFont(GUIDE_PDF_FONT, "normal");
+      pdf.setFont(V2_PDF_FONT, "normal");
       pdf.setFontSize(9);
       pdf.setTextColor(COLORS.text);
       pdf.text(item.primaryLines, boxX + 2.8, y + 1.6, {
@@ -188,7 +188,7 @@ function drawUnit(
       const fontSize = isL3 ? 9.3 : 9.8;
       const leftX = marginX + (isL3 ? 9 : 0);
       const numWidth = isL3 ? 10.6 : 9;
-      pdf.setFont(GUIDE_PDF_FONT, "bold");
+      pdf.setFont(V2_PDF_FONT, "bold");
       pdf.setFontSize(fontSize);
       pdf.setTextColor(COLORS.accent);
       pdf.text(content.number, leftX, y, { baseline: "top" });
@@ -198,7 +198,7 @@ function drawUnit(
         const pillX = leftX + numWidth + 1;
         pdf.setFillColor(COLORS.badge);
         pdf.roundedRect(pillX, y - 0.3, pillW, 5.2, 2.5, 2.5, "F");
-        pdf.setFont(GUIDE_PDF_FONT, "bold");
+        pdf.setFont(V2_PDF_FONT, "bold");
         pdf.setFontSize(8.2);
         pdf.setTextColor(COLORS.white);
         pdf.text(content.badge, pillX + pillW / 2, y + 0.6, {
@@ -210,7 +210,7 @@ function drawUnit(
       const textX = leftX + numWidth + 2.1 + item.badgeWidth;
       let cursorY = y;
       if (item.primaryLines.length > 0) {
-        pdf.setFont(GUIDE_PDF_FONT, "bold");
+        pdf.setFont(V2_PDF_FONT, "bold");
         pdf.setFontSize(fontSize);
         pdf.setTextColor(COLORS.text);
         pdf.text(item.primaryLines, textX, cursorY, {
@@ -220,7 +220,7 @@ function drawUnit(
         cursorY += item.primaryLines.length * lineHeightMm(fontSize, 1.4) + 0.5;
       }
       if (item.secondaryLines.length > 0) {
-        pdf.setFont(GUIDE_PDF_FONT, "normal");
+        pdf.setFont(V2_PDF_FONT, "normal");
         pdf.setFontSize(fontSize);
         pdf.setTextColor(item.primaryLines.length ? COLORS.muted : COLORS.text);
         pdf.text(item.secondaryLines, textX, cursorY, {

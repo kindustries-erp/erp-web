@@ -51,4 +51,13 @@ describe("evaluateCalculatorExpression", () => {
     expect(evaluateCalculatorExpression("10 +")).toBeNull();
     expect(evaluateCalculatorExpression("(1 + 2")).toBeNull();
   });
+
+  it("cộng/trừ % tính theo số đứng trước, nhân/chia giữ nguyên", () => {
+    const value = (expr: string) =>
+      evaluateCalculatorExpression(expr, "en")?.value;
+    expect(value("1000000 + 10%")).toBe(1100000);
+    expect(value("1000000 - 5%")).toBe(950000);
+    expect(value("200 * 10%")).toBe(20);
+    expect(value("100 + 50 * 10%")).toBe(105);
+  });
 });

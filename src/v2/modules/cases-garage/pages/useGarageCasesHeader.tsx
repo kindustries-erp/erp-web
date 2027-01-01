@@ -15,11 +15,9 @@ import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { GarageExportDrawer } from "../drawers/GarageExportDrawer";
 import type { GarageExportKind } from "../drawers/GarageExportDrawer.hook";
-import {
-  ReconciliationGarageDrawer,
-  type ReconciliationGarageTarget,
-} from "../drawers/reconciliation-garage-drawer";
+import { ReconciliationGarageDrawer } from "../drawers/reconciliation-garage-drawer";
 import type { CaseListParams } from "../domain/caseQuery.type";
+import { openGarageReconciliation } from "./garage-reconciliation/garageReconciliationUrl";
 
 export interface GarageCasesHeaderInput {
   /** Drawer hướng dẫn quy trình thuộc module khác nên tầng app ghép vào. */
@@ -60,13 +58,8 @@ export function useGarageCasesHeader({
     collection: V2ErpResource.GARAGE_CASHFLOW,
     action: V2ErpAction.READ,
   });
-  const [reconcile, setReconcile] =
-    React.useState<ReconciliationGarageTarget | null>(null);
-  const openReconcile = React.useCallback(
-    (target: ReconciliationGarageTarget = {}) => setReconcile(target),
-    [],
-  );
-  const openReconcilePeriod = React.useCallback(() => setReconcile({}), []);
+  const [reconciling, setReconciling] = React.useState(false);
+  const openReconcilePeriod = React.useCallback(() => setReconciling(true), []);
   const guideText = t("v2.garageCasesPage.workflowGuide", "Sơ đồ quy trình");
   const exportText = t("v2.garageCaseExport.button", "Xuất Excel");
 
@@ -150,11 +143,10 @@ export function useGarageCasesHeader({
     </>
   );
 
-  // Render sau drawer phiếu dịch vụ để mở từ drawer phiếu vẫn nằm trên.
   const reconcileOverlay = (
     <ReconciliationGarageDrawer
-      target={reconcile}
-      onClose={() => setReconcile(null)}
+      open={reconciling}
+      onClose={() => setReconciling(false)}
     />
   );
 
@@ -162,8 +154,9 @@ export function useGarageCasesHeader({
     actions,
     overlays,
     reconcileOverlay,
-    openReconcile: canReconcile ? openReconcile : undefined,
-    /** Mở đối chiếu theo kỳ (không gắn sẵn phiếu). */
+    /** Đối soát riêng một phiếu: vào thẳng trang đối soát. */
+    openReconcile: canReconcile ? openGarageReconciliation : undefined,
+    /** Mở ngăn chọn kỳ đối soát. */
     openReconcilePeriod: canReconcile ? openReconcilePeriod : undefined,
     openGuide: WorkflowGuide ? openGuide : undefined,
     openExport,

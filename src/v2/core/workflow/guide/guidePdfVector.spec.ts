@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import { jsPDF } from "jspdf";
 import { describe, expect, it } from "vitest";
 import { flattenGuide } from "./buildGuide";
-import { registerGuideFonts } from "./guidePdfFonts";
+import { registerV2PdfFonts } from "@/v2/shared/utils/v2PdfFonts";
 import { paginateGuideForPdf } from "./guidePdfMeasure";
 import { renderGuideVectorPdf } from "./guidePdfVector";
 import type { GuideDocument, GuideUnit } from "./guideTypes";
@@ -65,7 +65,7 @@ describe("guidePdfVector", () => {
     const units = flattenGuide(doc);
 
     const pdf = new jsPDF({ unit: "mm", format: "a4" });
-    registerGuideFonts(pdf, loadRealFonts());
+    registerV2PdfFonts(pdf, loadRealFonts());
 
     const start = performance.now();
     const pageCount = renderGuideVectorPdf(pdf, units, {
@@ -114,7 +114,7 @@ describe("guidePdfVector", () => {
     ];
 
     const pdf = new jsPDF({ unit: "mm", format: "a4" });
-    registerGuideFonts(pdf, loadRealFonts());
+    registerV2PdfFonts(pdf, loadRealFonts());
     const { pageByUnitId } = paginateGuideForPdf(pdf, units);
 
     expect(pageByUnitId.get("sec")).toBe(pageByUnitId.get("body"));

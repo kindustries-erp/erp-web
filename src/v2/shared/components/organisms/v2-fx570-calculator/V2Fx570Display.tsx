@@ -35,6 +35,10 @@ export interface V2Fx570DisplayProps {
   onCopyResult: () => void;
   onEvaluate: () => void;
   onInsertToTarget: () => void;
+  /** Ctrl/Cmd+Enter: chèn kết quả rồi đưa con trỏ về ô đích. */
+  onInsertAndReturn: () => void;
+  /** ↑/↓: gọi lại phép tính; trả `false` thì phím mũi tên di chuyển con trỏ như thường. */
+  onRecallHistory: (delta: 1 | -1) => boolean;
   onClearTarget: () => void;
 }
 
@@ -65,6 +69,8 @@ export const V2Fx570Display: React.FC<V2Fx570DisplayProps> = ({
   onCopyResult,
   onEvaluate,
   onInsertToTarget,
+  onInsertAndReturn,
+  onRecallHistory,
   onClearTarget,
 }) => {
   const { t, locale } = useV2Translation();
@@ -79,6 +85,8 @@ export const V2Fx570Display: React.FC<V2Fx570DisplayProps> = ({
   React.useLayoutEffect(() => {
     const el = inputRef.current;
     if (!el || document.activeElement !== el) return;
+    // Vùng đang bôi chọn (Ctrl+A, Shift+mũi tên) bắt đầu đúng chỗ này thì giữ nguyên
+    if (el.selectionStart === cursorPos) return;
     el.setSelectionRange(cursorPos, cursorPos);
   }, [cursorPos, expression, inputRef]);
 
@@ -118,13 +126,18 @@ export const V2Fx570Display: React.FC<V2Fx570DisplayProps> = ({
         onKeyDown={(e) => {
           if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && activeTarget) {
             e.preventDefault();
-            onInsertToTarget();
+            onInsertAndReturn();
             return;
           }
           if (e.key === "Enter" && !e.shiftKey) {
             e.preventDefault();
             onEvaluate();
+            return;
           }
+          const isArrow = e.key === "ArrowUp" || e.key === "ArrowDown";
+          const hasModifier = e.shiftKey || e.altKey || e.ctrlKey || e.metaKey;
+          if (!isArrow || hasModifier) return;
+          if (onRecallHistory(e.key === "ArrowUp" ? -1 : 1)) e.preventDefault();
         }}
         placeholder={t(
           "v2.fx570Calculator.placeholder",

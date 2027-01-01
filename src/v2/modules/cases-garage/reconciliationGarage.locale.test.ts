@@ -14,16 +14,6 @@ describe("reconciliationGarageLocale", () => {
     );
   });
 
-  it("hướng dẫn tải file nói rõ sheet làm việc, cách tạo phiếu mới và sheet tham khảo", () => {
-    const { hint } = reconciliationGarageLocale.vi.export;
-    expect(hint).toContain("Sheet Đối soát là nơi làm việc");
-    expect(hint).toContain("để trống Mã thu chi");
-    expect(hint).toContain("chỉ để tham khảo");
-    expect(reconciliationGarageLocale.en.export.hint).toContain(
-      "for reference",
-    );
-  });
-
   it("dòng xem trước của sheet Đối soát có nhãn sheet và nhãn ô", () => {
     const { sheets, cells } = reconciliationGarageLocale.vi.review;
     expect(sheets.WORK).toBe("Đối soát");

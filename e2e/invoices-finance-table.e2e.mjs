@@ -5,16 +5,20 @@
 import {
   SHOTS,
   WEB,
+  apiCall,
+  apiLogin,
   makeChecker,
   openBrowser,
   requireEnv,
 } from "./file-attachments-helpers.mjs";
+import { findWorkingMonth } from "./e2e-working-month.mjs";
 
 requireEnv();
 const { state, check } = makeChecker();
-const { browser, page } = await openBrowser({
-  email: process.env.E2E_ADMIN_EMAIL ?? "ai-test-admin@example.com",
-});
+const ADMIN = process.env.E2E_ADMIN_EMAIL ?? "ai-test-admin@example.com";
+const working = await findWorkingMonth(apiCall(await apiLogin(ADMIN)));
+const { browser, page } = await openBrowser({ email: ADMIN });
+await working.apply(page);
 await page.setViewportSize({ width: 1920, height: 1000 });
 
 const IDENTITY = ["Ngày lập", "Số HĐ", "Ký hiệu HĐ", "Đối tác", "MST"];

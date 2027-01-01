@@ -1,6 +1,7 @@
 import * as React from "react";
 import {
   extractFormulaHighlightRanges,
+  parseCellAddress,
   type EvaluatedCell,
   type SelectionRange,
   type SpreadsheetSheet,
@@ -13,10 +14,12 @@ import type {
   SpreadsheetEditingSource,
   SpreadsheetEditMode,
 } from "../../../model";
+import { SpreadsheetCrosshair } from "../../molecules/spreadsheet-crosshair";
 import { useSpreadsheetGrid } from "./SpreadsheetGrid.hook";
 import { SpreadsheetGridHeaderRow } from "./SpreadsheetGridHeaderRow";
-import { SpreadsheetGridRow } from "./SpreadsheetGridRow";
+import { SpreadsheetGridRow, type GridLatest } from "./SpreadsheetGridRow";
 import { useGridFocusScroll } from "./useGridFocusScroll";
+import { useGridRowWindow } from "./useGridRowWindow";
 import { useSpreadsheetFillDrag } from "./useSpreadsheetFillDrag";
 
 export interface SpreadsheetGridProps {
@@ -69,6 +72,8 @@ export interface SpreadsheetGridProps {
   onInsertCols?: () => void;
   /** Shift+F2: thêm/sửa ghi chú ô đang chọn. */
   onEditNote?: () => void;
+  /** Ctrl+Shift+PageUp / PageDown: sang sheet trước, sheet sau. */
+  onStepSheet?: (step: 1 | -1) => void;
   onApplyFilter: (col: number, values: string[] | null) => void;
   onSort: (col: number, dir: "asc" | "desc") => void;
   /** Ctrl+C/X (sự kiện native `copy`/`cut`): trả TSV của vùng đang chọn. */
@@ -82,6 +87,14 @@ export interface SpreadsheetGridProps {
     target: SpreadsheetContextTarget,
     at: CellCoord,
   ) => void;
+  /** Bấm đúp ô; không truyền thì mở sửa ô. Sheet pivot dùng để xem dòng gốc. */
+  onCellDoubleClick?: (row: number, col: number) => void;
+  /** Ô nhãn nhóm của pivot có nút thu gọn; null là ô thường. */
+  groupToggleAt?: (
+    row: number,
+    col: number,
+  ) => { id: string; collapsed: boolean } | null;
+  onToggleGroup?: (id: string) => void;
   onUndo: () => void;
   onRedo: () => void;
   onSave: () => void;
@@ -91,7 +104,20 @@ export const SpreadsheetGrid: React.FC<SpreadsheetGridProps> = (props) => {
   const { sheet, visibleRows, selection, editingAddr, editingValue } = props;
   const grid = useSpreadsheetGrid(props);
   const fill = useSpreadsheetFillDrag(grid.normRange, props.onFillRange);
-  const { gridRef } = useGridFocusScroll({
+  const latest = React.useRef<GridLatest>({ props, grid, fill });
+  latest.current = { props, grid, fill };
+  const gridRef = React.useRef<HTMLDivElement>(null);
+  const rows = useGridRowWindow({
+    gridRef,
+    sheet,
+    visibleRows,
+    editingRow: editingAddr
+      ? (parseCellAddress(editingAddr)?.row ?? null)
+      : null,
+  });
+  useGridFocusScroll({
+    gridRef,
+    scrollToRow: rows.scrollToRow,
     editingAddr,
     activeCell: selection.start,
     sheetId: sheet.id,
@@ -110,6 +136,7 @@ export const SpreadsheetGrid: React.FC<SpreadsheetGridProps> = (props) => {
       ref={gridRef}
       tabIndex={0}
       data-spreadsheet-grid="true"
+      onScroll={rows.onScroll}
       onKeyDown={grid.handleGridKeyDown}
       onCopy={grid.handleCopy}
       onCut={grid.handleCut}
@@ -117,6 +144,11 @@ export const SpreadsheetGrid: React.FC<SpreadsheetGridProps> = (props) => {
       onContextMenu={grid.handleContextMenu}
       className="relative flex-1 overflow-auto overscroll-contain rounded-xl border border-border bg-card shadow-xs focus:outline-none"
     >
+      <SpreadsheetCrosshair
+        row={`[data-grid-row="${selection.start.row}"]`}
+        col={`[data-col="${selection.start.col}"]`}
+        cell="td[data-cell]"
+      />
       <table className="border-collapse table-fixed">
         <SpreadsheetGridHeaderRow
           sheet={sheet}
@@ -131,15 +163,20 @@ export const SpreadsheetGrid: React.FC<SpreadsheetGridProps> = (props) => {
           frozenLefts={grid.frozenLefts}
         />
         <tbody>
-          {Array.from({ length: sheet.rowCount }, (_, row) =>
-            visibleRows && !visibleRows.has(row) ? null : (
+          {rows.items.map((item) =>
+            item.kind === "gap" ? (
+              <tr key={`gap-${item.before}`} aria-hidden>
+                <td className="p-0" style={{ height: item.height }} />
+              </tr>
+            ) : (
               <SpreadsheetGridRow
-                key={row}
-                row={row}
+                key={item.row}
+                row={item.row}
                 props={props}
                 grid={grid}
                 fill={fill}
                 highlights={formulaHighlights}
+                latest={latest}
               />
             ),
           )}

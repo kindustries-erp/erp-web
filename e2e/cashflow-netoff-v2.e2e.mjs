@@ -150,6 +150,8 @@ const browser = await chromium.launch({
 });
 const uiLogin = async (context) => {
   const page = await context.newPage();
+  // Bảng và file đối chiếu mở ở "tháng này": đứng ở ngày của dòng thử
+  await page.clock.setFixedTime(new Date(`${target.transDate}T10:00`));
   page.setDefaultTimeout(25000);
   // Vite dev nạp hàng nghìn module mỗi lần tải lại trang, chậm hơn hẳn thao tác.
   page.setDefaultNavigationTimeout(90000);
@@ -335,7 +337,13 @@ async function partnerScenario(taxCode, small) {
     });
 
     await step("G4 gỡ một phần rồi xem lịch sử", page, async () => {
-      await page.getByRole("button", { name: /^Gỡ/ }).first().click();
+      // Trong drawer: thanh lọc của bảng phía sau cũng có nút "Gỡ bộ lọc"
+      await page
+        .getByRole("dialog")
+        .last()
+        .getByRole("button", { name: /^Gỡ/ })
+        .first()
+        .click();
       const wait = posted(page, "/reverse");
       await page
         .getByRole("button", { name: "Gỡ cấn trừ", exact: true })
@@ -500,7 +508,13 @@ try {
 
   await step("B1 gỡ cả hai phân bổ", page, async () => {
     for (let i = 0; i < 2; i++) {
-      await page.getByRole("button", { name: /^Gỡ/ }).first().click();
+      // Trong drawer: thanh lọc của bảng phía sau cũng có nút "Gỡ bộ lọc"
+      await page
+        .getByRole("dialog")
+        .last()
+        .getByRole("button", { name: /^Gỡ/ })
+        .first()
+        .click();
       const wait = posted(page, "/reverse");
       await page
         .getByRole("button", { name: "Gỡ cấn trừ", exact: true })
@@ -886,6 +900,14 @@ try {
   await step("I3 icon × đứng trước mũi tên", page, async () => {
     const drawer = await editDrawer(page);
     await pickAll(page, drawer);
+    // Dòng thử có sẵn chi nhánh thì bấm chọn lại thành bỏ chọn: bấm thêm lần nữa
+    if ((await page.locator('[aria-label="Bỏ lựa chọn"]').count()) < 3)
+      await page
+        .locator("[data-radix-popper-content-wrapper]")
+        .last()
+        .getByRole("option")
+        .first()
+        .click();
     await page.keyboard.press("Escape");
     // Bộ chọn CSS: popover đang mở làm thân drawer aria-hidden nên getByRole không thấy.
     const order = await page

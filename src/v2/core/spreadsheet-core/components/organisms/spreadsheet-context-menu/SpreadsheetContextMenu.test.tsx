@@ -21,6 +21,7 @@ function controller(
     close: vi.fn(),
     actions,
     disabled: {},
+    isPivot: false,
     ...overrides,
   };
 }
@@ -47,6 +48,14 @@ describe("SpreadsheetContextMenu", () => {
       screen.getByRole("menuitem", { name: /Chèn cột bên trái/ }),
     ).toBeInTheDocument();
     expect(screen.queryByRole("menuitem", { name: /Chèn dòng/ })).toBeNull();
+  });
+
+  it("sheet pivot chỉ còn sao chép và xem dòng gốc", () => {
+    const menu = controller(Target.CELL, { isPivot: true });
+    render(<SpreadsheetContextMenu menu={menu} />);
+    expect(screen.getAllByRole("menuitem")).toHaveLength(2);
+    fireEvent.click(screen.getByRole("menuitem", { name: /dòng gốc/ }));
+    expect(menu.actions[Action.PIVOT_DRILL]).toHaveBeenCalled();
   });
 
   it("đóng thì không render", () => {

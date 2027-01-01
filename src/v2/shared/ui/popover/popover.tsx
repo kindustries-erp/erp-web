@@ -1,6 +1,7 @@
 import * as React from "react";
 import * as PopoverPrimitive from "@radix-ui/react-popover";
 import { cn } from "@/v2/shared/utils/cn";
+import { withEscapeClaim } from "@/v2/shared/utils/escapeLayer";
 
 const Popover = PopoverPrimitive.Root;
 const PopoverTrigger = PopoverPrimitive.Trigger;
@@ -25,6 +26,7 @@ const PopoverContent = React.forwardRef<
       side = "bottom",
       sideOffset = 4,
       container,
+      onEscapeKeyDown,
       ...props
     },
     ref,
@@ -49,6 +51,7 @@ const PopoverContent = React.forwardRef<
           className,
         )}
         {...props}
+        onEscapeKeyDown={withEscapeClaim(onEscapeKeyDown)}
       />
     </PopoverPrimitive.Portal>
   ),

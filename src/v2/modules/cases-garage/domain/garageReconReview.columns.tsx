@@ -82,6 +82,7 @@ export function buildGarageReconReviewView(
     t(`${scope}.review.cells.${key}`, { defaultValue: key });
   return {
     rowColumns: buildGarageReconReviewColumns(label),
+    messagesFirst: true,
     cellLabel: label,
     // Rỗng trả null để chi tiết dòng hiện chữ "(trống)".
     formatCell: (key, value) => formatGarageReconCell(key, value) || null,

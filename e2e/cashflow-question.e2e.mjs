@@ -12,6 +12,7 @@ import {
   SHOTS,
   WEB,
 } from "./file-attachments-helpers.mjs";
+import { findWorkingMonth } from "./e2e-working-month.mjs";
 import { FLOWS } from "./cashflow-question.flows.mjs";
 import { createFlowPage, newSharpPage } from "./flow-page.mjs";
 
@@ -418,12 +419,15 @@ async function shootGuide(p, template) {
   );
 }
 
+const working = await findWorkingMonth(call);
 const { browser, page } = await openBrowser({ email: ADMIN });
+await working.apply(page);
 const pages = [page];
 try {
   const row = await pickRow();
   if (!row) throw new Error("Không có dòng ngân hàng phù hợp để thử");
   const mobile = await newSharpPage(browser, page, { width: 390, height: 844 });
+  await working.apply(mobile);
   const guide = await newSharpPage(browser, page);
   pages.push(mobile, guide);
   // Lần lượt: nhiều trình duyệt cùng tải nguội web dev thì vượt thời gian chờ

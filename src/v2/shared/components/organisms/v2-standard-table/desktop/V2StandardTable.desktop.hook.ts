@@ -6,8 +6,8 @@ import { useV2TableColumns } from "../hooks/V2StandardTable.hook";
 import { useV2RowExpansion } from "../hooks/V2StandardTable.expand.hook";
 import { useV2TableController } from "../hooks/V2StandardTable.controller.hook";
 import { useV2FilterPanelToolbar } from "../filterpanel/V2StandardTable.filterpanel.hook";
-import { useV2PinnedFilters } from "../filterpanel/V2StandardTable.pinnedfilters.hook";
 import { useV2DesktopDrawerRoutes } from "./V2StandardTable.desktop.drawer.hook";
+import { useV2DesktopViews } from "./V2StandardTable.desktop.views.hook";
 import { useV2DesktopRowCallbacks } from "./V2StandardTable.desktop.callbacks.hook";
 import { useV2DesktopToolbar } from "../toolbar/V2StandardTable.toolbar.hook";
 import { useV2TableScroll } from "../hooks/V2StandardTable.scroll.hook";
@@ -15,11 +15,6 @@ import { useV2TableSummary } from "../summary/V2StandardTable.summary.hook";
 import { useV2HeaderFilters } from "../hooks/V2StandardTable.filter.hook";
 import { useV2RowMenu } from "../hooks/V2StandardTable.menu.hook";
 import { useV2ColumnPreferences } from "../hooks/V2StandardTable.preferences.hook";
-import { useV2FilterPresets } from "../hooks/V2StandardTable.filterpresets.hook";
-import {
-  useV2ViewPresets,
-  type V2ViewPresetsApi,
-} from "../hooks/V2StandardTable.views.hook";
 import { useV2SelectionSummaryModel } from "../hooks/V2StandardTable.selectionSummary";
 import { useV2PublishSelectionSummary } from "../hooks/V2StandardTable.selectionSummaryPublish";
 import type { V2StandardTableProps } from "../V2StandardTable.type";
@@ -144,47 +139,17 @@ export function useV2DesktopTable<T>(props: V2StandardTableProps<T>) {
     committedSearchOf: (key) => state.query.columnSearch[key] ?? "",
     orderedKeys: prefs.orderedKeys,
   });
-  const views = useV2ViewPresets({
-    tableId,
-    viewModes: toolbarConfig?.viewModes,
-    filterGroup: toolbarConfig?.filterGroup,
-    prefs,
-    storage: props.viewPresetStorage,
-  });
-  const editorColumns = React.useMemo(
-    () =>
-      columns
-        .filter((c) => Boolean(c.filter && view.fetchOptionsFor(c)))
-        .map((c) => ({
-          key: c.key,
-          label: c.label,
-          filter: c.filter,
-          align: c.align,
-        })),
-    [columns, view.fetchOptionsFor],
-  );
-  const pinnedFilters = useV2PinnedFilters({
-    config: toolbarConfig?.filterPanel,
-    columns: editorColumns,
-    views,
-    dateRanges: state.query.dateRanges,
-  });
-  const filterPresets = useV2FilterPresets({
-    tableId,
-    presets: views.customFilters,
-    setPresets: views.setCustomFilters,
-    filterGroup: toolbarConfig?.filterGroup,
-    query: state.query,
-    applyQuery: state.applyQuery,
-    editorSource: {
-      tableId,
-      columns: editorColumns,
+  const { views, pinnedFilters, filterPresets, viewPresets, leadInfo } =
+    useV2DesktopViews({
+      props,
+      prefs,
+      toolbarConfig,
+      state,
+      view,
       fetchOptionsForKey,
-      filtersStrForQuery: view.filtersStrForQuery,
-      tableQuery: state.query,
-    },
-  });
-  const viewPresets: V2ViewPresetsApi = { ...views, filterPresets };
+      table,
+      scrollRef: scroll.scrollRef,
+    });
   const { isFullscreen, toolbarProps } = useV2DesktopToolbar(
     prefs,
     columnsByKey,
@@ -236,6 +201,7 @@ export function useV2DesktopTable<T>(props: V2StandardTableProps<T>) {
     views,
     filterPresets,
     pinnedFilters,
+    leadInfo,
     toolbarProps: resolvedToolbarProps,
     requestedTab,
     inlineCreateMode,

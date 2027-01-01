@@ -83,15 +83,15 @@ const invoice = {
 };
 
 const drawer = {
-  title: "File đối soát",
-  lead: "Ví dụ: kế toán tải file đối soát phiếu dịch vụ của tháng trước, rồi tải file đối chiếu sao kê cho nửa đầu tháng.",
+  title: "File đối chiếu sao kê",
+  lead: "Ví dụ: kế toán tải file đối chiếu sao kê của tháng trước, rồi tải cho nửa đầu tháng này.",
   lanes: [LANE],
   phases: [
     {
       title: "Theo tháng",
       col: 0,
       span: 1,
-      tools: ["Đối soát phiếu dịch vụ"],
+      tools: ["Đối chiếu sao kê"],
     },
     {
       title: "Khoảng ngày lẻ",
@@ -102,13 +102,12 @@ const drawer = {
   ],
   nodes: [
     {
-      id: "garage",
+      id: "month",
       col: 0,
       lane: "kt",
       title: "Chọn tháng rồi tải file",
       result: "File có trọn dữ liệu của tháng",
-      detail:
-        "Mở ngăn là chọn sẵn tháng này. Đối soát từ một phiếu dịch vụ thì không hỏi kỳ.",
+      detail: "Mở ngăn là chọn sẵn tháng này.",
     },
     {
       id: "custom",
@@ -120,7 +119,7 @@ const drawer = {
         "Khoảng ngày điền sẵn theo tháng đang chọn, chỉ cần sửa phần khác. Thiếu một ngày thì nút tải bị khóa.",
     },
   ],
-  edges: [{ from: "garage", to: "custom" }],
+  edges: [{ from: "month", to: "custom" }],
 };
 
 export const FLOWS = { A: statement, B: invoice, C: drawer };

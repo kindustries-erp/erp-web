@@ -22,7 +22,11 @@ export const ReconciliationHistory: React.FC<ReconciliationHistoryProps> = (
   props,
 ) => {
   const k = useReconciliationText();
-  const columns = React.useMemo(() => buildHistoryColumns(k), [k]);
+  const withSource = Boolean(props.data?.items.some((row) => row.channel));
+  const columns = React.useMemo(
+    () => buildHistoryColumns(k, withSource),
+    [k, withSource],
+  );
   const [target, setTarget] = React.useState<{
     batch: ReconciliationBatch;
     result: ReconciliationRevertResult;

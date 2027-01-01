@@ -28,6 +28,8 @@
   --down-fg: #c2410c;
   --warn-bg: #fffbeb;
   --warn-fg: #b45309;
+  /* Hàng, ô đã sửa mà chưa ghi; giữ nguyên ở mọi bộ màu */
+  --edited: #f97316;
   --approve-bg: #ecfdf5;
   --approve-fg: #059669;
   --destructive: #ef4444;

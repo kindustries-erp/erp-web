@@ -15,6 +15,7 @@ const menu = (target: Target): SpreadsheetContextMenuController => ({
   actions: Object.fromEntries(
     Object.values(Action).map((a) => [a, noop]),
   ) as Record<Action, () => void>,
+  isPivot: false,
   disabled: { [Action.FILTER_BY_VALUE]: target !== Target.CELL },
 });
 

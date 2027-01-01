@@ -59,8 +59,8 @@ export interface CasesGarageDetailDrawerProps {
   SourceDocumentViewer?: React.ComponentType<GarageSourceDocumentViewerProps>;
   /** Nhân bản phiếu (nút ở chân drawer); bỏ trống khi không có quyền tạo. */
   onClone?: () => void;
-  /** Mở đối chiếu thu chi bằng Excel của phiếu; bỏ trống khi không có quyền. */
-  onReconcile?: (target: { caseId: string; caseCode?: string }) => void;
+  /** Mở trang đối soát thu chi & hóa đơn của phiếu; bỏ trống khi không có quyền. */
+  onReconcile?: (target: { caseId: string }) => void;
 }
 
 export type GarageCaseDetailDrawerProps = CasesGarageDetailDrawerProps;
@@ -189,10 +189,7 @@ export function CasesGarageDetailDrawer({
         print={{ onPrint }}
         onOpenLinkedDocs={() => setLinkedDocsOpen(true)}
         onClone={onClone}
-        onReconcile={
-          onReconcile &&
-          (() => onReconcile({ caseId, caseCode: record?.caseCode }))
-        }
+        onReconcile={onReconcile && (() => onReconcile({ caseId }))}
         linkedDocsCount={badges?.documents}
         panels={buildGarageCaseDrawerPanels({
           caseId,

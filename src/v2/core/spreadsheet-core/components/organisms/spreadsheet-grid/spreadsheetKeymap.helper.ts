@@ -60,6 +60,14 @@ const META_SHIFT_KEYS: Record<string, SpreadsheetShortcut> = {
 };
 
 /**
+ * Đổi sheet. Chrome và Edge giữ Ctrl+PageUp/PageDown để đổi tab trình duyệt nên nhận cả khi có Shift.
+ */
+const SHEET_KEYS: Record<string, SpreadsheetShortcut> = {
+  pageup: SpreadsheetShortcut.PREV_SHEET,
+  pagedown: SpreadsheetShortcut.NEXT_SHEET,
+};
+
+/**
  * Phím tắt clipboard: không preventDefault và không xử lý ở keydown, để trình duyệt phát
  * sự kiện native `copy`/`cut`/`paste` (có `clipboardData`, chạy cả trên origin `http`).
  * Lưới xử lý các sự kiện này trong `useSpreadsheetGridClipboard`.
@@ -83,6 +91,7 @@ export function resolveSpreadsheetShortcut(
     if (e.shiftKey && e.key === "F2") return SpreadsheetShortcut.EDIT_NOTE;
     return e.shiftKey && e.key === " " ? SpreadsheetShortcut.SELECT_ROW : null;
   }
+  if (SHEET_KEYS[key]) return SHEET_KEYS[key];
   if (e.shiftKey) {
     if (
       e.code === "Equal" ||

@@ -1,5 +1,4 @@
 import * as React from "react";
-import toast from "react-hot-toast";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { spreadsheetPersonalApi } from "../../api/spreadsheetPersonalApi";
 import type {
@@ -10,6 +9,7 @@ import {
   useSpreadsheetPersonalMutations,
   useSpreadsheetPersonalListQuery,
 } from "../../api/useSpreadsheetPersonalQueries";
+import { notify } from "../../utils/notify";
 
 export function useSavedSpreadsheetsDrawer({
   open,
@@ -46,7 +46,7 @@ export function useSavedSpreadsheetsDrawer({
 
   const handleDuplicate = async (id: string) => {
     await duplicateMutation.mutateAsync(id);
-    toast.success(
+    notify.success(
       t("v2.spreadsheet.toast.duplicatedSuccess", "Đã nhân bản bảng tính"),
     );
   };
@@ -54,7 +54,9 @@ export function useSavedSpreadsheetsDrawer({
   const handleConfirmDelete = async () => {
     if (!deleteTarget) return;
     await removeMutation.mutateAsync(deleteTarget.id);
-    toast.success(t("v2.spreadsheet.toast.deletedSuccess", "Đã xóa bảng tính"));
+    notify.success(
+      t("v2.spreadsheet.toast.deletedSuccess", "Đã xóa bảng tính"),
+    );
     setDeleteTarget(null);
   };
 

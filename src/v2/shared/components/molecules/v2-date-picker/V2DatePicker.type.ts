@@ -19,6 +19,8 @@ interface V2DatePickerBaseProps {
   disabled?: boolean;
   className?: string;
   triggerClassName?: string;
+  /** Lớp thêm cho bảng lịch trên desktop (vd. đổi nền khi nằm trong ô bảng). */
+  panelClassName?: string;
   "aria-label"?: string;
 }
 

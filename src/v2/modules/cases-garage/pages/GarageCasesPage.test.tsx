@@ -361,7 +361,7 @@ describe("trang phiếu dịch vụ garage V2", () => {
   it("chọn nhiều phiếu đẩy tổng hợp subtotal lên store", async () => {
     useV2SelectionSummaryStore.setState({ owner: null, payload: null });
     renderAt("/cases-garage?tab=cases");
-    await screen.findByText("PDV2611-0001");
+    await screen.findAllByText("PDV2611-0001");
     const checkboxes = screen.getAllByRole("checkbox");
     expect(checkboxes.length).toBeGreaterThanOrEqual(2);
     fireEvent.click(checkboxes[1]);

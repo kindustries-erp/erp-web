@@ -14,6 +14,7 @@ import { SerialGenerationProgress } from "@/shared/components/SerialGenerationPr
 import { useSerialGenerationProgress } from "@/modules/goods-receipts-core/hooks/useSerialGenerationProgress";
 import { V2Toaster } from "@/v2/shared/components";
 import { V2PageFallback } from "@/v2/shared/components/atoms/v2-loading";
+import { useV2TablePreferencesReady } from "@/v2/shared/preferences/useV2TablePreferencesReady";
 import { useV2UiSettingsStore } from "@/v2/shared/stores/useV2UiSettingsStore";
 import { TopProgressBar } from "@/shared/components/TopProgressBar";
 import { V2AppContextMenu, V2DrawerFloatingDock } from "@/v2/shared/components";
@@ -48,6 +49,7 @@ import { PageKey } from "@/shared/types";
 import { AppProviders } from "@/v2/app/providers";
 import { resolvePublicTool } from "@/v2/app/router/publicTools.config";
 import { resolvePublicDeckKey } from "@/v2/app/router/publicDecks.config";
+import { resolveStandalonePage } from "@/v2/app/router/standalonePages.config";
 import { resolveLandingPage } from "@/v2/app/layouts/v2-app-layout/navigation/defaultPermittedPage";
 import { V2NavigationActionProvider } from "@/v2/shared/context/V2NavigationActionContext";
 import { redirectAppPath } from "@/core/config/appStore/redirectAppPath";
@@ -738,6 +740,8 @@ export default function App() {
   const openTabsKey = openTabs.map((t) => t.instanceId).join("|");
   const publicDeckKey = resolvePublicDeckKey();
 
+  const tablePreferencesReady = useV2TablePreferencesReady(profile?.id);
+
   useSerialGenerationProgress();
 
   useEffect(() => {
@@ -819,6 +823,7 @@ export default function App() {
       if (
         location.pathname.startsWith("/v2") ||
         resolvePublicDeckKey() ||
+        resolveStandalonePage(location.pathname) ||
         (!loggedIn && location.pathname === "/login")
       ) {
         return;
@@ -1007,6 +1012,8 @@ export default function App() {
 
   // Đang đổi người dùng: chờ quyền và tab mới khớp nhau rồi mới vẽ trang.
   if (isLoggedIn && switchingSession) return PAGE_FALLBACK;
+  // Bảng chỉ đọc cấu hình lúc dựng: chờ cấu hình từ máy chủ (tối đa 3 giây).
+  if (isLoggedIn && !tablePreferencesReady) return PAGE_FALLBACK;
 
   const currentPathNorm =
     typeof window !== "undefined" ? location.pathname.replace(/\/+$/, "") : "";
@@ -1026,6 +1033,19 @@ export default function App() {
   if (!isLoggedIn) {
     // URL và tab đích sau đăng nhập do `loginAction` đặt (applyLoginLanding).
     return <V2LoginPage />;
+  }
+
+  const StandalonePage = resolveStandalonePage(location.pathname);
+  if (StandalonePage) {
+    return (
+      <TooltipProvider>
+        <Suspense fallback={PAGE_FALLBACK}>
+          <StandalonePage />
+        </Suspense>
+        <TopProgressBar />
+        <V2Toaster />
+      </TooltipProvider>
+    );
   }
 
   return (

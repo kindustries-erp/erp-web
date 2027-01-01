@@ -34,6 +34,13 @@ export interface UseFormulaInputKeysParams {
   initialMode?: SpreadsheetEditMode;
 }
 
+/**
+ * React gộp `onSelect` vào chính lượt `keydown` khi con trỏ vừa đổi vì gõ nhanh. Lúc đó ô chưa nhận
+ * giá trị mới (vừa chọn gợi ý bằng Tab), đọc vị trí con trỏ sẽ ra số cũ và đè lên số đúng.
+ */
+export const isStaleSelect = (e: React.SyntheticEvent) =>
+  e.nativeEvent.type === "keydown";
+
 export interface UseFormulaInputKeysResult {
   assistContext: ActiveFormulaContext | null;
   assistIdx: number;

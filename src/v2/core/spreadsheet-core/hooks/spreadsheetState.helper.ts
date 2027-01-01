@@ -1,4 +1,8 @@
-import { SpreadsheetBorderLineStyle, SpreadsheetBorderPreset } from "../model";
+import {
+  copyCells,
+  SpreadsheetBorderLineStyle,
+  SpreadsheetBorderPreset,
+} from "../model";
 import {
   expandRangeCoords,
   formatCellAddress,
@@ -48,7 +52,7 @@ export function updateCellInSheet(
       : prev?.style;
 
   const note = prev?.note;
-  const nextCells = { ...sheet.cells };
+  const nextCells = copyCells(sheet.cells);
   if (nextRaw === "" && !nextStyle && !note) {
     delete nextCells[upper];
   } else {
@@ -67,7 +71,7 @@ export function applyStyleToRange(
   patch: Partial<CellStyle>,
 ): SpreadsheetSheet {
   const coords = expandRangeCoords(range.start, range.end);
-  const nextCells = { ...sheet.cells };
+  const nextCells = copyCells(sheet.cells);
   for (const { row, col } of coords) {
     const addr = formatCellAddress(row, col);
     const prev = nextCells[addr] ?? { raw: "" };
@@ -89,7 +93,7 @@ export function applyBorderToRange(
   },
 ): SpreadsheetSheet {
   const { minRow, maxRow, minCol, maxCol } = normalizeSelectionRange(range);
-  const nextCells = { ...sheet.cells };
+  const nextCells = copyCells(sheet.cells);
 
   for (let r = minRow; r <= maxRow; r += 1) {
     for (let c = minCol; c <= maxCol; c += 1) {
@@ -132,7 +136,7 @@ export function clearFormatInRange(
   range: SelectionRange,
 ): SpreadsheetSheet {
   const coords = expandRangeCoords(range.start, range.end);
-  const nextCells = { ...sheet.cells };
+  const nextCells = copyCells(sheet.cells);
   for (const { row, col } of coords) {
     const addr = formatCellAddress(row, col);
     const prev = nextCells[addr];
@@ -226,11 +230,12 @@ export function sortSheetByColumn(
     rowsWithData.push({ rowIdx: r, sortKey, data: rowData });
   }
 
+  const collator = new Intl.Collator("vi");
   rowsWithData.sort((a, b) => {
     const cmp =
       typeof a.sortKey === "number" && typeof b.sortKey === "number"
         ? a.sortKey - b.sortKey
-        : String(a.sortKey).localeCompare(String(b.sortKey), "vi");
+        : collator.compare(String(a.sortKey), String(b.sortKey));
     return direction === "asc" ? cmp : -cmp;
   });
 

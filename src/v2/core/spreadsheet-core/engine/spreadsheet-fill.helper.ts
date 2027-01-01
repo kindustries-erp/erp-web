@@ -1,3 +1,4 @@
+import { copyCells } from "./copy-cells.helper";
 import { SpreadsheetFillSeriesKind } from "../domain/enums/spreadsheet.enum";
 import type {
   CellRawData,
@@ -98,7 +99,7 @@ export function applyFillHandle(
   const forward = vertical ? t.maxRow > s.maxRow : t.maxCol > s.maxCol;
   const len = vertical ? s.maxRow - s.minRow + 1 : s.maxCol - s.minCol + 1;
   const lines = vertical ? [s.minCol, s.maxCol] : [s.minRow, s.maxRow];
-  const cells = { ...sheet.cells };
+  const cells = copyCells(sheet.cells);
 
   for (let line = lines[0]; line <= lines[1]; line += 1) {
     const src: (CellRawData | undefined)[] = Array.from(
@@ -167,7 +168,7 @@ export function fillSelectionWithRaw(
 ): SpreadsheetSheet {
   const { minRow, maxRow, minCol, maxCol } = normalizeSelectionRange(selection);
   const anchor = selection.start;
-  const cells = { ...sheet.cells };
+  const cells = copyCells(sheet.cells);
   for (let r = minRow; r <= maxRow; r += 1) {
     for (let c = minCol; c <= maxCol; c += 1) {
       const addr = formatCellAddress(r, c);

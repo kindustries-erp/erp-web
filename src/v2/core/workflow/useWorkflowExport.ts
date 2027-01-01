@@ -2,7 +2,10 @@ import { useCallback, useState } from "react";
 
 import { jsPDF } from "jspdf";
 
-import { loadGuideFonts, registerGuideFonts } from "./guide/guidePdfFonts";
+import {
+  loadV2PdfFonts,
+  registerV2PdfFonts,
+} from "@/v2/shared/utils/v2PdfFonts";
 import { renderGuideVectorPdf } from "./guide/guidePdfVector";
 import {
   addPngToPdf,
@@ -57,7 +60,7 @@ export function useWorkflowExport() {
     ) => {
       setExporting(true);
       try {
-        const fonts = guide ? await loadGuideFonts(signal) : null;
+        const fonts = guide ? await loadV2PdfFonts(signal) : null;
         if (signal?.aborted) {
           throw new DOMException("Export aborted", "AbortError");
         }
@@ -74,7 +77,7 @@ export function useWorkflowExport() {
         });
         addPngToPdf(pdf, dataUrl, fitted);
         if (guide && fonts) {
-          registerGuideFonts(pdf, fonts);
+          registerV2PdfFonts(pdf, fonts);
           renderGuideVectorPdf(pdf, guide.units, {
             headerTitle: guide.headerTitle,
             pageLabel: guide.pageLabel,
@@ -98,12 +101,12 @@ export function useWorkflowExport() {
     ) => {
       setExporting(true);
       try {
-        const fonts = await loadGuideFonts(signal);
+        const fonts = await loadV2PdfFonts(signal);
         if (signal?.aborted) {
           throw new DOMException("Export aborted", "AbortError");
         }
         const pdf = new jsPDF({ unit: "mm", format: "a4" });
-        registerGuideFonts(pdf, fonts);
+        registerV2PdfFonts(pdf, fonts);
         renderGuideVectorPdf(pdf, guide.units, {
           headerTitle: guide.headerTitle,
           pageLabel: guide.pageLabel,

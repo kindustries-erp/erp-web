@@ -10,6 +10,7 @@ import {
   SpreadsheetContextTarget,
   type CellCoord,
   type EvaluatedCell,
+  SPREADSHEET_DEFAULT_COL_WIDTH,
 } from "../../../model";
 import { measureCellText } from "../../../utils/measureCellText";
 import {
@@ -48,7 +49,7 @@ export interface UseSpreadsheetGridParams
   ) => void;
 }
 
-export const DEFAULT_COL_WIDTH = 112;
+export const DEFAULT_COL_WIDTH = SPREADSHEET_DEFAULT_COL_WIDTH;
 /** Độ rộng cột số dòng (`w-11`), mốc `left` cho cột cố định. */
 export const ROW_HEADER_WIDTH = 44;
 /** Đệm ngang khi tự giãn cột: px-1.5 hai bên + viền; thêm chỗ cho nút lọc. */

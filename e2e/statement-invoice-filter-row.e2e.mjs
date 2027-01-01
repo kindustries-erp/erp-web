@@ -11,6 +11,7 @@ import {
   SHOTS,
   WEB,
 } from "./file-attachments-helpers.mjs";
+import { findWorkingMonth } from "./e2e-working-month.mjs";
 import { createFlowPage, newSharpPage } from "./flow-page.mjs";
 import { FLOWS } from "./statement-invoice-filter-row.flows.mjs";
 
@@ -46,6 +47,7 @@ const ALL_VIEW = "Tất cả cột";
 const RECONCILE = "Đối soát hóa đơn";
 
 const call = apiCall(await apiLogin(EMAIL));
+const working = await findWorkingMonth(call);
 const get = async (path) => {
   const r = await call("GET", path);
   if (r.status !== 200) throw new Error(`${path}: ${r.status}`);
@@ -123,6 +125,7 @@ try {
   const rows = (await get(`${CASHFLOW}?sourceType=BANK&pageSize=100`)).items;
   const accountId = rows.find((r) => r.bankAccountId)?.bankAccountId;
   page = await newSharpPage(session.browser, session.page);
+  await working.apply(page);
   page.setDefaultTimeout(20000);
   page.on("pageerror", (e) => errors.push(e.message));
 
@@ -237,22 +240,11 @@ try {
       (await viewButton().innerText()).includes("Tổng quan"),
   );
 
-  // Trang chỉ nạp cấu hình từ máy chủ khi đăng nhập, nên đặt thẳng vào bản lưu trên trình duyệt
-  await page.evaluate(
-    ([id, prefs]) => {
-      const key = "v2_table_preferences";
-      const store = JSON.parse(localStorage.getItem(key));
-      store.state.tables[id] = prefs;
-      localStorage.setItem(key, JSON.stringify(store));
-    },
-    [
-      BANK,
-      {
-        columns: { visibility: { balance: false }, order: [], sizing: {} },
-        views: { customViews: [], pinnedFilters: ["transDate"] },
-      },
-    ],
-  );
+  // Mỗi lần mở trang, cấu hình được tải lại từ máy chủ
+  await setPrefs(BANK, {
+    columns: { visibility: { balance: false }, order: [], sizing: {} },
+    views: { customViews: [], pinnedFilters: ["transDate"] },
+  });
   await open("/cashflow-management?tab=bank", "transDate");
   const old = await headers();
   check(

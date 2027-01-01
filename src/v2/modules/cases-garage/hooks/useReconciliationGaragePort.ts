@@ -3,6 +3,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { saveBlob } from "@/v2/core/export-jobs";
 import type {
   ReconciliationChange,
+  ReconciliationDiff,
+  ReconciliationHistoryPort,
   ReconciliationPort,
 } from "@/v2/core/reconciliation";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
@@ -16,6 +18,7 @@ import {
 } from "../domain/caseReconciliation.rule";
 import type {
   GarageReconApiChange,
+  GarageReconApiDiff,
   GarageReconLinkTarget,
 } from "../domain/caseReconciliation.type";
 import "../reconciliationGarage.locale";
@@ -33,10 +36,24 @@ const mapAll = (
 ): ReconciliationChange[] =>
   changes.map((c) => toReconciliationChange(c, formatAmount, targetLabel));
 
+/** Kết quả xem trước của API sang dạng của core. */
+export const toGarageReconDiff = (
+  diff: GarageReconApiDiff,
+  targetLabel: (target: GarageReconLinkTarget) => string,
+): ReconciliationDiff => ({
+  ...diff,
+  changes: mapAll(diff.changes, targetLabel),
+  review: diff.review ? toReconciliationReview(diff.review) : undefined,
+});
+
+/** Garage chỉ đối soát trên web nên không có tải file và nạp file. */
+export type GarageReconPort = ReconciliationHistoryPort &
+  Pick<ReconciliationPort, "apply">;
+
 /** Nối core đối chiếu với API đối chiếu thu chi phiếu dịch vụ (không theo chi nhánh). */
 export function useReconciliationGaragePort({
   caseId,
-}: ReconciliationGarageScope): ReconciliationPort {
+}: ReconciliationGarageScope): GarageReconPort {
   const client = useQueryClient();
   const { t } = useV2Translation();
   return React.useMemo(() => {
@@ -45,19 +62,6 @@ export function useReconciliationGaragePort({
     return {
       queryKey: [...casesKeys.all, "reconciliation", caseId ?? null],
       textScope: GARAGE_RECON_TEXT_SCOPE,
-      exportFile: async ({ dateFrom, dateTo }) => {
-        const scope = caseId ? { caseId } : { dateFrom, dateTo };
-        const { blob, fileName } = await api.exportFile(scope);
-        saveBlob(blob, fileName);
-      },
-      preview: async (file) => {
-        const diff = await api.preview(file);
-        return {
-          ...diff,
-          changes: mapAll(diff.changes, label),
-          review: diff.review ? toReconciliationReview(diff.review) : undefined,
-        };
-      },
       apply: async (batchId, changeIds) =>
         (await api.apply(batchId, changeIds)).data,
       history: (page) => api.history(page, caseId),
@@ -78,6 +82,6 @@ export function useReconciliationGaragePort({
         };
       },
       onDataChanged: () => void invalidateCaseData(client),
-    } satisfies ReconciliationPort;
+    } satisfies GarageReconPort;
   }, [client, caseId, t]);
 }
