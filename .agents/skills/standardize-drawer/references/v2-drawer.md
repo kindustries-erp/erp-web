@@ -95,6 +95,7 @@
 3. **Esc Key & Click Outside Priority Guard**:
    - Chỉ duy nhất Drawer đang hiển thị ở trên cùng (`isTopmost === true`) mới lắng nghe sự kiện phím `Escape` và click outside overlay.
    - Bấm `Escape` lần 1 chỉ đóng Drawer con trên cùng, phục hồi Drawer cha nguyên vẹn.
+   - Có hộp thoại, popover, combobox hoặc menu mở phía trên thì Esc thuộc về lớp đó; drawer bỏ qua nhờ `isEscapeClaimed` (`shared/utils/escapeLayer.ts`). Test: `desktop/V2StandardDrawer.escape-layer.test.tsx`, E2E `e2e:v2-esc-layers`.
 
 ---
 

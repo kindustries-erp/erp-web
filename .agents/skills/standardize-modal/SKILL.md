@@ -103,6 +103,8 @@ className={cn(
 ## 4. Keyboard & Focus Management
 
 - **Esc to Close**: `<Dialog>` tự động xử lý đóng khi nhấn phím `Escape`.
+- **Esc theo lớp (KINDU-7103)**: Esc chỉ đóng lớp trên cùng. `DialogContent`, `PopoverContent`, `DropdownMenuContent` (`src/v2/shared/ui`), `V2BottomSheet`, `V2AutocompleteInput` và hai menu chuột phải đánh dấu sự kiện bằng `src/v2/shared/utils/escapeLayer.ts`; drawer bỏ qua Esc đã có dấu. Lớp nổi mới dùng thẳng Radix hoặc tự nghe phím thì phải gọi `withEscapeClaim` hoặc `claimEscape` (nghe ở `window`, pha capture). Không dựa vào `defaultPrevented`, không `stopPropagation` ở popover.
+- **Phiên bản Radix**: `package.json` ép `react-dismissable-layer` 1.1.19, nên popover (1.1.23) và dropdown-menu (2.1.24) phải cùng đợt phát hành. Lệch bản thì popover mở trong drawer không nhận được Esc.
 - **Focus Management**: `<Dialog>` tự động trap focus và auto-focus vào input đầu tiên (hoặc có thể dùng `ref.current?.focus()` trong `useEffect` khi modal mở).
 - **Global Shortcut (`Ctrl/Cmd + K`)**: Dành riêng cho Command Palette / Universal Search, đăng ký listener tại root layout/topbar.
 

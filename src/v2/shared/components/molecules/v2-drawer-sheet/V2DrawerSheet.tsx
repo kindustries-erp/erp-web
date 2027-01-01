@@ -7,6 +7,7 @@ import {
 } from "@/v2/shared/ui/sheet";
 import { FLOATING_OVERLAY_CLASS } from "@/v2/shared/ui/floating-surface";
 import { cn } from "@/v2/shared/utils/cn";
+import { isEscapeClaimed } from "@/v2/shared/utils/escapeLayer";
 import type { V2DrawerSheetProps } from "./V2DrawerSheet.type";
 
 /** Vỏ Sheet dùng chung cho drawer: nối Esc/bấm nền vào onRequestClose và có tiêu đề sr-only */
@@ -73,7 +74,8 @@ export const V2DrawerSheet: React.FC<V2DrawerSheetProps> = ({
           e.preventDefault();
         }}
         onEscapeKeyDown={(e) => {
-          if (blockDismiss || disableEscapeDismiss) e.preventDefault();
+          if (blockDismiss || disableEscapeDismiss || isEscapeClaimed(e))
+            e.preventDefault();
         }}
       >
         <SheetTitle className="sr-only">{title}</SheetTitle>

@@ -2,6 +2,7 @@ import * as React from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import { cn } from "@/v2/shared/utils/cn";
+import { withEscapeClaim } from "@/v2/shared/utils/escapeLayer";
 import {
   MODAL_OVERLAY_CLASS,
   MODAL_SHADOW_CLASS,
@@ -53,6 +54,7 @@ const DialogContent = React.forwardRef<
       overlayClassName,
       overlayStyle,
       closeAriaLabel = "Close dialog",
+      onEscapeKeyDown,
       ...props
     },
     ref,
@@ -77,6 +79,7 @@ const DialogContent = React.forwardRef<
           className,
         )}
         {...props}
+        onEscapeKeyDown={withEscapeClaim(onEscapeKeyDown)}
       >
         {children}
         {!hideCloseButton && (
