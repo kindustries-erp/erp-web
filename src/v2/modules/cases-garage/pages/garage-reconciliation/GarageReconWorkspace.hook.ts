@@ -1,10 +1,17 @@
 import * as React from "react";
-import type { SheetGridEdit } from "@/v2/core/reconciliation";
+import {
+  useReconciliationDraft,
+  type ReconciliationTranslate,
+  type SheetGridEdit,
+} from "@/v2/core/reconciliation";
 import { useViewport } from "@/v2/shared/hooks/useViewport";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
+import { garageReconWebApi } from "../../api/reconciliationGarageApi";
 import type {
   GarageReconLinkKey,
+  GarageReconUiState,
   GarageReconWebView,
+  SetGarageReconUi,
 } from "../../domain/garageReconWeb.type";
 import { computeGarageRecon } from "../../domain/garageReconWebCalc.rule";
 import {
@@ -15,17 +22,10 @@ import {
   setDraftCell,
 } from "../../domain/garageReconWebDraft.rule";
 import { linkTarget } from "../../domain/garageReconWebSheet.rule";
-import { useGarageReconDraft } from "../../hooks/useGarageReconDraft";
-import type {
-  GarageReconUiState,
-  SetGarageReconUi,
-} from "../../domain/garageReconUi.type";
 import { createGarageReconCells } from "./garageReconCells";
 import { sheetTitle } from "./garageReconTitle";
 import { useGarageReconRowTools } from "./useGarageReconRowTools";
 import { useGarageReconSheetView } from "./useGarageReconSheetView";
-
-type Translate = (key: string, vars?: Record<string, unknown>) => string;
 
 // Trang chạy qua http nội bộ thì trình duyệt không có `randomUUID`.
 const newRowKey = () =>
@@ -39,18 +39,18 @@ export function useGarageReconWorkspace(
   setUi: SetGarageReconUi,
   canUpdate: boolean,
   canRelink: Record<GarageReconLinkKey, boolean>,
-  k: Translate,
+  k: ReconciliationTranslate,
 ) {
   const { isMobile } = useViewport();
   const showToast = useV2ToastStore((s) => s.showToast);
-  const draft = useGarageReconDraft(view);
+  const draft = useReconciliationDraft(view, garageReconWebApi.saveDraft);
   const [removing, setRemoving] = React.useState<string | null>(null);
   const canFill = canUpdate && !isMobile;
   const computed = React.useMemo(
     () => computeGarageRecon(view, draft.draft),
     [view, draft.draft],
   );
-  const sheetView = useGarageReconSheetView({
+  const { sheetView, editedRowIds } = useGarageReconSheetView({
     view,
     computed,
     draft: draft.draft,
@@ -99,7 +99,8 @@ export function useGarageReconWorkspace(
     ...sheetTitle(view, k),
     canFill,
     isMobile,
-    ...sheetView,
+    sheetView,
+    editedRowIds,
     filled: countFilledRows(draft.draft),
     ...cells,
     ...rowTools,

@@ -133,6 +133,7 @@
     "e2e:cashflow-b03-guide": "node e2e/cashflow-b03-guide.e2e.mjs",
     "e2e:financial-statements-guide": "node e2e/financial-statements-guide.e2e.mjs",
     "e2e:cashflow-netoff-v2": "node e2e/cashflow-netoff-v2.e2e.mjs",
+    "e2e:finance-web-reconciliation": "node e2e/finance-web-reconciliation.e2e.mjs",
     "e2e:garage-web-reconciliation": "node e2e/garage-web-reconciliation.e2e.mjs",
     "e2e:garage-cashflow-v2": "node e2e/garage-cashflow-v2.e2e.mjs",
     "e2e:home": "bun e2e/home.e2e.mjs",

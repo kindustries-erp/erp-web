@@ -3,9 +3,9 @@ import {
   formatCellAddress,
   formatSelectionRef,
   normalizeSelectionRange,
+  useGridKeyFallback,
   useSpreadsheetFillDrag,
   type CellCoord,
-  type SelectionRange,
 } from "@/v2/core/spreadsheet-core";
 import { pinnedOffsets } from "../../../domain/rules/sheetGrid.rule";
 import {
@@ -25,6 +25,7 @@ import { useSheetGridEditing } from "./useSheetGridEditing";
 import { useSheetGridEdits } from "./useSheetGridEdits";
 import { useSheetGridKeyboard } from "./useSheetGridKeyboard";
 import { useSheetGridMenu } from "./useSheetGridMenu";
+import { useSheetGridOpening } from "./useSheetGridOpening";
 import { useSheetGridSelection } from "./useSheetGridSelection";
 import { useSheetGridViewport } from "./useSheetGridViewport";
 
@@ -50,29 +51,19 @@ export function useReconciliationSheetGrid(
   });
   const grid = useSheetGridSelection(latest, scrollRef, latestOffsets);
   const columnDrag = useSheetGridColumnDrag(latest, scrollRef, grid);
-  const { select, reset, focusGrid, current } = grid;
+  const { select, focusGrid } = grid;
   const { editing, setEditing, open, move, actions } = useSheetGridEditing(
     latest,
     grid,
   );
 
-  const lastSelections = React.useRef(
-    new Map<string | undefined, SelectionRange>(),
-  );
-  React.useLayoutEffect(() => {
-    const memory = lastSelections.current;
-    const saved = memory.get(sheetKey);
-    reset();
-    setEditing(null);
-    if (scrollRef.current) {
-      scrollRef.current.scrollTop = 0;
-      scrollRef.current.scrollLeft = 0;
-    }
-    if (saved) select(saved);
-    return () => {
-      if (current.current) memory.set(sheetKey, current.current);
-    };
-  }, [sheetKey, reset, select, current, setEditing, scrollRef]);
+  const autoPicked = useSheetGridOpening({
+    sheetKey,
+    hasRows: rows.length > 0,
+    scrollRef,
+    grid,
+    setEditing,
+  });
 
   // Chỉ cuộn khi đổi hàng đích, không cuộn lại mỗi lần số liệu tính lại.
   React.useEffect(() => {
@@ -115,6 +106,11 @@ export function useReconciliationSheetGrid(
     editing: editing !== null,
     onOpen: open,
   });
+  useGridKeyFallback({
+    gridRef: scrollRef,
+    onKeyDown: keyboard.onKeyDown,
+    disabled: editing !== null,
+  });
   const menu = useSheetGridMenu({ props, grid, selection: target, edits });
   const active = selection?.start;
   const editable = (row: number, col: number) =>
@@ -129,6 +125,8 @@ export function useReconciliationSheetGrid(
   return {
     scrollRef,
     selection,
+    /** Ô do trang tự chọn lúc mở: chưa hiện thẻ tóm tắt, để không che bảng. */
+    autoPicked,
     /** Vùng đang tô; lúc kéo nút góc là vùng sẽ chép tới. */
     range: shown,
     window: viewport.window,

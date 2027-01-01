@@ -28,6 +28,9 @@ export interface SheetGridCellEditorProps {
   onCancel: () => void;
 }
 
+/** Vẽ hàng nghìn lựa chọn thì mở ô mất hơn một giây; phần sau vẫn tìm được bằng cách gõ. */
+const MAX_OPTIONS = 200;
+
 const stepOf = (event: React.KeyboardEvent): SheetGridStep | null => {
   if (event.key === "Enter") return event.shiftKey ? "up" : "down";
   if (event.key === "Tab") return event.shiftKey ? "left" : "right";
@@ -87,8 +90,8 @@ export const SheetGridCellEditor: React.FC<SheetGridCellEditorProps> = ({
     return (
       <V2Combobox
         aria-label={ariaLabel}
-        value={value === null ? null : String(value)}
-        options={filterSheetOptions(shown, query)}
+        value={editor.current ?? (value === null ? null : String(value))}
+        options={filterSheetOptions(shown, query).slice(0, MAX_OPTIONS)}
         clientFilter={false}
         searchDebounceMs={0}
         onSearchChange={setQuery}

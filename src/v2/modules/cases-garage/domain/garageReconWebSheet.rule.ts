@@ -2,6 +2,7 @@ import {
   EMPTY_SHEET_VIEW,
   applySheetView,
   sumSheetRows,
+  type ReconciliationDocumentScope,
   type SheetGridBadge,
   type SheetGridColumn,
   type SheetGridFlow,
@@ -11,6 +12,7 @@ import type {
   GarageReconComputed,
   GarageReconRecord,
   GarageReconSheetKey,
+  GarageReconUiState,
   GarageReconWebColumn,
   GarageReconWebView,
 } from "./garageReconWeb.type";
@@ -21,11 +23,9 @@ import {
   splitFlowColumns,
   type GarageReconFlowColumn,
 } from "./garageReconWebFlow.rule";
-import type { GarageReconUiState } from "./garageReconUi.type";
 
-export type GarageReconVerdictFilter = "all" | "open" | "matched";
-/** Ba sheet chứng từ: mọi chứng từ tải về, hay chỉ trong kỳ đối soát. */
-export type GarageReconDocumentScope = "year" | "period";
+/** Kết luận lọc được ở sheet Đối soát. */
+export const GARAGE_RECON_VERDICTS = ["all", "open", "matched"];
 
 const PX_PER_CHAR = 7;
 const CELL_PADDING = 18;
@@ -89,7 +89,7 @@ export const visibleSheets = ({ sheets, access }: GarageReconWebView) =>
 /** Hàng đang điền luôn giữ lại, để hàng vừa khớp không biến mất dưới tay người điền. */
 export const filterByVerdict = (
   rows: GarageReconRecord[],
-  filter: GarageReconVerdictFilter,
+  filter: string,
   hasDraft: (id: string) => boolean,
 ) =>
   filter === "all"
@@ -226,7 +226,7 @@ export const scopeDocuments = (
   view: GarageReconWebView,
   sheet: GarageReconSheetKey,
   rows: GarageReconRecord[],
-  scope: GarageReconDocumentScope,
+  scope: ReconciliationDocumentScope,
 ) =>
   scope === "year" || !hasDocumentScope(view, sheet)
     ? rows

@@ -1,8 +1,6 @@
 import type {
   ReconciliationBatch,
-  ReconciliationExportInput,
   ReconciliationHistoryPage,
-  ReconciliationDiff,
   ReconciliationRevertResult,
 } from "@/v2/core/reconciliation";
 import { flowRequest } from "@/v2/shared/api/flowResult";
@@ -31,30 +29,6 @@ async function readBlobError(error: unknown): Promise<never> {
 }
 
 export const reconciliationFinanceApi = {
-  exportFile: async (
-    sourceType: CashflowSourceType,
-    { accountId, dateFrom, dateTo }: ReconciliationExportInput,
-  ) => {
-    const { data } = await v2HttpClient
-      .post<Blob>(
-        `${RECONCILIATION_FINANCE_BASE}/export`,
-        { sourceType, accountId: accountId ?? undefined, dateFrom, dateTo },
-        { responseType: "blob" },
-      )
-      .catch(readBlobError);
-    return data;
-  },
-  preview: async (file: File) => {
-    const form = new FormData();
-    form.append("file", file, file.name);
-    const { data } = await v2HttpClient.post<ReconciliationDiff>(
-      `${RECONCILIATION_FINANCE_BASE}/preview`,
-      form,
-      // v2HttpClient mặc định JSON: thiếu header này axios biến FormData thành JSON.
-      { headers: { "Content-Type": "multipart/form-data" } },
-    );
-    return data;
-  },
   /** Lệnh ghi trả `FlowResult`; số liệu đổi sau xem trước thì 400 kèm `issues`. */
   apply: (batchId: string, changeIds: string[]) =>
     flowRequest<{ batchId: string; applied: number }>({

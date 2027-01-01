@@ -13,18 +13,13 @@ import {
   type EvalGrid,
   type FormulaFn,
 } from "./formula-values.helper";
+import { exactPosition, matchingPositions } from "./formula-index.helper";
 
 const fail = (code: FormulaErrorCode): never => {
   throw new FormulaEvalError(code);
 };
 
 const isBlank = (v: CellScalarValue) => v === null || v === "";
-
-/** So khớp chính xác kiểu Excel: số so số, chữ không phân biệt hoa thường. */
-function valuesEqual(a: CellScalarValue, b: CellScalarValue): boolean {
-  if (typeof a === "number" || typeof b === "number") return a === b;
-  return toText(a).toLowerCase() === toText(b).toLowerCase();
-}
 
 /** So sánh để dò gần đúng: số < chữ < logic (như Excel); ô trống trả null (bỏ qua). */
 function compareValues(a: CellScalarValue, b: CellScalarValue): number | null {
@@ -45,7 +40,7 @@ function findPosition(
   target: CellScalarValue,
   mode: number,
 ): number {
-  if (mode === 0) return values.findIndex((v) => valuesEqual(v, target));
+  if (mode === 0) return exactPosition(values, target);
   const exact = values.findIndex((v) => compareValues(v, target) === 0);
   if (exact >= 0) return exact;
   let best = -1;
@@ -151,7 +146,14 @@ export const LOOKUP_FUNCTIONS: Record<string, FormulaFn> = {
 
   COUNTIFS: (args) => {
     const length = toValues(args[0]).length;
-    return ifsMatches(args, 0, length).filter(Boolean).length;
+    if (args.length % 2) fail(FormulaErrorCode.VALUE);
+    const pairs: [CellScalarValue[], CellScalarValue][] = [];
+    for (let p = 0; p < args.length; p += 2) {
+      const range = toValues(args[p]);
+      if (range.length !== length) fail(FormulaErrorCode.VALUE);
+      pairs.push([range, requireScalar(args[p + 1])]);
+    }
+    return matchingPositions(length, pairs).length;
   },
 
   AVERAGEIFS: (args) => {

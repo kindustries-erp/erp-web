@@ -65,6 +65,8 @@ export interface ReconciliationSheetGridProps {
   onStepSheet?: (step: 1 | -1) => void;
   onOpenLink?: (rowId: string, key: string) => void;
   onRemoveRow?: (rowId: string) => void;
+  /** Bấm nút nhận ở ô có `suggestion`. */
+  onAcceptSuggestion?: (rowId: string, key: string) => void;
   /** Hàng có ô sẽ ghi: tô nền và số dòng. */
   editedRowIds?: ReadonlySet<string>;
   /** Mục chuột phải riêng của hàng. */

@@ -1,5 +1,8 @@
 import * as React from "react";
-import { ReconciliationHistoryPanel } from "@/v2/core/reconciliation";
+import {
+  ReconciliationHistoryPanel,
+  scopedReconciliationText,
+} from "@/v2/core/reconciliation";
 import { V2StandardDrawer } from "@/v2/shared/components";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { announceGarageReconApplied } from "../../hooks/useGarageReconTabSync";
@@ -23,6 +26,7 @@ export const GarageReconHistoryDrawer: React.FC<
   GarageReconHistoryDrawerProps
 > = ({ open, onClose, caseId, canRevert, onReverted }) => {
   const { t } = useV2Translation();
+  const k = scopedReconciliationText(t, GARAGE_RECON_TEXT_SCOPE);
   const source = useReconciliationGaragePort({ caseId });
   const port = {
     ...source,
@@ -37,7 +41,7 @@ export const GarageReconHistoryDrawer: React.FC<
       open={open}
       onClose={onClose}
       mode="view"
-      title={t(`${GARAGE_RECON_TEXT_SCOPE}.drawer.history`)}
+      title={k("drawer.history")}
       layout="1-column"
       size="lg"
     >

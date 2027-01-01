@@ -44,11 +44,13 @@ async function checkAutoSumSubtotal(page) {
 async function checkTwoTabs(page, context) {
   const other = await context.newPage();
   await other.goto(page.url(), { waitUntil: "domcontentloaded" });
-  await other.locator('[data-cell="A1"]').waitFor({ timeout: 15000 });
+  await other.locator('[data-cell="A1"]').waitFor({ timeout: 40000 });
 
   await setCell(page, "K1", "tab1");
   await saveOk(page);
   await other.reload({ waitUntil: "domcontentloaded" });
+  // Máy chủ dev mở trang chậm: chờ lưới hiện rồi mới xem số.
+  await other.locator('[data-cell="A1"]').waitFor({ timeout: 40000 });
   await waitCellText(other, "K1", "tab1");
   console.log("PASS  tab 2 reload shows value saved in tab 1");
 

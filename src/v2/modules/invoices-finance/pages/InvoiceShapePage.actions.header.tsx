@@ -4,6 +4,7 @@ import {
   Download,
   FileCheck2,
   FileText,
+  GitCompareArrows,
   KeyRound,
   Link2,
   RefreshCw,
@@ -19,7 +20,8 @@ export type InvoiceHeaderOverlay =
   | "exportFiles"
   | "portalLogin"
   | "originalPdf"
-  | "matchAdjustments";
+  | "matchAdjustments"
+  | "reconcile";
 
 export interface InvoiceHeaderActionsProps {
   t: Translate;
@@ -27,6 +29,8 @@ export interface InvoiceHeaderActionsProps {
   onOpen: (overlay: InvoiceHeaderOverlay) => void;
   /** Có lượt đồng bộ đang chạy (kể cả chạy nền, cron): icon xoay kèm chấm báo */
   syncRunning?: boolean;
+  /** Xem được sao kê hoặc sổ quỹ nên đối soát được. */
+  canReconcile?: boolean;
 }
 
 const icon = "h-4 w-4";
@@ -53,6 +57,7 @@ export const InvoiceHeaderActions: React.FC<InvoiceHeaderActionsProps> = ({
   canUpdate,
   onOpen,
   syncRunning = false,
+  canReconcile = false,
 }) => {
   const k = (key: string, fallback: string) =>
     t(`v2.invoicesSync.header.${key}`, fallback);
@@ -72,6 +77,16 @@ export const InvoiceHeaderActions: React.FC<InvoiceHeaderActionsProps> = ({
           icon: <FileText className={icon} />,
           onClick: () => onOpen("exportFiles"),
         },
+        ...(canReconcile
+          ? [
+              {
+                key: "reconcile",
+                label: k("reconcile", "Đối soát với sao kê"),
+                icon: <GitCompareArrows className={icon} />,
+                onClick: () => onOpen("reconcile"),
+              },
+            ]
+          : []),
       ],
     },
     {

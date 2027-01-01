@@ -55,7 +55,7 @@ export interface UseSpreadsheetGridKeysParams {
   onInsertCols?: () => void;
   /** Shift+F2: thêm/sửa ghi chú ô đang chọn. */
   onEditNote?: () => void;
-  /** Ctrl+Shift+PageUp / PageDown: sang sheet trước, sheet sau. */
+  /** Alt+↑/↓, Ctrl+Shift+PageUp / PageDown: sang sheet trước, sheet sau. */
   onStepSheet?: (step: 1 | -1) => void;
 }
 

@@ -314,4 +314,38 @@ describe("SpreadsheetGrid", () => {
     expect(a2.className.split(/\s+/)).not.toContain("border-r");
     expect(b1.className.split(/\s+/)).not.toContain("border-b");
   });
+
+  it("mở trang và đổi sheet: lưới nhận phím ngay, không cần bấm ô", () => {
+    const onSelect = vi.fn();
+    const onStepSheet = vi.fn();
+    const props = baseProps({ onSelect, onStepSheet });
+    const { rerender } = render(
+      <>
+        <button>Sheet2</button>
+        <SpreadsheetGrid {...props} />
+      </>,
+    );
+    expect(gridEl()).toHaveFocus();
+    // Bấm tên sheet: con trỏ nằm ở nút, sheet đổi thì về lưới.
+    screen.getByText("Sheet2").focus();
+    rerender(
+      <>
+        <button>Sheet2</button>
+        <SpreadsheetGrid {...props} sheet={{ ...sheet, id: "s2" }} />
+      </>,
+    );
+    expect(gridEl()).toHaveFocus();
+    // Bấm lại đúng sheet đang mở: mũi tên vẫn về lưới.
+    screen.getByText("Sheet2").focus();
+    fireEvent.keyDown(document.activeElement!, { key: "ArrowDown" });
+    expect(onSelect).toHaveBeenCalledWith({
+      start: { row: 1, col: 0 },
+      end: { row: 1, col: 0 },
+    });
+    fireEvent.keyDown(document.activeElement!, {
+      key: "ArrowDown",
+      altKey: true,
+    });
+    expect(onStepSheet).toHaveBeenCalledWith(1);
+  });
 });

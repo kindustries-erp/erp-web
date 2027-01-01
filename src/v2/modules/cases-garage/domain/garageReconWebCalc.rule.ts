@@ -14,10 +14,10 @@ import { hasFills, isAddedDraftRow } from "./garageReconWebDraft.rule";
  * (`reconciliation-garage-work-formulas.helper.ts`); máy chủ vẫn quyết định lúc Kiểm tra.
  */
 const TOLERANCE = 1;
-const NO_DEBT = "Chưa có công nợ";
-const MATCHED = "Khớp";
+export const GARAGE_RECON_NO_DEBT = "Chưa có công nợ";
+export const GARAGE_RECON_MATCHED = "Khớp";
 const BANK_METHOD = "chuyển khoản";
-const COMMISSION = "Chi hoa hồng";
+export const GARAGE_RECON_COMMISSION = "Chi hoa hồng";
 
 const num = (value: unknown) => Number(value ?? 0) || 0;
 const str = (value: unknown) => String(value ?? "").trim();
@@ -27,9 +27,13 @@ const limit = (value: unknown) =>
 
 export const isReceivable = (category: unknown) =>
   str(category).startsWith("Thu");
+/** Các hàng cùng phiếu, hạng mục và đối tượng là một khoản. */
+export const garageGroupKey = (cells: GarageReconCells) =>
+  [cells.caseCode, cells.category, cells.party].map(lower).join("|");
 /** Kết luận còn việc phải làm luôn kết thúc bằng ". ". */
 export const isOpenVerdict = (verdict: string) => verdict.endsWith(". ");
-export const isMatchedVerdict = (verdict: string) => verdict === MATCHED;
+export const isMatchedVerdict = (verdict: string) =>
+  verdict === GARAGE_RECON_MATCHED;
 
 interface Group {
   need: number;
@@ -107,7 +111,7 @@ function groupVerdict(cells: GarageReconCells, g: Group): string {
   if (!str(cells.category) || !str(cells.party)) {
     return "Điền hạng mục và đối tượng. ";
   }
-  if (g.need === 0 && g.cash === 0) return NO_DEBT;
+  if (g.need === 0 && g.cash === 0) return GARAGE_RECON_NO_DEBT;
   const isIn = isReceivable(cells.category);
   const left = num(cells.left);
   return (
@@ -116,7 +120,7 @@ function groupVerdict(cells: GarageReconCells, g: Group): string {
       left < -TOLERANCE ? (isIn ? "Thu dư. " : "Chi dư. ") : "",
       g.noStatement > TOLERANCE ? "Thiếu sao kê. " : "",
       num(cells.noInvoice) > TOLERANCE ? "Thiếu hóa đơn. " : "",
-    ].join("") || MATCHED
+    ].join("") || GARAGE_RECON_MATCHED
   );
 }
 
@@ -158,9 +162,7 @@ function computeWork(view: GarageReconWebView, draft: GarageReconDraftRow[]) {
   };
 
   for (const r of rows) {
-    const key = [r.cells.caseCode, r.cells.category, r.cells.party]
-      .map(lower)
-      .join("|");
+    const key = garageGroupKey(r.cells);
     const g = groups.get(key);
     if (g) g.rows.push(r);
     else {
@@ -236,7 +238,7 @@ function computeWork(view: GarageReconWebView, draft: GarageReconDraftRow[]) {
     const noNeed =
       !view.access.invoices ||
       c.issues !== "Có" ||
-      c.category === COMMISSION ||
+      c.category === GARAGE_RECON_COMMISSION ||
       view.options.stockParties.includes(str(c.party));
     c.paid = g.cash;
     c.left = g.need - g.cash;
@@ -284,7 +286,7 @@ function computeInfo(view: GarageReconWebView, work: GarageReconRecord[]) {
       const receivableInsurer = sum("amount", is("Thu bảo hiểm"));
       const received = sum("cash", isReceivable);
       const supplier = sum("amount", is("Chi nhà cung cấp"));
-      const commission = sum("amount", is(COMMISSION));
+      const commission = sum("amount", is(GARAGE_RECON_COMMISSION));
       const payable = supplier + commission;
       const paid = sum("cash", isOut);
       const open = own.filter((x) =>
@@ -308,10 +310,10 @@ function computeInfo(view: GarageReconWebView, work: GarageReconRecord[]) {
         paid,
         payableLeft: sum("left", isOut),
         verdict: none
-          ? NO_DEBT
+          ? GARAGE_RECON_NO_DEBT
           : open
             ? `Còn ${open} hạng mục chưa khớp`
-            : MATCHED,
+            : GARAGE_RECON_MATCHED,
       };
     },
   );

@@ -100,7 +100,6 @@ const CashflowManagementListPageContent: React.FC<
               <ReconciliationFinanceDrawer
                 open={actions.panel === "reconcile"}
                 sourceType={actions.sourceType}
-                defaultAccountId={actions.accountId}
                 canUpdate={actions.canUpdate}
                 onClose={actions.close}
               />

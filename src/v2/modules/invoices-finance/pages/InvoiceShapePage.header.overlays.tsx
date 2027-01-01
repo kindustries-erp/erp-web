@@ -3,6 +3,10 @@ import type { InvoiceDirection } from "@/v2/core/invoices";
 import { InvoiceMatchDrawer } from "../drawers/adjustment-match/InvoiceMatchDrawer";
 import { InvoiceExportExcelDrawer } from "../drawers/export-excel/InvoiceExportExcelDrawer";
 import { InvoiceFileExportDrawer } from "../drawers/export-files/InvoiceFileExportDrawer";
+import {
+  InvoiceReconcileDrawer,
+  type InvoiceReconcileSource,
+} from "../drawers/invoice-reconcile";
 import { InvoiceSyncDrawerV2 } from "../drawers/invoice-sync/InvoiceSyncDrawerV2";
 import { InvoiceOriginalPdfSyncDrawer } from "../drawers/original-pdf/InvoiceOriginalPdfSyncDrawer";
 import { GdtPortalAuthDrawerV2 } from "../drawers/portal-auth/GdtPortalAuthDrawerV2";
@@ -13,6 +17,8 @@ export interface InvoiceHeaderOverlaysProps {
   canUpdate: boolean;
   selectedIds: string[];
   selectedDirection: InvoiceDirection;
+  /** Nguồn dòng tiền người dùng được xem. */
+  reconcileSources: InvoiceReconcileSource[];
 }
 
 /** Drawer của nút hành động header: đồng bộ, đăng nhập Cổng, PDF gốc NCC, ghép điều chỉnh, xuất Excel, xuất PDF/XML */
@@ -21,6 +27,7 @@ export const InvoiceHeaderOverlays: React.FC<InvoiceHeaderOverlaysProps> = ({
   canUpdate,
   selectedIds,
   selectedDirection,
+  reconcileSources,
 }) => {
   const { active, close, direction } = header;
   return (
@@ -47,6 +54,9 @@ export const InvoiceHeaderOverlays: React.FC<InvoiceHeaderOverlaysProps> = ({
             <InvoiceMatchDrawer onClose={close} scope={{ direction }} />
           )}
         </>
+      )}
+      {active === "reconcile" && (
+        <InvoiceReconcileDrawer sources={reconcileSources} onClose={close} />
       )}
       {active === "exportExcel" && (
         <InvoiceExportExcelDrawer

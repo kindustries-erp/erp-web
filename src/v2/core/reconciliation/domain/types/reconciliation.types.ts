@@ -84,12 +84,6 @@ export interface ReconciliationRevertResult {
   skipped: ReconciliationChange[];
 }
 
-export interface ReconciliationExportInput {
-  accountId: string | null;
-  dateFrom: string;
-  dateTo: string;
-}
-
 /** Phần lịch sử của cổng dữ liệu: xem các lần ghi, tải lại file cũ, bỏ lô, hoàn tác. */
 export interface ReconciliationHistoryPort {
   /** Gốc cache react-query của lịch sử. */
@@ -115,7 +109,5 @@ export interface ReconciliationHistoryPort {
 
 /** Cổng dữ liệu do module cung cấp; core không biết URL hay nghiệp vụ cụ thể. */
 export interface ReconciliationPort extends ReconciliationHistoryPort {
-  exportFile: (input: ReconciliationExportInput) => Promise<void>;
-  preview: (file: File) => Promise<ReconciliationDiff>;
   apply: (batchId: string, changeIds: string[]) => Promise<{ applied: number }>;
 }

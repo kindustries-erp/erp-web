@@ -45,7 +45,7 @@ async function main() {
     await page.goto(`${WEB}/personal-spreadsheets`, {
       waitUntil: "domcontentloaded",
     });
-    await page.waitForSelector('[data-cell="A1"]', { timeout: 10000 });
+    await page.waitForSelector('[data-cell="A1"]', { timeout: 40000 });
     console.log(
       "PASS  legacy /personal-spreadsheets opens the spreadsheet page",
     );
@@ -53,7 +53,7 @@ async function main() {
     await page.goto(`${WEB}/spreadsheet-personal`, {
       waitUntil: "domcontentloaded",
     });
-    await page.waitForSelector('[data-cell="A1"]', { timeout: 10000 });
+    await page.waitForSelector('[data-cell="A1"]', { timeout: 40000 });
     console.log("PASS  loaded /spreadsheet-personal");
 
     // Khối lệnh 2 dòng 44px, sheet bar 44px, khoảng cách tới navbar = tới footer

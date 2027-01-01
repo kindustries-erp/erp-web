@@ -49,6 +49,8 @@ export type SheetGridEditor =
   | {
       type: "select";
       options: SheetGridOption[];
+      /** Lựa chọn đang có, khi ô hiện nhãn khác với giá trị. */
+      current?: string | null;
       searchPlaceholder?: string;
       emptyLabel?: string;
       /** Nhãn ô tích để hiện cả lựa chọn `extra`. */
@@ -79,6 +81,21 @@ export interface SheetGridCellView {
   link?: boolean;
   /** Có: ô hiện nút bỏ hàng, chuỗi này là nhãn nút. */
   removeLabel?: string;
+  /** Nối vào gợi ý khi rê chuột (vd. vì sao ô bị khóa). */
+  hint?: string;
+  /** Do chứng từ khác giữ nên chỉ xem: hiện ổ khóa và chữ này sau nội dung. */
+  lockedBy?: string;
+  /** Hàng sau của cùng chứng từ: ô mã hiện "↳ mã", ô khác để trống. Giá trị vẫn có để lọc, sắp xếp, tải file. */
+  repeat?: "code" | "blank";
+  /** Ô trống có gợi ý điền sẵn kèm nút nhận. */
+  suggestion?: SheetGridSuggestion;
+}
+
+export interface SheetGridSuggestion {
+  text: string;
+  /** Gợi ý chắc: chữ xanh lá; không thì chữ mờ, người dùng phải xem lại. */
+  strong: boolean;
+  acceptLabel: string;
 }
 
 export interface SheetGridEdit {

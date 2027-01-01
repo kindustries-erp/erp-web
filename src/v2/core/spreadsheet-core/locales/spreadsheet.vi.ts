@@ -29,7 +29,8 @@ export const spreadsheetVi = {
     deleteRow: "Xóa dòng",
     deleteCol: "Xóa cột",
     addSheet: "Thêm trang tính",
-    switchSheetHint: "Chuyển trang tính: Ctrl+Shift+PageUp / PageDown",
+    switchSheetHint:
+      "Chuyển trang tính: Alt+↑ / Alt+↓, Ctrl+Shift+PageUp / PageDown",
     closeSheet: "Đóng trang tính {{name}}",
     clearFormat: "Xóa định dạng",
     toggleFilter: "Bật/tắt lọc",
@@ -334,7 +335,7 @@ export const spreadsheetVi = {
       "Ctrl+B / I / U / 5: Đậm / Nghiêng / Gạch chân / Gạch ngang",
       "Ctrl+Shift+1 / 3 / 4 / 5: Định dạng Số / Ngày / Tiền VND / Phần trăm",
       "Ctrl+Shift+V: Dán giá trị • Ctrl+Enter: Điền cả vùng chọn",
-      "Ctrl+Shift+PageUp / PageDown: Sang trang tính trước / sau",
+      "Alt+↑ / Alt+↓ (Ctrl+Shift+PageUp / PageDown): Sang trang tính trước / sau",
       "Ctrl+F / Ctrl+H: Tìm / Tìm và thay thế",
       "Ctrl+Shift+L: Bật/tắt lọc • Ctrl+;: Ngày hôm nay • Alt+=: AutoSum",
     ],

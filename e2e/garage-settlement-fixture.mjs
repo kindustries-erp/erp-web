@@ -82,18 +82,18 @@ export async function openSettlementFixture(label, admin) {
     return { id, no };
   }
 
-  /** `rows`: `[số tiền thu, tên đối ứng]`. */
+  /** `rows`: `[số tiền thu, tên đối ứng, diễn giải]`; diễn giải bỏ trống thì dùng câu chung. */
   async function importStatements(rows) {
     const books = await send("GET", `${STATEMENTS}/cash-books`);
     const sheet = XLSX.utils.aoa_to_sheet([
       ["STT", "Ngày GD", "Thu", "Chi", "Số dư", "Diễn giải", "Tên đối ứng"],
-      ...rows.map(([amount, who], i) => [
+      ...rows.map(([amount, who, text], i) => [
         i + 1,
         `${today.split("-").reverse().join("/")} 09:0${i}:00`,
         amount,
         0,
         0,
-        `TT sua xe ${tag}`,
+        text ?? `TT sua xe ${tag}`,
         who,
       ]),
     ]);

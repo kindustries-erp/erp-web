@@ -15,6 +15,7 @@ import {
   FORMULA_FUNCTIONS,
   FormulaEvalError,
   type EvalArg,
+  looseEqual,
   toBoolean,
   toNumber,
   toText,
@@ -120,6 +121,30 @@ export function evaluateWorkbook(
   const visiting = new Set<string>();
   /** Nhiều công thức hay đọc cùng một vùng (SUMIFS): mỗi vùng chỉ gom giá trị một lần. */
   const ranges = new Map<string, EvalArg>();
+  const hiddenRows = new Map<string, Set<number>>();
+  const filteredRows = new Map<string, boolean>();
+
+  /** Dòng ẩn tay và dòng bị lọc của mỗi sheet chỉ xét một lần, không xét lại ở từng ô. */
+  const isHidden = (sheet: SpreadsheetSheet, row: number): boolean => {
+    let rows = hiddenRows.get(sheet.id);
+    if (!rows) {
+      rows = new Set(sheet.hiddenRows ?? []);
+      hiddenRows.set(sheet.id, rows);
+    }
+    return rows.has(row);
+  };
+  const isFilteredOut = (sheet: SpreadsheetSheet, row: number): boolean => {
+    const key = `${sheet.id}!${row}`;
+    const known = filteredRows.get(key);
+    if (known !== undefined) return known;
+    const out = !rowPassesFilters(
+      sheet,
+      row,
+      (addr) => evaluateCell(sheet, addr).display,
+    );
+    filteredRows.set(key, out);
+    return out;
+  };
 
   const evaluateCell = (
     sheet: SpreadsheetSheet,
@@ -196,16 +221,12 @@ export function evaluateWorkbook(
     if (!targetSheet) throw new FormulaEvalError(FormulaErrorCode.REF);
 
     if (subtotal) {
-      const display = (addr: string) => evaluateCell(targetSheet, addr).display;
-      const hiddenRows = new Set(
-        skipManualHidden ? (targetSheet.hiddenRows ?? []) : [],
-      );
       const values: CellScalarValue[] = [];
       for (const c of expandRangeCoords(parsed.start, parsed.end)) {
         const addr = formatCellAddress(c.row, c.col);
-        if (hiddenRows.has(c.row)) continue;
+        if (skipManualHidden && isHidden(targetSheet, c.row)) continue;
         if (isSubtotalFormula(targetSheet.cells[addr]?.raw)) continue;
-        if (!rowPassesFilters(targetSheet, c.row, display)) continue;
+        if (isFilteredOut(targetSheet, c.row)) continue;
         const cell = evaluateCell(targetSheet, addr);
         if (cell.error) throw new FormulaEvalError(cell.error);
         values.push(cell.value);
@@ -315,8 +336,8 @@ export function evaluateWorkbook(
     const right = evalNode(rightNode, sheet);
 
     if (op === "&") return `${toText(left)}${toText(right)}`;
-    if (op === "=") return left === right;
-    if (op === "<>") return left !== right;
+    if (op === "=") return looseEqual(left, right);
+    if (op === "<>") return !looseEqual(left, right);
     if (["<", "<=", ">", ">="].includes(op)) {
       const a =
         typeof left === "string" && typeof right === "string"

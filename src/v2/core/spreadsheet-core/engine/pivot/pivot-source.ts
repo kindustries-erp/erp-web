@@ -202,6 +202,22 @@ export function detectPivotRange(
     picked.maxRow > picked.minRow
       ? { ...picked }
       : regionAround(sheet, evalMap, picked.minRow, picked.minCol);
+  // Bảng đang bật bộ lọc: hàng có nút lọc là hàng tên cột, các hàng tổng phía trên không thuộc dữ liệu.
+  const { filterRow, filterColRange } = sheet;
+  if (
+    picked.maxRow === picked.minRow &&
+    typeof filterRow === "number" &&
+    filterRow >= range.minRow &&
+    filterRow < range.maxRow
+  ) {
+    range.minRow = filterRow;
+    // Cột phụ nằm ngoài vùng lọc thì bỏ.
+    const [from, to] = filterColRange ?? [range.minCol, range.maxCol];
+    if (picked.minCol >= from && picked.maxCol <= to) {
+      range.minCol = Math.max(range.minCol, from);
+      range.maxCol = Math.min(range.maxCol, to);
+    }
+  }
   const blankRow = (row: number) =>
     rowIsBlank(evalMap, row, range.minCol, range.maxCol);
   const blankCol = (col: number) => {

@@ -1,4 +1,5 @@
 import * as React from "react";
+import { CASHFLOW_SOURCE_RESOURCE } from "@/v2/core/cashflow-vouchers";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { useV2InvalidateQueries } from "@/v2/shared/hooks/useV2InvalidateQueries";
 import { useV2PermissionChecker } from "@/v2/shared/hooks/useV2HasPermission";
@@ -21,7 +22,6 @@ import {
 import { buildCashflowManagementTabs } from "./CashflowManagementListPage.tabs";
 import { buildCashflowOverviewHandlers } from "./cashflowOverviewDrill";
 import {
-  CASHFLOW_CREATE_RESOURCE,
   type CashflowManagementPanel,
   useCashflowManagementTableConfig,
 } from "./useCashflowManagementTableConfig";
@@ -30,7 +30,6 @@ import { useCashflowManagementViews } from "./useCashflowManagementViews";
 import { useCashflowManagementDrawerState } from "./useCashflowManagementDrawerState";
 
 export type { CashflowManagementPanel } from "./useCashflowManagementTableConfig";
-const CREATE_RESOURCE = CASHFLOW_CREATE_RESOURCE;
 
 /** Trạng thái trang: tab theo quyền, cột, tài khoản đang lọc (trên URL), dòng đang mở. */
 export function useCashflowManagementListPage() {
@@ -126,7 +125,7 @@ export function useCashflowManagementListPage() {
     sourceType: activeConfig.sourceType,
     accountId: search.get(activeConfig.accountParam),
     canCreate: can({
-      collection: CREATE_RESOURCE[activeConfig.sourceType],
+      collection: CASHFLOW_SOURCE_RESOURCE[activeConfig.sourceType],
       action: V2ErpAction.CREATE,
     }),
     canReconcile: can({
@@ -134,7 +133,7 @@ export function useCashflowManagementListPage() {
       action: V2ErpAction.READ,
     }),
     canUpdate: can({
-      collection: CREATE_RESOURCE[activeConfig.sourceType],
+      collection: CASHFLOW_SOURCE_RESOURCE[activeConfig.sourceType],
       action: V2ErpAction.UPDATE,
     }),
     panel,
