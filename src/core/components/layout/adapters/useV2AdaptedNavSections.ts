@@ -11,6 +11,7 @@ import {
   Banknote,
 } from "@/v2/shared/components";
 import {
+  CalendarCheck,
   Boxes,
   Users,
   FileText,
@@ -186,6 +187,10 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
     ErpResource.PROCUREMENT_ORDERS,
     ErpAction.READ,
   );
+  const canReadAttendance = useHasPermission(
+    ErpResource.ATTENDANCE,
+    ErpAction.READ,
+  );
   const canReadFixedAssets = useHasPermission(
     ErpResource.FIXED_ASSETS,
     ErpAction.READ,
@@ -218,7 +223,7 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
     ErpAction.READ,
   );
   const showHR = canReadEmployees;
-  const showAdmin = showHR || canReadAttachments;
+  const showAdmin = showHR || canReadAttendance || canReadAttachments;
 
   // Settings
   const canReadAdminUsers = useHasPermission(
@@ -721,6 +726,14 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
           href: "/employees-management",
         });
       }
+      if (canReadAttendance) {
+        items.push({
+          id: "attendance-management",
+          label: t("nav.items.attendance", "Chấm công"),
+          icon: CalendarCheck,
+          href: "/attendance-management",
+        });
+      }
       if (canReadAttachments) {
         items.push({
           id: "file-attachments",
@@ -929,6 +942,7 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
     showPersonal,
     showAdmin,
     showHR,
+    canReadAttendance,
     canReadAttachments,
     showSettings,
     canReadEmailInbox,

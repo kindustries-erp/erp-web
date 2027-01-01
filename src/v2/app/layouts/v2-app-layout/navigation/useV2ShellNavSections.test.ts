@@ -271,6 +271,7 @@ describe("useV2ShellNavSections", () => {
       "sub-garage-money",
       "sub-garage-books",
       "branch:PQ01:employees-management",
+      "branch:PQ01:attendance-management",
     ]);
     const pages = (garage?.items ?? []).flatMap((i) => i.children ?? [i]);
     const v1Ids = pages.filter((i) => !i.isV2).map((i) => i.id);
@@ -304,6 +305,7 @@ describe("useV2ShellNavSections", () => {
       "/financial-statements-finance?branch=PQ01",
       "/fixed-assets-finance?branch=PQ01",
       "/employees-management?branch=PQ01",
+      "/attendance-management?branch=PQ01",
     ]);
   });
 

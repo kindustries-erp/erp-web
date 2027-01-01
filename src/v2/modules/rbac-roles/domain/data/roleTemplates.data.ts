@@ -42,6 +42,7 @@ export const ROLE_TEMPLATES: RoleTemplate[] = [
       read: [
         R.DASHBOARD,
         R.EMPLOYEES,
+        R.ATTENDANCE,
         R.INVOICES,
         R.INVOICE_DEBTS,
         R.BANK_STATEMENTS,
@@ -51,7 +52,7 @@ export const ROLE_TEMPLATES: RoleTemplate[] = [
         R.ATTACHMENTS,
         R.CALENDAR_EVENTS,
       ],
-      approve: [R.PROCUREMENT_REQUESTS, R.PROCUREMENT_ORDERS],
+      approve: [R.PROCUREMENT_REQUESTS, R.PROCUREMENT_ORDERS, R.ATTENDANCE],
     },
   },
   {
@@ -202,7 +203,9 @@ export const ROLE_TEMPLATES: RoleTemplate[] = [
   {
     key: "hrStaff",
     group: "administration",
-    grants: { write: [R.EMPLOYEES, R.CALENDAR_EVENTS, R.ATTACHMENTS] },
+    grants: {
+      write: [R.EMPLOYEES, R.ATTENDANCE, R.CALENDAR_EVENTS, R.ATTACHMENTS],
+    },
   },
   {
     key: "auditor",

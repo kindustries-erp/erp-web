@@ -1,4 +1,5 @@
 import {
+  CalendarCheck,
   Home,
   Workflow,
   Boxes,
@@ -533,6 +534,18 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
         },
       },
       {
+        id: "attendance-management",
+        hiddenWhenBranchRestricted: V2ErpResource.ATTENDANCE,
+        labelKey: "v2.nav.items.attendance",
+        fallback: "Chấm công",
+        icon: CalendarCheck,
+        href: "/attendance-management",
+        permission: {
+          collection: V2ErpResource.ATTENDANCE,
+          action: V2ErpAction.READ,
+        },
+      },
+      {
         id: "file-attachments",
         labelKey: "v2.nav.items.attachments",
         fallback: "Tệp đính kèm",
@@ -757,6 +770,7 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
         children: [...GARAGE_BRANCH_NAV.books],
       },
       GARAGE_BRANCH_NAV.employees,
+      GARAGE_BRANCH_NAV.attendance,
     ],
   },
   {
@@ -803,6 +817,7 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
         children: [...DAO_TRI_BRANCH_NAV.books],
       },
       DAO_TRI_BRANCH_NAV.employees,
+      DAO_TRI_BRANCH_NAV.attendance,
     ],
   },
   {

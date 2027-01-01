@@ -127,7 +127,7 @@ export const HR_PROCESS: SectionProcessDef = {
     {
       id: "staff",
       status: "available",
-      cards: [{ id: "employees-management" }],
+      cards: [{ id: "employees-management" }, { id: "attendance-management" }],
     },
     {
       id: "files",

@@ -8,6 +8,7 @@ Tra module cần sửa ở bảng dưới, rồi đọc `../../modules/<module>/
 | `ai-hub` | Tri thức AI Hub phía erp-web V2 (core/ai-hub, bộ component chat nổi dùng chung trong v2/shared, trợ lý AI đọc hóa đơn gắn vào trang garage-p… |
 | `app-store` | Module tri thức Quản lý App State, Multi-tab Navigation, Routing, Themes & Core Stores (useAppStore) trong erp-web (core/config/appStore) |
 | `approvals-inbox` | Module tri thức hộp "Chờ tôi duyệt" (/approvals) trong erp-web V2 - bảng gom chứng từ đang chờ người đăng nhập duyệt (đề nghị mua Garage, đơ… |
+| `attendance-management` | Module tri thức Chấm công V2 trong erp-web (route /attendance-management, lõi src/v2/core/attendance, module src/v2/modules/attendance-manag… |
 | `audit-logs` | Module tri thức Nhật ký hoạt động V2 trong erp-web gồm lõi src/v2/core/audit và module src/v2/modules/audit-logs (route /v2/admin/audit-logs… |
 | `bank-statements` | Tri thức frontend cho drawer xuất Excel sao kê ngân hàng / sổ quỹ tiền mặt (bản V2 trong src/v2/modules/bank-statements) |
 | `bom-core` | Module tri thức Định mức vật tư (BOM - Bill of Materials) trong erp-web |

@@ -112,6 +112,7 @@ export const navVi = {
     sysTags: "Quản lý thẻ",
     users: "Quản lý người dùng",
     erpEmployees: "Quản lý nhân viên",
+    attendance: "Chấm công",
     accessControl: "Quản lý truy cập",
     erpAccessControl: "Quản lý truy cập",
     phanquyen: "Phân quyền & Vai trò",

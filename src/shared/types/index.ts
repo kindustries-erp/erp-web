@@ -58,6 +58,7 @@ export type PageKey =
   | "erp-suppliers"
   | "erp-customers"
   | "employees-management"
+  | "attendance-management"
   | "users-management"
   | "erp-activity-logs"
   | "permission"

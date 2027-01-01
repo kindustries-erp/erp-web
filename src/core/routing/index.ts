@@ -49,6 +49,7 @@ export const ROUTES: RouteConfig[] = [
     label: "Đơn mua chung",
     group: "purchasing",
   },
+  { key: "attendance-management", label: "Chấm công", group: "admin" },
   {
     key: "fixed-assets-finance",
     label: "Tài sản & công cụ dụng cụ",

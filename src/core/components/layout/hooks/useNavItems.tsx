@@ -10,6 +10,7 @@ import { useAuthStore } from "@/modules/auth/domain/authStore";
 import { resolveLandingPage } from "@/v2/app/layouts/v2-app-layout/navigation";
 import { isAdminEmail as checkAdminEmail } from "@/v2/shared/utils/v2AdminEmail";
 import {
+  CalendarCheck,
   Home,
   Boxes,
   Users,
@@ -133,6 +134,10 @@ export function useNavItems(): NavSearchItem[] {
   );
   const canReadProcurementOrders = useHasPermission(
     ErpResource.PROCUREMENT_ORDERS,
+    ErpAction.READ,
+  );
+  const canReadAttendance = useHasPermission(
+    ErpResource.ATTENDANCE,
     ErpAction.READ,
   );
   const canReadFixedAssets = useHasPermission(
@@ -547,6 +552,15 @@ export function useNavItems(): NavSearchItem[] {
         icon: <UserSquare2 className="w-4 h-4" />,
       });
     }
+    if (canReadAttendance) {
+      items.push({
+        key: "attendance-management",
+        label: t("nav.items.attendance"),
+        section: adminSection,
+        keywords: ["cham cong", "bang cong", "attendance", "timesheet"],
+        icon: <CalendarCheck className="w-4 h-4" />,
+      });
+    }
     if (canReadAttachments) {
       items.push({
         key: "file-attachments",
@@ -869,6 +883,7 @@ export function useNavItems(): NavSearchItem[] {
     isImpersonating,
     showAccounting,
     showHR,
+    canReadAttendance,
     canReadAdminUsers,
     canManageAdminUsers,
     canReadActivityLogs,

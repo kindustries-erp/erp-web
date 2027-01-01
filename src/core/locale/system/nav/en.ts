@@ -112,6 +112,7 @@ export const navEn = {
     sysTags: "Tags Management",
     users: "Users",
     erpEmployees: "Employees",
+    attendance: "Attendance",
     accessControl: "Access Control",
     erpAccessControl: "Access Control",
     phanquyen: "Roles & Permissions",

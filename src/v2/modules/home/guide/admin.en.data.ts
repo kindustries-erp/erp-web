@@ -15,6 +15,19 @@ export const adminGuideEn = {
       "Deleting only hides the record from the list.",
     ],
   },
+  "attendance-management": {
+    purpose: "Monthly timesheet per branch, the input for payroll later on.",
+    steps: [
+      "Choose the month, then click “Open timesheet” on the branch you need.",
+      "Click “Import Excel”: download the template with employees filled in, enter the days, review the check result, then import.",
+      "To fix a single day, click its cell, choose a code and enter overtime hours.",
+      "When the month is complete, click “Lock timesheet”.",
+    ],
+    notes: [
+      "Each person can be recorded at only one branch per day.",
+      "A locked timesheet cannot be edited until you reopen it with a reason.",
+    ],
+  },
   "file-attachments": {
     purpose: "Find any file attached to a document in the ERP.",
     steps: [

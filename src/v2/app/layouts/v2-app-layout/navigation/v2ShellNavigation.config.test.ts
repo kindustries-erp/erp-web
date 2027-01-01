@@ -66,6 +66,7 @@ const PAGE_IDS = [
   "fixed-assets-finance",
   "posting-rules-finance",
   "employees-management",
+  "attendance-management",
   "file-attachments",
   "loans",
   "spreadsheet-personal",
@@ -82,6 +83,7 @@ const PAGE_IDS = [
   "vat-rate-settings",
   "vehicle-check-settings",
   "branch:PQ01:employees-management",
+  "branch:PQ01:attendance-management",
   "branch:PQ01:invoices-finance",
   "branch:PQ01:invoice-debts-finance",
   "branch:PQ01:cashflow-management",
@@ -90,6 +92,7 @@ const PAGE_IDS = [
   "branch:PQ01:procurement-orders-erp",
   "branch:PQ01:fixed-assets-finance",
   "branch:ĐT02:employees-management",
+  "branch:ĐT02:attendance-management",
   "branch:ĐT02:invoices-finance",
   "branch:ĐT02:invoice-debts-finance",
   "branch:ĐT02:cashflow-management",
@@ -126,7 +129,7 @@ describe("V2_SHELL_SECTIONS", () => {
     const money = "v2.nav.items.navGroupMoney";
     const books = "v2.nav.items.navGroupBooks";
     const supply = "v2.nav.items.navGroupSupply";
-    const hr = "v2.nav.items.erpEmployees";
+    const hr = ["v2.nav.items.erpEmployees", "v2.nav.items.attendance"];
     expect(groupsOf("sec-accounting")).toEqual([
       money,
       books,
@@ -137,9 +140,9 @@ describe("V2_SHELL_SECTIONS", () => {
       supply,
       money,
       books,
-      hr,
+      ...hr,
     ]);
-    expect(groupsOf("sec-vinfast")).toEqual([supply, money, books, hr]);
+    expect(groupsOf("sec-vinfast")).toEqual([supply, money, books, ...hr]);
   });
 
   it("nhãn nào cũng có ở cả tiếng Việt và tiếng Anh", () => {

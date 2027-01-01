@@ -61,6 +61,7 @@ export const ALL_PAGE_KEYS: PageKey[] = [
   "sales-report-dashboard",
   "erp-goods-issues",
   "employees-management",
+  "attendance-management",
   "sys-tags",
   "file-attachments",
   "approvals",

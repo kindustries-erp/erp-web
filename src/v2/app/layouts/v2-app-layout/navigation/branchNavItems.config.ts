@@ -1,4 +1,5 @@
 import {
+  CalendarCheck,
   Armchair,
   FileText,
   ReceiptText,
@@ -52,6 +53,7 @@ export interface BranchNavItems {
   money: V2ShellNavItemDef[];
   books: V2ShellNavItemDef[];
   employees: V2ShellNavItemDef;
+  attendance: V2ShellNavItemDef;
 }
 
 /**
@@ -125,6 +127,13 @@ const branchItems = (branch: string): BranchNavItems => {
       "Nhân sự",
       UserSquare2,
       read(V2ErpResource.EMPLOYEES),
+    ),
+    attendance: item(
+      "attendance-management",
+      "v2.nav.items.attendance",
+      "Chấm công",
+      CalendarCheck,
+      read(V2ErpResource.ATTENDANCE),
     ),
   };
 };

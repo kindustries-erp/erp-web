@@ -11,6 +11,7 @@ const BRANCH_KEY = "branchIds";
  */
 export const BRANCH_SCOPED_RESOURCES: ReadonlySet<string> = new Set([
   "employees",
+  "attendance",
   "invoices",
   "invoice_debts",
   "bank_statements",

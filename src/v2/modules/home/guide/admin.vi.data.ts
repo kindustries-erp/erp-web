@@ -15,6 +15,20 @@ export const adminGuideVi = {
       "Xóa chỉ ẩn hồ sơ khỏi danh sách.",
     ],
   },
+  "attendance-management": {
+    purpose:
+      "Bảng công từng chi nhánh theo tháng, là số liệu để tính lương sau này.",
+    steps: [
+      "Chọn tháng, rồi bấm “Mở bảng công” ở chi nhánh cần chấm.",
+      "Bấm “Nạp Excel”: tải file mẫu đã có sẵn nhân viên, điền công, xem kết quả kiểm tra rồi mới nạp.",
+      "Cần sửa lẻ thì bấm vào ô của ngày đó, chọn ký hiệu và nhập giờ tăng ca.",
+      "Đủ công thì bấm “Chốt công”.",
+    ],
+    notes: [
+      "Mỗi người mỗi ngày chỉ chấm ở một chi nhánh.",
+      "Đã chốt thì không sửa được, muốn sửa phải bỏ chốt và ghi lý do.",
+    ],
+  },
   "file-attachments": {
     purpose: "Nơi tìm lại mọi tệp đã đính kèm vào chứng từ trong ERP.",
     steps: [
