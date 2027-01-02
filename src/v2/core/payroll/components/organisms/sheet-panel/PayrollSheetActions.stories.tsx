@@ -17,6 +17,20 @@ export default meta;
 
 type Story = StoryObj<typeof PayrollSheetActions>;
 
+export const Locked: Story = {
+  args: {
+    locked: true,
+    blocked: false,
+    canUpdate: true,
+    canApprove: true,
+    exporting: false,
+    toSend: 0,
+    onExport: () => undefined,
+    onOpenJournal: () => undefined,
+    onOpen: () => undefined,
+  },
+};
+
 export const Default: Story = {
   args: {
     locked: false,

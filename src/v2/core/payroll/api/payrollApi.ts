@@ -10,7 +10,9 @@ import type {
   PayrollProfileRow,
   PayrollSetting,
   PayrollSheet,
+  PayrollSummary,
   StatutoryRules,
+  SummaryGroup,
 } from "../domain/payroll.types";
 
 const BASE = "/api/v2/payroll-finance";
@@ -27,6 +29,12 @@ export interface PayItemPatch {
   note: string | null;
 }
 
+export interface SummaryQuery {
+  from: string;
+  to: string;
+  groupBy: SummaryGroup;
+}
+
 const get = async <T>(path: string, params?: object) =>
   (await v2HttpClient.get<T>(`${BASE}/${path}`, { params })).data;
 const download = async (path: string, params: object) =>
@@ -39,6 +47,7 @@ const download = async (path: string, params: object) =>
 
 export const payrollApi = {
   overview: (period: string) => get<PayrollOverview>("overview", { period }),
+  summary: (query: SummaryQuery) => get<PayrollSummary>("summary", query),
   sheet: (sheet: SheetKey) => get<PayrollSheet>("sheet", sheet),
   exportSheet: (sheet: SheetKey) => download("sheet/export", sheet),
   lock: async (sheet: SheetKey) =>

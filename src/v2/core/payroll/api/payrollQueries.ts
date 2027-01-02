@@ -8,13 +8,14 @@ import {
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
 import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
 import { usePayrollText } from "../hooks/usePayrollText";
-import { payrollApi } from "./payrollApi";
+import { payrollApi, type SummaryQuery } from "./payrollApi";
 
 const ALL = ["v2-payroll-finance"] as const;
 
 export const payrollKeys = {
   all: ALL,
   overview: (period: string) => [...ALL, "overview", period] as const,
+  summary: (query: SummaryQuery) => [...ALL, "summary", query] as const,
   sheet: (period: string, branchId: string) =>
     [...ALL, "sheet", period, branchId] as const,
   profiles: (period: string, branchId: string) =>
@@ -44,6 +45,17 @@ export function usePayrollOverviewQuery(period: string) {
     queryFn: () => payrollApi.overview(period),
     placeholderData: keepPreviousData,
     // Bảng nháp tính từ công và hồ sơ, sửa ở trang khác thì mở lại phải thấy số mới
+    refetchOnMount: "always",
+  });
+  usePayrollLoadError(result.error);
+  return result;
+}
+
+export function usePayrollSummaryQuery(query: SummaryQuery) {
+  const result = useQuery({
+    queryKey: payrollKeys.summary(query),
+    queryFn: () => payrollApi.summary(query),
+    placeholderData: keepPreviousData,
     refetchOnMount: "always",
   });
   usePayrollLoadError(result.error);

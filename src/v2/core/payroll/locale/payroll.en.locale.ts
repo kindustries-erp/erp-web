@@ -10,6 +10,7 @@ export const payrollEn: typeof payrollVi = {
   dong: "{{value}} VND",
   status: { DRAFT: "Open", LOCKED: "Locked" },
   tabs: {
+    summary: "Summary",
     payments: "Payments",
     overview: "Overview",
     sheet: "Payroll",
@@ -93,7 +94,20 @@ export const payrollEn: typeof payrollVi = {
     open: "Open payroll",
     empty: "No branches yet",
   },
+  summary: {
+    range: "Time range",
+    groupBy: "Group by",
+    ranges: { month: "This month", year: "Year to date" },
+    groups: { BRANCH: "Branch", MONTH: "Month", DEPARTMENT: "Department" },
+    runs: "Locked payrolls",
+    paidCost: "Cost paid by branch",
+    costBorne: "Cost borne by branch",
+    noDepartment: "No department set",
+    hint: "Locked payrolls only",
+    empty: "No payroll has been locked yet",
+  },
   sheet: {
+    openJournal: "Open journal entry",
     send: "Send payslips ({{count}})",
     sendTitle: "Send {{month}} payslips",
     sendMessage:

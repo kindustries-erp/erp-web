@@ -22,6 +22,10 @@ const api = vi.hoisted(() => ({
   importFile: vi.fn(),
 }));
 vi.mock("../../../api/payrollApi", () => ({ payrollApi: api }));
+const can = vi.hoisted(() => ({ journal: true }));
+vi.mock("@/v2/shared/hooks/useV2HasPermission", () => ({
+  useV2HasPermission: () => can.journal,
+}));
 import "../../../payroll.locale";
 import { PayrollSheetPanel } from "./PayrollSheetPanel";
 
@@ -41,6 +45,7 @@ const button = (name: string) => screen.findByRole("button", { name });
 describe("PayrollSheetPanel", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    can.journal = true;
     api.sheet.mockResolvedValue(sampleSheet());
   });
 
@@ -105,6 +110,26 @@ describe("PayrollSheetPanel", () => {
     await waitFor(() =>
       expect(api.reopen).toHaveBeenCalledWith("r1", "sai thưởng"),
     );
+  });
+
+  it("đã chốt: mở đúng bút toán; không có quyền sổ thì không có nút", async () => {
+    api.sheet.mockResolvedValue(
+      sampleSheet({
+        status: "LOCKED",
+        runId: "r1",
+        journal: { id: "j1", status: "PENDING" },
+      }),
+    );
+    const { unmount } = show();
+    fireEvent.click(await button("Mở bút toán"));
+    expect(window.location.pathname + window.location.search).toBe(
+      "/journal-entries-finance?open=j1",
+    );
+    unmount();
+    can.journal = false;
+    show();
+    await button("Bỏ chốt");
+    expect(screen.queryByRole("button", { name: "Mở bút toán" })).toBeNull();
   });
 
   it("chỉ xem: còn nút xuất Excel; bảng trống thì dẫn sang hồ sơ lương", async () => {

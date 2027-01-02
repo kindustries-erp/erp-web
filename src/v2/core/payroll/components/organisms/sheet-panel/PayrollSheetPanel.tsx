@@ -88,6 +88,7 @@ export function PayrollSheetPanel({
           exporting={s.exportFile.isPending}
           toSend={s.toSend}
           onExport={() => s.exportFile.mutate(undefined)}
+          onOpenJournal={s.openJournal}
           onOpen={s.setDialog}
         />
       </div>

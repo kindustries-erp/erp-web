@@ -7,7 +7,8 @@ description: Module tri thức Chi phí vận hành Garage V2 trong erp-web gồ
 
 ## 0a. Cập nhật 2026-12-26 (KINDU-6404): khấu hao lấy từ sổ tài sản
 
-- Từ kỳ 01/2027 không nhập tay loại `KHAU_HAO` (`isAutoDepreciation`); drawer ẩn loại này và hiện ghi chú. Nút `OpexDepreciationButton` hiện số đã chốt theo tháng.
+- Từ kỳ 01/2027 không nhập tay loại `KHAU_HAO` (`isAutoDepreciation`); drawer ẩn loại này và hiện ghi chú. Nút `OpexAutoCostButton` (`kind="depreciation"`) hiện số đã chốt theo tháng.
+- Từ 02/2027 (KINDU-7177) nhân sự lấy từ bảng lương ở tháng Garage đã chốt, nút `kind="payroll"`. API chặn nhập tay `NHAN_SU` tháng đó, drawer hiện lỗi của API.
 
 ## 0. Cập nhật 2026-12-23 (KINDU-6044): thành tab của Kế toán Garage (từ 2026-12-29 tên trang là "Thu chi & công nợ")
 

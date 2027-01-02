@@ -8,6 +8,7 @@ export const payrollVi = {
   dong: "{{value}} đ",
   status: { DRAFT: "Chưa chốt", LOCKED: "Đã chốt" },
   tabs: {
+    summary: "Tổng hợp",
     payments: "Đối soát chi",
     overview: "Tổng quan",
     sheet: "Bảng lương",
@@ -90,7 +91,20 @@ export const payrollVi = {
     open: "Mở bảng lương",
     empty: "Chưa có chi nhánh",
   },
+  summary: {
+    range: "Khoảng thời gian",
+    groupBy: "Gộp theo",
+    ranges: { month: "Tháng này", year: "Từ đầu năm" },
+    groups: { BRANCH: "Chi nhánh", MONTH: "Tháng", DEPARTMENT: "Phòng ban" },
+    runs: "Kỳ đã chốt",
+    paidCost: "Chi phí chi nhánh trả",
+    costBorne: "Chi phí chi nhánh chịu",
+    noDepartment: "Chưa khai phòng ban",
+    hint: "Chỉ gồm kỳ lương đã chốt",
+    empty: "Chưa có kỳ lương nào được chốt",
+  },
   sheet: {
+    openJournal: "Mở bút toán",
     send: "Gửi phiếu ({{count}})",
     sendTitle: "Gửi phiếu lương tháng {{month}}",
     sendMessage:

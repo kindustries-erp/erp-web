@@ -50,7 +50,7 @@ function PayrollContent() {
   );
 }
 
-/** Tính lương `/payroll-finance?tab=overview|sheet|payments|profiles|settings`: theo chi nhánh và tháng. */
+/** Tính lương `/payroll-finance?tab=overview|sheet|payments|summary|profiles|settings`: theo chi nhánh và tháng. */
 export function PayrollPage() {
   return (
     <V2PermissionGate

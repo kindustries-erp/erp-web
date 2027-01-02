@@ -11,6 +11,7 @@ import {
   sampleSetting,
   sampleSheet,
   sampleSlip,
+  sampleSummary,
 } from "./payroll.data";
 
 const client = () => {
@@ -18,6 +19,10 @@ const client = () => {
     defaultOptions: { queries: { staleTime: Infinity, retry: false } },
   });
   c.setQueryData(payrollKeys.sheet(PERIOD, "dt"), sampleSheet());
+  c.setQueryData(
+    payrollKeys.summary({ from: PERIOD, to: PERIOD, groupBy: "BRANCH" }),
+    sampleSummary(),
+  );
   c.setQueryData(payrollKeys.profiles(PERIOD, "dt"), sampleProfiles());
   c.setQueryData(payrollKeys.history("nv1"), [sampleProfiles()[0].profile]);
   c.setQueryData(payrollKeys.settings(), [sampleSetting()]);

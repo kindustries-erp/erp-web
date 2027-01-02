@@ -5,6 +5,7 @@ import {
   Lock,
   ReceiptText,
   Scale,
+  Sigma,
   Table2,
   Wallet,
 } from "lucide-react";
@@ -15,13 +16,10 @@ import {
   PayrollProfilePanel,
   PayrollSettingPanel,
   PayrollSheetPanel,
+  PayrollSummaryPanel,
   payMoney,
   type PayrollBranchRow,
 } from "@/v2/core/payroll";
-import type {
-  V2TabMetric,
-  V2TabTooltipRow,
-} from "@/v2/shared/components/molecules/v2-tab-bar";
 import type { V2ModuleTab } from "@/v2/shared/components/templates/v2-module-page";
 import {
   PAYMENTS_TAB,
@@ -31,24 +29,11 @@ import {
   SHEET_TAB,
   type PayrollPageState,
 } from "./PayrollPage.hook";
+import { tabTooltip } from "./PayrollPage.tooltip";
 
 const SHARED_PARAMS = [PERIOD_PARAM, SHEET_PARAM];
 
-/** Tooltip của chip: dòng đầu nói rõ số đang đếm cái gì, rồi từng số liệu. */
-const tooltip = (
-  heading: string,
-  metrics: (V2TabMetric & { icon: typeof Lock })[],
-): V2TabTooltipRow[] => [
-  { label: heading },
-  ...metrics.map(({ tooltip: label, value, icon, tone }) => ({
-    label,
-    value: String(value),
-    icon,
-    tone,
-  })),
-];
-
-/** Các tab dạng chip như Hoạt động garage: Tổng quan, Bảng lương, Đối soát chi, Hồ sơ lương, Mức pháp định. */
+/** Các tab dạng chip như Hoạt động garage: Tổng quan, Bảng lương, Đối soát chi, Tổng hợp, Hồ sơ lương, Mức pháp định. */
 export function buildPayrollTabs(
   s: PayrollPageState,
 ): V2ModuleTab<PayrollBranchRow>[] {
@@ -88,7 +73,7 @@ export function buildPayrollTabs(
         badgeCount: sum("employees"),
         badgeCountSuffix: p("tabs.people"),
         metrics: overviewMetrics,
-        tooltipRows: tooltip(
+        tooltipRows: tabTooltip(
           p("tabs.monthHeading", { month }),
           overviewMetrics,
         ),
@@ -111,7 +96,7 @@ export function buildPayrollTabs(
           badgeCount: current.employees,
           badgeCountSuffix: p("tabs.people"),
           metrics: sheetMetrics,
-          tooltipRows: tooltip(
+          tooltipRows: tabTooltip(
             p("tabs.sheetHeading", { branch: current.branch.name, month }),
             sheetMetrics,
           ),
@@ -140,6 +125,13 @@ export function buildPayrollTabs(
           canUpdate={s.canUpdate}
         />
       ),
+    },
+    {
+      ...common,
+      key: "summary",
+      label: p("tabs.summary"),
+      icon: Sigma,
+      content: <PayrollSummaryPanel period={period} />,
     },
     {
       ...common,

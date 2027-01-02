@@ -225,6 +225,17 @@ try {
     await seen(page.getByTestId("payroll-settings").getByText("01/2027")),
   );
   await shot("5-muc-phap-dinh");
+  await page.goto(`${WEB}/payroll-finance?${query}&tab=summary`, {
+    waitUntil: "domcontentloaded",
+  });
+  const summary = page.getByTestId("payroll-summary");
+  await summary.getByRole("combobox", { name: "Gộp theo" }).click();
+  await page.getByRole("option", { name: "Phòng ban", exact: true }).click();
+  check(
+    "E1b tab Tổng hợp gộp được theo phòng ban",
+    await seen(summary.getByText("Chỉ gồm kỳ lương đã chốt")),
+  );
+  await shot("6-tong-hop");
   await page.goto(`${WEB}/payroll-finance?${query}&branch=PQ01`, {
     waitUntil: "domcontentloaded",
   });
@@ -236,7 +247,7 @@ try {
       .getByText(/^ĐT · /)
       .count()) === 0,
   );
-  await shot("6-tong-quan");
+  await shot("7-tong-quan");
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(
@@ -246,7 +257,7 @@ try {
     },
   );
   check("F1 điện thoại: thấy dòng lương", await seen(sheet.getByText(name)));
-  await shot("7-dien-thoai");
+  await shot("8-dien-thoai");
   check(
     "F2 không tràn ngang ở 390px",
     await page.evaluate(

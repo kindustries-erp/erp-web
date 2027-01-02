@@ -1,4 +1,11 @@
-import { Download, FileSpreadsheet, Lock, Send, Unlock } from "lucide-react";
+import {
+  BookOpen,
+  Download,
+  FileSpreadsheet,
+  Lock,
+  Send,
+  Unlock,
+} from "lucide-react";
 import { V2Button } from "@/v2/shared/components/atoms";
 import { usePayrollText } from "../../../hooks/usePayrollText";
 
@@ -14,6 +21,8 @@ export interface PayrollSheetActionsProps {
   /** Số phiếu lương chưa gửi hoặc đã đổi số. */
   toSend: number;
   onExport: () => void;
+  /** Không truyền khi kỳ chưa có bút toán hoặc người xem không có quyền sổ. */
+  onOpenJournal?: () => void;
   onOpen: (dialog: SheetDialog) => void;
 }
 
@@ -26,6 +35,7 @@ export function PayrollSheetActions({
   exporting,
   toSend,
   onExport,
+  onOpenJournal,
   onOpen,
 }: PayrollSheetActionsProps) {
   const p = usePayrollText();
@@ -40,6 +50,16 @@ export function PayrollSheetActions({
       >
         {p("sheet.export")}
       </V2Button>
+      {onOpenJournal && (
+        <V2Button
+          size="sm"
+          variant="outline"
+          leftIcon={<BookOpen className="h-4 w-4" />}
+          onClick={onOpenJournal}
+        >
+          {p("sheet.openJournal")}
+        </V2Button>
+      )}
       {canUpdate && !locked && (
         <V2Button
           size="sm"

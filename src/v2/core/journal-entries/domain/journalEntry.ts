@@ -24,6 +24,7 @@ export const JOURNAL_SOURCE_TYPES = [
   "ASSET_RECEIPT",
   "ASSET_DEPRECIATION",
   "ASSET_MOVEMENT",
+  "PAYROLL_RUN",
   "MANUAL",
 ] as const;
 export type JournalSourceType = (typeof JOURNAL_SOURCE_TYPES)[number];

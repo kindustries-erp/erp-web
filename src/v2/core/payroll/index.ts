@@ -11,6 +11,7 @@ export * from "./api/settlementQueries";
 export * from "./hooks/usePayrollText";
 export * from "./hooks/useOpenDetail";
 export * from "./components/organisms/branch-table";
+export * from "./components/organisms/summary-panel";
 export * from "./components/organisms/sheet-panel";
 export * from "./components/organisms/profile-panel";
 export * from "./components/organisms/setting-panel";

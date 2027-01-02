@@ -1,5 +1,8 @@
 import * as React from "react";
 import { saveBlob } from "@/v2/core/export-jobs";
+import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
+import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
+import { navigateV2Url } from "@/v2/shared/utils/v2Url";
 import { payrollApi } from "../../../api/payrollApi";
 import {
   usePayrollAction,
@@ -18,6 +21,11 @@ export function usePayrollSheetPanel(period: string, branchId: string | null) {
   const close = React.useCallback(() => setDialog(null), []);
   const key = { period, branchId: branchId ?? "" };
   const sheet = query.data;
+  const canOpenJournal = useV2HasPermission({
+    collection: V2ErpResource.JOURNAL_ENTRIES,
+    action: V2ErpAction.READ,
+  });
+  const journalId = canOpenJournal ? sheet?.journal?.id : undefined;
   const slips = usePayrollSlipsQuery(period, branchId).data;
 
   return {
@@ -38,6 +46,9 @@ export function usePayrollSheetPanel(period: string, branchId: string | null) {
       "slipSent",
       close,
     ),
+    openJournal: journalId
+      ? () => navigateV2Url(`/journal-entries-finance?open=${journalId}`)
+      : undefined,
     exportFile: usePayrollAction(
       () => payrollApi.exportSheet(key),
       null,

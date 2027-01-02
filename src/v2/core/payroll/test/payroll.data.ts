@@ -5,6 +5,7 @@ import type {
   PayrollProfileRow,
   PayrollSetting,
   PayrollSheet,
+  PayrollSummary,
   PayrollTotals,
 } from "../domain/payroll.types";
 import type {
@@ -91,6 +92,7 @@ export const sampleSheet = (
   missing: [],
   blockers: [],
   totals: TOTALS,
+  journal: null,
   ...over,
 });
 
@@ -105,6 +107,28 @@ export const sampleOverview = (): PayrollOverview => ({
     blockers: [],
     ...(branch.id === "dt" ? TOTALS : ZERO),
   })),
+});
+
+export const sampleSummary = (): PayrollSummary => ({
+  from: PERIOD,
+  to: PERIOD,
+  groupBy: "BRANCH",
+  rows: [
+    {
+      ...TOTALS,
+      key: "dt",
+      label: "ĐT · Đào Trí",
+      runs: 1,
+      costBorne: 13_291_731,
+    },
+    {
+      ...ZERO,
+      key: "pq",
+      label: "PQ · Phổ Quang",
+      runs: 0,
+      costBorne: 8_861_154,
+    },
+  ],
 });
 
 export const sampleProfiles = (): PayrollProfileRow[] => [

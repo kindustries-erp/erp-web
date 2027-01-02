@@ -5,11 +5,11 @@ description: Module tri thức Tính lương V2 trong erp-web (route /payroll-fi
 
 # Tính lương - Frontend (`erp-web`)
 
-Chốt 2027-01-02, KINDU-7175, KINDU-7176. Quy tắc nghiệp vụ: skill `payroll-finance` của erp-api.
+Chốt 2027-01-02, KINDU-7175, KINDU-7176, KINDU-7177. Quy tắc nghiệp vụ: skill `payroll-finance` của erp-api.
 
 ## Trang `/payroll-finance`
 - PageKey `payroll-finance`, menu Quản trị, Garage, Đào Trí; `?branch=PQ01` khóa chi nhánh (`V2_BRANCH_SCOPED_PAGES`).
-- URL giữ trạng thái: `?tab=overview|sheet|payments|profiles|settings`, `?period=yyyy-MM`, `?sheet=<id chi nhánh>`.
+- URL giữ trạng thái: `?tab=overview|sheet|payments|summary|profiles|settings`, `?period=yyyy-MM`, `?sheet=<id chi nhánh>`.
 - Tab dạng chip giống `/cases-garage`, dựng ở `pages/PayrollPage.tabs.tsx`. Danh sách chi nhánh lấy từ `overview`.
 - Quyền `payroll`: `update` sửa hồ sơ, khoản phát sinh, nạp file; `approve` chốt, bỏ chốt, duyệt mức. Người giới hạn chi nhánh chỉ xem tab Mức pháp định (`companyWide`).
 
@@ -23,6 +23,8 @@ Chốt 2027-01-02, KINDU-7175, KINDU-7176. Quy tắc nghiệp vụ: skill `payro
 - Mở chi tiết từ bảng: dùng `useOpenDetail`. `onRowClick` của `V2StandardTable` chỉ chạy trên máy tính, điện thoại mở bằng menu của thẻ.
 - Phiếu lương: cột trạng thái ở bảng lương, nút "Gửi phiếu" chỉ gửi người chưa gửi hoặc số đã đổi; trả lời khiếu nại trong `PayslipDrawer`.
 - `PaymentPanel` (tab Đối soát chi): gợi ý chỉ tích sẵn trong `PaymentMatchDrawer`, bấm khớp mới lưu. Cần bảng lương đã chốt.
+- `PayrollSummaryPanel` (tab Tổng hợp): kỳ đã chốt, tháng này hoặc từ đầu năm, gộp theo chi nhánh, tháng, phòng ban. Cột số người không cộng vì một người có thể ở nhiều dòng.
+- Nút "Mở bút toán" ở bảng lương đã chốt: cần `JOURNAL_ENTRIES` READ, mở `/journal-entries-finance?open=<id>`.
 
 ## Trang `/my-payslips`
 Mục Cá nhân, mọi người đăng nhập đều thấy, không cần quyền, ẩn khi đăng nhập hộ (`personalOnly`). Tài khoản phải nối với nhân viên. Trả lời phiếu gửi kèm `sentAt` để không xác nhận nhầm phiếu vừa gửi lại.
