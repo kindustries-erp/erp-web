@@ -173,6 +173,31 @@ try {
   ]);
   await save.click();
   await picker.waitFor({ state: "detached" });
+  // Mẫu HCNS chi nhánh: chưa chọn chi nhánh thì không lưu (chỉ thử rồi đóng, không ghi DB)
+  await addRole.click();
+  await templateBox.click();
+  await page.getByText("HCNS chi nhánh", { exact: true }).first().click();
+  let posted = 0;
+  const countPost = (r) => {
+    if (r.method() === "POST" && r.url().includes("/rbac-roles")) posted++;
+  };
+  page.on("request", countPost);
+  await page
+    .getByRole("button", { name: /^(Lưu|Thêm|Tạo)/ })
+    .last()
+    .click();
+  await page.waitForTimeout(1000);
+  page.off("request", countPost);
+  flow.check(
+    "A",
+    "A3b mẫu HCNS chi nhánh chưa chọn chi nhánh thì không lưu được",
+    posted === 0 &&
+      (await picker
+        .getByText("Vai trò này phải chọn ít nhất một chi nhánh.")
+        .isVisible()),
+  );
+  await go(page, "/permission");
+  await addRole.waitFor();
   const roles = dataOf(
     await call(
       "GET",

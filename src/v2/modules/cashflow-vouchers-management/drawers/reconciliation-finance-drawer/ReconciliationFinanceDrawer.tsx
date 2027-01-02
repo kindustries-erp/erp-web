@@ -1,85 +1,97 @@
-import * as React from "react";
+import type * as React from "react";
+import { openFinanceReconciliation } from "@/v2/core/cashflow-vouchers";
 import {
-  ReconciliationPanel,
-  useReconciliationPanel,
+  ReconciliationHistoryPanel,
+  ReconciliationPeriods,
+  ReconciliationSessions,
+  ReconciliationTextScope,
+  periodTitle,
+  scopedReconciliationText,
 } from "@/v2/core/reconciliation";
-import { V2StandardDrawer } from "@/v2/shared/components";
+import {
+  DrawerSection,
+  V2StandardDrawer,
+  V2Text,
+} from "@/v2/shared/components";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
-import { currentV2Month } from "@/v2/shared/utils/v2MonthFilter";
-import { v2MonthRange } from "@/v2/shared/utils/v2Period";
-import "../../cashflowManagement.locale";
+import { useViewport } from "@/v2/shared/hooks/useViewport";
 import type { CashflowSourceType } from "../../api/dtos/cashflowManagement.dto";
-import { useCashflowAccountRowsQuery } from "../../api/queries/useCashflowManagementQueries";
-import { toExportAccounts } from "../cashflow-export-drawer/CashflowExportDrawer.helper";
-import { useReconciliationFinancePort } from "./useReconciliationFinancePort";
+import { FINANCE_RECON_TEXT_SCOPE } from "../../financeReconciliation.locale";
+import { useFinanceReconSessions } from "../../hooks/useFinanceReconSessions";
+import { useFinanceReconTabSync } from "../../hooks/useFinanceReconSync";
+import { useReconciliationFinancePort } from "../../hooks/useReconciliationFinancePort";
 
 export interface ReconciliationFinanceDrawerProps {
   open: boolean;
   sourceType: CashflowSourceType;
-  /** Tài khoản/sổ quỹ đang lọc ở bảng. */
-  defaultAccountId: string | null;
+  /** Quyền sửa nguồn: hoàn tác được lần ghi cũ. */
   canUpdate: boolean;
   onClose: () => void;
 }
 
-/** Đối chiếu sao kê/sổ quỹ với số đang cấn bằng file Excel. */
+const DrawerBody: React.FC<
+  Pick<ReconciliationFinanceDrawerProps, "sourceType" | "canUpdate">
+> = ({ sourceType, canUpdate }) => {
+  const { t } = useV2Translation();
+  const k = scopedReconciliationText(t, FINANCE_RECON_TEXT_SCOPE);
+  const { isMobile } = useViewport();
+  const port = useReconciliationFinancePort(sourceType);
+  const sessions = useFinanceReconSessions();
+  useFinanceReconTabSync();
+  return (
+    <div className="flex min-w-0 flex-col gap-4">
+      <DrawerSection title={k("drawer.pickPeriod")}>
+        <V2Text color="muted" className="mb-2">
+          {k(isMobile ? "drawer.mobileHint" : "drawer.pickHint")}
+        </V2Text>
+        <ReconciliationPeriods
+          onOpen={(period) =>
+            openFinanceReconciliation({ sourceType, ...period })
+          }
+        />
+      </DrawerSection>
+      <DrawerSection title={k("drawer.inProgress")}>
+        <ReconciliationSessions
+          isError={sessions.isError}
+          onRetry={() => void sessions.refetch()}
+          items={sessions.data?.map(({ id, filled, savedAt, ...scope }) => ({
+            id,
+            filled,
+            savedAt,
+            title: k("drawer.sessionTitle", {
+              source: k(`sources.${scope.sourceType}`),
+              period: periodTitle(scope.dateFrom, scope.dateTo, k),
+            }),
+            onOpen: () => openFinanceReconciliation(scope),
+          }))}
+        />
+      </DrawerSection>
+      <DrawerSection title={k("drawer.history")}>
+        <ReconciliationHistoryPanel port={port} canRevert={canUpdate} />
+      </DrawerSection>
+    </div>
+  );
+};
+
+/** Cửa vào đối soát dòng tiền với hóa đơn: chọn kỳ, làm tiếp kỳ đang điền dở, xem và hoàn tác các lần ghi. */
 export const ReconciliationFinanceDrawer: React.FC<
   ReconciliationFinanceDrawerProps
-> = ({ open, sourceType, defaultAccountId, canUpdate, onClose }) => {
+> = ({ open, onClose, ...body }) => {
   const { t } = useV2Translation();
-  const port = useReconciliationFinancePort(sourceType);
-  const state = useReconciliationPanel(port, open);
-  const accounts = useCashflowAccountRowsQuery(sourceType, open);
-  const options = React.useMemo(
-    () =>
-      toExportAccounts(accounts.data ?? []).map((account) => ({
-        value: account.id,
-        label:
-          account.name ??
-          [account.bankCode, account.accountNumber, account.accountName]
-            .filter(Boolean)
-            .join(" "),
-      })),
-    [accounts.data],
-  );
-  const month = v2MonthRange(currentV2Month());
-  const close = () => {
-    state.reset();
-    onClose();
-  };
-
   return (
     <V2StandardDrawer
       open={open}
-      onClose={close}
+      onClose={onClose}
       mode="view"
-      title={t(`v2.cashflowManagement.reconciliation.title.${sourceType}`)}
+      title={t(`${FINANCE_RECON_TEXT_SCOPE}.button`)}
       layout="1-column"
       size="lg"
-      actions={
-        canUpdate && state.canApply
-          ? [
-              {
-                label: t("v2.reconciliation.preview.apply", {
-                  count: state.selected.length,
-                }),
-                primary: true,
-                disabled: !state.selected.length || state.applying.isPending,
-                onClick: () => state.setConfirming(true),
-              },
-            ]
-          : []
-      }
     >
-      <ReconciliationPanel
-        key={sourceType}
-        state={state}
-        canUpdate={canUpdate}
-        accounts={options}
-        defaultAccountId={defaultAccountId}
-        defaultFrom={month.from}
-        defaultTo={month.to}
-      />
+      {open && (
+        <ReconciliationTextScope.Provider value={FINANCE_RECON_TEXT_SCOPE}>
+          <DrawerBody {...body} />
+        </ReconciliationTextScope.Provider>
+      )}
     </V2StandardDrawer>
   );
 };

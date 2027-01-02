@@ -1,11 +1,8 @@
 import * as React from "react";
-import { ArrowUpRight, X } from "lucide-react";
 import {
   SPREADSHEET_RANGE_TINT,
   type RangeCellDecor,
 } from "@/v2/core/spreadsheet-core";
-import { V2Badge, V2Button, V2Text } from "@/v2/shared/components";
-import { cn } from "@/v2/shared/utils/cn";
 import { formatSheetCell } from "../../../domain/rules/sheetGrid.rule";
 import type {
   SheetGridCellView,
@@ -13,14 +10,10 @@ import type {
   SheetGridEditor,
   SheetGridValue,
 } from "../../../domain/types/sheetGrid.types";
-import { useReconciliationText } from "../../../hooks/useReconciliationText";
 import type { SheetGridActiveCell } from "./ReconciliationSheetGrid.type";
 import { SheetGridCellEditor } from "./SheetGridCellEditor";
-import {
-  SHEET_FLOW_CLASS,
-  sheetCellClass,
-  signedFlow,
-} from "./SheetGrid.styles";
+import { SheetGridCellContent } from "./SheetGridCellContent";
+import { sheetCellClass } from "./SheetGrid.styles";
 import type { SheetGridActions } from "./useSheetGridEditing";
 
 export interface SheetGridCellProps {
@@ -44,22 +37,17 @@ export interface SheetGridCellProps {
   actions: SheetGridActions;
   onOpenLink?: (rowId: string, key: string) => void;
   onRemoveRow?: (rowId: string) => void;
+  onAcceptSuggestion?: (rowId: string, key: string) => void;
 }
 
 export const SheetGridCell: React.FC<SheetGridCellProps> = (props) => {
   const { rowId, column, value, cell, actions, editing } = props;
   const { key } = column;
-  const k = useReconciliationText();
   const text = formatSheetCell(value, column.format);
   const editable = Boolean(cell?.editable);
-  const flow =
-    cell?.flow ??
-    column.flow ??
-    (column.signed ? signedFlow(value) : undefined);
   const openLink = (event: React.MouseEvent) =>
     !event.shiftKey && props.onOpenLink?.(rowId, key);
   const active = props.activeId !== undefined;
-  const opensLink = editable && !editing && Boolean(cell?.link && text);
   return (
     <td
       id={props.activeId}
@@ -84,7 +72,8 @@ export const SheetGridCell: React.FC<SheetGridCellProps> = (props) => {
       title={
         editing
           ? undefined
-          : [text, cell?.changed].filter(Boolean).join(". ") || undefined
+          : [text, cell?.changed, cell?.hint].filter(Boolean).join(". ") ||
+            undefined
       }
       data-row={rowId}
       data-key={key}
@@ -101,62 +90,16 @@ export const SheetGridCell: React.FC<SheetGridCellProps> = (props) => {
           onCommit={(next, step) => actions.commit(rowId, key, next, step)}
           onCancel={actions.cancel}
         />
-      ) : cell?.removeLabel ? (
-        <V2Button
-          variant="ghost"
-          size="icon-xs"
-          tabIndex={-1}
-          aria-label={cell.removeLabel}
-          title={cell.removeLabel}
-          onClick={() => props.onRemoveRow?.(rowId)}
-        >
-          <X aria-hidden className="h-3.5 w-3.5" />
-        </V2Button>
-      ) : cell?.badge && text ? (
-        <V2Badge size="xs" variant={cell.badge} className="max-w-full truncate">
-          {text}
-        </V2Badge>
-      ) : cell?.link && text && !editable ? (
-        <V2Button
-          variant="link"
-          size="xs"
-          tabIndex={-1}
-          className="h-auto max-w-full justify-start truncate p-0 text-foreground underline decoration-primary underline-offset-2"
-          onClick={openLink}
-        >
-          {text}
-        </V2Button>
       ) : (
-        <V2Text
-          as="span"
-          variant="body-sm"
-          className={cn(
-            "block truncate",
-            opensLink && "pr-5",
-            !text && "text-muted-foreground",
-            flow && SHEET_FLOW_CLASS[flow],
-            cell?.flow && "font-semibold",
-            column.pinned && column.tone === "fill" && "font-medium",
-          )}
-        >
-          {cell?.flow && text && (cell.flow === "in" ? "↓ " : "↑ ")}
-          {text || cell?.placeholder}
-        </V2Text>
-      )}
-      {opensLink && (
-        // Ô vừa sửa được vừa là liên kết: bấm ô để chọn, bấm đúp để đổi, bấm nút này để mở chứng từ.
-        <V2Button
-          variant="ghost"
-          size="icon-xs"
-          tabIndex={-1}
-          aria-label={k("sheetGrid.openLink", { code: text })}
-          title={k("sheetGrid.openLink", { code: text })}
-          onClick={openLink}
-          onDoubleClick={(event) => event.stopPropagation()}
-          className="absolute right-0.5 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground"
-        >
-          <ArrowUpRight aria-hidden className="h-3.5 w-3.5" />
-        </V2Button>
+        <SheetGridCellContent
+          column={column}
+          text={text}
+          value={value}
+          cell={cell}
+          onOpenLink={openLink}
+          onRemove={() => props.onRemoveRow?.(rowId)}
+          onAccept={() => props.onAcceptSuggestion?.(rowId, key)}
+        />
       )}
       {cell?.changed !== undefined && !editing && (
         <span

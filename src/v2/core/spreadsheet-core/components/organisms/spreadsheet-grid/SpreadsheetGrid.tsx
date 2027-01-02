@@ -72,7 +72,7 @@ export interface SpreadsheetGridProps {
   onInsertCols?: () => void;
   /** Shift+F2: thêm/sửa ghi chú ô đang chọn. */
   onEditNote?: () => void;
-  /** Ctrl+Shift+PageUp / PageDown: sang sheet trước, sheet sau. */
+  /** Alt+↑/↓, Ctrl+Shift+PageUp / PageDown: sang sheet trước, sheet sau. */
   onStepSheet?: (step: 1 | -1) => void;
   onApplyFilter: (col: number, values: string[] | null) => void;
   onSort: (col: number, dir: "asc" | "desc") => void;
@@ -121,6 +121,7 @@ export const SpreadsheetGrid: React.FC<SpreadsheetGridProps> = (props) => {
     editingAddr,
     activeCell: selection.start,
     sheetId: sheet.id,
+    onKeyDown: grid.handleGridKeyDown,
   });
 
   const formulaHighlights = React.useMemo(

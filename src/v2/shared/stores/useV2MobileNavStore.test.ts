@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach } from "vitest";
 import {
   useV2MobileNavStore,
   MAX_PINNED_MOBILE_NAV,
+  V2_MOBILE_NAV_STORAGE_KEY,
 } from "./useV2MobileNavStore";
 
 describe("useV2MobileNavStore", () => {
@@ -67,6 +68,28 @@ describe("useV2MobileNavStore", () => {
       "4",
       "5",
       "6",
+    ]);
+  });
+
+  it("mục đã ghim theo mã chi nhánh được đổi sang khóa nhóm", async () => {
+    localStorage.setItem(
+      V2_MOBILE_NAV_STORAGE_KEY,
+      JSON.stringify({
+        state: {
+          pinnedIds: [
+            "home",
+            "branch:PQ01:invoices-finance",
+            "branch:ĐT02:payroll-finance",
+          ],
+        },
+        version: 0,
+      }),
+    );
+    await useV2MobileNavStore.persist.rehydrate();
+    expect(useV2MobileNavStore.getState().pinnedIds).toEqual([
+      "home",
+      "branch:garage:invoices-finance",
+      "branch:dao-tri:payroll-finance",
     ]);
   });
 

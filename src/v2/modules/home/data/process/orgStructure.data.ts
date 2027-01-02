@@ -1,3 +1,7 @@
+import {
+  V2_BRANCH_UNIT,
+  type V2BranchUnitKey,
+} from "@/v2/shared/utils/v2BranchUnits";
 import type { WorkflowCanvasTone } from "@/v2/core/workflow";
 
 /** Một thẻ trang; `id` là id mục menu (cùng quy tắc `v2Id` với `HomeCardDef`). */
@@ -37,7 +41,7 @@ export interface OrgUnitDepartmentDef {
   note?: string;
   /**
    * Cách đơn vị dùng phân hệ này. `own` (mặc định): trang riêng của đơn vị. `branch`: trang
-   * chung của công ty, mở kèm `?branch=<branchNo>` để chỉ thấy dữ liệu của chi nhánh; dữ liệu
+   * chung của công ty, mở kèm `?branch=<branchUnit>` để chỉ thấy dữ liệu của chi nhánh; dữ liệu
    * là một bảng nên nhập ở đâu bên kia cũng thấy. `planned`: chưa có bản theo đơn vị, thẻ khóa.
    */
   scope?: OrgUnitScope;
@@ -51,8 +55,8 @@ export type OrgUnitScope = "own" | "branch" | "planned";
  */
 export interface OrgUnitDef {
   id: string;
-  /** Mã số chi nhánh (`branch_no`) mà đơn vị đang mặc định dùng. */
-  branchNo: string;
+  /** Khóa nhóm đơn vị; chi nhánh của nhóm chọn ở Thiết lập > Chi nhánh. */
+  branchUnit: V2BranchUnitKey;
   tone: WorkflowCanvasTone;
   /** Nhóm menu riêng của đơn vị, nếu có. */
   sectionId?: string;
@@ -175,7 +179,7 @@ export const ORG_APPROVAL_SOURCES: readonly {
 export const ORG_UNITS: readonly OrgUnitDef[] = [
   {
     id: "garage",
-    branchNo: "PQ01",
+    branchUnit: V2_BRANCH_UNIT.GARAGE,
     tone: "rose",
     sectionId: "sec-garage",
     processGroup: "garage",
@@ -240,7 +244,7 @@ export const ORG_UNITS: readonly OrgUnitDef[] = [
   },
   {
     id: "vinfast",
-    branchNo: "ĐT02",
+    branchUnit: V2_BRANCH_UNIT.DAO_TRI,
     tone: "teal",
     sectionId: "sec-vinfast",
     processGroup: "vinfast",
@@ -293,7 +297,7 @@ export const ORG_UNITS: readonly OrgUnitDef[] = [
   },
   {
     id: "lvl",
-    branchNo: "LVL03",
+    branchUnit: V2_BRANCH_UNIT.LE_VAN_LUONG,
     tone: "violet",
     processGroup: "lvl",
     departments: [

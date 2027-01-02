@@ -40,8 +40,8 @@ const SHORTCUTS: { key: string; keys: string[][] }[] = [
   {
     key: "sheet",
     keys: [
-      ["Ctrl", "Shift", "PgUp"],
-      ["Ctrl", "Shift", "PgDn"],
+      ["Alt", "↑"],
+      ["Alt", "↓"],
     ],
   },
 ];

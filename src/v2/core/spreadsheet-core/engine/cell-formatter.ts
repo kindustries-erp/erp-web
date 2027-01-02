@@ -5,6 +5,20 @@ import type {
   CellStyle,
 } from "../domain/types/spreadsheet.types";
 
+const formats = new Map<string, Intl.NumberFormat>();
+/** Dựng bộ định dạng số tốn hơn nhiều so với dùng nó: bảng vài chục nghìn ô dùng lại một bộ cho mỗi kiểu. */
+function numberFormat(min: number, max: number): Intl.NumberFormat {
+  const key = `${min}|${max}`;
+  const known = formats.get(key);
+  if (known) return known;
+  const created = new Intl.NumberFormat("vi-VN", {
+    minimumFractionDigits: min,
+    maximumFractionDigits: max,
+  });
+  formats.set(key, created);
+  return created;
+}
+
 export function formatEvaluatedValue(
   value: CellScalarValue,
   style?: CellStyle,
@@ -18,34 +32,22 @@ export function formatEvaluatedValue(
   const decimals = style?.decimalPlaces;
 
   if (format === SpreadsheetCellFormat.CURRENCY_VND) {
-    const rounded = new Intl.NumberFormat("vi-VN", {
-      minimumFractionDigits: decimals ?? 0,
-      maximumFractionDigits: decimals ?? 0,
-    }).format(value);
+    const rounded = numberFormat(decimals ?? 0, decimals ?? 0).format(value);
     return `${rounded} ₫`;
   }
 
   if (format === SpreadsheetCellFormat.PERCENT) {
     const d = decimals ?? 2;
-    const pct = new Intl.NumberFormat("vi-VN", {
-      minimumFractionDigits: d,
-      maximumFractionDigits: d,
-    }).format(value * 100);
+    const pct = numberFormat(d, d).format(value * 100);
     return `${pct}%`;
   }
 
   if (format === SpreadsheetCellFormat.NUMBER) {
-    return new Intl.NumberFormat("vi-VN", {
-      minimumFractionDigits: decimals ?? 0,
-      maximumFractionDigits: decimals ?? 2,
-    }).format(value);
+    return numberFormat(decimals ?? 0, decimals ?? 2).format(value);
   }
 
   if (decimals !== undefined) {
-    return new Intl.NumberFormat("vi-VN", {
-      minimumFractionDigits: decimals,
-      maximumFractionDigits: decimals,
-    }).format(value);
+    return numberFormat(decimals, decimals).format(value);
   }
 
   // General number: clean floating point noise

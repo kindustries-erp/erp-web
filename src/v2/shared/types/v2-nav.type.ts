@@ -1,4 +1,8 @@
 import type { LucideIcon } from "lucide-react";
+import {
+  resolveV2PageBranchScope,
+  type V2BranchScopeOption,
+} from "@/v2/shared/utils/v2PageBranchScope";
 
 export interface V2NavItem {
   id: string;
@@ -59,7 +63,7 @@ export const parseV2ProcessNavId = (id: string): string | null =>
     ? id.slice(V2_PROCESS_NAV_PREFIX.length) || null
     : null;
 
-/** Tiền tố id của mục menu mở một trang dùng chung kèm chi nhánh (`branch:<mã>:<pageKey>`). */
+/** Tiền tố id của mục menu mở một trang dùng chung kèm chi nhánh (`branch:<khóa nhóm>:<pageKey>`). */
 export const V2_BRANCH_NAV_PREFIX = "branch:";
 
 export const buildV2BranchNavId = (branch: string, page: string): string =>
@@ -84,6 +88,7 @@ export function resolveV2ActiveNavId(
   sections: readonly { items: readonly V2NavItem[] }[],
   page: string,
   branchParam: string | null,
+  branches: readonly V2BranchScopeOption[] = [],
 ): string {
   const ids: string[] = [];
   const walk = (items: readonly V2NavItem[]) =>
@@ -95,11 +100,14 @@ export function resolveV2ActiveNavId(
   const scoped = ids.filter((id) => parseV2BranchNavId(id)?.page === page);
   if (!scoped.length) return page;
   const wanted = (branchParam ?? "").trim().toLocaleUpperCase("vi");
+  const branchOf = (id: string) => parseV2BranchNavId(id)!.branch;
+  const branchIdOf = (branch: string | null) =>
+    resolveV2PageBranchScope(branches, branch)?.id;
+  // Link cũ (`?branch=PQ01`) hoặc id chi nhánh: so theo chi nhánh đang gắn với nhóm.
+  const wantedId = branchIdOf(branchParam);
   const match = wanted
-    ? scoped.find((id) => {
-        const branch = parseV2BranchNavId(id)!.branch.toLocaleUpperCase("vi");
-        return branch === wanted || branch.startsWith(wanted);
-      })
+    ? (scoped.find((id) => branchOf(id).toLocaleUpperCase("vi") === wanted) ??
+      scoped.find((id) => wantedId && branchIdOf(branchOf(id)) === wantedId))
     : undefined;
   if (match) return match;
   return ids.includes(page) ? page : scoped[0];

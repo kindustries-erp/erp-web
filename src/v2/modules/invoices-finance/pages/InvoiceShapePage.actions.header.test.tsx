@@ -38,6 +38,13 @@ describe("InvoiceHeaderActions", () => {
     }
   });
 
+  it("xem được dòng tiền thì có Đối soát với sao kê", () => {
+    const { onOpen } = setup({ canReconcile: true });
+    fireEvent.click(screen.getByTestId("invoices-sync-menu"));
+    fireEvent.click(screen.getByText("Đối soát với sao kê"));
+    expect(onOpen).toHaveBeenLastCalledWith("reconcile");
+  });
+
   it("không có quyền sửa: chỉ còn menu Tra cứu, không có Đồng bộ", () => {
     setup({ canUpdate: false });
     expect(screen.queryByTestId("invoices-sync")).toBeNull();

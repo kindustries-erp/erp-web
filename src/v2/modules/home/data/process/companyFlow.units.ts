@@ -39,7 +39,7 @@ const scopeOf = (
   dept: OrgUnitDepartmentDef,
 ): Pick<CompanyFlowCard, "query" | "planned"> =>
   dept.scope === "branch"
-    ? { query: { branch: unit.branchNo } }
+    ? { query: { branch: unit.branchUnit } }
     : dept.scope === "planned"
       ? { planned: true }
       : {};
@@ -88,7 +88,7 @@ function buildUnit(
     [ORG_ACCOUNTING_COLUMN]: [
       toNodeDraft(ledger, unit.tone, {
         kind: "state",
-        group: text(`org.units.${unit.id}.branch`, unit.branchNo),
+        group: text(`org.units.${unit.id}.branch`, unit.branchUnit),
       }),
     ],
   };

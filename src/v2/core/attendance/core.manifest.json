@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "layer": "web",
+  "family": "attendance",
+  "entity": "AttendanceGrid",
+  "barrel": "src/v2/core/attendance/index.ts",
+  "localeNamespace": "attendance",
+  "exports": {
+    "recordType": "AttendanceGrid",
+    "keysFactory": "attendanceKeys",
+    "query": "useAttendanceGridQuery",
+    "drawer": "AttendanceImportDrawer",
+    "nextCode": false
+  }
+}

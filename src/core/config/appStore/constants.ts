@@ -139,6 +139,22 @@ export const SECTION_ROOTS: Partial<Record<PageKey, SectionRoot>> = {
     labelKey: "nav.items.erpEmployees",
     group: "hr",
   },
+  "attendance-management": {
+    labelKey: "nav.items.attendance",
+    group: "hr",
+  },
+  "payroll-finance": {
+    labelKey: "nav.items.payroll",
+    group: "hr",
+  },
+  "social-insurance-finance": {
+    labelKey: "nav.items.socialInsurance",
+    group: "hr",
+  },
+  "my-payslips": {
+    labelKey: "nav.items.myPayslips",
+    group: "hr",
+  },
   "users-management": {
     labelKey: "nav.items.users",
     group: "settings",
@@ -389,6 +405,13 @@ export const BREADCRUMBS: Partial<Record<PageKey, Array<[string, string?]>>> = {
     ["breadcrumb.activitylog"],
   ],
   "employees-management": [["breadcrumb.hr"], ["breadcrumb.erpEmployees"]],
+  "attendance-management": [["breadcrumb.hr"], ["nav.items.attendance"]],
+  "payroll-finance": [["breadcrumb.hr"], ["nav.items.payroll"]],
+  "social-insurance-finance": [
+    ["breadcrumb.hr"],
+    ["nav.items.socialInsurance"],
+  ],
+  "my-payslips": [["breadcrumb.hr"], ["nav.items.myPayslips"]],
   "users-management": [["breadcrumb.settings"], ["breadcrumb.users"]],
   permission: [["breadcrumb.settings"], ["breadcrumb.phanquyen"]],
   "erp-permissions-core": [["breadcrumb.settings"], ["breadcrumb.phanquyen"]],

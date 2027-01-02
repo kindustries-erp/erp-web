@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import "../../../rbacRoles.locale";
 import { RoleTemplatePicker } from "./RoleTemplatePicker";
 
-const setup = (branchIds: string[] = []) => {
+const setup = (branchIds: string[] = [], branchRequired = false) => {
   const onTemplateChange = vi.fn();
   render(
     <RoleTemplatePicker
@@ -11,6 +11,7 @@ const setup = (branchIds: string[] = []) => {
       onTemplateChange={onTemplateChange}
       branchOptions={[{ value: "id-dt", label: "ĐT — Đào Trí" }]}
       branchIds={branchIds}
+      branchRequired={branchRequired}
       onBranchChange={vi.fn()}
     />,
   );
@@ -24,6 +25,14 @@ describe("RoleTemplatePicker", () => {
     expect(await screen.findByText("Điều hành")).toBeInTheDocument();
     fireEvent.click(screen.getByText("Kế toán viên"));
     expect(onTemplateChange).toHaveBeenCalledWith("accountant");
+  });
+
+  it("mẫu chi nhánh báo phải chọn chi nhánh, không gợi ý toàn công ty", () => {
+    setup([], true);
+    expect(
+      screen.getByText(/phải chọn ít nhất một chi nhánh/),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/Để trống là xem toàn công ty/)).toBeNull();
   });
 
   it("nói rõ chi nhánh không áp cho quyền riêng của Garage", () => {

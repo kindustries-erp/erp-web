@@ -72,11 +72,7 @@ export const cashflowManagementVi = {
     error: "Không cập nhật được liên kết",
   },
   reconciliation: {
-    action: "Đối chiếu",
-    title: {
-      BANK: "Đối chiếu sao kê bằng file",
-      CASH: "Đối chiếu sổ quỹ bằng file",
-    },
+    action: "Đối soát với hóa đơn",
   },
   netoff: {
     noPartner:

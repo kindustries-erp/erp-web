@@ -1,3 +1,4 @@
+import type { OpexAutoCostKind } from "../opexGarageAutoCostApi";
 import { createOperatingExpenseKeys } from "@/v2/core/operating-expenses";
 
 export const opexGarageKeys = createOperatingExpenseKeys([
@@ -11,5 +12,5 @@ export const opexGarageBranchesKey = [
   "branches",
 ] as const;
 
-export const opexGarageDepreciationKey = (year: number) =>
-  ["v2", "operating-expenses-garage", "depreciation", year] as const;
+export const opexGarageAutoCostKey = (kind: OpexAutoCostKind, year: number) =>
+  ["v2", "operating-expenses-garage", kind, year] as const;

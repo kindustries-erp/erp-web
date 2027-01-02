@@ -1,4 +1,5 @@
 import {
+  CalendarCheck,
   Home,
   Workflow,
   Boxes,
@@ -9,6 +10,7 @@ import {
   Network,
   Factory,
   Shield,
+  ShieldCheck,
   Package,
   Warehouse,
   LayoutDashboard,
@@ -533,6 +535,42 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
         },
       },
       {
+        id: "attendance-management",
+        hiddenWhenBranchRestricted: V2ErpResource.ATTENDANCE,
+        labelKey: "v2.nav.items.attendance",
+        fallback: "Chấm công",
+        icon: CalendarCheck,
+        href: "/attendance-management",
+        permission: {
+          collection: V2ErpResource.ATTENDANCE,
+          action: V2ErpAction.READ,
+        },
+      },
+      {
+        id: "payroll-finance",
+        hiddenWhenBranchRestricted: V2ErpResource.PAYROLL,
+        labelKey: "v2.nav.items.payroll",
+        fallback: "Tính lương",
+        icon: Banknote,
+        href: "/payroll-finance",
+        permission: {
+          collection: V2ErpResource.PAYROLL,
+          action: V2ErpAction.READ,
+        },
+      },
+      {
+        id: "social-insurance-finance",
+        hiddenWhenBranchRestricted: V2ErpResource.SOCIAL_INSURANCE,
+        labelKey: "v2.nav.items.socialInsurance",
+        fallback: "Bảo hiểm xã hội",
+        icon: ShieldCheck,
+        href: "/social-insurance-finance",
+        permission: {
+          collection: V2ErpResource.SOCIAL_INSURANCE,
+          action: V2ErpAction.READ,
+        },
+      },
+      {
         id: "file-attachments",
         labelKey: "v2.nav.items.attachments",
         fallback: "Tệp đính kèm",
@@ -757,6 +795,9 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
         children: [...GARAGE_BRANCH_NAV.books],
       },
       GARAGE_BRANCH_NAV.employees,
+      GARAGE_BRANCH_NAV.attendance,
+      GARAGE_BRANCH_NAV.payroll,
+      GARAGE_BRANCH_NAV.insurance,
     ],
   },
   {
@@ -803,6 +844,9 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
         children: [...DAO_TRI_BRANCH_NAV.books],
       },
       DAO_TRI_BRANCH_NAV.employees,
+      DAO_TRI_BRANCH_NAV.attendance,
+      DAO_TRI_BRANCH_NAV.payroll,
+      DAO_TRI_BRANCH_NAV.insurance,
     ],
   },
   {
@@ -811,6 +855,14 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
     fallback: "CÁ NHÂN",
     personalOnly: true,
     items: [
+      {
+        id: "my-payslips",
+        labelKey: "v2.nav.items.myPayslips",
+        fallback: "Phiếu lương của tôi",
+        icon: ReceiptText,
+        href: "/my-payslips",
+        personalOnly: true,
+      },
       {
         id: "loans",
         labelKey: "v2.nav.items.loans",

@@ -14,7 +14,12 @@ import type { SheetGridActions } from "./useSheetGridEditing";
 
 export interface SheetGridRowProps extends Pick<
   ReconciliationSheetGridProps,
-  "columns" | "describeCell" | "getEditor" | "onOpenLink" | "onRemoveRow"
+  | "columns"
+  | "describeCell"
+  | "getEditor"
+  | "onOpenLink"
+  | "onRemoveRow"
+  | "onAcceptSuggestion"
 > {
   row: ReconciliationSheetGridProps["rows"][number];
   index: number;
@@ -71,6 +76,7 @@ export const SheetGridRow = React.memo<SheetGridRowProps>((props) => {
           actions={props.actions}
           onOpenLink={props.onOpenLink}
           onRemoveRow={props.onRemoveRow}
+          onAcceptSuggestion={props.onAcceptSuggestion}
         />
       ))}
     </tr>

@@ -66,6 +66,10 @@ const PAGE_IDS = [
   "fixed-assets-finance",
   "posting-rules-finance",
   "employees-management",
+  "attendance-management",
+  "payroll-finance",
+  "social-insurance-finance",
+  "my-payslips",
   "file-attachments",
   "loans",
   "spreadsheet-personal",
@@ -81,22 +85,28 @@ const PAGE_IDS = [
   "custom-fields",
   "vat-rate-settings",
   "vehicle-check-settings",
-  "branch:PQ01:employees-management",
-  "branch:PQ01:invoices-finance",
-  "branch:PQ01:invoice-debts-finance",
-  "branch:PQ01:cashflow-management",
-  "branch:PQ01:journal-entries-finance",
-  "branch:PQ01:financial-statements-finance",
-  "branch:PQ01:procurement-orders-erp",
-  "branch:PQ01:fixed-assets-finance",
-  "branch:ĐT02:employees-management",
-  "branch:ĐT02:invoices-finance",
-  "branch:ĐT02:invoice-debts-finance",
-  "branch:ĐT02:cashflow-management",
-  "branch:ĐT02:journal-entries-finance",
-  "branch:ĐT02:financial-statements-finance",
-  "branch:ĐT02:procurement-orders-erp",
-  "branch:ĐT02:fixed-assets-finance",
+  "branch:garage:employees-management",
+  "branch:garage:attendance-management",
+  "branch:garage:payroll-finance",
+  "branch:garage:social-insurance-finance",
+  "branch:garage:invoices-finance",
+  "branch:garage:invoice-debts-finance",
+  "branch:garage:cashflow-management",
+  "branch:garage:journal-entries-finance",
+  "branch:garage:financial-statements-finance",
+  "branch:garage:procurement-orders-erp",
+  "branch:garage:fixed-assets-finance",
+  "branch:dao-tri:employees-management",
+  "branch:dao-tri:attendance-management",
+  "branch:dao-tri:payroll-finance",
+  "branch:dao-tri:social-insurance-finance",
+  "branch:dao-tri:invoices-finance",
+  "branch:dao-tri:invoice-debts-finance",
+  "branch:dao-tri:cashflow-management",
+  "branch:dao-tri:journal-entries-finance",
+  "branch:dao-tri:financial-statements-finance",
+  "branch:dao-tri:procurement-orders-erp",
+  "branch:dao-tri:fixed-assets-finance",
 ];
 
 describe("V2_SHELL_SECTIONS", () => {
@@ -126,7 +136,12 @@ describe("V2_SHELL_SECTIONS", () => {
     const money = "v2.nav.items.navGroupMoney";
     const books = "v2.nav.items.navGroupBooks";
     const supply = "v2.nav.items.navGroupSupply";
-    const hr = "v2.nav.items.erpEmployees";
+    const hr = [
+      "v2.nav.items.erpEmployees",
+      "v2.nav.items.attendance",
+      "v2.nav.items.payroll",
+      "v2.nav.items.socialInsurance",
+    ];
     expect(groupsOf("sec-accounting")).toEqual([
       money,
       books,
@@ -137,9 +152,9 @@ describe("V2_SHELL_SECTIONS", () => {
       supply,
       money,
       books,
-      hr,
+      ...hr,
     ]);
-    expect(groupsOf("sec-vinfast")).toEqual([supply, money, books, hr]);
+    expect(groupsOf("sec-vinfast")).toEqual([supply, money, books, ...hr]);
   });
 
   it("nhãn nào cũng có ở cả tiếng Việt và tiếng Anh", () => {

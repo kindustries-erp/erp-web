@@ -83,21 +83,21 @@ const invoice = {
 };
 
 const drawer = {
-  title: "File đối chiếu sao kê",
-  lead: "Ví dụ: kế toán tải file đối chiếu sao kê của tháng trước, rồi tải cho nửa đầu tháng này.",
+  title: "Mở đối soát theo kỳ",
+  lead: "Ví dụ: kế toán đối soát sao kê của tháng trước, rồi mở riêng nửa đầu tháng này.",
   lanes: [LANE],
   phases: [
     {
       title: "Theo tháng",
       col: 0,
       span: 1,
-      tools: ["Đối chiếu sao kê"],
+      tools: ["Đối soát với hóa đơn"],
     },
     {
       title: "Khoảng ngày lẻ",
       col: 1,
       span: 1,
-      tools: ["Đối chiếu sao kê"],
+      tools: ["Đối soát với hóa đơn"],
     },
   ],
   nodes: [
@@ -105,18 +105,18 @@ const drawer = {
       id: "month",
       col: 0,
       lane: "kt",
-      title: "Chọn tháng rồi tải file",
-      result: "File có trọn dữ liệu của tháng",
-      detail: "Mở ngăn là chọn sẵn tháng này.",
+      title: "Bấm Tháng trước",
+      result: "Trang đối soát có trọn giao dịch của tháng",
+      detail: "Trang mở ở tab mới. Điền trên trang, không cần tải file.",
     },
     {
       id: "custom",
       col: 1,
       lane: "kt",
-      title: "Chuyển sang Tùy chỉnh",
-      result: "File chỉ có giao dịch trong khoảng ngày đã chọn",
+      title: "Kỳ khác, Tùy chỉnh",
+      result: "Chỉ có giao dịch trong khoảng ngày đã chọn",
       detail:
-        "Khoảng ngày điền sẵn theo tháng đang chọn, chỉ cần sửa phần khác. Thiếu một ngày thì nút tải bị khóa.",
+        "Kỳ khác còn có Theo tháng và Theo năm. Thiếu một ngày thì nút Mở bị khóa.",
     },
   ],
   edges: [{ from: "month", to: "custom" }],

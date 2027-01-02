@@ -4,8 +4,7 @@
 // Cấu hình: E2E_WEB_URL, E2E_API_URL, E2E_PASSWORD (bắt buộc), E2E_CHROME_PATH.
 // Chạy: bun run e2e:garage-web-reconciliation
 import { randomUUID } from "node:crypto";
-import { copyFileSync, readFileSync } from "node:fs";
-import * as XLSX from "xlsx";
+import { copyFileSync } from "node:fs";
 import {
   apiCall,
   apiLogin,
@@ -23,6 +22,13 @@ import {
 } from "./garage-settlement-fixture.mjs";
 import { FLOWS } from "./garage-web-reconciliation.flows.mjs";
 import { csvRows, downloader, pdfText } from "./spreadsheet-download.mjs";
+import {
+  compareWithCsv,
+  errorCells,
+  keyboardTour,
+  readSheet,
+  recalculated,
+} from "./reconciliation-workbook.mjs";
 
 const flow = createFlowPage({
   root: SHOTS,
@@ -82,6 +88,7 @@ const reveal = (target) =>
       el.getBoundingClientRect().left - pinned.getBoundingClientRect().right;
     if (el !== pinned) grid.scrollLeft += gap - 4;
   });
+const digits = (text) => Number(String(text).replace(/[^\d-]/g, "") || 0);
 const popup = () => sheet.locator("[data-radix-popper-content-wrapper]").last();
 const saved = () => sheet.getByText(/^Đã lưu nháp/).waitFor();
 
@@ -163,6 +170,14 @@ try {
       (await cell(customer, "amountIn").innerText()) === vnd(due.customer) &&
       (await cell(insurer, "amountIn").innerText()) === vnd(due.insurer),
     tabs.join(),
+  );
+
+  const stuck = await keyboardTour(sheet);
+  flow.check(
+    "A",
+    "Chưa bấm ô nào: mũi tên chạy ở cả sáu sheet, Alt+↑/↓ đổi sheet, gõ tìm kiếm không bị giành phím",
+    stuck.length === 0,
+    stuck.join("; "),
   );
 
   // ---------- A. Điền ----------
@@ -465,26 +480,58 @@ try {
   const stored = (
     await call("GET", `/api/v2/spreadsheet-personal/${workbookId}`)
   ).body;
-  const first = (stored.data ?? stored).sheets[0];
-  const amountCol = Object.keys(first.cells)
-    .find((ref) => first.cells[ref].raw === "Phải thu")
-    ?.replace(/\d+/, "");
-  const amounts = Object.entries(first.cells)
-    .filter(([ref]) => new RegExp(`^${amountCol}(?!1$)\\d+$`).test(ref))
-    .map(([, value]) => Number(value.raw));
-  const copiedRows = Object.keys(first.cells).filter((ref) =>
-    /^B(?!1$)\d+$/.test(ref),
-  ).length;
-  const copiedSum = amounts.reduce((a, b) => a + b, 0);
+  const copies = (stored.data ?? stored).sheets;
+  const first = readSheet(copies[0]);
+  const others = copies.map(readSheet);
   flow.check(
     "C",
-    "Bảng tính mới đủ sáu sheet, cùng số hàng và tổng phải thu với trang đối soát",
-    (stored.data ?? stored).sheets.length === 6 &&
-      copiedRows === shown &&
-      totals.includes(vnd(copiedSum)),
-    `${copiedRows}/${shown} hàng, tổng ${vnd(copiedSum)}`,
+    "Bảng tính mới đủ sáu sheet, đúng số hàng đang hiện, công thức ở mọi sheet và không ô nào lệch trang",
+    copies.length === 6 &&
+      first.shown.length === shown &&
+      others.every((s) => s.formulas > 0 && s.held === 0),
+    `${first.shown.length}/${shown} hàng, công thức ${others.map((s) => s.formulas).join(", ")}`,
   );
-  await workbook.locator(`[data-cell="B2"]`).click();
+  /** Chữ đang hiện của một ô ở hàng trên cùng (hàng tổng đứng yên). */
+  const totalOf = async (name, row = 0) =>
+    (
+      await workbook
+        .locator(`[data-cell="${first.ref(row, name)}"]`)
+        .innerText()
+    ).trim();
+  const dueTotal = await totalOf("Phải thu");
+  flow.check(
+    "C",
+    "Hàng Tổng thu của bảng tính bằng tổng Phải thu trên trang",
+    dueTotal !== "" && totals.includes(dueTotal),
+    dueTotal,
+  );
+  // Sửa một số: còn phải thu và hàng tổng phải đổi theo.
+  const line = first.find("Hạng mục", "Thu khách hàng");
+  const at = (name) =>
+    workbook.locator(`[data-cell="${first.ref(line, name)}"]`);
+  const leftBefore = digits(await at("Còn phải thu").innerText());
+  const sumBefore = digits(await totalOf("Còn phải thu"));
+  await at("Phải thu").click();
+  await workbook.keyboard.type(String(due.customer + 1_000_000));
+  const started = Date.now();
+  await workbook.keyboard.press("Enter");
+  let moved = false;
+  while (!moved && Date.now() - started < 4000) {
+    moved =
+      digits(await at("Còn phải thu").innerText()) === leftBefore + 1_000_000 &&
+      digits(await totalOf("Còn phải thu")) === sumBefore + 1_000_000;
+  }
+  flow.check(
+    "C",
+    "Sửa Phải thu trong bảng tính: Còn phải thu và hàng tổng tăng theo ngay",
+    moved,
+    `${Date.now() - started} ms`,
+  );
+  await at("Còn phải thu").click();
+  await flow.shot(workbook, "C", "formula", [
+    [at("Còn phải thu"), "Bấm một ô tính để xem công thức ở thanh trên"],
+  ]);
+  await at("Hạng mục").click();
   await workbook.getByRole("button", { name: "Tạo Pivot" }).click();
   await workbook.locator("[data-pivot-panel]").waitFor();
   await flow.shot(workbook, "C", "pivot", [
@@ -623,14 +670,20 @@ try {
     `${csv.length - 1}/${shownRows} hàng, ${csv[0].length}/${shownColumns} cột`,
   );
   await files.open("Excel");
-  const book = XLSX.read(readFileSync((await files.save()).path));
+  const book = recalculated((await files.save()).path);
+  const broken = errorCells(book);
   flow.check(
     "D",
     "Excel: đủ các sheet đang có trên trang",
-    book.SheetNames.length === (await sheet.getByRole("tab").count()) &&
-      XLSX.utils.sheet_to_json(book.Sheets["Đối soát"]).length ===
-        Number(shownRows),
+    book.SheetNames.length === (await sheet.getByRole("tab").count()),
     book.SheetNames.join(", "),
+  );
+  const differs = compareWithCsv(book.Sheets["Đối soát"], csv, 2);
+  flow.check(
+    "D",
+    "Excel tính lại từ công thức: không ô lỗi, từng ô bằng số trên trang",
+    broken.length === 0 && differs.length === 0,
+    [...broken, ...differs].slice(0, 5).join("; "),
   );
   await files.open("PDF");
   await flow.shot(sheet, "D", "download", [
@@ -832,12 +885,13 @@ try {
     .getByRole("dialog")
     .locator("tbody tr", { hasText: "Hoàn tác" })
     .first();
-  await undone.waitFor();
+  // Hoàn tác xong trang lấy số liệu mới và đóng ngăn lịch sử: đọc một lần ngay khi dòng hiện.
+  const undoneText = (await undone.innerText()).replace(/\s+/g, " ");
   flow.check(
     "B",
     "Lần hoàn tác cũng ghi nguồn Web",
-    (await undone.getByText("Web", { exact: true }).count()) === 1,
-    (await undone.innerText()).replace(/\s+/g, " "),
+    /\bWeb\b/.test(undoneText),
+    undoneText,
   );
   await sheet.close();
 

@@ -31,7 +31,8 @@ export const spreadsheetEn: SpreadsheetLocaleDict = {
     deleteRow: "Delete row",
     deleteCol: "Delete column",
     addSheet: "Add sheet",
-    switchSheetHint: "Switch sheets: Ctrl+Shift+PageUp / PageDown",
+    switchSheetHint:
+      "Switch sheets: Alt+↑ / Alt+↓, Ctrl+Shift+PageUp / PageDown",
     closeSheet: "Close sheet {{name}}",
     clearFormat: "Clear format",
     toggleFilter: "Toggle filter",
@@ -339,7 +340,7 @@ export const spreadsheetEn: SpreadsheetLocaleDict = {
       "Ctrl+B / I / U / 5: Bold / Italic / Underline / Strikethrough",
       "Ctrl+Shift+1 / 3 / 4 / 5: Number / Date / VND currency / Percent format",
       "Ctrl+Shift+V: Paste values • Ctrl+Enter: Fill the selection",
-      "Ctrl+Shift+PageUp / PageDown: Previous / next sheet",
+      "Alt+↑ / Alt+↓ (Ctrl+Shift+PageUp / PageDown): Previous / next sheet",
       "Ctrl+F / Ctrl+H: Find / Find and replace",
       "Ctrl+Shift+L: Toggle filter • Ctrl+;: Today • Alt+=: AutoSum",
     ],

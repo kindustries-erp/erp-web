@@ -76,26 +76,29 @@ export async function deleteBranchApi(id: string): Promise<void> {
   await axiosInstance.delete(`/api/v2/branches/${id}`);
 }
 
-/** Chi nhánh garage điền sẵn cho chứng từ mới. */
-export interface GarageDefaultBranch {
-  id: string;
-  name: string;
+/** Nhóm đơn vị trên menu, trùng `BRANCH_UNIT_KEYS` của erp-api. */
+export const BRANCH_UNIT_KEYS = ["garage", "dao-tri", "le-van-luong"] as const;
+export type BranchUnitKey = (typeof BRANCH_UNIT_KEYS)[number];
+
+export interface BranchUnit {
+  unitKey: BranchUnitKey;
+  /** null: nhóm chưa gắn chi nhánh */
+  branchId: string | null;
+  branchName: string | null;
 }
 
-const GARAGE_DEFAULT_URL = "/api/v2/branches/garage-default";
+const BRANCH_UNITS_URL = "/api/v2/branches/units";
 
-export async function getGarageDefaultBranchApi(): Promise<GarageDefaultBranch> {
-  const { data } =
-    await axiosInstance.get<GarageDefaultBranch>(GARAGE_DEFAULT_URL);
-  return data;
-}
-
-export async function setGarageDefaultBranchApi(
-  branchId: string,
-): Promise<GarageDefaultBranch> {
-  const { data } = await axiosInstance.put<GarageDefaultBranch>(
-    GARAGE_DEFAULT_URL,
-    { branchId },
+export async function getBranchUnitsApi(): Promise<BranchUnit[]> {
+  const { data } = await axiosInstance.get<{ items: BranchUnit[] }>(
+    BRANCH_UNITS_URL,
   );
-  return data;
+  return data.items;
+}
+
+export async function assignBranchUnitApi(
+  unitKey: BranchUnitKey,
+  branchId: string,
+): Promise<void> {
+  await axiosInstance.put(`${BRANCH_UNITS_URL}/${unitKey}`, { branchId });
 }

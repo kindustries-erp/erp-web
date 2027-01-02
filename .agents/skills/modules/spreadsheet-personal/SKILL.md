@@ -93,7 +93,7 @@ E2E (`e2e/spreadsheet-personal.e2e.mjs` + `e2e/spreadsheet-personal-ops.mjs`) ki
 
 - **Dữ liệu**: `SpreadsheetSheet.pivot` `{ sourceSheetId, range, rows, cols, values, filters, options, collapsed }`, khớp `SpreadsheetPivotDto` của API. Trường nhận diện bằng vị trí cột kèm tên tiêu đề. Enum ở `domain/enums/pivot.enum.ts`. Giới hạn: 3 Hàng, 2 Cột, 5 Giá trị, 9 Bộ lọc.
 - **Tính**: `materializePivots(sheets, labels)` tính sheet nguồn, dựng `cells` cho sheet pivot rồi tính công thức trỏ vào pivot. Không có pivot thì chạy đường cũ. Ô pivot không vào lịch sử hoàn tác, chỉ cấu hình vào; khi lưu và xuất thì gửi kèm ô đã dựng.
-- **Mặc định khi tạo**: Hàng là cột chữ đầu tiên (không phải ngày), Giá trị là tổng cột số có tổng lớn nhất. Vùng nguồn là vùng đang quét hoặc bảng quanh ô đang đứng, tự lấy thêm dòng gõ ngay bên dưới. Quét một phần bảng thì lưu `range.exact = true` và dừng đúng chỗ đã quét.
+- **Mặc định khi tạo**: Hàng là cột chữ đầu tiên (không phải ngày), Giá trị là tổng cột số có tổng lớn nhất. Vùng nguồn là vùng đang quét hoặc bảng quanh ô đang đứng, tự lấy thêm dòng gõ ngay bên dưới. Sheet đang bật bộ lọc thì hàng lọc là hàng tên cột: bỏ hàng tổng phía trên và cột ngoài vùng lọc. Quét một phần bảng thì lưu `range.exact = true` và dừng đúng chỗ đã quét.
 - **Chỉ xem**: `isLocked` chặn mọi thao tác sửa ở sheet pivot và báo `v2.spreadsheet.pivot.locked`. Thêm thao tác sửa mới vào lõi thì phải chặn theo cờ này. Bấm đúp số mở sheet "Chi tiết n"; "Chuyển thành bảng thường" bỏ `pivot`, giữ ô.
 - **Xóa sheet nguồn** đi qua `ws.pivot.removeSheet` (hỏi trước, pivot thành bảng thường). Chèn, xóa, dời dòng cột ở nguồn thì `remapPivotForStructure` dời vùng.
 - **Không cộng âm thầm**: ô lỗi và ô chữ trong cột giá trị được đếm và báo trên bảng cấu hình. Kết quả vượt 10.000 dòng hoặc 52 cột thì báo, không vẽ một phần.
@@ -108,15 +108,16 @@ E2E (`e2e/spreadsheet-personal.e2e.mjs` + `e2e/spreadsheet-personal-ops.mjs`) ki
 - `workbook-evaluator` nhớ kết quả ô thường theo chính đối tượng ô (WeakMap): luôn tạo đối tượng ô mới khi sửa, không sửa tại chỗ.
 - Tính lười: chỉ ô đang hiện hoặc được tham chiếu mới tính. Sao chép tập ô khi sửa thì dùng `copyCells` (`engine/copy-cells.helper`), không `{ ...cells }`: trải một object lớn mất cả trăm ms ở 10.000 dòng.
 - Một lần lưu tối đa 16 MB; API nhận body 20 MB chỉ ở `/api/v2/spreadsheet-personal`, `nginx.conf` của web cũng đặt `client_max_body_size 20m` cho đúng đường này.
-- Phím chuyển sheet `Ctrl+Shift+PageUp/PageDown` nằm ở keymap chung, trang đối soát garage dùng cùng.
+- Phím chuyển sheet `Alt+↑/↓`, `Ctrl+Shift+PageUp/PageDown` nằm ở keymap chung, các trang đối soát dùng cùng. `useGridKeyFallback` đưa phím bấm ngoài lưới về lưới.
+- So sánh `=`, `<>` như Excel: ô trống bằng `""` và 0, chữ không phân biệt hoa thường. `SUMIFS`, `COUNTIFS`, `MATCH` dò chính xác qua bảng tra dựng một lần mỗi cột (`formula-index.helper`).
 - Nhập file vượt giới hạn: `importWorkbookFromFile` trả `dropped`, trang báo số dòng, cột, sheet đã bỏ.
 - Thông báo dùng `utils/notify.ts` (V2 toast). `react-hot-toast` không hiện gì trong shell V2.
-- Trang đối soát garage tạo bảng tính qua `POST /api/v2/spreadsheet-personal` (`GarageReconWorkbookButton`): đổi hình dạng sheet thì chạy cả test `garageReconWorkbook.rule`.
+- Các trang đối soát tạo bảng tính có công thức qua `POST /api/v2/spreadsheet-personal` (`ReconciliationWorkbookButton`): đổi hình dạng sheet hoặc bộ máy công thức thì chạy cả test `garageReconWorkbook`, `financeReconWorkbook`.
 
 ## 10. Tải xuống Excel, CSV, PDF (2027-01-01, KINDU-7055)
 
 - `SpreadsheetDownloadMenu` (`components/organisms/spreadsheet-download-menu`) dùng chung với trang đối soát garage. Trang cấp `getSource(kind)` và `exportExcel`; menu Tệp không còn mục Xuất Excel.
-- **Excel**: mọi sheet, `POST …/export`; lỗi thì tạo trong trình duyệt, không kèm định dạng.
+- **Excel**: mọi sheet, `POST …/export`, file bật `fullCalcOnLoad` nên Excel tự tính khi mở (trình xem nhanh có thể không tính); lỗi thì tạo trong trình duyệt, không kèm định dạng.
 - **CSV, PDF** đi qua `utils/export/sheetView.ts`: chỉ dòng, cột đang hiện, bỏ phần trống phía cuối. CSV có BOM; dấu chấm phẩy đi với số thập phân dấu phẩy; chữ bắt đầu bằng `= + - @` thêm `'`.
 - **PDF**: `pdfLayout.ts` (thuần, chia trang, lặp dòng tên cột; chữ dưới 6pt thì tách nhóm cột và lặp `freezeCol` cột đầu) và `sheetPdf.ts` (vẽ bằng `jspdf` nạp động, nhường lượt mỗi 24 ms, hủy bằng `AbortSignal`). Màu chỉ nhận hex và `var(--muted)`; thêm màu theo giao diện thì bổ sung `pdfColor`. Đo 5.000 dòng x 23 cột: khoảng 2 giây, 214 trang.
 - Font tiếng Việt ở `shared/utils/v2PdfFonts.ts`, chung với PDF hướng dẫn của `core/workflow`.

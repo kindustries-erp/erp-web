@@ -15,7 +15,6 @@ const meta: Meta<typeof ReconciliationFinanceDrawer> = {
   args: {
     open: true,
     sourceType: "BANK",
-    defaultAccountId: null,
     canUpdate: true,
     onClose: () => undefined,
   },

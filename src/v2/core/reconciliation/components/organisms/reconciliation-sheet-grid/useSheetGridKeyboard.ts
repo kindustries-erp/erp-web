@@ -76,8 +76,10 @@ export function useSheetGridKeyboard({
     if (event.target !== event.currentTarget || editing) return;
     const meta = event.ctrlKey || event.metaKey;
     const page = event.key === "PageDown" || event.key === "PageUp";
+    const vertical = event.key === "ArrowDown" || event.key === "ArrowUp";
+    const stepsSheet = (page && meta) || (vertical && event.altKey);
     // Sheet không có hàng nào vẫn chuyển đi được.
-    if (!rows.length && !(page && meta)) return;
+    if (!rows.length && !stepsSheet) return;
     clipboard.trackKey(event);
     const { start, end } = selection;
     if (page && !meta) {

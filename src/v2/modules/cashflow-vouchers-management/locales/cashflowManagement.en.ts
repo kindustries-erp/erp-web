@@ -74,11 +74,7 @@ export const cashflowManagementEn: typeof cashflowManagementVi = {
     error: "Could not update the link",
   },
   reconciliation: {
-    action: "Reconcile",
-    title: {
-      BANK: "Reconcile bank statement by file",
-      CASH: "Reconcile cash book by file",
-    },
+    action: "Reconcile with invoices",
   },
   netoff: {
     noPartner:

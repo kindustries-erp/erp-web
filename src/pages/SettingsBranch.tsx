@@ -18,13 +18,19 @@ import {
   deleteBranchApi,
 } from "@/modules/branches/api/branchApi";
 import { BranchFormDrawer } from "@/modules/branches/components/BranchFormDrawer";
-import { GarageDefaultBranchField } from "@/modules/branches/components/GarageDefaultBranchField";
+import { BranchUnitFields } from "@/modules/branches/components/BranchUnitFields";
+import { ErpAction, ErpResource } from "@/modules/system/types/rbac";
+import { useHasPermission } from "@/shared/hooks/useHasPermission";
 import { ConfirmModal } from "@/shared/components/ConfirmModal";
 import toast from "react-hot-toast";
 
 export function SettingsBranch() {
   const { setCustomBreadcrumbs } = useAppStore();
   const t = useT();
+  const canEdit = useHasPermission(
+    ErpResource.ACCOUNTING_CONFIGS,
+    ErpAction.UPDATE,
+  );
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [editingBranch, setEditingBranch] = useState<Branch | null>(null);
 
@@ -234,19 +240,23 @@ export function SettingsBranch() {
         }}
         activeFilterCount={tableState.activeFilterCount}
         onClearAllFilters={tableState.resetFilters}
-        extraActions={<GarageDefaultBranchField branches={branches} />}
-        createActions={[
-          {
-            label: t("panel.createNew", "Tạo mới"),
-            icon: <Plus className="w-4 h-4 text-emerald-600" />,
-            onClick: () => {
-              setEditingBranch(null);
-              setDrawerOpen(true);
-            },
-          },
-        ]}
+        topNode={<BranchUnitFields branches={branches} />}
+        createActions={
+          canEdit
+            ? [
+                {
+                  label: t("panel.createNew", "Tạo mới"),
+                  icon: <Plus className="w-4 h-4 text-emerald-600" />,
+                  onClick: () => {
+                    setEditingBranch(null);
+                    setDrawerOpen(true);
+                  },
+                },
+              ]
+            : []
+        }
         onRefresh={() => refetch()}
-        rowActions={rowActions}
+        rowActions={canEdit ? rowActions : undefined}
       />
 
       <BranchFormDrawer

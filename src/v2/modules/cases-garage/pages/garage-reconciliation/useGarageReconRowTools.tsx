@@ -3,11 +3,13 @@ import { ExternalLink, RotateCcw } from "lucide-react";
 import {
   readSheetMemory,
   writeSheetMemory,
+  type useReconciliationDraft,
   type ReconciliationSheetGridProps,
 } from "@/v2/core/reconciliation";
 import { GarageReconRowCard } from "../../components/garage-recon-row-card";
 import type {
   GarageReconComputed,
+  GarageReconDraftRow,
   GarageReconRecord,
 } from "../../domain/garageReconWeb.type";
 import {
@@ -15,13 +17,12 @@ import {
   isAddedDraftRow,
   resetDraftRow,
 } from "../../domain/garageReconWebDraft.rule";
-import type { useGarageReconDraft } from "../../hooks/useGarageReconDraft";
 
 const CARD_MEMORY = "garage-recon.card";
 
 interface Input {
   computed: GarageReconComputed;
-  draft: ReturnType<typeof useGarageReconDraft>;
+  draft: ReturnType<typeof useReconciliationDraft<GarageReconDraftRow>>;
   /** Đang ở sheet Đối soát và điền được. */
   enabled: boolean;
   describeCell: NonNullable<ReconciliationSheetGridProps["describeCell"]>;

@@ -329,8 +329,10 @@ try {
       "settlement",
     );
     check(
-      "D1 bản in Quyết toán lệnh",
-      /QUYẾT TOÁN LỆNH/.test(text) && text.includes(doneInsured.caseCode),
+      "D1 bản in Quyết toán lệnh, không có cột Đơn giá XHĐ",
+      /QUYẾT TOÁN LỆNH/.test(text) &&
+        text.includes(doneInsured.caseCode) &&
+        !text.includes("Đơn giá XHĐ"),
     );
     await trigger.first().click();
     const [download] = await Promise.all([
@@ -351,9 +353,10 @@ try {
       "D1b Excel quyết toán tải từ menu, cùng mẫu và số BH trả",
       download.suggestedFilename() ===
         `QuyetToanLenh_${doneInsured.caseCode}.xlsx` &&
-        ["QUYẾT TOÁN LỆNH", "Đơn giá XHĐ", "Nội bộ khuyến mại"].every((v) =>
+        ["QUYẾT TOÁN LỆNH", "Nội bộ khuyến mại"].every((v) =>
           content.includes(v),
         ) &&
+        !content.includes("Đơn giá XHĐ") &&
         values.includes(Math.round(doneInsured.insurerReceivableAmount)),
       download.suggestedFilename(),
     );

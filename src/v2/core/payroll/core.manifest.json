@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "layer": "web",
+  "family": "payroll",
+  "entity": "PayrollSheet",
+  "barrel": "src/v2/core/payroll/index.ts",
+  "localeNamespace": "payroll",
+  "exports": {
+    "recordType": "PayrollSheet",
+    "keysFactory": "payrollKeys",
+    "query": "usePayrollSheetQuery",
+    "drawer": "PayslipDrawer",
+    "nextCode": false
+  }
+}

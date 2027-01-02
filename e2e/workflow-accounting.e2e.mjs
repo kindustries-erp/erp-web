@@ -98,6 +98,23 @@ async function openAs({
         json: { data: { ...user, employee: null, permissions, preferences } },
       });
     }
+    // Trang mở theo chi nhánh (?branch=dao-tri) cần danh sách này mới dựng nội dung
+    if (path.endsWith("/api/v2/branches")) {
+      return route.fulfill({
+        headers,
+        json: {
+          items: [
+            {
+              id: "b-dt",
+              code: "ĐT",
+              name: "Đào Trí",
+              branchNo: "02",
+              unitKeys: ["dao-tri"],
+            },
+          ],
+        },
+      });
+    }
     return route.fulfill({ status: 503, headers, json: { message: "e2e" } });
   });
   return { page, close: () => context.close() };
@@ -268,7 +285,8 @@ try {
     ),
   );
   const lockedCard = node(page, "unit-lane/vinfast/production");
-  await lockedCard.click({ force: true });
+  // Sơ đồ có thể đẩy thẻ ra ngoài khung nhìn, nên gửi sự kiện thẳng vào thẻ
+  await lockedCard.dispatchEvent("click");
   await page.waitForTimeout(300);
   check(
     "A0m thẻ khóa không bấm được: không có liên kết, bấm không đổi URL và không làm mờ thẻ khác",
@@ -501,7 +519,7 @@ try {
       (await node(page, "customers/employees-management").count()) === 1,
   );
   // Thẻ Công nợ theo sổ cái 131/331 trên quy trình Đào Trí (KINDU-6174); Garage là tab Đối chiếu sổ cái (KINDU-6679).
-  const DT_DEBTS = "handover/branch:ĐT02:invoice-debts-finance";
+  const DT_DEBTS = "handover/branch:dao-tri:invoice-debts-finance";
   const PQ_LEDGER = "handover/cashflow-garage:ledger";
   await page.goto(WEB + "/workflow?group=vinfast", {
     waitUntil: "domcontentloaded",
@@ -522,7 +540,7 @@ try {
       (u) =>
         u.startsWith("/invoice-debts-finance") &&
         u.includes("tab=payable") &&
-        decodeURIComponent(u).includes("branch=ĐT02"),
+        decodeURIComponent(u).includes("branch=dao-tri"),
     )) &&
       (await page
         .getByRole("tab", { name: "Phải trả", selected: true })
@@ -578,7 +596,7 @@ try {
     "A4 có nguồn chứng từ, hàng Thiết lập và Bản cũ",
     (await node(page, "source/sec-garage").count()) === 1 &&
       (await node(page, "setup/settings-accounts").count()) === 1 &&
-      (await node(page, "legacy/journal-entry").count()) === 1,
+      (await node(page, "legacy/cashflow-legacy").count()) === 1,
   );
   check(
     "A4a bước Hạch toán có thẻ Chờ duyệt",
@@ -733,8 +751,11 @@ try {
   await page.getByRole("textbox", { name: "Tìm trang" }).waitFor();
   await page.getByRole("button", { name: "Tất cả" }).first().click();
   await page.getByTestId("mobile-catalog-search-input").waitFor();
+  // Mỗi nhóm có một dòng Quy trình: lấy dòng của nhóm Kế toán
   const entry = page
-    .getByRole("button", { name: "Quy trình", exact: true })
+    .locator(
+      "xpath=//*[normalize-space(text())='Kế toán' or normalize-space(text())='KẾ TOÁN']/following::button[normalize-space()='Quy trình'][1]",
+    )
     .last();
   await entry.waitFor();
   await entry.scrollIntoViewIfNeeded();

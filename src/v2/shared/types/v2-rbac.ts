@@ -39,6 +39,12 @@ export enum V2ErpResource {
   PROCUREMENT_ORDERS = "procurement_orders",
   /** Sổ tài sản cố định và công cụ dụng cụ */
   FIXED_ASSETS = "fixed_assets",
+  /** Bảng công theo chi nhánh và tháng */
+  ATTENDANCE = "attendance",
+  /** Lương theo chi nhánh và tháng */
+  PAYROLL = "payroll",
+  /** Bảng đóng BHXH và đối soát C12 */
+  SOCIAL_INSURANCE = "social_insurance",
   GARAGE_PROCUREMENT_ORDERS = "garage_procurement_orders",
   GARAGE_PROCUREMENT_REQUESTS = "garage_procurement_requests",
   /** Phiếu tiếp nhận và bàn giao xe */

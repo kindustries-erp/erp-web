@@ -459,6 +459,7 @@ bun run lint:check
 - **Sơ đồ chứng từ liên kết V2** (KINDU-5339): `InvoiceTraceabilityPanel` mở chứng từ bằng `openV2TraceDocument`; API đọc bảng V2, không có đơn mua, đơn bán, phiếu kho. Cấn trừ và liên kết làm mới sơ đồ qua `invalidateInvoiceCash`.
 - **Cột Chi nhánh & Column Options**: `invoiceShape.columns.tsx` truyền tùy chọn chi nhánh thật từ `useInvoiceBranchesQuery()` (`/api/v2/branches`), hỗ trợ `(Trống)` (`__BLANK__`) và lọc đa chi nhánh trên `branchIds`.
 - **Cột Số hóa đơn (`V2InvoiceNoCell`)**: số và ký hiệu cùng một hàng, mỗi giá trị có nút copy, `Eye` mở drawer; hóa đơn liên quan ở dòng dưới (tối đa 2). **Cột Đối tác (`InvoicePartnerCell`)**: tên và MST cùng hàng, hai nút copy, tên dài thì cắt còn MST hiện đủ. Hai ô gắn `data-ellipsis-tooltip="true"`: thiếu nó `V2TableDataCell` bọc tooltip lúc rê chuột, `<td>` dựng lại và cú bấm copy bị mất.
+- **Đối soát với sao kê** (2027-01-01, KINDU-7152): mục trong menu đầu trang mở `drawers/invoice-reconcile` (chọn nguồn theo quyền, chọn kỳ), rồi mở `/finance-reconciliation` ở sheet Theo hóa đơn. Trang đó thuộc skill `cashflow-vouchers-management`.
 - **Context Menu 3 nhóm (`buildInvoiceRowActions`)**: Nhóm `Tra cứu` (`Chi tiết`, `Đối chiếu chứng từ`, `Tra cứu NCC`, `Tải XML`, `Tải PDF gốc`/`Tải tệp đính kèm`), Nhóm `Thao tác` (`Sửa`, `Ghép sao kê`), Nhóm `Cấu hình` (`Xóa` với xác nhận xóa nháp).
 - **Table IDs**: `erp-invoices-table-IN` / `erp-invoices-table-OUT`, lưu preference qua `v2ColumnPreferencesStorage` / `v2ViewPresetStorage`.
 

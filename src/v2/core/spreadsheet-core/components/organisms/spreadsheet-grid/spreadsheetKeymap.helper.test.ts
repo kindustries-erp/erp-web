@@ -41,6 +41,16 @@ describe("resolveSpreadsheetShortcut", () => {
     expect(resolveSpreadsheetShortcut(k("PageDown"))).toBeNull();
   });
 
+  it("Alt+mũi tên lên, xuống đổi sheet; kèm Ctrl, Shift hoặc mũi tên ngang thì không", () => {
+    const press = (key: string, mods = {}) =>
+      resolveSpreadsheetShortcut(k(key, { altKey: true, ...mods }));
+    expect(press("ArrowUp")).toBe(SpreadsheetShortcut.PREV_SHEET);
+    expect(press("ArrowDown")).toBe(SpreadsheetShortcut.NEXT_SHEET);
+    expect(press("ArrowDown", { shiftKey: true })).toBeNull();
+    expect(press("ArrowDown", { ctrlKey: true })).toBeNull();
+    expect(press("ArrowLeft")).toBeNull();
+  });
+
   it("Ctrl+5 toggles strike, by key or by code", () => {
     expect(resolveSpreadsheetShortcut(k("5", { ctrlKey: true }))).toBe(
       SpreadsheetShortcut.STRIKE,

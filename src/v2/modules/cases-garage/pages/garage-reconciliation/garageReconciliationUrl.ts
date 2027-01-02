@@ -1,7 +1,7 @@
+import { readPeriodScope } from "@/v2/core/reconciliation";
 import type { GarageReconScope } from "../../domain/caseReconciliation.type";
 
 export const GARAGE_RECONCILIATION_PATH = "/garage-reconciliation";
-const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 export const garageReconciliationUrl = (scope: GarageReconScope) =>
   `${GARAGE_RECONCILIATION_PATH}?${new URLSearchParams(
@@ -20,8 +20,5 @@ export function readGarageReconScope(search: string): GarageReconScope | null {
   const params = new URLSearchParams(search);
   const caseId = params.get("caseId");
   if (caseId) return { caseId };
-  const [from, to] = [params.get("from") ?? "", params.get("to") ?? ""];
-  return DAY.test(from) && DAY.test(to) && from <= to
-    ? { dateFrom: from, dateTo: to }
-    : null;
+  return readPeriodScope(params);
 }

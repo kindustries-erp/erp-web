@@ -80,4 +80,28 @@ describe("workbook-evaluator", () => {
     const res = evaluateWorkbook(sheets);
     expect(res.s1.A1.error).toBe(FormulaErrorCode.CYCLE);
   });
+
+  it("so sánh như Excel: ô trống bằng chuỗi rỗng và bằng 0, chữ không phân biệt hoa thường", () => {
+    const formulas: Record<string, unknown> = {
+      '=A1=""': true,
+      "=A1=0": true,
+      '=A1<>""': false,
+      '=B1="ĐÃ HỦY"': true,
+      '=B1<>"Đã hủy"': false,
+      '=""=0': false,
+      '="5"=5': false,
+      "=ROUND(-2.5,0)": -3,
+      "=ROUND(2.5,0)": 3,
+    };
+    const cells: SpreadsheetSheet["cells"] = { B1: { raw: "đã hủy" } };
+    Object.keys(formulas).forEach((raw, i) => {
+      cells[`C${i + 1}`] = { raw };
+    });
+    const result = evaluateWorkbook([
+      { id: "s", name: "S", rowCount: 20, colCount: 5, cells },
+    ]).s;
+    Object.entries(formulas).forEach(([raw, value], i) =>
+      expect([raw, result[`C${i + 1}`].value]).toEqual([raw, value]),
+    );
+  });
 });

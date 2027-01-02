@@ -24,6 +24,14 @@ export const opexGarageEn: typeof opexGarageVi = {
     title: "Delete expense",
     message: "The expense will be soft-deleted from the list. Are you sure?",
   },
+  payroll: {
+    label: "Staff cost from payroll, {{year}}",
+    monthColumn: "Month",
+    amount: "Salary and insurance, without commission",
+    total: "Total",
+    empty: "no month locked yet",
+    open: "Open payroll summary",
+  },
   depreciation: {
     label: "Depreciation from the asset register, {{year}}",
     monthColumn: "Month",

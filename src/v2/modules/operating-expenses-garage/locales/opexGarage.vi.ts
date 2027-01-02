@@ -23,6 +23,14 @@ export const opexGarageVi = {
     message:
       "Khoản chi phí sẽ bị xóa mềm khỏi danh sách. Anh/chị có chắc không?",
   },
+  payroll: {
+    label: "Nhân sự từ bảng lương năm {{year}}",
+    monthColumn: "Tháng",
+    amount: "Lương và bảo hiểm, chưa gồm hoa hồng",
+    total: "Tổng",
+    empty: "chưa chốt tháng nào",
+    open: "Mở tổng hợp lương",
+  },
   depreciation: {
     label: "Khấu hao từ sổ tài sản năm {{year}}",
     monthColumn: "Tháng",

@@ -399,6 +399,26 @@ const ProcurementOrdersErpPage = lazy(() =>
     default: m.ProcurementOrdersErpPage,
   })),
 );
+const AttendancePage = lazy(() =>
+  import("@/v2/modules/attendance-management").then((m) => ({
+    default: m.AttendancePage,
+  })),
+);
+const MyPayslipsPage = lazy(() =>
+  import("@/v2/modules/payroll-finance").then((m) => ({
+    default: m.MyPayslipsPage,
+  })),
+);
+const SocialInsurancePage = lazy(() =>
+  import("@/v2/modules/social-insurance-finance").then((m) => ({
+    default: m.SocialInsurancePage,
+  })),
+);
+const PayrollPage = lazy(() =>
+  import("@/v2/modules/payroll-finance").then((m) => ({
+    default: m.PayrollPage,
+  })),
+);
 const FixedAssetsPage = lazy(() =>
   import("@/v2/modules/fixed-assets-finance").then((m) => ({
     default: m.FixedAssetsPage,
@@ -579,6 +599,10 @@ const PAGE_COMPONENTS: Partial<Record<PageKey, React.ElementType>> = {
   "erp-suppliers": ErpSuppliersPage,
   "erp-customers": ErpCustomersPage,
   "employees-management": EmployeesManagementPage,
+  "attendance-management": AttendancePage,
+  "payroll-finance": PayrollPage,
+  "social-insurance-finance": SocialInsurancePage,
+  "my-payslips": MyPayslipsPage,
   "users-management": UsersManagementPage,
   "erp-activity-logs": ErpActivityLogsPage,
   "email-inbox": EmailInboxPage,

@@ -55,6 +55,16 @@ describe("vai trò mẫu", () => {
     expect(keysOf("auditor").every((k) => k.endsWith("|read"))).toBe(true);
   });
 
+  it("HCNS chốt công nhưng không chốt lương; mẫu chi nhánh bắt buộc chọn chi nhánh", () => {
+    for (const key of ["hrStaff", "hrBranchStaff"]) {
+      expect(keysOf(key)).toContain("attendance|approve");
+      expect(keysOf(key)).toContain("social_insurance|update");
+      expect(keysOf(key)).not.toContain("payroll|approve");
+    }
+    expect(byKey("hrStaff")?.branchRequired).toBeFalsy();
+    expect(byKey("hrBranchStaff")?.branchRequired).toBe(true);
+  });
+
   it("giữ tên người dùng tự gõ, thay tên của mẫu trước", () => {
     const a = { name: "Kế toán viên", description: "A" };
     const b = { name: "Thủ quỹ", description: "B" };

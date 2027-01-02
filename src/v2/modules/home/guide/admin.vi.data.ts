@@ -15,6 +15,57 @@ export const adminGuideVi = {
       "Xóa chỉ ẩn hồ sơ khỏi danh sách.",
     ],
   },
+  "attendance-management": {
+    purpose:
+      "Bảng công từng chi nhánh theo tháng, là số liệu để tính lương sau này.",
+    steps: [
+      "Chọn tháng, rồi bấm “Mở bảng công” ở chi nhánh cần chấm.",
+      "Bấm “Nạp Excel”: tải file mẫu đã có sẵn nhân viên, điền công, xem kết quả kiểm tra rồi mới nạp.",
+      "Cần sửa lẻ thì bấm vào ô của ngày đó, chọn ký hiệu và nhập giờ tăng ca.",
+      "Đủ công thì bấm “Chốt công”.",
+    ],
+    notes: [
+      "Mỗi người mỗi ngày chỉ chấm ở một chi nhánh.",
+      "Đã chốt thì không sửa được, muốn sửa phải bỏ chốt và ghi lý do.",
+    ],
+  },
+  "payroll-finance": {
+    purpose:
+      "Bảng lương từng chi nhánh theo tháng, tính từ bảng công và hồ sơ lương.",
+    steps: [
+      "Tab Mức pháp định: kế toán kiểm tra tỷ lệ bảo hiểm, thuế rồi bấm “Duyệt”.",
+      "Tab Hồ sơ lương: bấm từng người để khai lương, hoặc bấm “Nạp Excel” cho cả chi nhánh.",
+      "Tab Bảng lương: bấm một người để xem phiếu lương, nhập hoa hồng, thưởng, tạm ứng.",
+      "Xong phần nhắc ở đầu bảng thì bấm “Chốt lương”.",
+    ],
+    notes: [
+      "Phải chốt công trước khi chốt lương.",
+      "Người làm nhiều chi nhánh chỉ nằm ở một bảng lương, chi phí chia theo tỷ lệ trong hồ sơ.",
+      "Đã chốt thì đổi hồ sơ không làm thay đổi tháng đó.",
+    ],
+  },
+  "social-insurance-finance": {
+    purpose:
+      "Bảng đóng BHXH theo chi nhánh và tháng, lấy từ bảng lương, rồi so với C12 của cơ quan BHXH.",
+    steps: [
+      "Chọn tháng, mở chi nhánh ở tab Tổng quan.",
+      "Tab Tăng, giảm: xem ai mới đóng, thôi đóng hoặc đổi mức để báo cơ quan BHXH.",
+      "Tab Bảng đóng và C12: tải file mẫu, điền số C12 rồi bấm “Nạp C12”.",
+      "Bấm dòng bị lệch để xem chi tiết và ghi chú cách xử lý.",
+    ],
+    notes: [
+      "Nên chốt lương trước khi so, vì lương còn nháp thì số đóng còn đổi.",
+      "Nạp lại C12 thì thay cả tháng, ghi chú vẫn giữ.",
+    ],
+  },
+  "my-payslips": {
+    purpose: "Phiếu lương từng tháng của chính bạn.",
+    steps: [
+      "Chọn tháng và xem từng khoản.",
+      "Đúng thì bấm “Xác nhận đúng”, sai thì bấm “Có sai sót” và ghi chỗ sai.",
+    ],
+    notes: ["Chỉ bạn và người phụ trách lương xem được phiếu này."],
+  },
   "file-attachments": {
     purpose: "Nơi tìm lại mọi tệp đã đính kèm vào chứng từ trong ERP.",
     steps: [

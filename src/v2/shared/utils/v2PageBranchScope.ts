@@ -4,6 +4,8 @@ export interface V2BranchScopeOption {
   code: string;
   name: string;
   branchNo?: string | null;
+  /** Nhóm đơn vị đang gắn với chi nhánh (`garage`, `dao-tri`…), chọn ở Thiết lập > Chi nhánh. */
+  unitKeys?: string[];
 }
 
 export interface V2PageBranchScope {
@@ -30,6 +32,9 @@ export const V2_BRANCH_SCOPED_API_PREFIXES: readonly string[] = [
   "/api/v2/financial-statements-finance",
   "/api/v2/procurement-orders-erp",
   "/api/v2/fixed-assets-finance",
+  "/api/v2/attendance-management",
+  "/api/v2/payroll-finance",
+  "/api/v2/social-insurance-finance",
   // Danh sách chi nhánh: ô lọc cột và ô chọn chi nhánh của trang chỉ còn chi nhánh đang khóa.
   "/api/v2/branches",
 ];
@@ -46,8 +51,8 @@ const norm = (value: string | null | undefined) =>
   (value ?? "").trim().toLocaleUpperCase("vi");
 
 /**
- * Chi nhánh ứng với `?branch=`. Nhận mã kèm số (`ĐT02`, cách sơ đồ công ty gọi đơn vị con),
- * mã (`ĐT`) hoặc id. Không khớp thì trả null: trang hiện toàn công ty.
+ * Chi nhánh ứng với `?branch=`. Ưu tiên khóa nhóm đơn vị (`garage`), rồi tới mã kèm số (`ĐT02`, link cũ),
+ * mã (`ĐT`) hoặc id. Không khớp thì trả null: trang báo không tìm thấy, không hiện toàn công ty.
  */
 export function resolveV2PageBranchScope(
   branches: readonly V2BranchScopeOption[],
@@ -55,12 +60,14 @@ export function resolveV2PageBranchScope(
 ): V2PageBranchScope | null {
   const wanted = norm(param);
   if (!wanted) return null;
-  const found = branches.find(
-    (b) =>
-      norm(`${b.code}${b.branchNo ?? ""}`) === wanted ||
-      norm(b.code) === wanted ||
-      b.id === param,
-  );
+  const found =
+    branches.find((b) => b.unitKeys?.some((key) => norm(key) === wanted)) ??
+    branches.find(
+      (b) =>
+        norm(`${b.code}${b.branchNo ?? ""}`) === wanted ||
+        norm(b.code) === wanted ||
+        b.id === param,
+    );
   return found
     ? { id: found.id, label: `${found.code} · ${found.name}` }
     : null;
