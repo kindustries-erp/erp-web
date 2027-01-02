@@ -547,7 +547,7 @@ Chỉ giữ để hiểu các lô cũ trong lịch sử (vẫn tải lại file 
 - Ô "Cố vấn dịch vụ" (`GarageCaseHeaderFieldKind.ADVISOR`, `GarageCaseAdvisorInput`) là ô chọn nhân viên đang làm (`GET /api/v2/employees`, `caseAdvisorApi`, `useCaseAdvisorsQuery`). Chọn thì gán cả `advisorName` và `advisorCode` (`applyGarageCaseAdvisor`).
 - Phiếu mới: nguồn điền sẵn chưa có cố vấn thì lấy người đăng nhập (`useGarageCaseCurrentAdvisor`, `withGarageCaseDefaultAdvisor`). Tài khoản chưa gắn nhân viên thì không có mã, chỉ có tên.
 - Phân loại và Cố vấn nằm đầu cột Thông tin báo giá (`GarageCaseEntryOwnerFields`; module ghép bằng `GarageCaseOwnerFields`).
-- Quyết toán lệnh (`GarageCasePrintKind.INSURANCE_SETTLEMENT`, `GarageInsuranceSettlementPrintSheet`) cho mọi phiếu đã Hoàn thành (xe thường: khách trả toàn bộ, bảo hiểm bằng 0, ô Bảo hiểm để trống); xem mục "Menu In báo giá theo trạng thái".
+- Quyết toán lệnh (`GarageCasePrintKind.INSURANCE_SETTLEMENT`, `GarageInsuranceSettlementPrintSheet`) cho mọi phiếu đã Hoàn thành (xe thường: khách trả toàn bộ, bảo hiểm bằng 0, ô Bảo hiểm để trống); xem mục "Menu In báo giá theo trạng thái". Từ 2027-01-02 bản in và Excel quyết toán không còn cột Đơn giá XHĐ.
 - Đầu bản in lấy tên, địa chỉ và hotline cố định theo mẫu (`garagePrintCompany.config.ts`); logo lấy từ hồ sơ công ty, không có thì dùng logo mặc định.
 - E2E: `e2e:garage-case-advisor`.
 

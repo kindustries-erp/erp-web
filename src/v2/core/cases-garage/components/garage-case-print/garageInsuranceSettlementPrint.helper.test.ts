@@ -33,18 +33,17 @@ describe("buildGarageInsuranceSettlementPrint", () => {
       afterTax: 1_944_000,
     });
     expect(split.insurer).toEqual({ preTax: 0, tax: 0, afterTax: 0 });
-    expect(rows[0].customerAmount).toBe(rows[0].invoiceAmount);
+    expect(rows.map((row) => row.customerAmount)).toEqual([
+      720_000, 720_000, 360_000, 0,
+    ]);
   });
 
-  it("dòng có Tổng thành và Đơn giá XHĐ sau giảm giá cả phiếu", () => {
+  it("dòng có Tổng thành và thuế suất", () => {
     const { rows, party } =
       buildGarageInsuranceSettlementPrint(settlementCase());
     expect(party.insurerName).toBe("Bảo hiểm DBV");
     expect(rows.map((row) => row.afterDiscount)).toEqual([
       800_000, 800_000, 400_000, 0,
-    ]);
-    expect(rows.map((row) => row.invoiceAmount)).toEqual([
-      720_000, 720_000, 360_000, 0,
     ]);
     expect(rows[0].taxRate).toBe(8);
   });
@@ -56,7 +55,6 @@ describe("buildGarageInsuranceSettlementPrint", () => {
       amount: 2_000_000,
       tax: 144_000,
       total: 2_144_000,
-      invoiceTotal: 1_800_000,
     });
     expect(adjustments).toEqual({
       discountRate: 10,
@@ -155,7 +153,6 @@ describe("chia KHTT/BHTT theo tờ báo giá mẫu GR-PDV2612-0024", () => {
     );
     expect(split.total.preTax).toBe(1_800_000);
     expect(rows[0]).toMatchObject({
-      invoiceAmount: 1_800_000,
       customerAmount: 500_000,
       insurerAmount: 1_300_000,
     });

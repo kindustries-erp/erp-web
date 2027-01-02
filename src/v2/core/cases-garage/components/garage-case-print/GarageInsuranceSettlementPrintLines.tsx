@@ -1,8 +1,5 @@
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
-import {
-  formatPrintNumber,
-  formatPrintNumberOrBlank,
-} from "./garageCasePrint.helper";
+import { formatPrintNumber } from "./garageCasePrint.helper";
 import type { GarageInsuranceSettlementPrintModel } from "./garageInsuranceSettlementPrint.helper";
 import {
   QUOTE_CELL,
@@ -31,9 +28,8 @@ export interface GarageInsuranceSettlementPrintLinesProps {
 
 /**
  * Bảng hạng mục của Quyết toán lệnh: các dòng dịch vụ rồi phụ tùng đánh số liền, cuối bảng là Thành tiền,
- * Tiền thuế (VAT), Tổng cộng ở cột Tổng thành; Đơn giá XHĐ là tiền sau giảm giá cả phiếu. Ngay dưới (cùng bảng
- * để cột thẳng hàng) là Giảm giá, Miễn thường, Giảm trừ, Nội bộ khuyến mại: nhãn thẳng ô nhãn Thành tiền, giá trị
- * kéo tới hết cột Tổng thành, cột Đơn giá XHĐ để trống không viền.
+ * Tiền thuế (VAT), Tổng cộng ở cột Tổng thành. Ngay dưới (cùng bảng để cột thẳng hàng) là Giảm giá, Miễn thường,
+ * Giảm trừ, Nội bộ khuyến mại: nhãn thẳng ô nhãn Thành tiền, giá trị kéo tới hết cột Tổng thành.
  */
 export function GarageInsuranceSettlementPrintLines({
   rows,
@@ -53,12 +49,11 @@ export function GarageInsuranceSettlementPrintLines({
     s("columns.amount", "Thành tiền"),
     s("columns.discountRate", "Giảm"),
     s("columns.total", "Tổng thành"),
-    s("columns.invoicePrice", "Đơn giá XHĐ"),
   ];
-  const summary: [string, number, number | null][] = [
-    [s("totals.amount", "Thành tiền"), totals.amount, null],
-    [s("totals.tax", "Tiền thuế (VAT)"), totals.tax, null],
-    [s("totals.total", "Tổng cộng"), totals.total, totals.invoiceTotal],
+  const summary: [string, number][] = [
+    [s("totals.amount", "Thành tiền"), totals.amount],
+    [s("totals.tax", "Tiền thuế (VAT)"), totals.tax],
+    [s("totals.total", "Tổng cộng"), totals.total],
   ];
   const adjustRows: [string, string][] = [
     [s("adjust.discount", "Giảm giá"), rate(adjustments.discountRate)],
@@ -105,21 +100,15 @@ export function GarageInsuranceSettlementPrintLines({
             <td className={QUOTE_NUM}>
               {formatPrintNumber(row.afterDiscount)}
             </td>
-            <td className={QUOTE_NUM}>
-              {formatPrintNumberOrBlank(row.invoiceAmount)}
-            </td>
           </tr>
         ))}
-        {summary.map(([label, value, invoice]) => (
+        {summary.map(([label, value]) => (
           <tr key={label} className="font-bold">
             <td colSpan={5} className={QUOTE_CELL}>
               {label}
             </td>
             <td colSpan={3} className={QUOTE_CELL} />
             <td className={QUOTE_NUM}>{formatPrintNumber(value)}</td>
-            <td className={QUOTE_NUM}>
-              {invoice === null ? "" : formatPrintNumber(invoice)}
-            </td>
           </tr>
         ))}
       </tbody>
@@ -132,7 +121,6 @@ export function GarageInsuranceSettlementPrintLines({
             <td colSpan={4} className={ADJUST_CELL}>
               {value}
             </td>
-            <td className="border-0" />
           </tr>
         ))}
       </tbody>

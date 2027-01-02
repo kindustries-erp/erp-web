@@ -18,8 +18,6 @@ export const isGarageInsurancePrint = (record: GarageCaseDetail) =>
   Boolean(record.quoteDetail?.isInsuranceVehicle);
 
 export interface GarageSettlementPrintRow extends GaragePrintLineRow {
-  /** Đơn giá XHĐ: tiền dòng sau giảm giá cả phiếu (chia theo tỷ lệ). */
-  invoiceAmount: number;
   /** KHTT: phần khách trả của dòng, trước thuế. */
   customerAmount: number;
   /** BHTT: phần bảo hiểm trả của dòng, trước thuế. */
@@ -157,17 +155,12 @@ export function buildGarageInsuranceSettlementPrint(
   const lines = [...base.services.rows, ...base.parts.rows];
   const amount = sumBy(lines, (row) => row.afterDiscount);
   const { split, displayRate, ratePercent } = buildSettlementSplit(record);
-  const share = (value: number, partyPreTax: number, empty = 0) =>
-    amount > 0 ? r2((value * partyPreTax) / amount) : empty;
+  const share = (value: number, partyPreTax: number) =>
+    amount > 0 ? r2((value * partyPreTax) / amount) : 0;
   const rows: GarageSettlementPrintRow[] = lines.map((row, index) => ({
     ...row,
     stt: index + 1,
     taxRate: row.taxRate || ratePercent || null,
-    invoiceAmount: share(
-      row.afterDiscount,
-      split.total.preTax,
-      row.afterDiscount,
-    ),
     customerAmount: share(row.afterDiscount, split.customer.preTax),
     insurerAmount: share(row.afterDiscount, split.insurer.preTax),
   }));
@@ -184,7 +177,6 @@ export function buildGarageInsuranceSettlementPrint(
       amount,
       tax: split.total.tax,
       total: r2(amount + split.total.tax),
-      invoiceTotal: split.total.preTax,
     },
     adjustments: {
       discountRate: displayRate,
