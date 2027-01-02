@@ -229,6 +229,51 @@ describe("buildFormulaWorkbook", () => {
     expect(empty.sheets[0].filterRow).toBeUndefined();
   });
 
+  it("điều kiện lọc thành bộ lọc thật: bỏ lọc thì hàng hiện lại", () => {
+    const { sheets, mismatches } = build(
+      base({
+        hiddenRowIds: new Set(),
+        filters: [{ key: "code", rowIds: new Set(["a", "c"]) }],
+      }),
+    );
+    expect(mismatches).toBe(0);
+    expect(sheets[0].columnFilters).toEqual({ 0: ["A", "C"] });
+    expect(sheets[0].hiddenRows).toBeUndefined();
+    expect(evaluateWorkbook(sheets)[sheets[0].id].B1.value).toBe(140);
+    const open = [{ ...sheets[0], columnFilters: {} }];
+    expect(evaluateWorkbook(open)[sheets[0].id].B1.value).toBe(340);
+  });
+
+  it("lọc theo chữ của ô ra khác trang thì giữ cách ẩn hàng", () => {
+    const source = base({
+      hiddenRowIds: new Set(),
+      filters: [{ key: "code", rowIds: new Set(["a", "c"]) }],
+    });
+    source.rows[1] = row("b", { code: "A", amount: 200, left: 200 });
+    const [sheet] = build(source).sheets;
+    expect(sheet.columnFilters).toBeUndefined();
+    expect(sheet.hiddenRows).toEqual([3]);
+  });
+
+  it("tên cột: nền vàng ở cột điền, xám ở cột chỉ xem, hướng dẫn thành ghi chú", () => {
+    const [sheet] = build(
+      base({
+        columns: [
+          column("code", { zone: "info" }),
+          money("amount", { zone: "fill", hint: "Điền số tiền" }),
+          money("left", { zone: "calc" }),
+          column("note"),
+        ],
+      }),
+    ).sheets;
+    expect(sheet.cells.B2).toMatchObject({
+      note: "Điền số tiền",
+      style: { bg: "#fef3c7", color: "#1f2937" },
+    });
+    expect(sheet.cells.A2.style?.bg).toBe("#e5e7eb");
+    expect(sheet.cells.A2.note).toBeUndefined();
+  });
+
   it("lập pivot từ ô bất kỳ: lấy đúng hàng tên cột, không lấy hàng tổng", () => {
     const { sheets } = build(base());
     const range = detectPivotRange(

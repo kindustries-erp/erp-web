@@ -4,6 +4,7 @@ import {
   SpreadsheetBorderPreset,
 } from "../model";
 import {
+  evaluateWorkbook,
   expandRangeCoords,
   formatCellAddress,
   hasActiveColumnFilters,
@@ -188,6 +189,23 @@ export function computeVisibleRowSet(
     if (!filtering || rowPassesFilters(sheet, r, display)) visible.add(r);
   }
   return visible;
+}
+
+/** Thêm các hàng đang bị bộ lọc giấu vào `hiddenRows`: máy chủ dựng file không tính được công thức để tự lọc. */
+export function hideFilteredRows(
+  sheets: SpreadsheetSheet[],
+): SpreadsheetSheet[] {
+  if (!sheets.some(hasActiveColumnFilters)) return sheets;
+  const values = evaluateWorkbook(sheets);
+  return sheets.map((sheet) => {
+    if (!hasActiveColumnFilters(sheet)) return sheet;
+    const visible = computeVisibleRowSet(sheet, values[sheet.id] ?? {});
+    const hiddenRows = Array.from(
+      { length: sheet.rowCount },
+      (_, row) => row,
+    ).filter((row) => !visible?.has(row));
+    return { ...sheet, hiddenRows };
+  });
 }
 
 export function sortSheetByColumn(

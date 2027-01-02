@@ -44,6 +44,27 @@ describe("SpreadsheetDownloadMenu", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   });
 
+  it("Excel: hàng bị bộ lọc giấu gửi kèm là hàng ẩn, vẫn giữ điều kiện lọc", async () => {
+    const sheet = {
+      ...sheetOf("Data", [["Loại"], ["A"], ["B"], ["A"]]),
+      filterRow: 0,
+      filterRowEnd: 3,
+      columnFilters: { 0: ["A"] },
+    };
+    setup({ getSource: () => ({ sheets: [sheet], activeSheetId: "Data" }) });
+    pick("Excel (.xlsx)");
+    fireEvent.click(screen.getByRole("button", { name: "Tải Excel" }));
+    await waitFor(() => expect(exportExcel).toHaveBeenCalled());
+    const [, sent] = exportExcel.mock.lastCall as unknown as [
+      string,
+      (typeof sheet & { hiddenRows: number[] })[],
+    ];
+    expect(sent[0]).toMatchObject({
+      hiddenRows: [2],
+      columnFilters: { 0: ["A"] },
+    });
+  });
+
   it("CSV: sheet đang mở, đổi được dấu ngăn cột", async () => {
     setup();
     pick("CSV (.csv)");

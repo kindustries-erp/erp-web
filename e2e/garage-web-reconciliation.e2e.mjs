@@ -22,6 +22,7 @@ import {
 } from "./garage-settlement-fixture.mjs";
 import { FLOWS } from "./garage-web-reconciliation.flows.mjs";
 import { csvRows, downloader, pdfText } from "./spreadsheet-download.mjs";
+import { compareLatestTwo, viewBatch } from "./reconciliation-history.mjs";
 import {
   compareWithCsv,
   errorCells,
@@ -485,6 +486,25 @@ try {
   );
   await saved();
 
+  // ---------- C. Công thức ngay trên trang ----------
+  await reveal(cell(customer, "leftIn"));
+  await cell(customer, "leftIn").click();
+  const leftFormula = await bar.inputValue();
+  await flow.shot(sheet, "C", "page", [
+    [cell(customer, "leftIn"), "Bấm ô tự tính"],
+    [bar, "Thanh nhập hiện công thức, số kết quả ở cuối thanh"],
+  ]);
+  await cell(customer, "verdict").click();
+  const verdictFormula = await bar.inputValue();
+  flow.check(
+    "C",
+    "Đứng ở Còn phải thu, Kết luận: thanh nhập hiện công thức, không sửa được",
+    /^=.+-.+/.test(leftFormula) &&
+      verdictFormula.startsWith("=IF(") &&
+      (await bar.getAttribute("readonly")) !== null,
+    `${leftFormula} | ${verdictFormula}`,
+  );
+
   // ---------- C. Mở thành bảng tính ----------
   const toWorkbook = sheet.getByRole("button", { name: "Mở thành bảng tính" });
   await flow.shot(sheet, "C", "copy", [
@@ -880,6 +900,21 @@ try {
     (await done.getByText("Web", { exact: true }).count()) === 1,
     (await done.innerText()).replace(/\s+/g, " "),
   );
+  const counted = /(?:^|\s)(\d+)\/\d+(?=\s|$)/.exec(
+    await done.innerText(),
+  )?.[1];
+  const reviewed = await viewBatch({
+    page: sheet,
+    flow,
+    row: done,
+    count: Number(counted),
+  });
+  flow.check(
+    "B",
+    "Bản xem lại có mã phiếu và hóa đơn vừa gắn",
+    reviewed.includes(record.caseCode) && reviewed.includes(forCustomer.no),
+    reviewed.slice(0, 300),
+  );
   const menu = done.getByRole("button").last();
   await flow.shot(sheet, "B", "revert", [[menu, "Mở menu của lần ghi"]], {
     hover: done,
@@ -917,6 +952,21 @@ try {
     "Lần hoàn tác cũng ghi nguồn Web",
     /\bWeb\b/.test(undoneText),
     undoneText,
+  );
+  const historyRows = sheet.getByRole("dialog").locator("tbody tr");
+  await sheet.waitForTimeout(1500);
+  if (!(await historyRows.first().isVisible())) await historyButton.click();
+  await historyRows.nth(1).waitFor();
+  const compared = await compareLatestTwo({
+    page: sheet,
+    flow,
+    rows: historyRows,
+  });
+  flow.check(
+    "B",
+    "So sánh lần ghi với lần hoàn tác: hóa đơn vừa gắn hiện là đã gỡ",
+    compared.includes(record.caseCode) && compared.includes(forCustomer.no),
+    compared.slice(0, 400),
   );
   await sheet.close();
 

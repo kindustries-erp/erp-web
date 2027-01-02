@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import userEvent from "@testing-library/user-event";
 import {
   act,
   renderHook,
@@ -70,5 +71,89 @@ describe("ReconciliationHistoryPanel", () => {
       expect(await result.current.revert(target)).toBe(false);
     });
     expect(source.onDataChanged).toHaveBeenCalledTimes(1);
+  });
+
+  it("Xem mở danh sách thay đổi; So với lần trước mở bảng so sánh", async () => {
+    const user = userEvent.setup();
+    const saved = {
+      ...batch,
+      dateFrom: "2027-01-01",
+      dateTo: "2027-01-31",
+      fileName: null,
+      channel: "WEB",
+      changeCount: 1,
+      actorName: "Kế toán A",
+      createdAt: "2027-01-02T01:00:00Z",
+    } as ReconciliationBatch;
+    const source: ReconciliationHistoryPort = {
+      ...port(),
+      history: async () => ({
+        items: [saved],
+        pagination: { page: 1, totalPages: 1, total: 1 },
+      }),
+      detail: vi.fn(async () => ({
+        ...saved,
+        changes: [
+          {
+            id: "c1",
+            kind: "LINK_ADD" as const,
+            entityCode: "SK-016",
+            linkCode: "HD-1230",
+            field: null,
+            before: "0.00",
+            current: "500.00",
+            after: "6000.00",
+            beforeLabel: null,
+            currentLabel: null,
+            afterLabel: null,
+            conflict: false,
+            applied: false,
+          },
+        ],
+      })),
+      compare: vi.fn(async () => ({
+        from: { ...saved, id: "b0" },
+        to: saved,
+        batches: [{ ...saved, id: "b0" }, saved],
+        rows: [
+          {
+            key: "k",
+            kind: "CHANGED" as const,
+            entityCode: "SK-015",
+            linkCode: "HD-1213",
+            field: null,
+            money: true,
+            from: "1000.00",
+            to: "2500.00",
+            fromLabel: null,
+            toLabel: null,
+            outsideEdit: true,
+            edits: [{ batchId: "b1" }],
+          },
+        ],
+      })),
+    };
+    render(<ReconciliationHistoryPanel port={source} canRevert={false} />, {
+      wrapper: Wrapper,
+    });
+    const openMenu = async () =>
+      user.click(
+        (await screen.findAllByRole("button", { name: /thao tác/i }))[0],
+      );
+    await openMenu();
+    await user.click(await screen.findByText("Xem"));
+    expect((await screen.findAllByText("SK-016")).length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Không ghi").length).toBeGreaterThan(0);
+    expect(source.detail).toHaveBeenCalledWith("b1");
+
+    await user.click(
+      // Thanh công cụ vẽ cả bản điện thoại lẫn máy tính, CSS chỉ hiện một.
+      (await screen.findAllByRole("button", { name: "So với lần trước" }))[0],
+    );
+    expect((await screen.findAllByText("SK-015")).length).toBeGreaterThan(0);
+    expect(source.compare).toHaveBeenCalledWith("b1", null);
+    expect(
+      screen.getAllByText("Có người sửa ngoài đối soát").length,
+    ).toBeGreaterThan(0);
   });
 });

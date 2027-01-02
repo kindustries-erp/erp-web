@@ -14,12 +14,24 @@ const isLinkKind = (kind: GarageReconApiChange["kind"]) =>
 const money = (formatMoney: (value: number) => string, raw: string | null) =>
   raw === null || raw === "" ? null : formatMoney(Number(raw));
 
+const draftFields = (
+  draft: GarageReconApiChange["draft"],
+): NonNullable<GarageReconApiChange["fields"]> =>
+  draft
+    ? {
+        type: draft.voucherType === "RECEIPT" ? "Thu" : "Chi",
+        amount: String(draft.amount),
+        method: draft.paymentMethod,
+        content: draft.paymentContent,
+      }
+    : {};
+
 /** Tóm tắt phiếu sẽ tạo: "Thu 200.000 · Tiền mặt · Tất toán". */
 export function createSummary(
   change: GarageReconApiChange,
   formatMoney: (value: number) => string,
 ): string {
-  const f = change.fields ?? {};
+  const f = change.fields ?? draftFields(change.draft);
   const head = [f.type, money(formatMoney, f.amount ?? null)]
     .filter(Boolean)
     .join(" ");
@@ -80,6 +92,38 @@ export function toReconciliationChange(
     conflict: change.warning ? false : change.conflict,
     warning: change.warning?.message ?? null,
     selectable: change.kind === "CREATE" || isLinkKind(change.kind),
+  };
+}
+
+/**
+ * Thay đổi của một lô đã ghi, để xem lại. Lô hoàn tác của garage lưu nguyên thay đổi gốc nên đảo chiều;
+ * tạo phiếu thì giá trị là số tiền của phiếu.
+ */
+export function toReconciliationBatchChange(
+  change: GarageReconApiChange,
+  reverted: boolean,
+  formatMoney: (value: number) => string,
+  targetLabel: (target: GarageReconLinkTarget) => string,
+): ReconciliationChange {
+  const view = toReconciliationChange(change, formatMoney, targetLabel);
+  const amount = change.fields?.amount ?? change.draft?.amount;
+  const after =
+    change.kind === "CREATE" && amount != null
+      ? formatMoney(Number(amount))
+      : (view.afterLabel ?? view.after);
+  const before = view.currentLabel ?? view.current;
+  const [from, to] = reverted ? [after, before] : [before, after];
+  // Gắn chứng từ: nhãn rỗng nghĩa là chưa có mã; không có nhãn thì core hiểu là số tiền.
+  const none = isLinkKind(change.kind) ? "" : null;
+  return {
+    ...view,
+    before: from || null,
+    beforeLabel: from || none,
+    current: from || null,
+    currentLabel: from || none,
+    after: to || null,
+    afterLabel: to || none,
+    applied: change.applied,
   };
 }
 

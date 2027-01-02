@@ -3,6 +3,7 @@ import type { V2Column } from "@/v2/shared/components/organisms/v2-standard-tabl
 import type { ReconciliationTranslate } from "../../../domain/rules/reconciliationText.rule";
 import type { ReconciliationBatch } from "../../../domain/types/reconciliation.types";
 import {
+  batchTime,
   historyChangeText,
   historyStatusKey,
 } from "../../../domain/rules/reconciliationHistory.rule";
@@ -19,7 +20,7 @@ export function buildHistoryColumns(
       label: k("time"),
       size: 160,
       mobileSlot: "title",
-      cell: (row) => new Date(row.createdAt).toLocaleString("vi-VN"),
+      cell: batchTime,
     },
     {
       key: "kind",

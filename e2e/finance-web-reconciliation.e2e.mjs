@@ -22,10 +22,12 @@ import {
 import {
   compareWithCsv,
   errorCells,
+  excelLook,
   keyboardTour,
   readSheet,
   recalculated,
 } from "./reconciliation-workbook.mjs";
+import { compareLatestTwo, viewBatch } from "./reconciliation-history.mjs";
 import { csvRows, downloader } from "./spreadsheet-download.mjs";
 
 const flow = createFlowPage({
@@ -449,21 +451,62 @@ try {
   );
   await tab("Theo sổ quỹ").click();
 
-  // ---------- A. Bảng tính, Excel có công thức ----------
+  // ---------- D. Công thức ngay trên trang ----------
+  const bar = sheet.getByRole("textbox", { name: "Nội dung ô" });
+  await reveal(cell(A, "left"));
+  await cell(A, "left").click();
+  const leftFormula = await bar.inputValue();
+  await flow.shot(sheet, "D", "formula", [
+    [cell(A, "left"), "Bấm ô tự tính"],
+    [bar, "Thanh nhập hiện công thức, số kết quả ở cuối thanh"],
+  ]);
+  await cell(A, "verdict").click();
+  const verdictFormula = await bar.inputValue();
+  const totalCell = sheet.locator("thead tr").last().locator("[title]").first();
+  await totalCell.hover();
+  await sheet.waitForTimeout(200);
+  const totalTitle = await totalCell.getAttribute("title");
+  flow.check(
+    "D",
+    "Đứng ở Còn lại, Kết luận: thanh nhập hiện công thức; rê chuột hàng tổng thấy công thức cộng",
+    /^=.*SUM\(/.test(leftFormula) &&
+      verdictFormula.startsWith("=IF(") &&
+      (await bar.getAttribute("readonly")) !== null &&
+      /=SUM(IFS)?\(/.test(totalTitle ?? ""),
+    `${leftFormula} | ${verdictFormula} | ${totalTitle}`,
+  );
+
+  // ---------- D. Bảng tính, Excel có công thức, đang lọc ----------
+  const head = sheet.getByRole("button", {
+    name: "Lọc cột Kết luận",
+    exact: true,
+  });
+  await head.click();
+  await popup().getByRole("checkbox", { name: "Khớp đủ", exact: true }).check();
+  await popup().getByRole("button", { name: "Áp dụng" }).click();
+  await cell(C, "verdict").waitFor({ state: "detached" });
   const copying = responded(sheet, "POST", "/spreadsheet-personal");
   const workbookTab = sheet.context().waitForEvent("page");
-  await sheet.getByRole("button", { name: "Mở thành bảng tính" }).click();
+  const toWorkbook = sheet.getByRole("button", { name: "Mở thành bảng tính" });
+  await flow.shot(sheet, "D", "copy", [
+    [head, "Đang lọc Kết luận"],
+    [toWorkbook, "Bấm Mở thành bảng tính"],
+  ]);
+  await toWorkbook.click();
   const began = Date.now();
   await sheet.getByRole("button", { name: "Tạo bảng tính" }).click();
   const workbookId = (await (await copying).json()).id;
   const took = Date.now() - began;
-  await (await workbookTab).close({ runBeforeUnload: false });
+  const workbook = await workbookTab;
+  workbook.setDefaultTimeout(25000);
+  await workbook.setViewportSize({ width: 1440, height: 900 });
   const stored = await send(
     "GET",
     `/api/v2/spreadsheet-personal/${workbookId}`,
   );
   const sheets = stored.sheets.map(readSheet);
   const mainRow = sheets[0].find("Mã", split.code);
+  const copyHeader = stored.sheets[0].filterRow;
   flow.check(
     "A",
     "Mở thành bảng tính: năm sheet có công thức, Còn lại và Kết luận là công thức, không ô nào lệch trang",
@@ -473,13 +516,52 @@ try {
       sheets[0].raw(mainRow, "Kết luận").startsWith("="),
     `${took} ms, ${sheets[0].rows.length} hàng (hiện ${sheets[0].shown.length}), ô giữ số ${sheets.map((s) => s.held).join(", ")}`,
   );
+  const miscRow = sheets[0].find("Mã", misc.code);
+  const miscCell = workbook.locator(
+    `[data-cell="${sheets[0].ref(miscRow, "Mã")}"]`,
+  );
+  const splitCell = workbook.locator(
+    `[data-cell="${sheets[0].ref(mainRow, "Mã")}"]`,
+  );
+  const filterHead = workbook.locator(
+    `[data-cell="${sheets[0].ref(copyHeader, "Kết luận")}"]`,
+  );
+  // Trước khi tải xong trang hiện bảng trống có sẵn ô cùng địa chỉ: chờ tới khi có mã.
+  await splitCell.filter({ hasText: split.code }).waitFor();
+  const hiddenFirst = (await miscCell.count()) === 0;
+  await filterHead.scrollIntoViewIfNeeded();
+  await flow.shot(workbook, "D", "copy", [
+    [filterHead.getByRole("button").last(), "Nút lọc còn nguyên điều kiện"],
+  ]);
+  await filterHead.getByRole("button").last().click();
+  await workbook.getByRole("button", { name: "Bỏ lọc cột này" }).click();
+  const back1 = await miscCell.waitFor().then(
+    () => true,
+    () => false,
+  );
+  flow.check(
+    "D",
+    "Bảng mới giữ điều kiện lọc Kết luận, cố định, màu và hướng dẫn ở tên cột; bỏ lọc thì hàng hiện lại",
+    sheets[0].filters["Kết luận"]?.join() === "Khớp đủ" &&
+      hiddenFirst &&
+      back1 &&
+      stored.sheets[0].freezeRow > 0 &&
+      stored.sheets[0].freezeCol > 0 &&
+      Object.values(stored.sheets[0].cells).some(
+        (c) => c.note && c.style?.bg === "#fef3c7",
+      ),
+    `${JSON.stringify(sheets[0].filters)} ẩn trước ${hiddenFirst}, hiện lại ${back1}`,
+  );
+  await workbook.close({ runBeforeUnload: false });
   for (const path of [workbookId, `${workbookId}/permanent`])
     await call("DELETE", `/api/v2/spreadsheet-personal/${path}`);
   const files = downloader(sheet);
   await files.open("CSV");
   const csv = csvRows((await files.save()).path);
   await files.open("Excel");
-  const book = recalculated((await files.save()).path);
+  const excelPath = (await files.save()).path;
+  const look = excelLook(excelPath);
+  const book = recalculated(excelPath);
   const off = [
     ...errorCells(book),
     ...compareWithCsv(book.Sheets[book.SheetNames[0]], csv, 2),
@@ -490,6 +572,19 @@ try {
     off.length === 0,
     off.slice(0, 5).join("; "),
   );
+
+  flow.check(
+    "D",
+    "File Excel giữ điều kiện lọc và hàng, cột cố định",
+    look.filterColumns === 1 && look.frozen,
+    JSON.stringify(look),
+  );
+  await sheet
+    .getByRole("group", { name: "Điều kiện đang lọc" })
+    .getByRole("button", { name: /Kết luận/ })
+    .first()
+    .click();
+  await cell(C, "verdict").waitFor();
 
   // ---------- A. Cặp khóa ----------
   const lockedCell = cell(D, "invoice");
@@ -688,6 +783,12 @@ try {
     .locator("tbody tr", { hasText: "Đã áp dụng" })
     .first();
   await done.waitFor();
+  const reviewed = await viewBatch({ page: sheet, flow, row: done, count: 7 });
+  flow.check(
+    "B",
+    "Bản xem lại có cặp 3.000.000 và ghi chú vừa ghi",
+    reviewed.includes("3.000.000") && reviewed.includes(note),
+  );
   const menu = done.getByRole("button").last();
   await flow.shot(sheet, "B", "revert", [[menu, "Mở menu của lần ghi"]], {
     hover: done,
@@ -727,6 +828,20 @@ try {
     "B",
     "Hoàn tác không đụng tới cặp của phiếu garage",
     pairsOf(now, locked.id)[0]?.amount === debt.originalAmount,
+  );
+  const historyRows = sheet.getByRole("dialog").locator("tbody tr");
+  if (!(await historyRows.first().isVisible())) await historyButton.click();
+  await historyRows.nth(1).waitFor();
+  const compared = await compareLatestTwo({
+    page: sheet,
+    flow,
+    rows: historyRows,
+  });
+  flow.check(
+    "B",
+    "So sánh lần ghi với lần hoàn tác: các cặp vừa ghi hiện là đã gỡ",
+    compared.includes(code(first)) && compared.includes("-3.000.000"),
+    compared.slice(0, 400),
   );
   await sheet.close();
 

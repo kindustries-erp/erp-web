@@ -114,22 +114,47 @@ const work = {
 };
 
 const undo = {
-  title: "Hoàn tác lần ghi",
+  title: "Xem lại, hoàn tác, so sánh",
   lead: "Ví dụ: vừa ghi xong thì phát hiện nhầm phiếu.",
   lanes: [ACC],
-  phases: [{ title: "Lần đã ghi", col: 0, tools: ["Nút Lịch sử"] }],
+  phases: [
+    { title: "Xem lại", col: 0, tools: ["Nút Lịch sử"] },
+    { title: "Hoàn tác", col: 1, tools: ["Menu của lần ghi"] },
+    { title: "So sánh", col: 2, tools: ["So sánh 2 lần"] },
+  ],
   nodes: [
     {
-      id: "revert",
+      id: "view",
       col: 0,
+      lane: "acc",
+      title: "Xem lại lần ghi",
+      result: "Từng dòng: trước khi ghi, đã ghi",
+      detail:
+        "Nút Lịch sử, mở menu của lần ghi rồi bấm Xem. Xem được cả các lần cũ và lần đã hoàn tác. Dòng nào bị bỏ qua thì ghi Không ghi.",
+    },
+    {
+      id: "revert",
+      col: 1,
       lane: "acc",
       title: "Chọn Hoàn tác",
       result: "Công nợ về như trước khi ghi",
       detail:
         "Nút Lịch sử ở trang đối soát, hoặc ở ngăn chọn kỳ. Cột Nguồn ghi Web; các lần cũ làm bằng file ghi Excel. Hoàn tác hủy phiếu thu, gỡ chứng từ lần đó thêm, gắn lại chứng từ lần đó đổi hoặc gỡ.",
     },
+    {
+      id: "compare",
+      col: 2,
+      lane: "acc",
+      title: "So sánh hai lần ghi",
+      result: "Chỉ hiện dòng khác nhau",
+      detail:
+        "Tích hai lần rồi bấm So sánh 2 lần, hoặc bấm So với lần trước ở menu. Số liệu tính cả các lần ghi ở giữa; dòng có người sửa ở màn khác thì được đánh dấu.",
+    },
   ],
-  edges: [],
+  edges: [
+    { from: "view", to: "revert" },
+    { from: "revert", to: "compare" },
+  ],
 };
 
 const copy = {
@@ -137,23 +162,33 @@ const copy = {
   lead: "Ví dụ: muốn cộng số tiền theo từng đối tượng mà không đụng tới đối soát.",
   lanes: [ACC],
   phases: [
-    { title: "Trang đối soát", col: 0, tools: ["Mở thành bảng tính"] },
-    { title: "Bảng tính cá nhân", col: 1, tools: ["Thanh công thức"] },
-    { title: "Pivot", col: 2, tools: ["Nút Pivot"] },
+    { title: "Ô tự tính", col: 0, tools: ["Thanh nhập"] },
+    { title: "Trang đối soát", col: 1, tools: ["Mở thành bảng tính"] },
+    { title: "Bảng tính cá nhân", col: 2, tools: ["Thanh công thức"] },
+    { title: "Pivot", col: 3, tools: ["Nút Pivot"] },
   ],
   nodes: [
     {
-      id: "copy",
+      id: "page",
       col: 0,
+      lane: "acc",
+      title: "Xem công thức trên trang",
+      result: "Thanh nhập hiện công thức như Excel",
+      detail:
+        "Bấm ô Còn phải thu, Kết luận hay ô tự tính khác. Tên trong ngoặc vuông là số nằm ở cột trang không hiện. Hàng liên quan đang bị lọc thì trang nhắc bỏ lọc.",
+    },
+    {
+      id: "copy",
+      col: 1,
       lane: "acc",
       title: "Tạo bản sao",
       result: "Bảng tính mới ở tab khác",
       detail:
-        "Chép đủ hàng của mọi sheet, kèm ô đã điền; hàng đang bị lọc thì để ẩn. Tên bảng tính có ngày giờ tạo. Chỉ người tạo thấy.",
+        "Chép đủ hàng của mọi sheet, kèm ô đã điền; giữ điều kiện lọc, cột cố định, màu tên cột. Tên bảng tính có ngày giờ tạo. Chỉ người tạo thấy.",
     },
     {
       id: "formula",
-      col: 1,
+      col: 2,
       lane: "acc",
       title: "Xem và sửa công thức",
       result: "Tổng, thuế, còn lại tự tính",
@@ -162,7 +197,7 @@ const copy = {
     },
     {
       id: "pivot",
-      col: 2,
+      col: 3,
       lane: "acc",
       title: "Lập pivot trên bản sao",
       result: "Tổng hợp theo cột tùy chọn",
@@ -171,6 +206,7 @@ const copy = {
     },
   ],
   edges: [
+    { from: "page", to: "copy" },
     { from: "copy", to: "formula" },
     { from: "formula", to: "pivot" },
   ],

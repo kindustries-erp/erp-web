@@ -1,13 +1,19 @@
 import * as React from "react";
 import { FormulaBarFrame } from "@/v2/core/spreadsheet-core";
-import { V2Input } from "@/v2/shared/components";
+import { V2Input, V2Text } from "@/v2/shared/components";
 import { useReconciliationText } from "../../../hooks/useReconciliationText";
-import type { SheetGridStep } from "./ReconciliationSheetGrid.type";
+import type {
+  SheetGridFormulas,
+  SheetGridStep,
+} from "./ReconciliationSheetGrid.type";
 
 export interface SheetGridInputBarProps {
   selectionRef: string;
   text: string;
   editable: boolean;
+  /** Ô tự tính: hiện công thức, kết quả ở cuối thanh. */
+  formula?: ReturnType<SheetGridFormulas["cell"]>;
+  result?: string;
   /** `raw` là `null` khi không đổi gì, chỉ đi sang ô kế. */
   onCommit: (raw: string | null, step?: SheetGridStep) => void;
   /** Trả con trỏ về lưới. */
@@ -19,6 +25,8 @@ export const SheetGridInputBar: React.FC<SheetGridInputBarProps> = ({
   selectionRef,
   text,
   editable,
+  formula = null,
+  result,
   onCommit,
   onDone,
 }) => {
@@ -37,11 +45,17 @@ export const SheetGridInputBar: React.FC<SheetGridInputBarProps> = ({
     if (changed || step) onCommit(changed ? raw : null, step);
   };
 
+  const shown = !formula
+    ? text
+    : "formula" in formula
+      ? formula.formula
+      : k("sheetGrid.formulaFiltered");
+
   return (
     <FormulaBarFrame selectionRef={selectionRef}>
       <V2Input
         aria-label={k("sheetGrid.cellInput")}
-        value={draft ?? text}
+        value={draft ?? shown}
         readOnly={!editable}
         placeholder={k(
           editable ? "sheetGrid.inputHint" : "sheetGrid.readOnlyCell",
@@ -65,6 +79,17 @@ export const SheetGridInputBar: React.FC<SheetGridInputBarProps> = ({
         containerClassName="flex-1"
         className="h-8 border-0 bg-transparent font-mono text-sm shadow-none focus-visible:ring-0"
       />
+      {formula && (
+        <V2Text
+          as="span"
+          variant="body-sm"
+          weight="semibold"
+          className="max-w-[40%] shrink-0 truncate px-3"
+          title={result}
+        >
+          {result}
+        </V2Text>
+      )}
     </FormulaBarFrame>
   );
 };

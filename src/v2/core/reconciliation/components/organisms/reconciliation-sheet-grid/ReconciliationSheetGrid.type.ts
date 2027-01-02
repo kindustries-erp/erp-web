@@ -33,6 +33,16 @@ export interface SheetGridLayoutActions {
   onShowAll: () => void;
 }
 
+export interface SheetGridFormulas {
+  /** `filtered`: có hàng liên quan đang bị lọc nên không viết được địa chỉ. */
+  cell: (
+    rowId: string,
+    key: string,
+  ) => { formula: string } | { filtered: true } | null;
+  /** `split`: cột chứa cả thu lẫn chi. */
+  total: (key: string, split: boolean) => string | null;
+}
+
 export interface ReconciliationSheetGridProps {
   /** Đổi giá trị này (chuyển sheet) thì về ô đã chọn lần trước ở sheet đó, chưa có thì về đầu bảng. */
   sheetKey?: string;
@@ -51,6 +61,8 @@ export interface ReconciliationSheetGridProps {
   getFilterOptions?: (key: string) => V2FilterOption[];
   /** Có: đổi chỗ, cố định, ẩn hiện được cột (`useSheetGridLayout`). */
   layout?: SheetGridLayoutActions;
+  /** Công thức của ô tự tính và của hàng tổng, chỉ gọi cho ô đang đứng hoặc đang rê chuột. */
+  formulas?: SheetGridFormulas;
   describeCell?: (rowId: string, key: string) => SheetGridCellView | undefined;
   /** Gọi khi mở ô hoặc dán, nên danh sách chọn chỉ dựng lúc cần. */
   getEditor?: (rowId: string, key: string) => SheetGridEditor;

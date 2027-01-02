@@ -16,14 +16,12 @@ import {
   type FormulaSheetLayout,
 } from "./reconciliationFormulaLayout.rule";
 import {
-  RECON_HEADER_STYLE,
-  RECON_SUM_HEADER_STYLE,
-  numberStyleOf,
-  toWorkbookCell,
-} from "./reconciliationWorkbook.rule";
+  FLOW_TEXT,
+  applyColumnFilters,
+  toFormulaSheet,
+} from "./reconciliationFormulaSheet.rule";
+import { numberStyleOf, toWorkbookCell } from "./reconciliationWorkbook.rule";
 
-/** Giá trị của cột Thu / Chi; hàng tổng cộng theo chữ này. */
-const FLOW_TEXT: Record<SheetGridFlow, string> = { in: "Thu", out: "Chi" };
 /** Không tô nền: màu nền cố định làm mất chữ ở giao diện tối. */
 const TOTAL_STYLE = { bold: true };
 const TOLERANCE = 0.005;
@@ -134,41 +132,6 @@ function fillTotals(
   });
 }
 
-function toSheet(
-  layout: FormulaSheetLayout,
-  cells: SpreadsheetSheet["cells"],
-): SpreadsheetSheet {
-  const { source, columns, headerRow, firstRow, sheetId } = layout;
-  columns.forEach((column, c) => {
-    cells[formatCellAddress(headerRow, c)] = {
-      raw: column.header,
-      style: column.sum ? RECON_SUM_HEADER_STYLE : RECON_HEADER_STYLE,
-    };
-  });
-  const lastRow = firstRow + source.rows.length - 1;
-  const hiddenRows = source.rows.flatMap((row, r) =>
-    source.hiddenRowIds.has(row.id) ? [firstRow + r] : [],
-  );
-  const hiddenCols = columns.flatMap((c, i) => (c.hidden ? [i] : []));
-  return {
-    id: sheetId,
-    name: source.label,
-    rowCount: Math.max(50, lastRow + 1),
-    colCount: Math.max(12, columns.length),
-    colWidths: Object.fromEntries(columns.map((c, i) => [i, c.width])),
-    freezeRow: firstRow,
-    freezeCol: columns.map((c) => Boolean(c.pinned)).lastIndexOf(true) + 1,
-    ...(source.rows.length && {
-      filterRow: headerRow,
-      filterRowEnd: lastRow,
-      filterColRange: [0, source.columns.length - 1] as [number, number],
-    }),
-    ...(hiddenRows.length && { hiddenRows }),
-    ...(hiddenCols.length && { hiddenCols }),
-    cells,
-  };
-}
-
 /** Nhiều ô lệch hơn mức này thì không thử lại từng ô. */
 const MAX_RETRY = 200;
 
@@ -222,7 +185,11 @@ export function buildFormulaWorkbook(
     const cells: SpreadsheetSheet["cells"] = {};
     fillTotals(layout, labels, cells, checks);
     fillRows(layout, layouts, cells, checks);
-    return toSheet(layout, cells);
+    return toFormulaSheet(layout, cells);
   });
-  return { sheets, mismatches: settle(sheets, checks, labels.mismatch) };
+  const mismatches = settle(sheets, checks, labels.mismatch);
+  return {
+    sheets: applyColumnFilters(sheets, [...layouts.values()]),
+    mismatches,
+  };
 }

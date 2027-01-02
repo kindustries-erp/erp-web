@@ -91,6 +91,7 @@ export const ReconciliationSheetGrid: React.FC<ReconciliationSheetGridProps> = (
         <SheetGridHead
           columns={columns}
           totals={props.totals}
+          formulas={props.formulas}
           view={props.view}
           onViewChange={props.onViewChange}
           getFilterOptions={props.getFilterOptions}

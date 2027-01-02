@@ -35,6 +35,7 @@ export const ReconciliationWorkspace: React.FC<
       onViewChange={view.setGridView}
       getFilterOptions={view.getFilterOptions}
       layout={view.layout}
+      formulas={view.formulas}
       describeCell={props.describeCell}
       getEditor={props.getEditor}
       onEdit={props.onEdit}

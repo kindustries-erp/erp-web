@@ -16,7 +16,13 @@ import type { SheetGridWidths } from "./useSheetGridWidths";
 
 export interface SheetGridHeadProps extends Pick<
   ReconciliationSheetGridProps,
-  "columns" | "totals" | "view" | "onViewChange" | "getFilterOptions" | "layout"
+  | "columns"
+  | "totals"
+  | "formulas"
+  | "view"
+  | "onViewChange"
+  | "getFilterOptions"
+  | "layout"
 > {
   offsets: Record<string, number>;
   lastPinnedKey?: string;
@@ -31,6 +37,7 @@ export interface SheetGridHeadProps extends Pick<
 export const SheetGridHead: React.FC<SheetGridHeadProps> = ({
   columns,
   totals = [],
+  formulas,
   view,
   onViewChange,
   getFilterOptions,
@@ -123,7 +130,11 @@ export const SheetGridHead: React.FC<SheetGridHeadProps> = ({
                   {total.label}
                 </V2Text>
               ) : (
-                <SheetGridTotalCell column={c} value={total.cells[c.key]} />
+                <SheetGridTotalCell
+                  column={c}
+                  value={total.cells[c.key]}
+                  formulaOf={formulas?.total}
+                />
               )}
             </th>
           ))}

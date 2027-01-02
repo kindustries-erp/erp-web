@@ -15,15 +15,13 @@ import {
   type ReconciliationUiState,
   type SetReconciliationUi,
 } from "../domain/types/reconciliationUi.types";
-import type {
-  ReconciliationFormulaSource,
-  ReconciliationSheetSpec,
-} from "../domain/types/reconciliationFormula.types";
+import type { ReconciliationSheetSpec } from "../domain/types/reconciliationFormula.types";
 import type {
   SheetGridColumn,
   SheetGridRow,
   SheetGridTotal,
 } from "../domain/types/sheetGrid.types";
+import { reconciliationSheetSources } from "./reconciliationSheetSources";
 import { useReconciliationColumns } from "./useReconciliationColumns";
 
 export interface ReconciliationSheetViewInput<
@@ -116,45 +114,12 @@ export function useReconciliationSheetView<
     }),
   });
 
-  /** Mọi sheet đúng như đang hiện, kèm ô đã điền. */
-  const shownSheets = () =>
-    sheets.map((s) => {
-      const columns = columnsOf(s);
-      const sheetRows = shownRows(s.key, columns.all);
-      return {
-        key: s.key,
-        label: s.label,
-        columns: columns.visible,
-        rows: sheetRows,
-        totals: input.totalsOf(s.key, sheetRows, columns.all),
-      };
-    });
-  /** Đủ hàng và cột, theo thứ tự đang xếp; phần đang không hiện thì đánh dấu ẩn. */
-  const formulaSheets = (): ReconciliationFormulaSource[] => {
-    const specs = input.specsOf();
-    return shownSheets().map((shown, i) => {
-      const columns = columnsOf(sheets[i]);
-      const target = sheets[i].key;
-      const shownIds = new Set(shown.rows.map((r) => r.id));
-      const everything = rowsOf(
-        target,
-        columns.all,
-        { ...ui, ...cleared(target), ...INITIAL_RECONCILIATION_FILTERS },
-        never,
-      );
-      return {
-        ...shown,
-        columns: columns.all,
-        rows: everything,
-        hiddenKeys: columns.hidden.map((c) => c.key),
-        hiddenRowIds: new Set(
-          everything.filter((r) => !shownIds.has(r.id)).map((r) => r.id),
-        ),
-        // Hàng của sheet nào đi với cách tính của sheet đó.
-        spec: specs[target] as unknown as ReconciliationSheetSpec,
-      };
-    });
-  };
+  const sources = reconciliationSheetSources({
+    input,
+    columnsOf,
+    shownRows: (target, columns) => shownRows(target, columns),
+    cleared,
+  });
   const selectSheet = (id: string) =>
     setUi({ sheet: id as Sheet, highlight: null });
   const scoped = input.hasDocumentScope(key);
@@ -234,14 +199,15 @@ export function useReconciliationSheetView<
         highlight: rowId,
       });
     },
-    formulaSheets,
+    formulas: sources.formulasOf(key, rows),
+    formulaSheets: sources.formulaSheets,
     download: {
       activeKey: key as string,
       activeLabel: sheet.label,
       rowCount: rows.length,
       columnCount: visible.length,
-      getSheets: shownSheets,
-      getFormulaSheets: formulaSheets,
+      getSheets: sources.shownSheets,
+      getFormulaSheets: sources.formulaSheets,
     },
   };
 }
