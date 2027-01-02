@@ -195,7 +195,7 @@
   },
   "shots": {
     "cash/classify/form": {
-      "file": "5b3bee7a9ef2.webp",
+      "file": "3ccce0848e21.webp",
       "width": 1366,
       "height": 820,
       "crop": [123, 173, 873, 262],
@@ -203,243 +203,243 @@
         [777, 216, 193, 12],
         [149, 379, 403, 12]
       ],
-      "look": "c861313849df"
+      "look": "af4c74ff62ad"
     },
     "cash/classify/open": {
-      "file": "795f7c5421d1.webp",
+      "file": "80ab1fe05c69.webp",
       "width": 1366,
       "height": 820,
       "crop": [110, 0, 1078, 323],
-      "marks": [[1082, 19, 80, 28]],
-      "look": "5fb361dc2e0e"
+      "marks": [[1085, 19, 77, 28]],
+      "look": "743379cfe4c2"
     },
     "cash/classify/save": {
-      "file": "5b3bee7a9ef2.webp",
+      "file": "3ccce0848e21.webp",
       "width": 1366,
       "height": 820,
       "crop": [906, 682, 460, 138],
-      "marks": [[1283, 768, 44, 28]],
-      "look": "c861313849df"
+      "marks": [[1284, 768, 43, 28]],
+      "look": "af4c74ff62ad"
     },
     "cash/netoff/distribute": {
-      "file": "bcc59153fdb9.webp",
+      "file": "b810e47b6526.webp",
       "width": 1366,
       "height": 820,
-      "crop": [136, 426, 847, 254],
-      "marks": [[162, 576, 120, 32]],
-      "look": "1384df6e3c3b"
+      "crop": [136, 413, 847, 254],
+      "marks": [[162, 563, 115, 32]],
+      "look": "c8566538e1e0"
     },
     "cash/netoff/list": {
-      "file": "c9da26fb44c2.webp",
+      "file": "a59a72a163fc.webp",
       "width": 1366,
       "height": 820,
-      "crop": [492, 76, 791, 237],
+      "crop": [484, 75, 799, 240],
       "marks": [
-        [518, 119, 126, 28],
+        [510, 119, 126, 28],
         [1233, 247, 24, 24]
       ],
-      "look": "a476b4dfaba9"
+      "look": "e7b2c3e7368a"
     },
     "cash/netoff/submit": {
-      "file": "1cfeddae4f6a.webp",
+      "file": "807af01b0bee.webp",
       "width": 1366,
       "height": 820,
       "crop": [123, 451, 1230, 369],
       "marks": [
         [778, 727, 144, 32],
-        [1263, 768, 64, 28]
+        [1264, 768, 63, 28]
       ],
-      "look": "bea377ff559f"
+      "look": "e903496db884"
     },
     "cash/statement/confirm": {
-      "file": "70d1c0daa296.webp",
+      "file": "82b55c2a290b.webp",
       "width": 1366,
       "height": 820,
       "crop": [731, 633, 622, 187],
-      "marks": [[1224, 768, 103, 28]],
-      "look": "5277903d2f1f"
+      "marks": [[1231, 768, 96, 28]],
+      "look": "72cdd6868cc9"
     },
     "cash/statement/file": {
-      "file": "59ac75917a29.webp",
+      "file": "81c994e790c3.webp",
       "width": 1366,
       "height": 820,
       "crop": [230, 161, 1136, 659],
       "marks": [
         [367, 189, 947, 32],
-        [376, 474, 103, 20],
-        [1257, 768, 70, 28]
+        [376, 474, 95, 20],
+        [1260, 768, 67, 28]
       ],
-      "look": "6c08fdbb23c3"
+      "look": "ee5da372dd0a"
     },
     "cash/statement/menu": {
-      "file": "2db8ccc18ed6.webp",
+      "file": "912fb98cd775.webp",
       "width": 1366,
       "height": 820,
-      "crop": [318, 0, 1006, 302],
+      "crop": [314, 0, 1010, 303],
       "marks": [
-        [344, 119, 189, 28],
-        [1200, 138, 78, 18]
+        [340, 119, 189, 28],
+        [1204, 138, 73, 18]
       ],
-      "look": "1f58e7dc9a19"
+      "look": "94987a12dbd7"
     },
     "cash/voucher/form": {
-      "file": "1dc277dd7b45.webp",
+      "file": "4d4d06736f7d.webp",
       "width": 1366,
       "height": 820,
       "crop": [123, 79, 663, 199],
       "marks": [
-        [258, 135, 19, 18],
+        [256, 135, 18, 18],
         [149, 190, 193, 32],
         [567, 190, 193, 32]
       ],
-      "look": "20e8fce6d735"
+      "look": "2d17607cf093"
     },
     "cash/voucher/list": {
-      "file": "efbca329ab9b.webp",
+      "file": "d1539bdb6f4d.webp",
       "width": 1366,
       "height": 820,
-      "crop": [492, 0, 832, 250],
+      "crop": [484, 0, 840, 252],
       "marks": [
-        [518, 119, 126, 28],
-        [1174, 63, 124, 32]
+        [510, 119, 126, 28],
+        [1179, 63, 119, 32]
       ],
-      "look": "6ebc66d99356"
+      "look": "ebd83a8a22b7"
     },
     "cash/voucher/save": {
-      "file": "1dc277dd7b45.webp",
+      "file": "4d4d06736f7d.webp",
       "width": 1366,
       "height": 820,
       "crop": [906, 682, 460, 138],
-      "marks": [[1283, 768, 44, 28]],
-      "look": "20e8fce6d735"
+      "marks": [[1284, 768, 43, 28]],
+      "look": "2d17607cf093"
     },
     "posting/approve/button": {
-      "file": "776588972725.webp",
+      "file": "6beb02f348c9.webp",
       "width": 1366,
       "height": 820,
       "crop": [906, 682, 460, 138],
-      "marks": [[1271, 768, 56, 28]],
-      "look": "2d737a642725"
+      "marks": [[1274, 768, 53, 28]],
+      "look": "e9626d56104b"
     },
     "posting/approve/confirm": {
-      "file": "b4c7f7190c4e.webp",
+      "file": "ddfa8d31b0c8.webp",
       "width": 1366,
       "height": 820,
       "crop": [574, 375, 460, 138],
       "marks": [[760, 428, 88, 32]],
-      "look": "5f54ac75f2fc"
+      "look": "4d27bfcfefdb"
     },
     "posting/check/diagram": {
-      "file": "776588972725.webp",
+      "file": "6baf06bcebdf.webp",
       "width": 1366,
       "height": 820,
       "crop": [67, 242, 916, 531],
-      "marks": [[367, 268, 86, 16]],
-      "look": "2d737a642725"
+      "marks": [[367, 268, 89, 16]],
+      "look": "e9626d56104b"
     },
     "posting/check/list": {
-      "file": "a8a1dddcb8b6.webp",
+      "file": "3ce66d01cfd4.webp",
       "width": 1366,
       "height": 820,
       "crop": [227, 8, 1056, 317],
       "marks": [
-        [253, 111, 72, 31],
+        [253, 111, 69, 31],
         [1233, 197, 24, 24]
       ],
-      "look": "c9032170aeef"
+      "look": "ff796724f74b"
     },
     "posting/create/form": {
-      "file": "d913fcca3d28.webp",
+      "file": "cf3779f6c5c3.webp",
       "width": 1366,
       "height": 820,
       "crop": [442, 345, 482, 214],
       "marks": [
         [468, 371, 430, 32],
         [468, 440, 430, 32],
-        [800, 501, 98, 32]
+        [805, 501, 93, 32]
       ],
-      "look": "c352e519bf92"
+      "look": "90b04fa070a5"
     },
     "posting/create/list": {
-      "file": "da904b2b666a.webp",
+      "file": "ce352340bd08.webp",
       "width": 1366,
       "height": 820,
       "crop": [906, 10, 460, 138],
-      "marks": [[1233, 63, 98, 32]],
-      "look": "b29a69b06b33"
+      "marks": [[1238, 63, 93, 32]],
+      "look": "54df74313f17"
     },
     "posting/fix/buttons": {
-      "file": "8018351feb81.webp",
+      "file": "6baf06bcebdf.webp",
       "width": 1366,
       "height": 820,
       "crop": [906, 682, 460, 138],
-      "marks": [[1147, 768, 44, 28], null, null],
-      "look": "2d737a642725"
+      "marks": [[1152, 768, 43, 28], null, null],
+      "look": "e9626d56104b"
     },
     "posting/report/b02": {
-      "file": "ae4a9fcc6803.webp",
+      "file": "2d98cf2f13a7.webp",
       "width": 1366,
       "height": 820,
-      "crop": [227, 85, 466, 167],
-      "marks": [[253, 111, 127, 31]],
-      "look": "29d5eb3cd4b6"
+      "crop": [227, 85, 464, 167],
+      "marks": [[253, 111, 120, 31]],
+      "look": "74b39a243041"
     },
     "posting/report/trial-balance": {
-      "file": "53151e1a092e.webp",
+      "file": "500f0586b10d.webp",
       "width": 1366,
       "height": 820,
-      "crop": [653, 85, 531, 211],
-      "marks": [[679, 111, 116, 31]],
-      "look": "5be4a81524a4"
+      "crop": [634, 85, 550, 211],
+      "marks": [[660, 111, 109, 31]],
+      "look": "4da7496256ef"
     },
     "purchase/classify/category": {
-      "file": "6e2c9edca469.webp",
+      "file": "c48eb749d14e.webp",
       "width": 1366,
       "height": 820,
-      "crop": [878, 478, 460, 138],
-      "marks": [[1033, 564, 163, 17]],
-      "look": "e669382c573e"
+      "crop": [872, 478, 460, 138],
+      "marks": [[1033, 564, 151, 17]],
+      "look": "d7df39bfaa1c"
     },
     "purchase/classify/open": {
-      "file": "fce622076a50.webp",
+      "file": "ecfe43ec27c3.webp",
       "width": 1366,
       "height": 820,
       "crop": [394, 160, 460, 138],
-      "marks": [[443, 217, 24, 24]],
-      "look": "0ca78a48ed52"
+      "marks": [[443, 216, 24, 24]],
+      "look": "f58c3b3de7dc"
     },
     "purchase/debts/detail": {
-      "file": "e3ceb2e8de08.webp",
+      "file": "ec4ebf78271b.webp",
       "width": 1366,
       "height": 820,
       "crop": [0, 0, 1366, 820],
       "marks": [null],
-      "look": "3f24681175c0"
+      "look": "151b96743cba"
     },
     "purchase/debts/list": {
-      "file": "ca060e2f78d7.webp",
+      "file": "3097aae16683.webp",
       "width": 1366,
       "height": 820,
       "crop": [307, 44, 933, 280],
       "marks": [
-        [457, 113, 94, 33],
-        [333, 224, 131, 15]
+        [449, 113, 88, 33],
+        [333, 224, 123, 15]
       ],
-      "look": "fc068169f173"
+      "look": "b5a5314255b4"
     },
     "purchase/get/list": {
-      "file": "fce622076a50.webp",
+      "file": "ecfe43ec27c3.webp",
       "width": 1366,
       "height": 820,
-      "crop": [325, 0, 999, 300],
+      "crop": [321, 0, 1003, 301],
       "marks": [
-        [351, 113, 117, 33],
-        [1199, 59, 99, 32]
+        [347, 113, 112, 33],
+        [1202, 59, 96, 32]
       ],
-      "look": "0ca78a48ed52"
+      "look": "f58c3b3de7dc"
     },
     "purchase/get/sync": {
-      "file": "e1413d607232.webp",
+      "file": "04e5d1d26b6c.webp",
       "width": 1366,
       "height": 820,
       "crop": [575, 132, 791, 459],
@@ -448,97 +448,97 @@
         [1020, 416, 294, 32],
         [1020, 529, 294, 36]
       ],
-      "look": "40a42e1fc3b3"
+      "look": "ea3a8275c9d0"
     },
     "purchase/netoff/distribute": {
-      "file": "8804cb7ad5b6.webp",
+      "file": "ebb94a40d31b.webp",
       "width": 1366,
       "height": 820,
-      "crop": [136, 426, 847, 254],
-      "marks": [[162, 576, 120, 32]],
-      "look": "66bae938606d"
+      "crop": [136, 413, 847, 254],
+      "marks": [[162, 563, 115, 32]],
+      "look": "8d337ce3565b"
     },
     "purchase/netoff/list": {
-      "file": "e99231b5df36.webp",
+      "file": "8913facf70ab.webp",
       "width": 1366,
       "height": 820,
-      "crop": [318, 69, 965, 290],
+      "crop": [314, 69, 969, 291],
       "marks": [
-        [344, 119, 189, 28],
+        [340, 119, 189, 28],
         [1233, 285, 24, 24]
       ],
-      "look": "6c51619d0555"
+      "look": "e0b98d18c6bf"
     },
     "purchase/netoff/submit": {
-      "file": "5403f401d3c1.webp",
+      "file": "c58e744007b7.webp",
       "width": 1366,
       "height": 820,
       "crop": [123, 451, 1230, 369],
       "marks": [
         [778, 727, 144, 32],
-        [1263, 768, 64, 28]
+        [1264, 768, 63, 28]
       ],
-      "look": "1fd7c1ae35be"
+      "look": "9214183cc486"
     },
     "sales/classify/category": {
-      "file": "0fda3498e87f.webp",
+      "file": "8e10992a2679.webp",
       "width": 1366,
       "height": 820,
       "crop": [906, 664, 460, 156],
       "marks": [
-        [1033, 692, 152, 17],
-        [1234, 768, 93, 28]
+        [1033, 692, 149, 17],
+        [1238, 768, 89, 28]
       ],
-      "look": "0e1709badd10"
+      "look": "ccc08bab562e"
     },
     "sales/classify/edit": {
-      "file": "0bba37c89c72.webp",
+      "file": "cd68862b6408.webp",
       "width": 1366,
       "height": 820,
       "crop": [91, 0, 1127, 338],
-      "marks": [[1112, 19, 80, 28]],
-      "look": "e360b0dc1138"
+      "marks": [[1115, 19, 77, 28]],
+      "look": "334638d925b0"
     },
     "sales/classify/open": {
-      "file": "b44aeb79df12.webp",
+      "file": "2d9d4d897bf3.webp",
       "width": 1366,
       "height": 820,
       "crop": [394, 160, 460, 138],
-      "marks": [[443, 217, 24, 24]],
-      "look": "a1faf5f3f9d8"
+      "marks": [[443, 216, 24, 24]],
+      "look": "d63e2471c9c0"
     },
     "sales/debts/detail": {
-      "file": "d82edd9ccb93.webp",
+      "file": "01fa45c27673.webp",
       "width": 1366,
       "height": 820,
       "crop": [0, 0, 1366, 820],
       "marks": [null],
-      "look": "be369c882f80"
+      "look": "e8dd31f6ad7f"
     },
     "sales/debts/list": {
-      "file": "6f72c841ff22.webp",
+      "file": "a5972f82a7f3.webp",
       "width": 1366,
       "height": 820,
       "crop": [307, 67, 933, 280],
       "marks": [
-        [351, 113, 82, 33],
-        [333, 270, 110, 15]
+        [347, 113, 77, 33],
+        [333, 270, 103, 15]
       ],
-      "look": "fc0e29db6d86"
+      "look": "ba9a83727a76"
     },
     "sales/get/list": {
-      "file": "b44aeb79df12.webp",
+      "file": "2d9d4d897bf3.webp",
       "width": 1366,
       "height": 820,
-      "crop": [644, 1, 680, 204],
+      "crop": [631, 0, 693, 208],
       "marks": [
-        [670, 113, 103, 33],
-        [1199, 59, 99, 32]
+        [657, 113, 99, 33],
+        [1202, 59, 96, 32]
       ],
-      "look": "a1faf5f3f9d8"
+      "look": "d63e2471c9c0"
     },
     "sales/get/sync": {
-      "file": "5078da5241df.webp",
+      "file": "dd073f2731df.webp",
       "width": 1366,
       "height": 820,
       "crop": [575, 132, 791, 459],
@@ -547,68 +547,68 @@
         [1020, 416, 294, 32],
         [1020, 529, 294, 36]
       ],
-      "look": "cd38f83618ca"
+      "look": "86e0ba755196"
     },
     "sales/netoff/distribute": {
-      "file": "795f7c5421d1.webp",
+      "file": "80ab1fe05c69.webp",
       "width": 1366,
       "height": 820,
-      "crop": [136, 414, 847, 254],
-      "marks": [[162, 564, 120, 32]],
-      "look": "5fb361dc2e0e"
+      "crop": [136, 413, 847, 254],
+      "marks": [[162, 563, 115, 32]],
+      "look": "743379cfe4c2"
     },
     "sales/netoff/list": {
-      "file": "ba2c8180ecf7.webp",
+      "file": "e4615a04e537.webp",
       "width": 1366,
       "height": 820,
-      "crop": [318, 50, 965, 290],
+      "crop": [314, 50, 969, 291],
       "marks": [
-        [344, 119, 189, 28],
+        [340, 119, 189, 28],
         [1233, 247, 24, 24]
       ],
-      "look": "c8a5f7050503"
+      "look": "f21211c1e64b"
     },
     "sales/netoff/submit": {
-      "file": "c444be6eaa9c.webp",
+      "file": "9fc3d1684ba5.webp",
       "width": 1366,
       "height": 820,
       "crop": [123, 451, 1230, 369],
       "marks": [
         [778, 727, 144, 32],
-        [1263, 768, 64, 28]
+        [1264, 768, 63, 28]
       ],
-      "look": "e50a727529e3"
+      "look": "01709d2af4fa"
     },
     "sales/statement/confirm": {
-      "file": "70d1c0daa296.webp",
+      "file": "82b55c2a290b.webp",
       "width": 1366,
       "height": 820,
       "crop": [731, 633, 622, 187],
-      "marks": [[1224, 768, 103, 28]],
-      "look": "5277903d2f1f"
+      "marks": [[1231, 768, 96, 28]],
+      "look": "72cdd6868cc9"
     },
     "sales/statement/file": {
-      "file": "59ac75917a29.webp",
+      "file": "81c994e790c3.webp",
       "width": 1366,
       "height": 820,
       "crop": [230, 161, 1136, 659],
       "marks": [
         [367, 189, 947, 32],
-        [376, 474, 103, 20],
-        [1257, 768, 70, 28]
+        [376, 474, 95, 20],
+        [1260, 768, 67, 28]
       ],
-      "look": "6c08fdbb23c3"
+      "look": "ee5da372dd0a"
     },
     "sales/statement/menu": {
-      "file": "2db8ccc18ed6.webp",
+      "file": "912fb98cd775.webp",
       "width": 1366,
       "height": 820,
-      "crop": [318, 0, 1006, 302],
+      "crop": [314, 0, 1010, 303],
       "marks": [
-        [344, 119, 189, 28],
-        [1200, 138, 78, 18]
+        [340, 119, 189, 28],
+        [1204, 138, 73, 18]
       ],
-      "look": "1f58e7dc9a19"
+      "look": "94987a12dbd7"
     }
   },
   "outdated": {}
