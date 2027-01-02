@@ -12,7 +12,6 @@ const columns = {
   purpose: "Mục đích",
   branch: "Chi nhánh",
   note: "Ghi chú",
-  pairNote: "Ghi chú cấn trừ",
   memo: "Ghi chú riêng",
   account: "Tài khoản",
   classification: "Phân loại",
@@ -20,6 +19,7 @@ const columns = {
   party: "Đối tượng",
   total: "Tổng tiền",
   statement: "Dòng tiền",
+  flowDescription: "Nội dung dòng tiền",
   elsewhere: "Đã cấn nơi khác",
   used: "Đã dùng",
   usedBy: "Đang dùng ở",
@@ -31,7 +31,39 @@ const sheets = {
   in: "Hóa đơn vào",
 };
 
+/** Cột này điền gì: hiện ở tên cột và bảng hướng dẫn. */
+const hints = {
+  invoice:
+    "Chọn hóa đơn mà khoản tiền này trả cho. Nhiều hóa đơn thì bấm dấu + trong ô.",
+  statement:
+    "Chọn dòng tiền đã trả cho hóa đơn này. Nhiều dòng tiền thì bấm dấu + trong ô.",
+  amount: "Tự điền khi chọn chứng từ. Sửa khi chỉ dùng một phần tiền.",
+  partner: "Khách hàng, nhà cung cấp của khoản tiền.",
+  purpose:
+    "Khoản này là gì. Số phía trước là tài khoản kế toán. Phân loại tự ra theo mục đích.",
+  branch: "Chi nhánh chịu khoản tiền này.",
+  note: "Ghi chú của chứng từ ở hàng đó, mọi người đều thấy.",
+  memo: "Ghi chú của riêng người đối soát, chỉ nằm trong nháp.",
+};
+
 export const financeReconciliationVi = {
+  legend: { locked: "Phiếu garage giữ" },
+  guide: {
+    topics: {
+      manyInvoices: {
+        title: "Một khoản tiền trả nhiều hóa đơn",
+        body: "Ở sheet theo dòng tiền, chọn hóa đơn thứ nhất, bấm + trong ô rồi chọn hóa đơn ở hàng mới. Ví dụ tiền về 10 triệu, hóa đơn 6 triệu và 7 triệu: hệ thống tự điền 6 và 4, hóa đơn sau còn 3.",
+      },
+      manyStatements: {
+        title: "Một hóa đơn trả bằng nhiều khoản tiền",
+        body: "Ở sheet Theo hóa đơn, làm tương tự ở ô Dòng tiền.",
+      },
+      full: {
+        title: "Dấu + bị mờ",
+        body: "Chứng từ đã dùng hết tiền. Giảm Số tiền cấn ở hàng đang có, lúc đó thêm được.",
+      },
+    },
+  },
   button: "Đối soát với hóa đơn",
   openFrom: "Nguồn tiền",
   sources: { BANK: "Sao kê ngân hàng", CASH: "Sổ quỹ" },
@@ -69,6 +101,7 @@ export const financeReconciliationVi = {
       CASH: { statement: "Theo sổ quỹ", ...sheets, bank: "Sổ quỹ" },
     },
     columns,
+    hints,
     kinds: { IN: "HĐ ra", OUT: "HĐ vào" },
     verdicts: {
       all: "Mọi kết luận",
@@ -107,6 +140,20 @@ export const financeReconciliationVi = {
     overAmount: "Vượt số còn lại, tối đa {{max}}",
     garageLocked: "Do phiếu garage {{code}} tạo, chỉ sửa ở đối soát garage",
     clearValue: "Xóa giá trị",
+    addNext: {
+      invoice: "Thêm hóa đơn, còn {{left}}",
+      statement: "Thêm dòng tiền, còn {{left}}",
+    },
+    addFull: {
+      invoice: "Đã dùng hết tiền. Giảm Số tiền cấn để thêm hóa đơn khác",
+      statement: "Hóa đơn đã đủ tiền. Giảm Số tiền cấn để thêm dòng tiền khác",
+    },
+    closed: {
+      loan: "Khoản vay không cấn hóa đơn nên ô này không điền",
+      pending: "Hóa đơn điều chỉnh chờ ghép với hóa đơn gốc, chưa cấn được",
+      pickFirst: "Chọn chứng từ trước, số tiền tự điền",
+      invoiceRight: "Cần quyền sửa hóa đơn",
+    },
     addPair: { invoice: "Thêm hóa đơn", statement: "Thêm dòng tiền" },
     unlink: { invoice: "Gỡ hóa đơn", statement: "Gỡ dòng tiền" },
     resetRow: {

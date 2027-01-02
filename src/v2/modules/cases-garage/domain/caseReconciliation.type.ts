@@ -46,6 +46,15 @@ export interface GarageReconApiChange {
   current: string | null;
   conflict: boolean;
   rowNumber: number | null;
+  /** Lô đã ghi: thay đổi này có được ghi không. */
+  applied?: boolean;
+  /** CREATE: phiếu sẽ tạo; lô làm trên web chỉ có trường này, không có `fields`. */
+  draft?: {
+    voucherType: "RECEIPT" | "PAYMENT";
+    amount: number;
+    paymentMethod: string | null;
+    paymentContent: string | null;
+  } | null;
   /** CREATE: mọi ô của dòng mới, đã chuẩn hóa thành chữ. */
   fields: Partial<Record<GarageReconFieldKey, string | null>> | null;
   caseCode: string;

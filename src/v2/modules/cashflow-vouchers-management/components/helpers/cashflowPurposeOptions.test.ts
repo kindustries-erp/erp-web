@@ -23,6 +23,26 @@ describe("purposeOptionsFor", () => {
     expect(loan?.description).toBe("b03Code 33");
   });
 
+  it("có tài khoản: mã đứng trước, xếp theo mã, mục chưa khai đứng cuối", () => {
+    const account = (purpose: string, accountCode: string) => ({
+      purpose,
+      direction: "OUT" as const,
+      accountCode,
+      accountName: "",
+    });
+    const labels = purposeOptionsFor("OUT", t, [
+      account("SUPPLIER_PAYMENT", "331"),
+      account("ADVANCE", "141"),
+    ]).map((o) => o.label);
+    expect(labels.slice(0, 2)).toEqual([
+      "141 - ADVANCE",
+      "331 - SUPPLIER_PAYMENT",
+    ]);
+    expect(labels.slice(2).every((l) => l.includes("purposeUndeclared"))).toBe(
+      true,
+    );
+  });
+
   it("chưa rõ chiều thì không gắn mã", () => {
     expect(purposeOptionsFor(null, t).every((o) => !o.description)).toBe(true);
   });

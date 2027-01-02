@@ -1,6 +1,7 @@
 import * as React from "react";
 import { SpreadsheetCrosshair } from "@/v2/core/spreadsheet-core";
 import { V2ContextMenu, V2Text } from "@/v2/shared/components";
+import { zoneBands } from "../../../domain/rules/sheetLayout.rule";
 import "../../../reconciliation.locale";
 import { useReconciliationSheetGrid } from "./ReconciliationSheetGrid.hook";
 import type { ReconciliationSheetGridProps } from "./ReconciliationSheetGrid.type";
@@ -90,6 +91,7 @@ export const ReconciliationSheetGrid: React.FC<ReconciliationSheetGridProps> = (
         <SheetGridHead
           columns={columns}
           totals={props.totals}
+          formulas={props.formulas}
           view={props.view}
           onViewChange={props.onViewChange}
           getFilterOptions={props.getFilterOptions}
@@ -99,6 +101,7 @@ export const ReconciliationSheetGrid: React.FC<ReconciliationSheetGridProps> = (
           range={range}
           widths={widths}
           drop={grid.columnDrop}
+          bands={zoneBands(columns, (key) => key in grid.offsets)}
         />
         <tbody>
           <Spacer rows={start} span={span} />
@@ -117,6 +120,7 @@ export const ReconciliationSheetGrid: React.FC<ReconciliationSheetGridProps> = (
                 onOpenLink={props.onOpenLink}
                 onRemoveRow={props.onRemoveRow}
                 onAcceptSuggestion={props.onAcceptSuggestion}
+                onAdd={props.onAdd}
                 offsets={grid.offsets}
                 lastPinnedKey={lastPinnedKey}
                 highlighted={row.id === props.highlightRowId}

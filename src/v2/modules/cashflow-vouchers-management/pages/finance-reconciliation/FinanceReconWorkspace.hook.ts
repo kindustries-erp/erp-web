@@ -27,6 +27,7 @@ import {
   financeLinkTarget,
   financeRowId,
 } from "../../domain/financeReconSheet.rule";
+import { useFinanceReconCatalog } from "../../hooks/useFinanceReconCatalog";
 import { createFinanceReconCells } from "./financeReconCells";
 import { applyFinanceEdits } from "./financeReconEdits";
 import { useFinanceReconRowTools } from "./useFinanceReconRowTools";
@@ -36,19 +37,29 @@ import { useFinanceReconSheetView } from "./useFinanceReconSheetView";
 const mainRowId = ({ sheet, sourceId, invoiceId }: FinanceReconRecord) =>
   financeRowId(sheet, (sheet === "statement" ? sourceId : invoiceId)!);
 
+export interface FinanceReconAccess {
+  canUpdate: boolean;
+  /** Sửa được hóa đơn: điền mục đích, ghi chú hóa đơn. */
+  canUpdateInvoices: boolean;
+}
+
 /** Ghép số máy chủ với nháp, tính lại hai sheet và chuẩn bị các thao tác. */
 export function useFinanceReconWorkspace(
   view: FinanceReconView,
   uiState: FinanceReconUiState,
   setUi: SetFinanceReconUi,
-  canUpdate: boolean,
+  { canUpdate, canUpdateInvoices }: FinanceReconAccess,
   k: ReconciliationTranslate,
 ) {
   const { isMobile } = useViewport();
   const showToast = useV2ToastStore((s) => s.showToast);
   const draft = useReconciliationDraft(view, financeReconWebApi.saveDraft);
   const [extra, setExtra] = React.useState<ReadonlySet<string>>(new Set());
-  const index = React.useMemo(() => indexFinanceRecon(view), [view]);
+  const catalog = useFinanceReconCatalog();
+  const index = React.useMemo(
+    () => indexFinanceRecon(view, catalog),
+    [view, catalog],
+  );
   const model = React.useMemo(
     () => buildFinanceRecon(view, index, draft.draft),
     [view, index, draft.draft],
@@ -68,17 +79,24 @@ export function useFinanceReconWorkspace(
   );
   const canFill = canUpdate && !isMobile;
   const onFillSheet = isFinanceFillSheet(ui.sheet);
-  const cells = createFinanceReconCells({ model, records, canFill, k });
+  const cells = createFinanceReconCells({
+    model,
+    records,
+    canFill,
+    canFillInvoice: canUpdateInvoices,
+    k,
+  });
+  const addPair = (record: FinanceReconRecord) => {
+    const id = mainRowId(record);
+    setExtra((current) => new Set([...current, id]));
+    sheetView.keepRows([id, `${id}:+`]);
+  };
   const rowTools = useFinanceReconRowTools({
     model,
     records,
     draft,
     enabled: canFill && onFillSheet,
-    onAddPair: (record) => {
-      const id = mainRowId(record);
-      setExtra((current) => new Set([...current, id]));
-      sheetView.keepRows([id, `${id}:+`]);
-    },
+    onAddPair: addPair,
     describeCell: cells.describeCell,
     k,
   });
@@ -133,6 +151,14 @@ export function useFinanceReconWorkspace(
     acceptSuggestion: (rowId: string) => {
       const suggestion = records.get(rowId)?.suggestion;
       if (suggestion && !accept([suggestion])) warn(k("page.documentFull"));
+    },
+    /** Nút + trong ô chứng từ; hết tiền thì nói cách làm thay vì im lặng. */
+    addNext: (rowId: string, key: string) => {
+      const record = records.get(rowId);
+      const add = cells.describeCell(rowId, key)?.add;
+      if (!record || !add) return;
+      if (add.disabled) warn(add.label);
+      else addPair(record);
     },
     /** Có: số gợi ý chắc nhận được một lượt. */
     strongCount: canFill && onFillSheet ? strong.length : 0,

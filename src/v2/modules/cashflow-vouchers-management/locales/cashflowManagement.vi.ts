@@ -1,4 +1,5 @@
 export const cashflowManagementVi = {
+  purposeUndeclared: "chưa khai tài khoản",
   page: {
     title: "Sao kê & sổ quỹ",
     subtitle: "Dòng tiền ngân hàng và tiền mặt, kèm hóa đơn liên kết",

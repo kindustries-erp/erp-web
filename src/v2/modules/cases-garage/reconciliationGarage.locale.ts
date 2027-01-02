@@ -40,6 +40,7 @@ export const reconciliationGarageLocale = {
         INVOICE: "Hóa đơn",
       },
       fields: {
+        voucher: "Phiếu thu chi",
         invoice: "Hóa đơn",
         voucherCode: "Mã thu chi",
         debtAmount: "Phải thu / phải trả",
@@ -136,6 +137,7 @@ export const reconciliationGarageLocale = {
         INVOICE: "Invoice",
       },
       fields: {
+        voucher: "Cash voucher",
         invoice: "Invoice",
         voucherCode: "Voucher",
         debtAmount: "Receivable / payable",

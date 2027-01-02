@@ -7,6 +7,7 @@ import {
   FINANCE_RECON_FILL_SHEETS,
   isFinanceFillSheet,
   type FinanceReconDraftRow,
+  type FinanceReconSheetKey,
   type FinanceReconUiState,
   type SetFinanceReconUi,
 } from "../../domain/financeRecon.type";
@@ -20,7 +21,10 @@ import {
   shownFinanceRows,
 } from "../../domain/financeReconSheet.rule";
 import { financeReconSheetSpecs } from "../../domain/financeReconWorkbook.rule";
-import { FINANCE_FIELD_COLUMNS } from "./financeReconCells";
+import {
+  FINANCE_FIELD_COLUMNS,
+  FINANCE_INVOICE_COLUMNS,
+} from "./financeReconCells";
 
 export const FINANCE_RECON_MEMORY = "finance-recon";
 
@@ -29,6 +33,10 @@ function editedRows(draft: FinanceReconDraftRow[]) {
   const ids = new Set<string>();
   for (const row of draft) {
     if (row.kind === "MEMO") continue;
+    if (row.kind === "INVOICE") {
+      ids.add(financeRowId("invoice", row.invoiceId));
+      continue;
+    }
     const statement = financeRowId("statement", row.sourceId);
     ids.add(statement);
     if (row.kind === "FIELD") continue;
@@ -40,11 +48,22 @@ function editedRows(draft: FinanceReconDraftRow[]) {
   return ids;
 }
 
-const draftHasColumn = (draft: FinanceReconDraftRow[], column: string) => {
-  const field = FINANCE_FIELD_COLUMNS[column];
-  if (field) return draft.some((d) => d.kind === "FIELD" && d.field === field);
+const draftHasColumn = (
+  draft: FinanceReconDraftRow[],
+  sheet: FinanceReconSheetKey,
+  column: string,
+) => {
+  const field =
+    sheet === "invoice"
+      ? FINANCE_INVOICE_COLUMNS[column]
+      : FINANCE_FIELD_COLUMNS[column];
+  if (field) {
+    return draft.some(
+      (d) => (d.kind === "FIELD" || d.kind === "INVOICE") && d.field === field,
+    );
+  }
   return (
-    ["invoice", "statement", "amount", "pairNote"].includes(column) &&
+    ["invoice", "statement", "amount"].includes(column) &&
     draft.some((d) => d.kind === "LINK")
   );
 };
@@ -96,7 +115,7 @@ export function useFinanceReconSheetView(input: Input) {
       financeReconTotals(sheet, rows, columns, k("page.total")),
     specsOf: () => financeReconSheetSpecs(model, rowsOfSheet, k),
     hasDocumentScope: (sheet) => !isFinanceFillSheet(sheet),
-    isFilledColumn: (column) => draftHasColumn(draft, column),
+    isFilledColumn: (column) => draftHasColumn(draft, ui.sheet, column),
     k,
   });
   return { sheetView, editedRowIds, ui, records: rowsOfSheet(ui.sheet) };

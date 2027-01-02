@@ -104,7 +104,29 @@ export function readSheet(sheet) {
     find: (name, text) => rows.find((r) => raw(r, name).includes(text)),
     formulas: Object.values(sheet.cells).filter((c) => c.raw?.startsWith("="))
       .length,
-    held: Object.values(sheet.cells).filter((c) => c.note).length,
+    // Ghi chú ở hàng tên cột là câu hướng dẫn, không phải ô lệch.
+    held: Object.entries(sheet.cells).filter(
+      ([ref, c]) => c.note && XLSX.utils.decode_cell(ref).r !== header,
+    ).length,
+    filters: Object.fromEntries(
+      Object.entries(sheet.columnFilters ?? {}).map(([c, values]) => [
+        columns[c],
+        values,
+      ]),
+    ),
+  };
+}
+
+/** Số điều kiện lọc và ghi chú tên cột trong file .xlsx gốc (LibreOffice lưu lại thì có thể mất). */
+export function excelLook(path) {
+  const read = (part) =>
+    execFileSync("unzip", ["-p", path, part], {
+      maxBuffer: 1 << 28,
+    }).toString();
+  const sheet = read("xl/worksheets/sheet1.xml");
+  return {
+    filterColumns: (sheet.match(/<filterColumn /g) ?? []).length,
+    frozen: /<pane [^>]*state="frozen"/.test(sheet),
   };
 }
 
@@ -126,9 +148,14 @@ export function recalculated(path) {
       { stdio: "ignore", timeout: 90000 },
     );
     const name = basename(path).replace(/\.[^.]*$/, "");
-    return XLSX.read(readFileSync(join(dir, "out", `${name}.xlsx`)), {
+    const book = XLSX.read(readFileSync(join(dir, "out", `${name}.xlsx`)), {
       cellStyles: true,
     });
+    // LibreOffice bỏ dấu ẩn ở sheet có điều kiện lọc: lấy hàng ẩn theo file gốc.
+    const source = XLSX.read(readFileSync(path), { cellStyles: true });
+    for (const sheet of book.SheetNames)
+      book.Sheets[sheet]["!rows"] = source.Sheets[sheet]?.["!rows"];
+    return book;
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

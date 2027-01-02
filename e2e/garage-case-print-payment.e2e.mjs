@@ -197,6 +197,16 @@ const splitRows = (sheet) =>
       ),
     PAID_LABELS,
   );
+/** Khối tổng của mẫu báo giá xe thường: nhãn → [số]. */
+const totalRows = (totals) =>
+  totals.evaluate((dl) =>
+    Object.fromEntries(
+      [...dl.children].map((row) => [
+        row.querySelector("dt").textContent.replace(":", "").trim(),
+        [Number(row.querySelector("dd").textContent.replace(/,/g, ""))],
+      ]),
+    ),
+  );
 const asNumbers = (rows) =>
   Object.fromEntries(
     Object.entries(rows).map(([label, values]) => [
@@ -339,14 +349,7 @@ try {
     "garage-repair-quote-print-sheet",
   );
   const totals = quote.getByTestId("print-quote-totals");
-  const printed = await totals.evaluate((dl) =>
-    Object.fromEntries(
-      [...dl.children].map((row) => [
-        row.querySelector("dt").textContent.replace(":", "").trim(),
-        [Number(row.querySelector("dd").textContent.replace(/,/g, ""))],
-      ]),
-    ),
-  );
+  const printed = await totalRows(totals);
   const paid = Object.fromEntries(PAID_LABELS.map((l) => [l, printed[l]]));
   flow.check(
     "B",
@@ -379,12 +382,14 @@ try {
     "Quyết toán lệnh",
     "garage-insurance-settlement-print-sheet",
   );
-  const plainRows = asNumbers(await splitRows(plainSettlement));
+  const plainRows = await totalRows(
+    plainSettlement.getByTestId("print-quote-totals"),
+  );
   flow.check(
     "B",
-    "Quyết toán lệnh xe thường: cột Khách hàng bằng cột Tổng thành",
-    same(plainRows["Thu dư"], [0, 21_600, 0, 21_600]) &&
-      same(plainRows, await excelRows(plain, "insurance-settlement")),
+    "Quyết toán lệnh xe thường: cùng mẫu và số với báo giá, Excel khớp",
+    same(plainRows, printed) &&
+      same(await excelRows(plain, "insurance-settlement"), paid),
     JSON.stringify(plainRows),
   );
   await showSheet(false);

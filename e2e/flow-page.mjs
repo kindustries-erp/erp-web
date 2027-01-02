@@ -1,5 +1,5 @@
 // Khung cho E2E trả về trang HTML dạng lưu đồ: vừa kiểm vừa chụp và đánh số từng thao tác, cuối lượt tự
-// dựng `index.html`, tự soát và in link Tailscale. Cách dùng: `.agents/skills/e2e-flow-page/SKILL.md`.
+// dựng `index.html`, tự soát và in link (host = ERP_LINK_HOST hoặc IP Tailscale). Cách dùng: `.agents/skills/e2e-flow-page/SKILL.md`.
 // Phần dựng và soát trang nằm ở `.agents/skills/process-flowchart/scripts`; đổi giao diện thì sửa ở đó.
 import { execFileSync, spawnSync } from "node:child_process";
 import {
@@ -58,8 +58,12 @@ const tailscaleIp = () => {
 
 /** Link gửi người dùng; kiểm bằng tên trang vì sai đường dẫn web dev vẫn trả trang chủ với mã 200. */
 async function shareLink(web, name, title) {
-  const ip = tailscaleIp();
-  if (!ip) return { error: "không lấy được IP Tailscale" };
+  // Host theo máy: ERP_LINK_HOST (đặt ngoài repo, vd 127.0.0.1), chưa đặt thì IP Tailscale.
+  const ip = process.env.ERP_LINK_HOST?.trim() || tailscaleIp();
+  if (!ip)
+    return {
+      error: "không lấy được host: đặt ERP_LINK_HOST hoặc bật Tailscale",
+    };
   const url = `http://${ip}:${new URL(web).port}/e2e/.artifacts/${name}/index.html`;
   const html = await fetch(url)
     .then((r) => r.text())

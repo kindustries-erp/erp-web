@@ -1,6 +1,7 @@
 import {
   EMPTY_SHEET_VIEW,
   applySheetView,
+  newestFirst,
   sumSheetRows,
   type ReconciliationTranslate,
   type SheetGridBadge,
@@ -79,7 +80,7 @@ function statementRows(
   const { model, k } = input;
   const { index } = model;
   const verdict = model.sourceVerdict(source);
-  const purpose = index.purposes.get(model.fieldOf(source, "purpose") ?? "");
+  const purposeId = model.fieldOf(source, "purpose");
   const partnerId = model.fieldOf(source, "partnerId");
   const branches = (model.fieldOf(source, "branchIds") ?? "").split(",");
   return pairRows(
@@ -104,16 +105,25 @@ function statementRows(
         amount: pair?.amount ?? null,
         left: first && verdict !== "exempt" ? model.sourceLeft(source) : null,
         partner: (partnerId && index.partnerLabels.get(partnerId)) ?? null,
-        purpose: purpose?.label ?? null,
+        purpose: index.purposes.label(purposeId, source.direction),
         branch: join(branches.map((b) => index.branchLabels.get(b))) || null,
         note: model.fieldOf(source, "note"),
-        pairNote: pair?.note ?? null,
         memo: null,
         account: source.account,
-        classification: purpose?.classification ?? null,
+        classification: index.purposes.get(purposeId)?.classification ?? null,
       },
     }),
   );
+}
+
+/** Mục đích của hóa đơn và phân loại suy từ tài khoản của nó. */
+function purposeCells(model: FinanceReconModel, invoice: FinanceReconInvoice) {
+  const { purposes } = model.index;
+  const id = model.invoiceFieldOf(invoice, "invoicePurpose");
+  return {
+    purpose: purposes.invoiceLabel(id, invoice.direction),
+    classification: purposes.invoiceGroup(id, invoice.direction),
+  };
 }
 
 function invoiceRows(
@@ -122,6 +132,7 @@ function invoiceRows(
 ): FinanceReconRecord[] {
   const { model, k } = input;
   const verdict = model.invoiceVerdict(invoice);
+  const labels = purposeCells(model, invoice);
   return pairRows(
     input,
     "invoice",
@@ -146,8 +157,9 @@ function invoiceRows(
           statement: source?.code ?? null,
           amount: pair?.amount ?? null,
           left: first ? model.invoiceLeft(invoice) : null,
+          ...labels,
+          note: model.invoiceFieldOf(invoice, "invoiceNote"),
           description: source?.description ?? null,
-          pairNote: pair?.note ?? null,
           memo: null,
           elsewhere: (first && invoice.elsewhere) || null,
         },
@@ -177,6 +189,7 @@ function documentRow(
         invoice.elsewhere + pairs.reduce((sum, p) => sum + p.amount, 0),
       ),
       left: model.invoiceLeft(invoice),
+      ...purposeCells(model, invoice),
       usedBy: join([
         ...pairs.map((p) => model.index.sources.get(p.sourceId)?.code),
         invoice.elsewhere ? k("page.usedElsewhere") : null,
@@ -211,27 +224,35 @@ function bankRow(
   };
 }
 
-/** Mọi hàng của một sheet, chưa lọc. Hai sheet điền chỉ lấy chứng từ trong kỳ. */
+/** Mọi hàng của một sheet, chưa lọc, chứng từ mới nhất trước. Hai sheet điền chỉ lấy chứng từ trong kỳ. */
 export function financeReconRows(
   input: BuildInput,
   sheet: FinanceReconSheetKey,
 ): FinanceReconRecord[] {
   const { view } = input.model;
+  const sorted = <T extends { date: string; code: string }>(items: T[]) =>
+    newestFirst(
+      items,
+      (item) => item.date,
+      (item) => item.code,
+    );
   if (sheet === "statement") {
-    return view.sources
-      .filter((s) => inPeriod(view, s.date))
-      .flatMap((s) => statementRows(input, s));
+    return sorted(view.sources.filter((s) => inPeriod(view, s.date))).flatMap(
+      (s) => statementRows(input, s),
+    );
   }
   if (sheet === "invoice") {
-    return view.invoices
-      .filter((i) => inPeriod(view, i.date))
-      .flatMap((i) => invoiceRows(input, i));
+    return sorted(view.invoices.filter((i) => inPeriod(view, i.date))).flatMap(
+      (i) => invoiceRows(input, i),
+    );
   }
-  if (sheet === "bank") return view.sources.map((s) => bankRow(input, s));
+  if (sheet === "bank") {
+    return sorted(view.sources).map((s) => bankRow(input, s));
+  }
   const direction = sheet === "out" ? "IN" : "OUT";
-  return view.invoices
-    .filter((i) => i.direction === direction)
-    .map((i) => documentRow(input, sheet, i));
+  return sorted(view.invoices.filter((i) => i.direction === direction)).map(
+    (i) => documentRow(input, sheet, i),
+  );
 }
 
 /** Hàng của từng sheet, sheet nào được xem mới dựng và chỉ dựng một lần. */

@@ -22,6 +22,7 @@ import {
 } from "./garage-settlement-fixture.mjs";
 import { FLOWS } from "./garage-web-reconciliation.flows.mjs";
 import { csvRows, downloader, pdfText } from "./spreadsheet-download.mjs";
+import { compareLatestTwo, viewBatch } from "./reconciliation-history.mjs";
 import {
   compareWithCsv,
   errorCells,
@@ -170,6 +171,29 @@ try {
       (await cell(customer, "amountIn").innerText()) === vnd(due.customer) &&
       (await cell(insurer, "amountIn").innerText()) === vnd(due.insurer),
     tabs.join(),
+  );
+
+  const zones = await sheet.locator("th[data-zone]").allInnerTexts();
+  const legend = await sheet.getByRole("note").innerText();
+  const guide = sheet.getByRole("button", { name: "Hướng dẫn", exact: true });
+  await flow.shot(sheet, "A", "fill", [
+    [sheet.locator('th[data-zone="fill"]'), "Điền ở các cột nền vàng này"],
+    [guide, "Bấm Hướng dẫn để xem từng cột và cách ghép"],
+  ]);
+  await guide.click();
+  const help = sheet.getByRole("dialog");
+  await help.waitFor();
+  const helpText = await help.innerText();
+  await sheet.keyboard.press("Escape");
+  await help.waitFor({ state: "hidden" });
+  flow.check(
+    "A",
+    "Cột điền liền một khu vực, có chú thích màu và bảng hướng dẫn; Ghi chú riêng ẩn sẵn",
+    zones.filter((z) => z.includes("ĐIỀN Ở ĐÂY")).length === 1 &&
+      legend.includes("Điền được") &&
+      helpText.includes("Một khoản trả bằng nhiều sao kê") &&
+      (await cell(customer, "memo").count()) === 0,
+    zones.join(" | "),
   );
 
   const stuck = await keyboardTour(sheet);
@@ -393,7 +417,7 @@ try {
     all === 2 &&
       onlyCustomer === 1 &&
       (await bar2.innerText()).includes("1 / 2 hàng") &&
-      heads === 3 &&
+      heads === 4 &&
       totalCell.includes(vnd(due.customer)) &&
       !totalCell.includes(vnd(due.customer + due.insurer)),
     (await bar2.innerText()).replace(/\s+/g, " "),
@@ -419,17 +443,19 @@ try {
   await hide.click();
   await sheet.reload();
   await sheet.getByRole("table", { name: "Đối soát" }).waitFor();
-  const hiddenButton = sheet.getByRole("button", { name: /^Cột \(ẩn 1\)/ });
+  const hiddenButton = sheet.getByRole("button", { name: /^Cột \(ẩn 2\)/ });
   await hiddenButton.waitFor();
   const gone = (await cell(insurer, "plate").count()) === 0;
   await hiddenButton.click();
   const columnPanel = popup();
   const showPlate = columnPanel.getByText("Biển số", { exact: true });
+  await showPlate.scrollIntoViewIfNeeded();
   await flow.shot(sheet, "D", "columns", [
     [hiddenButton, "Nút Cột cho biết đang ẩn mấy cột"],
     [showPlate, "Bấm để hiện lại, kéo để đổi chỗ"],
   ]);
   await showPlate.click();
+  await columnPanel.getByText("Ghi chú riêng", { exact: true }).click();
   await press("Escape");
   flow.check(
     "D",
@@ -459,6 +485,25 @@ try {
     lit && off,
   );
   await saved();
+
+  // ---------- C. Công thức ngay trên trang ----------
+  await reveal(cell(customer, "leftIn"));
+  await cell(customer, "leftIn").click();
+  const leftFormula = await bar.inputValue();
+  await flow.shot(sheet, "C", "page", [
+    [cell(customer, "leftIn"), "Bấm ô tự tính"],
+    [bar, "Thanh nhập hiện công thức, số kết quả ở cuối thanh"],
+  ]);
+  await cell(customer, "verdict").click();
+  const verdictFormula = await bar.inputValue();
+  flow.check(
+    "C",
+    "Đứng ở Còn phải thu, Kết luận: thanh nhập hiện công thức, không sửa được",
+    /^=.+-.+/.test(leftFormula) &&
+      verdictFormula.startsWith("=IF(") &&
+      (await bar.getAttribute("readonly")) !== null,
+    `${leftFormula} | ${verdictFormula}`,
+  );
 
   // ---------- C. Mở thành bảng tính ----------
   const toWorkbook = sheet.getByRole("button", { name: "Mở thành bảng tính" });
@@ -855,6 +900,21 @@ try {
     (await done.getByText("Web", { exact: true }).count()) === 1,
     (await done.innerText()).replace(/\s+/g, " "),
   );
+  const counted = /(?:^|\s)(\d+)\/\d+(?=\s|$)/.exec(
+    await done.innerText(),
+  )?.[1];
+  const reviewed = await viewBatch({
+    page: sheet,
+    flow,
+    row: done,
+    count: Number(counted),
+  });
+  flow.check(
+    "B",
+    "Bản xem lại có mã phiếu và hóa đơn vừa gắn",
+    reviewed.includes(record.caseCode) && reviewed.includes(forCustomer.no),
+    reviewed.slice(0, 300),
+  );
   const menu = done.getByRole("button").last();
   await flow.shot(sheet, "B", "revert", [[menu, "Mở menu của lần ghi"]], {
     hover: done,
@@ -892,6 +952,21 @@ try {
     "Lần hoàn tác cũng ghi nguồn Web",
     /\bWeb\b/.test(undoneText),
     undoneText,
+  );
+  const historyRows = sheet.getByRole("dialog").locator("tbody tr");
+  await sheet.waitForTimeout(1500);
+  if (!(await historyRows.first().isVisible())) await historyButton.click();
+  await historyRows.nth(1).waitFor();
+  const compared = await compareLatestTwo({
+    page: sheet,
+    flow,
+    rows: historyRows,
+  });
+  flow.check(
+    "B",
+    "So sánh lần ghi với lần hoàn tác: hóa đơn vừa gắn hiện là đã gỡ",
+    compared.includes(record.caseCode) && compared.includes(forCustomer.no),
+    compared.slice(0, 400),
   );
   await sheet.close();
 

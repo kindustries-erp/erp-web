@@ -1,5 +1,7 @@
 import type {
   ReconciliationBatch,
+  ReconciliationBatchDetail,
+  ReconciliationComparison,
   ReconciliationHistoryPage,
   ReconciliationRevertResult,
 } from "@/v2/core/reconciliation";
@@ -44,6 +46,20 @@ export const reconciliationFinanceApi = {
       await v2HttpClient.get<ReconciliationHistoryPage>(
         `${RECONCILIATION_FINANCE_BASE}/history`,
         { params: { sourceType, page, limit: HISTORY_LIMIT } },
+      )
+    ).data,
+  detail: async (batchId: string) =>
+    (
+      await v2HttpClient.get<ReconciliationBatchDetail>(
+        `${RECONCILIATION_FINANCE_BASE}/${batchId}`,
+      )
+    ).data,
+  /** Không có `fromId` thì so với lần ghi liền trước. */
+  compare: async (toId: string, fromId: string | null) =>
+    (
+      await v2HttpClient.get<ReconciliationComparison>(
+        `${RECONCILIATION_FINANCE_BASE}/compare`,
+        { params: { toId, fromId: fromId ?? undefined } },
       )
     ).data,
   downloadFile: async (batch: ReconciliationBatch) => {

@@ -1,5 +1,6 @@
 import * as React from "react";
 import { evaluateWorkbook, downloadWorkbookFallback } from "../../../model";
+import { hideFilteredRows } from "../../../hooks/spreadsheetState.helper";
 import {
   buildSheetCsv,
   buildSheetsPdf,
@@ -42,7 +43,7 @@ export function useSpreadsheetDownloadMenu({
   };
 
   const excel = async () => {
-    const { sheets } = getSource(Kind.EXCEL);
+    const sheets = hideFilteredRows(getSource(Kind.EXCEL).sheets);
     const fileName = `${safeFileName(title)}.xlsx`;
     try {
       saveBlob(await exportExcel(title, sheets), fileName);

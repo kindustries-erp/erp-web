@@ -11,6 +11,7 @@ const BASE_ORDER = [
   "taxCode",
   "pdfStatus",
   "category",
+  "categoryGroup",
   "accounting",
   "grossAmount",
   "discountAmount",
@@ -53,6 +54,7 @@ const VIEW_LAYOUTS: Record<InvoiceView, InvoiceViewLayout> = {
     hidden: [
       "serialNo",
       "category",
+      "categoryGroup",
       "accounting",
       "vatRate",
       "netOffAmount",
@@ -78,6 +80,7 @@ const VIEW_LAYOUTS: Record<InvoiceView, InvoiceViewLayout> = {
   tax: {
     hidden: [
       "category",
+      "categoryGroup",
       "accounting",
       "grossAmount",
       "discountAmount",

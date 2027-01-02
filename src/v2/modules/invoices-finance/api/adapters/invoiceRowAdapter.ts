@@ -101,6 +101,7 @@ export function toInvoiceRow(
     categoryId: inv.categoryId ?? null,
     categoryCode: inv.categoryCode ?? null,
     categoryName: inv.categoryName ?? null,
+    categoryGroup: inv.categoryGroup ?? null,
     suggestedAccounting: inv.suggestedAccounting ?? null,
     preVat: preVatAmount,
     vat: vatAmount,

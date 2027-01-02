@@ -1,3 +1,4 @@
+import type { ReconciliationComparison } from "./reconciliationCompare.types";
 import type { ReconciliationReview } from "./reconciliationReview.types";
 
 export type ReconciliationChangeKind =
@@ -30,6 +31,8 @@ export interface ReconciliationChange {
   selectable?: boolean;
   /** Áp được nhưng có cảnh báo: mặc định không chọn, kế toán tự quyết. */
   warning?: string | null;
+  /** Lô đã ghi: thay đổi này có được chọn để ghi không. */
+  applied?: boolean;
 }
 
 export interface ReconciliationRowError {
@@ -72,6 +75,13 @@ export interface ReconciliationBatch {
   channel?: "FILE" | "WEB";
   actorName: string | null;
   createdAt: string;
+  /** Lúc ghi vào hệ thống; lô chưa ghi thì null. */
+  appliedAt?: string | null;
+}
+
+/** Một lô kèm danh sách thay đổi, để xem lại. */
+export interface ReconciliationBatchDetail extends ReconciliationBatch {
+  changes: ReconciliationChange[];
 }
 
 export interface ReconciliationHistoryPage {
@@ -94,6 +104,13 @@ export interface ReconciliationHistoryPort {
    */
   textScope?: string;
   history: (page: number) => Promise<ReconciliationHistoryPage>;
+  /** Danh sách thay đổi của một lô; không có thì ẩn thao tác Xem. */
+  detail?: (batchId: string) => Promise<ReconciliationBatchDetail>;
+  /** So hai lần ghi; `fromId` null là lần liền trước. Không có thì ẩn thao tác so sánh. */
+  compare?: (
+    toId: string,
+    fromId: string | null,
+  ) => Promise<ReconciliationComparison>;
   downloadFile: (batch: ReconciliationBatch) => Promise<void>;
   /** Tải file kết quả (file upload kèm cột kết quả từng dòng); không có thì ẩn thao tác. */
   downloadResult?: (batch: ReconciliationBatch) => Promise<void>;

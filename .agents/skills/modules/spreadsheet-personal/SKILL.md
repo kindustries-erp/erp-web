@@ -117,6 +117,7 @@ E2E (`e2e/spreadsheet-personal.e2e.mjs` + `e2e/spreadsheet-personal-ops.mjs`) ki
 ## 10. Tải xuống Excel, CSV, PDF (2027-01-01, KINDU-7055)
 
 - `SpreadsheetDownloadMenu` (`components/organisms/spreadsheet-download-menu`) dùng chung với trang đối soát garage. Trang cấp `getSource(kind)` và `exportExcel`; menu Tệp không còn mục Xuất Excel.
+- Tải Excel gửi kèm hàng bị bộ lọc giấu vào `hiddenRows` (`hideFilteredRows`), vì máy chủ không tính công thức nên không tự biết hàng nào bị lọc.
 - **Excel**: mọi sheet, `POST …/export`, file bật `fullCalcOnLoad` nên Excel tự tính khi mở (trình xem nhanh có thể không tính); lỗi thì tạo trong trình duyệt, không kèm định dạng.
 - **CSV, PDF** đi qua `utils/export/sheetView.ts`: chỉ dòng, cột đang hiện, bỏ phần trống phía cuối. CSV có BOM; dấu chấm phẩy đi với số thập phân dấu phẩy; chữ bắt đầu bằng `= + - @` thêm `'`.
 - **PDF**: `pdfLayout.ts` (thuần, chia trang, lặp dòng tên cột; chữ dưới 6pt thì tách nhóm cột và lặp `freezeCol` cột đầu) và `sheetPdf.ts` (vẽ bằng `jspdf` nạp động, nhường lượt mỗi 24 ms, hủy bằng `AbortSignal`). Màu chỉ nhận hex và `var(--muted)`; thêm màu theo giao diện thì bổ sung `pdfColor`. Đo 5.000 dòng x 23 cột: khoảng 2 giây, 214 trang.

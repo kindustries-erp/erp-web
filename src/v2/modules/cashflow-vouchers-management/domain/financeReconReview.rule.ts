@@ -14,7 +14,10 @@ export function toFinanceReconDiff(
   const nameOf = (rowNumber: number) => {
     const row = model.draft.get(draftKeys[rowNumber] ?? "");
     if (!row || row.kind === "MEMO") return "";
-    const code = model.index.sources.get(row.sourceId)?.code;
+    const code =
+      row.kind === "INVOICE"
+        ? model.index.invoices.get(row.invoiceId)?.code
+        : model.index.sources.get(row.sourceId)?.code;
     const target =
       row.kind === "LINK"
         ? model.index.invoices.get(row.invoiceId)?.code

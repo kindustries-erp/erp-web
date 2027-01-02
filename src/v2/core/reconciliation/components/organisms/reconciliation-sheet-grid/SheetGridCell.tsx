@@ -38,6 +38,7 @@ export interface SheetGridCellProps {
   onOpenLink?: (rowId: string, key: string) => void;
   onRemoveRow?: (rowId: string) => void;
   onAcceptSuggestion?: (rowId: string, key: string) => void;
+  onAdd?: (rowId: string, key: string) => void;
 }
 
 export const SheetGridCell: React.FC<SheetGridCellProps> = (props) => {
@@ -99,6 +100,7 @@ export const SheetGridCell: React.FC<SheetGridCellProps> = (props) => {
           onOpenLink={openLink}
           onRemove={() => props.onRemoveRow?.(rowId)}
           onAccept={() => props.onAcceptSuggestion?.(rowId, key)}
+          onAdd={() => props.onAdd?.(rowId, key)}
         />
       )}
       {cell?.changed !== undefined && !editing && (

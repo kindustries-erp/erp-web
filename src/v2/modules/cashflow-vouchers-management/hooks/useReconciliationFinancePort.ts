@@ -30,6 +30,8 @@ export function useReconciliationFinancePort(
       apply: async (batchId, changeIds) =>
         (await api.apply(batchId, changeIds)).data,
       history: (page) => api.history(sourceType, page),
+      detail: api.detail,
+      compare: api.compare,
       downloadFile: async (batch) => {
         saveBlob(await api.downloadFile(batch), batch.fileName!);
       },

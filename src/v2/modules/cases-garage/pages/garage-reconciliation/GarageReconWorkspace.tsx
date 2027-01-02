@@ -37,6 +37,8 @@ export interface GarageReconWorkspaceProps extends ReconciliationPageTools {
   k: ReconciliationTranslate;
 }
 
+const GUIDE_TOPICS = ["sameDocument", "manyPayments", "replace"];
+
 /** Sáu sheet đối soát với nháp của người dùng. Cha đổi `key` khi có số liệu mới. */
 export const GarageReconWorkspace: React.FC<GarageReconWorkspaceProps> = ({
   view,
@@ -95,6 +97,7 @@ export const GarageReconWorkspace: React.FC<GarageReconWorkspaceProps> = ({
         renderRowCard={state.renderRowCard}
         highlightRowId={ui.highlight}
         onAddRow={state.addRow}
+        guideTopics={GUIDE_TOPICS}
         tools={
           state.cardToggle && (
             <SpreadsheetToolbarButton

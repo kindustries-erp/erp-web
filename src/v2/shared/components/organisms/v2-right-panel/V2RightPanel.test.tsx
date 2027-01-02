@@ -73,6 +73,16 @@ describe("V2RightPanel Organism", () => {
     expect(screen.getByTestId("admin-content")).toBeInTheDocument();
   });
 
+  it("keeps the status bar when no tabs on Modern theme (hideTopbarUtilities)", () => {
+    render(
+      <V2RightPanel breadcrumbs={[{ label: "Trang chủ" }]} hideTopbarUtilities>
+        <div>Home</div>
+      </V2RightPanel>,
+    );
+    expect(screen.getByTestId("v2-status-bar")).toBeInTheDocument();
+    expect(screen.queryByTestId("v2-tab-bar")).not.toBeInTheDocument();
+  });
+
   it("renders topbarActions (notification bell) in V2StatusBar to the right of clock even when showTabBar=true", () => {
     render(
       <V2RightPanel

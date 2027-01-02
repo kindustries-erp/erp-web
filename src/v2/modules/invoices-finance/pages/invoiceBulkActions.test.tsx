@@ -16,18 +16,18 @@ const setup = (selected: string[], canUpdate = true) => {
 };
 
 describe("buildInvoiceBulkActions", () => {
-  it("Phân loại nhận đúng các hóa đơn đang chọn, kể cả một dòng hoặc nhiều hơn ba dòng", () => {
+  it("Mục đích nhận đúng các hóa đơn đang chọn, kể cả một dòng hoặc nhiều hơn ba dòng", () => {
     for (const ids of [["a"], ["a", "b", "c", "d"]]) {
       const { find, onCategorize } = setup(ids);
       const item = find("categorize-selected");
-      expect(item?.label).toBe("Phân loại hóa đơn");
+      expect(item?.label).toBe("Đặt mục đích hóa đơn");
       expect(item?.disabled).toBeFalsy();
       item?.onClick?.();
       expect(onCategorize).toHaveBeenCalledWith(ids);
     }
   });
 
-  it("không có quyền sửa thì không có Phân loại, vẫn so sánh được", () => {
+  it("không có quyền sửa thì không có Mục đích, vẫn so sánh được", () => {
     const { find, onCompare } = setup(["a", "b"], false);
     expect(find("categorize-selected")).toBeUndefined();
     find("compare-selected")?.onClick?.();

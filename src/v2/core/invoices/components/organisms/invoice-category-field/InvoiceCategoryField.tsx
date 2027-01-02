@@ -1,10 +1,9 @@
-import {
-  ClassificationAccounts,
-  useInvoiceCategoriesQuery,
-} from "@/v2/core/posting-rules";
+import { ClassificationAccounts } from "@/v2/core/posting-rules";
 import { V2Combobox } from "@/v2/shared/components/molecules/v2-combobox";
 import { DrawerField } from "@/v2/shared/components/molecules/v2-drawer-field";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import { useInvoicePurposesQuery } from "../../../api/useInvoicePurposesQuery";
+import { invoicePurposeOptions } from "../../../domain/rules/invoicePurpose.rule";
 
 export interface InvoiceCategoryFieldProps {
   value: string | null;
@@ -12,12 +11,12 @@ export interface InvoiceCategoryFieldProps {
   onChange: (next: string | null) => void;
 }
 
-/** Chọn phân loại hóa đơn, kèm tài khoản hạch toán của phân loại đang chọn */
+/** Chọn mục đích hóa đơn, xếp theo tài khoản, kèm bút toán của mục đích đang chọn. Phân loại tự ra theo tài khoản. */
 export function InvoiceCategoryField(props: InvoiceCategoryFieldProps) {
-  const { t } = useV2Translation();
-  const categories = useInvoiceCategoriesQuery();
-  const label = t("v2.invoices.columns.category", "Phân loại");
-  const items = categories.data ?? [];
+  const { t, locale } = useV2Translation();
+  const purposes = useInvoicePurposesQuery();
+  const label = t("v2.invoices.columns.category");
+  const items = purposes.data ?? [];
   const selected = items.find((item) => item.id === props.value);
 
   return (
@@ -26,15 +25,16 @@ export function InvoiceCategoryField(props: InvoiceCategoryFieldProps) {
         <V2Combobox
           aria-label={label}
           clearable
-          options={items
-            .filter((item) => item.isActive !== false || item === selected)
-            .map((item) => ({ value: item.id, label: item.name }))}
+          options={invoicePurposeOptions(
+            items,
+            props.direction,
+            locale,
+            t("v2.invoices.detail.purposeUndeclared"),
+            props.value,
+          )}
           value={props.value}
           onValueChange={(next) => props.onChange(next || null)}
-          placeholder={t(
-            "v2.invoices.detail.categoryPlaceholder",
-            "Chọn phân loại...",
-          )}
+          placeholder={t("v2.invoices.detail.categoryPlaceholder")}
         />
       </DrawerField>
       <ClassificationAccounts

@@ -1,6 +1,7 @@
 import type { cashflowManagementVi } from "./cashflowManagement.vi";
 
 export const cashflowManagementEn: typeof cashflowManagementVi = {
+  purposeUndeclared: "no account set",
   page: {
     title: "Statements & cash books",
     subtitle: "Bank and cash flow with linked invoices",

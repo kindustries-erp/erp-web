@@ -14,5 +14,6 @@ export * from "./domain/types/cashflowPartnerFlow.types";
 export * from "./domain/rules/cashflowOverview.rule";
 export * from "./domain/types/cashflowQuestion.types";
 export { cashflowAttributeLabels } from "./locales/cashflowAttributeLabels";
+export * from "./hooks/useFinanceReconciliationAccess";
 export * from "./components/molecules";
 export * from "./components/organisms";

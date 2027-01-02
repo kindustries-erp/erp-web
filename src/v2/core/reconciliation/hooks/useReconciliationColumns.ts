@@ -25,15 +25,16 @@ export function useReconciliationColumns(memory: string) {
           hasHidden: hidden.length > 0,
           onMove: (keys, before) =>
             layout.move(id, sheet.columns, keys, before),
-          onPin: (count) => layout.pin(id, count),
-          onHide: (keys) => layout.hide(id, keys),
-          onShowAll: () => layout.show(id),
+          onPin: (count) => layout.pin(id, sheet.columns, count),
+          onHide: (keys) => layout.hide(id, sheet.columns, keys),
+          onShowAll: () => layout.show(id, sheet.columns),
         } satisfies SheetGridLayoutActions,
         button: {
           customized,
-          onToggle: (key: string) => layout.toggle(id, key),
-          onReorder: (keys: string[]) => layout.reorder(id, keys),
-          onReset: () => layout.reset(id),
+          onToggle: (key: string) => layout.toggle(id, sheet.columns, key),
+          onReorder: (keys: string[]) =>
+            layout.reorder(id, sheet.columns, keys),
+          onReset: () => layout.reset(id, sheet.columns),
         },
       };
     },

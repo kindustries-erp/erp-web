@@ -71,7 +71,7 @@ export const useInvoiceShapePage = () => {
   const setView = (direction: InvoiceDirection, view: InvoiceView) =>
     setViews((current) => ({ ...current, [direction]: view }));
   const [selected, setSelected] = React.useState<string[]>([]);
-  /** Chiều hóa đơn của các dòng đang chọn, quyết định tài khoản gợi ý khi gán phân loại */
+  /** Chiều hóa đơn của các dòng đang chọn, quyết định tài khoản gợi ý khi gán mục đích */
   const [selectedDirection, setSelectedDirection] =
     React.useState<InvoiceDirection>("IN");
   const [detailMode, setDetailMode] = React.useState<InvoiceDetailMode>("view");

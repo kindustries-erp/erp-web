@@ -1,4 +1,5 @@
 import type { SuggestedAccounting } from "@/v2/core/posting-rules";
+import type { InvoicePurposeGroup } from "./rules/invoicePurpose.rule";
 import type { V2PaginationMeta } from "@/v2/shared/types/v2-pagination";
 import type { V2SummaryMetric } from "@/v2/shared/types/v2-table";
 
@@ -109,6 +110,8 @@ export interface InvoiceRow {
   categoryId?: string | null;
   categoryCode?: string | null;
   categoryName?: string | null;
+  /** Phân loại, suy từ tài khoản của mục đích (`categoryId`). */
+  categoryGroup?: InvoicePurposeGroup | null;
   suggestedAccounting?: SuggestedAccounting | null;
   direction: InvoiceDirection;
   invoiceNo: string;
@@ -228,6 +231,8 @@ export interface InvoiceDto {
   categoryId?: string | null;
   categoryCode?: string | null;
   categoryName?: string | null;
+  /** Phân loại, suy từ tài khoản của mục đích (`categoryId`). */
+  categoryGroup?: InvoicePurposeGroup | null;
   suggestedAccounting?: SuggestedAccounting | null;
   direction?: InvoiceDirection | null;
   status?: string | null;

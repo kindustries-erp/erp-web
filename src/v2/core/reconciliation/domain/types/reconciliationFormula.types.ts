@@ -43,10 +43,17 @@ export interface ReconciliationSheetSpec<
   countWhen?: { key: string; criteria: string };
 }
 
+/** Một điều kiện lọc theo cột và các hàng khớp riêng điều kiện đó. */
+export interface ReconciliationFormulaFilter {
+  key: string;
+  rowIds: ReadonlySet<string>;
+}
+
 export interface ReconciliationFormulaSource extends ReconciliationWorkbookSource {
-  /** Cột và hàng đang không hiện trên trang: vẫn chép, để ở dạng ẩn. */
+  /** Cột và hàng đang không hiện trên trang: vẫn chép, để ở dạng ẩn. Hàng do `filters` giấu thì không kể ở đây. */
   hiddenKeys: readonly string[];
   hiddenRowIds: ReadonlySet<string>;
+  filters?: ReconciliationFormulaFilter[];
   spec?: ReconciliationSheetSpec;
 }
 

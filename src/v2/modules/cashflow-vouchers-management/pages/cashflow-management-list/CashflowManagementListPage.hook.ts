@@ -1,6 +1,9 @@
 import * as React from "react";
-import { CASHFLOW_SOURCE_RESOURCE } from "@/v2/core/cashflow-vouchers";
-import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
+import {
+  CASHFLOW_SOURCE_RESOURCE,
+  useFinanceReconciliationAccess,
+} from "@/v2/core/cashflow-vouchers";
+import { V2ErpAction } from "@/v2/shared/types";
 import { useV2InvalidateQueries } from "@/v2/shared/hooks/useV2InvalidateQueries";
 import { useV2PermissionChecker } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2TabDrill } from "@/v2/shared/hooks/useV2TabDrill";
@@ -35,6 +38,7 @@ export type { CashflowManagementPanel } from "./useCashflowManagementTableConfig
 export function useCashflowManagementListPage() {
   const { t } = useV2Translation();
   const can = useV2PermissionChecker();
+  const canReconcile = useFinanceReconciliationAccess();
   const showToast = useV2ToastStore((s) => s.showToast);
   const search = useV2SearchParams();
   const tabDrill = useV2TabDrill();
@@ -128,10 +132,7 @@ export function useCashflowManagementListPage() {
       collection: CASHFLOW_SOURCE_RESOURCE[activeConfig.sourceType],
       action: V2ErpAction.CREATE,
     }),
-    canReconcile: can({
-      collection: V2ErpResource.INVOICES,
-      action: V2ErpAction.READ,
-    }),
+    canReconcile: canReconcile(activeConfig.sourceType),
     canUpdate: can({
       collection: CASHFLOW_SOURCE_RESOURCE[activeConfig.sourceType],
       action: V2ErpAction.UPDATE,

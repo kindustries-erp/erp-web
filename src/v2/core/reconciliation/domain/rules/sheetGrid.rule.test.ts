@@ -6,6 +6,7 @@ import {
   coerceSheetValue,
   filterSheetOptions,
   formatSheetCell,
+  newestFirst,
   parsePastedCells,
   sheetWindow,
   sumSheetRows,
@@ -107,5 +108,30 @@ describe("sheetGrid.rule", () => {
     expect(coerceSheetValue(money, "=A1+1")).toBeUndefined();
     expect(coerceSheetValue(money, "=1-5")).toBeUndefined();
     expect(coerceSheetValue({ type: "text" }, "=1+1")).toBe("=1+1");
+  });
+
+  it("mới nhất trước, cùng ngày thì mã lớn trước, thiếu ngày nằm cuối", () => {
+    const items = [
+      ["2026-08-01", "B9"],
+      [null, "X"],
+      ["2026-08-02", "A"],
+      ["2026-08-01", "B10"],
+    ];
+    const sorted = newestFirst(
+      items,
+      (i) => i[0],
+      (i) => i[1],
+    );
+    expect(sorted.map((i) => i[1])).toEqual(["A", "B10", "B9", "X"]);
+  });
+
+  it("dán tên cũ không kèm mã tài khoản vẫn nhận", () => {
+    const editor = {
+      type: "select" as const,
+      options: [{ value: "p", label: "331 - Trả NCC", aliases: ["Trả NCC"] }],
+    };
+    expect(coerceSheetValue(editor, "trả ncc")).toBe("p");
+    expect(coerceSheetValue(editor, "331 - trả ncc")).toBe("p");
+    expect(coerceSheetValue(editor, "331")).toBeUndefined();
   });
 });

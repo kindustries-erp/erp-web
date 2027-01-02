@@ -1,4 +1,6 @@
 import type {
+  ReconciliationBatch,
+  ReconciliationComparison,
   ReconciliationHistoryPage,
   ReconciliationRevertResult,
 } from "@/v2/core/reconciliation";
@@ -45,6 +47,20 @@ export const reconciliationGarageApi = {
       await v2HttpClient.get<ReconciliationHistoryPage>(
         `${RECONCILIATION_GARAGE_BASE}/history`,
         { params: { page, limit: HISTORY_LIMIT, caseId } },
+      )
+    ).data,
+  detail: async (batchId: string) =>
+    (
+      await v2HttpClient.get<
+        ReconciliationBatch & { changes: GarageReconApiChange[] }
+      >(`${RECONCILIATION_GARAGE_BASE}/${batchId}`)
+    ).data,
+  /** Không có `fromId` thì so với lần ghi liền trước. */
+  compare: async (toId: string, fromId: string | null) =>
+    (
+      await v2HttpClient.get<ReconciliationComparison>(
+        `${RECONCILIATION_GARAGE_BASE}/compare`,
+        { params: { toId, fromId: fromId ?? undefined } },
       )
     ).data,
   downloadFile: async (batchId: string) =>

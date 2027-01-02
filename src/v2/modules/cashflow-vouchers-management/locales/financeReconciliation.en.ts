@@ -12,7 +12,6 @@ const columns = {
   purpose: "Purpose",
   branch: "Branch",
   note: "Note",
-  pairNote: "Match note",
   memo: "Private note",
   account: "Account",
   classification: "Classification",
@@ -20,6 +19,7 @@ const columns = {
   party: "Party",
   total: "Total",
   statement: "Cash line",
+  flowDescription: "Cash line description",
   elsewhere: "Matched elsewhere",
   used: "Used",
   usedBy: "Used by",
@@ -31,7 +31,40 @@ const sheets = {
   in: "Purchase invoices",
 };
 
+/** What to fill in each column: shown on the column name and in the guide. */
+const hints = {
+  invoice:
+    "Pick the invoice this money pays for. For more than one, press + in the cell.",
+  statement:
+    "Pick the cash line that paid this invoice. For more than one, press + in the cell.",
+  amount:
+    "Filled when you pick a document. Change it when only part of the money is used.",
+  partner: "The customer or supplier of this money.",
+  purpose:
+    "What this is for. The number in front is the account. The classification follows from it.",
+  branch: "The branch that bears this money.",
+  note: "Note of the document on this row, visible to everyone.",
+  memo: "Your own note, kept in the draft only.",
+};
+
 export const financeReconciliationEn = {
+  legend: { locked: "Held by a garage case" },
+  guide: {
+    topics: {
+      manyInvoices: {
+        title: "One payment for several invoices",
+        body: "On the cash line sheet, pick the first invoice, press + in the cell and pick the next one on the new row. Example: 10 million received, invoices of 6 and 7 million. The system fills 6 and 4, and the second invoice has 3 left.",
+      },
+      manyStatements: {
+        title: "One invoice paid by several cash lines",
+        body: "On the By invoice sheet, do the same in the Cash line cell.",
+      },
+      full: {
+        title: "The + is dimmed",
+        body: "The document has no money left. Lower the Matched amount on the existing row, then you can add another.",
+      },
+    },
+  },
   button: "Reconcile with invoices",
   openFrom: "Source",
   sources: { BANK: "Bank statement", CASH: "Cash book" },
@@ -69,6 +102,7 @@ export const financeReconciliationEn = {
       CASH: { statement: "By cash book", ...sheets, bank: "Cash book" },
     },
     columns,
+    hints,
     kinds: { IN: "Sales", OUT: "Purchase" },
     verdicts: {
       all: "All conclusions",
@@ -110,6 +144,21 @@ export const financeReconciliationEn = {
     garageLocked:
       "Created by garage case {{code}}; edit it in garage reconciliation",
     clearValue: "Clear value",
+    addNext: {
+      invoice: "Add invoice, {{left}} left",
+      statement: "Add cash line, {{left}} left",
+    },
+    addFull: {
+      invoice: "No money left. Lower the Matched amount to add another invoice",
+      statement:
+        "The invoice is fully paid. Lower the Matched amount to add another cash line",
+    },
+    closed: {
+      loan: "Loans are not matched with invoices, so this cell stays empty",
+      pending: "Adjustment invoice not yet paired with its original",
+      pickFirst: "Pick a document first; the amount fills in by itself",
+      invoiceRight: "You need the right to edit invoices",
+    },
     addPair: { invoice: "Add invoice", statement: "Add cash line" },
     unlink: { invoice: "Unlink invoice", statement: "Unlink cash line" },
     resetRow: {

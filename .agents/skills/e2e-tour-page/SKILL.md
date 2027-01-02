@@ -20,7 +20,7 @@ Cách chạy E2E, biến môi trường, bảo mật: skill `erp-e2e-playwright`
 5. **Soát bằng script:** `bun run e2e:tour-check <tên>`. Script bắt ảnh hỏng, kiểm tra không đạt, mô tả trống hoặc còn chữ của code, tràn ngang trên điện thoại, và xuất các tờ xem nhanh (6 ảnh một tờ).
 6. **Soát bằng mắt: mở và nhìn từng tờ** theo mục 4. Script PASS chưa đủ để gửi.
 7. Có lỗi thì sửa, chạy lại từ bước 4. Lỗi giao diện thật thì sửa trong app và thêm test, không né bằng cách chụp chỗ khác.
-8. **Báo người dùng:** link `http://<IP Tailscale>:<cổng web>/e2e/.artifacts/<tên>/index.html`, các luồng có trong trang, số kiểm tra đạt, dữ liệu thử đã dọn chưa, chỗ nào chưa có trong trang.
+8. **Báo người dùng:** link `http://<host: ERP_LINK_HOST hoặc IP Tailscale>:<cổng web>/e2e/.artifacts/<tên>/index.html`, các luồng có trong trang, số kiểm tra đạt, dữ liệu thử đã dọn chưa, chỗ nào chưa có trong trang.
 9. Ghi kịch bản mới vào skill `erp-e2e-playwright`.
 
 ## 2. Dùng khung

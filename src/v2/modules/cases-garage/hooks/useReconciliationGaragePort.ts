@@ -13,6 +13,7 @@ import { reconciliationGarageApi as api } from "../api/reconciliationGarageApi";
 import { casesKeys } from "../api/queries/casesKeys";
 import { invalidateCaseData } from "../api/queries/invalidateCaseData";
 import {
+  toReconciliationBatchChange,
   toReconciliationChange,
   toReconciliationReview,
 } from "../domain/caseReconciliation.rule";
@@ -65,6 +66,21 @@ export function useReconciliationGaragePort({
       apply: async (batchId, changeIds) =>
         (await api.apply(batchId, changeIds)).data,
       history: (page) => api.history(page, caseId),
+      detail: async (batchId) => {
+        const batch = await api.detail(batchId);
+        return {
+          ...batch,
+          changes: batch.changes.map((c) =>
+            toReconciliationBatchChange(
+              c,
+              batch.kind === "REVERT",
+              formatAmount,
+              label,
+            ),
+          ),
+        };
+      },
+      compare: api.compare,
       downloadFile: async (batch) => {
         const blob = await api.downloadFile(batch.id);
         saveBlob(blob, batch.fileName ?? "doi-soat-pdv.xlsx");

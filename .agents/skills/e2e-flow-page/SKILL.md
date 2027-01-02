@@ -20,7 +20,7 @@ Mẫu đang chạy: `e2e/role-templates-menu.e2e.mjs` và nội dung trang `e2e/
 3. **Viết kịch bản**, gọi `flow.shot` ngay **trước** khi bấm và `flow.check` cho từng điều cần kiểm.
 4. **Chạy** trên dev hoặc demo. Không sửa file web trong lúc chạy.
 5. **Nhìn từng ảnh** trong thư mục `e2e/.artifacts/<tên>.soat/` mà script in ra. Mở thêm **ảnh gốc** `<tên>/NN-*.png` để tìm email, tên khách, số tiền thật nằm ngoài vùng cắt: bấm vào ô là người xem thấy cả màn hình. Script đạt chưa đủ để gửi.
-6. **Gửi** link Tailscale script in ra, đặt ở đầu tin, kèm số kiểm tra đạt và tên các lưu đồ. Nhắc link chỉ mở được khi web dev còn chạy và thiết bị bật Tailscale.
+6. **Gửi** link script in ra (host lấy từ `ERP_LINK_HOST`, chưa đặt thì IP Tailscale), đặt ở đầu tin, kèm số kiểm tra đạt và tên các lưu đồ. Nhắc link chỉ mở được khi web dev còn chạy; host Tailscale thì thiết bị cũng phải bật Tailscale, host `127.0.0.1` chỉ mở được trên chính máy này.
 7. Ghi kịch bản vào skill `erp-e2e-playwright`.
 
 ## 2. Dùng khung

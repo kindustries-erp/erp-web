@@ -39,6 +39,8 @@ const invoice = (
   open: 3_000_000,
   elsewhere: 0,
   usable: true,
+  purposeId: null,
+  note: null,
   ...over,
 });
 

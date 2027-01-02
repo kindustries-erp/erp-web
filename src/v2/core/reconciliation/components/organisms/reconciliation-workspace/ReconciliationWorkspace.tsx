@@ -7,6 +7,8 @@ import { useReconciliationText } from "../../../hooks/useReconciliationText";
 import { ReconciliationColumnsButton } from "../../molecules/reconciliation-columns-button";
 import { ReconciliationDownload } from "../../molecules/reconciliation-download";
 import { ReconciliationFilterBar } from "../../molecules/reconciliation-filter-bar";
+import { ReconciliationGuide } from "../../molecules/reconciliation-guide";
+import { ReconciliationLegend } from "../../molecules/reconciliation-legend";
 import { ReconciliationNotices } from "../../molecules/reconciliation-notices";
 import { ReconciliationWorkbookButton } from "../../molecules/reconciliation-workbook-button";
 import { ReconciliationSheetGrid } from "../reconciliation-sheet-grid";
@@ -33,6 +35,7 @@ export const ReconciliationWorkspace: React.FC<
       onViewChange={view.setGridView}
       getFilterOptions={view.getFilterOptions}
       layout={view.layout}
+      formulas={view.formulas}
       describeCell={props.describeCell}
       getEditor={props.getEditor}
       onEdit={props.onEdit}
@@ -44,6 +47,7 @@ export const ReconciliationWorkspace: React.FC<
       onOpenLink={props.onOpenLink}
       onRemoveRow={props.onRemoveRow}
       onAcceptSuggestion={props.onAcceptSuggestion}
+      onAdd={props.onAdd}
       editedRowIds={view.fillable ? props.editedRowIds : undefined}
       getRowMenu={props.getRowMenu}
       renderRowCard={props.renderRowCard}
@@ -81,6 +85,10 @@ export const ReconciliationWorkspace: React.FC<
             tools={
               <>
                 <SpreadsheetCrosshairToggle />
+                <ReconciliationGuide
+                  {...view.guide}
+                  topics={props.guideTopics}
+                />
                 {props.tools}
                 <ReconciliationColumnsButton {...view.columnsButton} />
                 <ReconciliationDownload
@@ -115,6 +123,9 @@ export const ReconciliationWorkspace: React.FC<
             k={k}
           />
           <ReconciliationFilterBar {...view.filterBar} />
+          {canFill && (
+            <ReconciliationLegend {...view.legend} hasLocks={props.hasLocks} />
+          )}
           {grid}
           <SheetTabsBar
             sheets={view.sheets.map(({ key, label }) => ({

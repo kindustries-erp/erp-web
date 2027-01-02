@@ -1,6 +1,7 @@
 import type {
   FinanceReconDraftRow,
   FinanceReconField,
+  FinanceReconInvoiceField,
   FinanceReconLinkDraft,
   FinanceReconRecord,
   FinanceReconSuggestion,
@@ -68,6 +69,27 @@ export function setFinanceField(
     (saved?.trim() || null) === value
       ? null
       : { id, kind: "FIELD", sourceId, field, value },
+  );
+}
+
+export function setFinanceInvoiceField(
+  draft: Draft,
+  { index }: FinanceReconModel,
+  invoiceId: string,
+  field: FinanceReconInvoiceField,
+  raw: string | null,
+): Draft {
+  const invoice = index.invoices.get(invoiceId);
+  if (!invoice) return draft;
+  const value = raw?.trim() || null;
+  const saved = field === "invoicePurpose" ? invoice.purposeId : invoice.note;
+  const id = fieldId(invoiceId, field);
+  return put(
+    draft,
+    id,
+    (saved?.trim() || null) === value
+      ? null
+      : { id, kind: "INVOICE", invoiceId, field, value },
   );
 }
 
@@ -176,8 +198,10 @@ const ownedBy =
   (record: FinanceReconRecord) =>
   (row: FinanceReconDraftRow): boolean =>
     record.sheet === "statement"
-      ? row.kind !== "MEMO" && row.sourceId === record.sourceId
-      : row.kind === "LINK" && row.invoiceId === record.invoiceId;
+      ? (row.kind === "LINK" || row.kind === "FIELD") &&
+        row.sourceId === record.sourceId
+      : (row.kind === "LINK" || row.kind === "INVOICE") &&
+        row.invoiceId === record.invoiceId;
 export const hasFinanceDraft = (draft: Draft, record: FinanceReconRecord) =>
   draft.some(ownedBy(record));
 export const resetFinanceRow = (draft: Draft, record: FinanceReconRecord) =>

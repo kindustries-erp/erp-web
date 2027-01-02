@@ -18,6 +18,8 @@ export interface SheetGridLetterRowProps {
   widths: SheetGridWidths;
   /** Có: đang kéo cột, vạch đậm ở khe sẽ thả. */
   drop: SheetGridColumnDrop | null;
+  /** Cách mép trên, khi có dải khu vực đứng trên. */
+  top: number;
 }
 
 const GAP = "4px 0 0 var(--primary)";
@@ -29,6 +31,7 @@ export const SheetGridLetterRow: React.FC<SheetGridLetterRowProps> = ({
   range,
   widths,
   drop,
+  top,
 }) => {
   const k = useReconciliationText();
   return (
@@ -36,13 +39,15 @@ export const SheetGridLetterRow: React.FC<SheetGridLetterRowProps> = ({
       <th
         data-sheet-corner="true"
         title={k("sheetGrid.selectAll")}
-        className={cn(sheetRulerClass(false), "left-0 top-0 z-[5]")}
+        style={{ top }}
+        className={cn(sheetRulerClass(false), "left-0 z-[5]")}
       />
       {columns.map(({ key, position }, col) => (
         <th
           key={key}
           data-col-header={col}
           style={{
+            top,
             left: offsets[key],
             boxShadow:
               drop?.gap === col
@@ -55,7 +60,6 @@ export const SheetGridLetterRow: React.FC<SheetGridLetterRowProps> = ({
             sheetRulerClass(
               range !== null && col >= range.minCol && col <= range.maxCol,
             ),
-            "top-0",
             key in offsets ? "z-[4]" : "z-[3]",
             drop && "cursor-grabbing",
             drop && col >= drop.from && col <= drop.to && "opacity-60",

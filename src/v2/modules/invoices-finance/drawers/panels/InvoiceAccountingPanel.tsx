@@ -39,7 +39,7 @@ const renderCell = (column: V2DrawerLinesColumn, line: JournalEntryLine) => {
   }
 };
 
-/** Tab con Hạch toán, chỉ xem: bút toán của hóa đơn, chưa có thì tài khoản dự kiến theo phân loại. */
+/** Tab con Hạch toán, chỉ xem: bút toán của hóa đơn, chưa có thì tài khoản dự kiến theo mục đích. */
 export const InvoiceAccountingPanel: React.FC<{ invoice: InvoiceRow }> = ({
   invoice,
 }) => {
@@ -82,7 +82,7 @@ export const InvoiceAccountingPanel: React.FC<{ invoice: InvoiceRow }> = ({
           <V2Text as="p" variant="caption" color="muted">
             {t(
               `${K}.emptyHint`,
-              "Bút toán được tạo ở màn Sổ nhật ký khi đồng bộ hạch toán, theo tài khoản của phân loại hóa đơn.",
+              "Bút toán được tạo ở màn Sổ nhật ký khi đồng bộ hạch toán, theo tài khoản của mục đích hóa đơn.",
             )}
           </V2Text>
           <ClassificationAccounts

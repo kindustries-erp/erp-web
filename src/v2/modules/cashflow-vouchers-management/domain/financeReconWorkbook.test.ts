@@ -3,6 +3,7 @@ import {
   buildFormulaWorkbook,
   type ReconciliationSheetSpec,
 } from "@/v2/core/reconciliation";
+import { checkPageFormulas } from "@/v2/core/reconciliation/testing/pageFormulaCheck";
 import { evaluateWorkbook } from "@/v2/core/spreadsheet-core";
 import { financeReconFixture as view } from "../testing/financeRecon.fixture";
 import type {
@@ -57,7 +58,7 @@ function build(
   const built = buildFormulaWorkbook(sources, labels);
   const held = built.sheets.flatMap((s) =>
     Object.entries(s.cells)
-      .filter(([, c]) => c.note)
+      .filter(([, c]) => c.note === labels.mismatch)
       .map(([addr, c]) => `${s.id}!${addr}=${c.raw}`),
   );
   const addressOf = (
@@ -106,6 +107,15 @@ describe("bảng tính có công thức từ đối soát sao kê và hóa đơn
         .map((r) => r.id),
     );
     expect(fixed).toEqual([]);
+  });
+
+  it("công thức hiện ở thanh nhập tính lại ra đúng số của ô", () => {
+    const { wrong, checked } = checkPageFormulas(build(two).sources);
+    expect(wrong).toEqual([]);
+    for (const sheet of ["statement", "invoice"])
+      expect([...checked[sheet]]).toEqual(
+        expect.arrayContaining(["left", "verdict"]),
+      );
   });
 
   it("đang lọc: hàng tổng bằng trang", () => {

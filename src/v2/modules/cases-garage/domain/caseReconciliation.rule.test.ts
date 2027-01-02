@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   createSummary,
   GARAGE_RECON_UNRESOLVED_GROUP,
+  toReconciliationBatchChange,
   toReconciliationChange,
   toReconciliationReview,
 } from "./caseReconciliation.rule";
@@ -235,5 +236,45 @@ describe("caseReconciliation.rule", () => {
       key: GARAGE_RECON_UNRESOLVED_GROUP,
       unresolved: true,
     });
+  });
+
+  it("xem lại lô: tạo phiếu hiện số tiền, lô hoàn tác đảo chiều", () => {
+    const created: GarageReconApiChange = {
+      ...base,
+      fields: null,
+      draft: {
+        voucherType: "RECEIPT",
+        amount: 1000,
+        paymentMethod: "Tiền mặt",
+        paymentContent: "1. KH thanh toán",
+      },
+      applied: true,
+    };
+    const view = (reverted: boolean) =>
+      toReconciliationBatchChange(created, reverted, fmt, (t) => t);
+    expect(view(false)).toMatchObject({
+      linkCode: "Thu 1.000 · Tiền mặt · 1. KH thanh toán",
+      currentLabel: null,
+      afterLabel: "1.000",
+      applied: true,
+    });
+    expect(view(true)).toMatchObject({
+      beforeLabel: "1.000",
+      afterLabel: null,
+    });
+  });
+
+  it("xem lại lần gắn hóa đơn: trước đó chưa gắn thì nhãn rỗng, không thành số tiền 0", () => {
+    const linked: GarageReconApiChange = {
+      ...base,
+      kind: "LINK_ADD",
+      fields: null,
+      after: "HD-1",
+      applied: true,
+    };
+    const view = (reverted: boolean) =>
+      toReconciliationBatchChange(linked, reverted, fmt, (t) => t);
+    expect(view(false)).toMatchObject({ currentLabel: "", afterLabel: "HD-1" });
+    expect(view(true)).toMatchObject({ beforeLabel: "HD-1", afterLabel: "" });
   });
 });

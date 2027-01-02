@@ -1,5 +1,5 @@
 import * as React from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { GitCompare } from "lucide-react";
 import {
   V2Button,
   V2ConfirmModal,
@@ -9,15 +9,17 @@ import {
 } from "@/v2/shared/components";
 import "../../../reconciliation.locale";
 import { useReconciliationText } from "../../../hooks/useReconciliationText";
+import { canCompareBatch } from "../../../domain/rules/reconciliationHistory.rule";
 import type {
   ReconciliationBatch,
   ReconciliationRevertResult,
 } from "../../../domain/types/reconciliation.types";
 import { buildHistoryActions } from "./ReconciliationHistory.actions";
 import { buildHistoryColumns } from "./ReconciliationHistory.columns";
+import { ReconciliationHistoryPager } from "./ReconciliationHistoryPager";
 import type { ReconciliationHistoryProps } from "./ReconciliationHistory.type";
 
-/** Lịch sử các lô: tải lại file, file kết quả, bỏ lô chờ, hoàn tác lô upload đã áp (xem trước rồi xác nhận). */
+/** Lịch sử các lô: xem lại, so sánh hai lần, tải lại file, file kết quả, bỏ lô chờ, hoàn tác lô upload đã áp (xem trước rồi xác nhận). */
 export const ReconciliationHistory: React.FC<ReconciliationHistoryProps> = (
   props,
 ) => {
@@ -40,12 +42,17 @@ export const ReconciliationHistory: React.FC<ReconciliationHistoryProps> = (
     const result = await props.onPreviewRevert(batch);
     if (result) setTarget({ batch, result });
   };
+  const [picked, setPicked] = React.useState<string[]>([]);
+  const pair = (props.data?.items ?? []).filter(
+    (row) => picked.includes(row.id) && canCompareBatch(row),
+  );
+
   const skipped = target?.result.skipped ?? [];
   const revertable = target?.result.revertable.length ?? 0;
 
   return (
     <section className="flex flex-col gap-2">
-      <div className="flex items-center gap-1">
+      <div className="sticky top-0 z-10 flex items-center gap-1 bg-card py-1">
         <V2Text variant="body-sm" color="muted">
           {k("history.statusHintTitle")}
         </V2Text>
@@ -54,6 +61,20 @@ export const ReconciliationHistory: React.FC<ReconciliationHistoryProps> = (
           ariaLabel={k("history.statusHintTitle")}
           title={k("history.statusHintTitle")}
         />
+        {props.onCompare && (
+          <V2Button
+            size="sm"
+            variant="outline"
+            className="ml-auto"
+            disabled={pair.length !== 2}
+            title={k("compare.pickHint")}
+            // Lịch sử xếp mới nhất trước.
+            onClick={() => props.onCompare?.(pair[0], pair[1])}
+          >
+            <GitCompare aria-hidden className="h-4 w-4" />
+            {k("compare.pick")}
+          </V2Button>
+        )}
       </div>
       <V2StandardTable
         tableId="reconciliation-history"
@@ -62,6 +83,9 @@ export const ReconciliationHistory: React.FC<ReconciliationHistoryProps> = (
         loading={props.loading}
         getRowKey={(row) => row.id}
         emptyLabel={k("history.empty")}
+        enableRowSelection={Boolean(props.onCompare)}
+        selectedKeys={picked}
+        onSelectionChange={setPicked}
         rowActions={(row) =>
           buildHistoryActions(row, props, k, {
             discard: setDiscardTarget,
@@ -69,31 +93,11 @@ export const ReconciliationHistory: React.FC<ReconciliationHistoryProps> = (
           })
         }
       />
-      {totalPages > 1 && (
-        <div className="flex items-center justify-end gap-2">
-          <V2Button
-            variant="outline"
-            size="sm"
-            aria-label={k("history.previous")}
-            disabled={page <= 1}
-            onClick={() => props.onPageChange(page - 1)}
-          >
-            <ChevronLeft aria-hidden className="h-4 w-4" />
-          </V2Button>
-          <V2Text color="muted">
-            {page}/{totalPages}
-          </V2Text>
-          <V2Button
-            variant="outline"
-            size="sm"
-            aria-label={k("history.next")}
-            disabled={page >= totalPages}
-            onClick={() => props.onPageChange(page + 1)}
-          >
-            <ChevronRight aria-hidden className="h-4 w-4" />
-          </V2Button>
-        </div>
-      )}
+      <ReconciliationHistoryPager
+        page={page}
+        totalPages={totalPages}
+        onPageChange={props.onPageChange}
+      />
       <V2ConfirmModal
         open={Boolean(target)}
         variant="danger"

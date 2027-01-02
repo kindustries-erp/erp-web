@@ -10,6 +10,7 @@ import {
 } from "@/v2/shared/components";
 import { cn } from "@/v2/shared/utils/cn";
 import { useMinimumSpin } from "@/v2/shared/hooks/useMinimumSpin";
+import { useV2BranchRestriction } from "@/v2/shared/hooks/useV2BranchRestriction";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
@@ -54,10 +55,14 @@ export function useGarageCasesHeader({
     () => setDrawer(HeaderDrawer.EXPORT),
     [],
   );
-  const canReconcile = useV2HasPermission({
+  const isBranchRestricted = useV2BranchRestriction();
+  const canReadCashflow = useV2HasPermission({
     collection: V2ErpResource.GARAGE_CASHFLOW,
     action: V2ErpAction.READ,
   });
+  // Đối soát cần đủ mọi chi nhánh nên chỉ dành cho kế toán tổng.
+  const canReconcile =
+    canReadCashflow && !isBranchRestricted(V2ErpResource.GARAGE_CASHFLOW);
   const [reconciling, setReconciling] = React.useState(false);
   const openReconcilePeriod = React.useCallback(() => setReconciling(true), []);
   const guideText = t("v2.garageCasesPage.workflowGuide", "Sơ đồ quy trình");

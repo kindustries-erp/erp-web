@@ -7,7 +7,10 @@ import {
   useSpreadsheetFillDrag,
   type CellCoord,
 } from "@/v2/core/spreadsheet-core";
-import { pinnedOffsets } from "../../../domain/rules/sheetGrid.rule";
+import {
+  formatSheetCell,
+  pinnedOffsets,
+} from "../../../domain/rules/sheetGrid.rule";
 import {
   cellInputText,
   clampSelection,
@@ -116,6 +119,20 @@ export function useReconciliationSheetGrid(
   const editable = (row: number, col: number) =>
     Boolean(describeCell?.(rows[row]?.id, columns[col]?.key)?.editable);
 
+  const activeEditable = active ? editable(active.row, active.col) : false;
+  const activeText = active ? cellInputText(props, active) : "";
+  const { formulas } = props;
+  const [activeRowId, activeKey] = active
+    ? [rows[active.row]?.id, columns[active.col]?.key]
+    : [];
+  const formula = React.useMemo(
+    () =>
+      activeRowId && activeKey && !activeEditable
+        ? (formulas?.cell(activeRowId, activeKey) ?? null)
+        : null,
+    [formulas, activeRowId, activeKey, activeEditable],
+  );
+
   /** Địa chỉ theo chữ cột đang hiện, tính cả cột bị ẩn. */
   const lettered = ({ row, col }: CellCoord) => ({
     row,
@@ -152,8 +169,16 @@ export function useReconciliationSheetGrid(
             end: lettered(selection.end),
           })
         : "",
-      text: active ? cellInputText(props, active) : "",
-      editable: active ? editable(active.row, active.col) : false,
+      text: activeText,
+      editable: activeEditable,
+      formula,
+      result:
+        formula && active
+          ? formatSheetCell(
+              rows[active.row].cells[columns[active.col].key],
+              columns[active.col].format,
+            )
+          : undefined,
       onCommit: (raw: string | null, step?: SheetGridStep) => {
         if (active && raw !== null) edits.input(active, raw);
         if (step) move(step);

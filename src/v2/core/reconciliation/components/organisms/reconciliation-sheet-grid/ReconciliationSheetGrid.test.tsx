@@ -637,4 +637,22 @@ describe("ReconciliationSheetGrid", () => {
       expect(onStepSheet.mock.calls).toEqual([[1], [-1]]);
     });
   });
+
+  it("có cột điền thì hiện dải khu vực và câu hướng dẫn ở tên cột", () => {
+    setup({
+      columns: [
+        { ...columns[0], zone: "info" },
+        { ...columns[1], zone: "calc" },
+        { ...columns[2], tone: "fill", zone: "fill", hint: "Điền ở đây nhé" },
+      ],
+    });
+    expect(
+      [...document.querySelectorAll("th[data-zone]")].map((th) =>
+        th.getAttribute("data-zone"),
+      ),
+    ).toEqual(["info", "calc", "fill"]);
+    expect(
+      document.querySelector('[title*="Điền ở đây nhé"]'),
+    ).toHaveTextContent("Ghi chú");
+  });
 });
