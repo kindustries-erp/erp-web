@@ -46,6 +46,9 @@ export const V2RightPanel: React.FC<V2RightPanelProps> = ({
   const isBottomTabBar = tabBarPosition === V2TabBarPosition.BOTTOM;
   const isSeamless = variant === V2RightPanelVariant.SEAMLESS;
   const hasBottomTabBar = isBottomTabBar && showVisibleTabBar;
+  // Trang chủ không phải tab nên lúc mới đăng nhập tabs rỗng. Theme Modern
+  // (hideTopbarUtilities) không có V2Topbar, đồng hồ/chuông chỉ nằm ở footer.
+  const showStatusBar = hasTabs || hideTopbarUtilities;
 
   React.useEffect(() => {
     const root = document.documentElement;
@@ -165,7 +168,7 @@ export const V2RightPanel: React.FC<V2RightPanelProps> = ({
       {/* ── Bottom Status Bar: Breadcrumbs (view-only) + Footer Utilities ── */}
       {/* ── Bottom TabBar (Modern theme) & Bottom Status Bar ── */}
       {showVisibleTabBar && isBottomTabBar && tabBarNode}
-      {hasTabs && (
+      {showStatusBar && (
         <V2StatusBar
           breadcrumbs={breadcrumbs}
           showEnvIndicator={false}
