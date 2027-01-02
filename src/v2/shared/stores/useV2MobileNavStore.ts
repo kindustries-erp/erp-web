@@ -1,8 +1,14 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { V2_BRANCH_UNIT } from "@/v2/shared/utils/v2BranchUnits";
 
 export const V2_MOBILE_NAV_STORAGE_KEY = "v2_mobile_nav_pinned_v6";
 export const MAX_PINNED_MOBILE_NAV = 6;
+
+const toUnitNavId = (id: string) =>
+  id
+    .replace(/^branch:PQ01:/, `branch:${V2_BRANCH_UNIT.GARAGE}:`)
+    .replace(/^branch:ĐT02:/, `branch:${V2_BRANCH_UNIT.DAO_TRI}:`);
 
 export interface V2MobileNavState {
   /** Danh sách các ID mục đã ghim làm quick actions (tối đa 5) */
@@ -49,6 +55,15 @@ export const useV2MobileNavStore = create<V2MobileNavState>()(
     }),
     {
       name: V2_MOBILE_NAV_STORAGE_KEY,
+      version: 1,
+      // Bản 0 ghim mục theo mã chi nhánh; menu nay dùng khóa nhóm.
+      migrate: (saved) => {
+        const state = saved as V2MobileNavState;
+        return {
+          ...state,
+          pinnedIds: (state?.pinnedIds ?? []).map(toUnitNavId),
+        };
+      },
     },
   ),
 );

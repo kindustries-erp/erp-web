@@ -42,12 +42,12 @@ export const QUOTE_HEADER_VARS = {
 } as CSSProperties;
 
 /**
- * Mẫu "Quyết toán lệnh" (xe bảo hiểm): 10 cột, tổng 537pt. STT, Tên công việc, ĐVT, SL, %VAT, Đơn giá,
- * Thành tiền, Giảm, Tổng thành, Đơn giá XHĐ.
+ * Mẫu "Quyết toán lệnh" (xe bảo hiểm): 9 cột, tổng 537pt. STT, Tên công việc, ĐVT, SL, %VAT, Đơn giá,
+ * Thành tiền, Giảm, Tổng thành.
  */
-export const SETTLEMENT_COL_WIDTHS = [22, 168, 32, 22, 32, 55, 58, 30, 60, 58];
-/** Bảng chia Nội bộ / Khách hàng / BH / Tổng thành: tổng 479pt, thẳng mép phải cột Tổng thành. */
-export const SETTLEMENT_SPLIT_WIDTHS = [69, 87, 101, 111, 111];
+export const SETTLEMENT_COL_WIDTHS = [22, 200, 32, 22, 32, 62, 66, 30, 71];
+/** Bảng chia Nội bộ / Khách hàng / BH / Tổng thành: rộng bằng bảng hạng mục (537pt). */
+export const SETTLEMENT_SPLIT_WIDTHS = [78, 100, 113, 123, 123];
 
 /**
  * Mẫu "Báo giá sửa chữa" của xe bảo hiểm: 11 cột, tổng 537pt. STT, Tên công việc, ĐVT, SL, %VAT, Đơn giá,

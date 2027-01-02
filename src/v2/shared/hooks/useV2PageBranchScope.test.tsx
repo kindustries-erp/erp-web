@@ -9,8 +9,20 @@ vi.mock("@/modules/auth/domain/authStore", () => ({
   useAuthStore: (selector: (s: typeof auth) => unknown) => selector(auth),
 }));
 const listBranchScopeOptions = vi.fn(async () => [
-  { id: "id-pq", code: "PQ", name: "Phổ Quang", branchNo: "01" },
-  { id: "id-dt", code: "ĐT", name: "Đào Trí", branchNo: "02" },
+  {
+    id: "id-pq",
+    code: "PQ",
+    name: "Phổ Quang",
+    branchNo: "01",
+    unitKeys: ["garage"],
+  },
+  {
+    id: "id-dt",
+    code: "ĐT",
+    name: "Đào Trí",
+    branchNo: "02",
+    unitKeys: ["dao-tri"],
+  },
 ]);
 vi.mock("@/v2/shared/api/v2BranchOptionsApi", () => ({
   v2BranchOptionsApi: {
@@ -54,6 +66,31 @@ describe("useV2PageBranchScope", () => {
     expect(result.current.pending).toBe(true);
     await waitFor(() => expect(result.current.scope?.id).toBe("id-pq"));
     expect(result.current.locked).toBe(false);
+  });
+
+  it("?branch=garage khóa theo chi nhánh đang gắn với nhóm Garage", async () => {
+    window.history.replaceState(null, "", "/invoices-finance?branch=garage");
+    const { result } = renderHook(() => useV2PageBranchScope("invoices"), {
+      wrapper,
+    });
+    await waitFor(() => expect(result.current.scope?.id).toBe("id-pq"));
+    expect(result.current.invalid).toBeNull();
+  });
+
+  it("mã không có thật là notFound, lỗi tải danh sách là loadError", async () => {
+    window.history.replaceState(null, "", "/invoices-finance?branch=ABC");
+    const first = renderHook(() => useV2PageBranchScope("invoices"), {
+      wrapper,
+    });
+    await waitFor(() => expect(first.result.current.invalid).toBe("notFound"));
+    first.unmount();
+    listBranchScopeOptions.mockRejectedValueOnce(new Error("mất mạng"));
+    const second = renderHook(() => useV2PageBranchScope("invoices"), {
+      wrapper,
+    });
+    await waitFor(() =>
+      expect(second.result.current.invalid).toBe("loadError"),
+    );
   });
 
   it("quyền giới hạn Đào Trí: ?branch=PQ01 bị bỏ qua, trang khóa Đào Trí", async () => {

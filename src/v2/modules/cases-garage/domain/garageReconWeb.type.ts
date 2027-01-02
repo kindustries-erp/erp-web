@@ -1,3 +1,8 @@
+import type {
+  ReconciliationUiState,
+  SetReconciliationUi,
+} from "@/v2/core/reconciliation";
+
 /** Sáu sheet của phiên đối soát web, cùng cột và số với file Excel. */
 export type GarageReconSheetKey =
   | "work"
@@ -90,6 +95,9 @@ export interface GarageReconWebView {
   moved: string[];
   options: { categories: string[]; methods: string[]; stockParties: string[] };
 }
+
+export type GarageReconUiState = ReconciliationUiState<GarageReconSheetKey>;
+export type SetGarageReconUi = SetReconciliationUi<GarageReconSheetKey>;
 
 /** Một phiên còn đang điền dở, để mở lại từ drawer. */
 export interface GarageReconWebSession {

@@ -138,7 +138,8 @@ const copy = {
   lanes: [ACC],
   phases: [
     { title: "Trang đối soát", col: 0, tools: ["Mở thành bảng tính"] },
-    { title: "Bảng tính cá nhân", col: 1, tools: ["Nút Pivot"] },
+    { title: "Bảng tính cá nhân", col: 1, tools: ["Thanh công thức"] },
+    { title: "Pivot", col: 2, tools: ["Nút Pivot"] },
   ],
   nodes: [
     {
@@ -148,11 +149,20 @@ const copy = {
       title: "Tạo bản sao",
       result: "Bảng tính mới ở tab khác",
       detail:
-        "Chép các hàng đang hiện theo bộ lọc, kèm ô đã điền. Tên bảng tính có ngày giờ tạo. Chỉ người tạo thấy.",
+        "Chép đủ hàng của mọi sheet, kèm ô đã điền; hàng đang bị lọc thì để ẩn. Tên bảng tính có ngày giờ tạo. Chỉ người tạo thấy.",
+    },
+    {
+      id: "formula",
+      col: 1,
+      lane: "acc",
+      title: "Xem và sửa công thức",
+      result: "Tổng, thuế, còn lại tự tính",
+      detail:
+        "Hàng tổng ở trên cùng, lọc là đổi theo. Tiền thuế, tổng tiền, đã dùng, còn lại, kết luận đều là công thức; sửa số tiền hoặc thuế suất thì các ô đó đổi ngay. Ô nào công thức ra khác trang thì giữ số của trang và có ghi chú.",
     },
     {
       id: "pivot",
-      col: 1,
+      col: 2,
       lane: "acc",
       title: "Lập pivot trên bản sao",
       result: "Tổng hợp theo cột tùy chọn",
@@ -160,7 +170,10 @@ const copy = {
         "Sửa ở bảng tính không đổi số liệu đối soát. Cần số mới thì quay lại trang đối soát và tạo bản sao khác.",
     },
   ],
-  edges: [{ from: "copy", to: "pivot" }],
+  edges: [
+    { from: "copy", to: "formula" },
+    { from: "formula", to: "pivot" },
+  ],
 };
 
 const view = {
@@ -206,9 +219,9 @@ const view = {
       col: 3,
       lane: "acc",
       title: "Tải Excel, CSV, PDF",
-      result: "Đúng phần đang hiện",
+      result: "Excel có công thức",
       detail:
-        "Theo bộ lọc và cột đang hiện, kèm ô đã điền. PDF có hàng tổng. File chỉ để xem, không nạp lại được.",
+        "Excel có đủ các sheet kèm công thức, hàng đang bị lọc nằm trong file ở dạng ẩn. CSV và PDF chỉ gồm phần đang hiện. Không nạp lại file vào hệ thống được.",
     },
   ],
   edges: [
@@ -222,7 +235,7 @@ const view = {
       items: [
         "Thu chữ xanh lá mũi tên xuống, chi chữ đỏ mũi tên lên, tiền nằm ở hai cột riêng.",
         "Cột Chênh lệch bằng phải thu trừ phải trả: hàng chi mang dấu âm, hàng tổng là số ròng.",
-        "Chuyển sheet bằng Ctrl+Shift+PageDown và Ctrl+Shift+PageUp; laptop bấm thêm Fn với mũi tên.",
+        "Mở trang là dùng được mũi tên ngay. Chuyển sheet bằng Alt+↓ và Alt+↑, hoặc Ctrl+Shift+PageDown và Ctrl+Shift+PageUp.",
         "Ba sheet hóa đơn và sao kê có nút Cả năm, Trong kỳ.",
         "Hàng tổng nằm ngay dưới tên cột. Cột dùng chung như Tiền sao kê ghi cả hai tổng.",
       ],

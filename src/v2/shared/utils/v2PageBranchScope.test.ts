@@ -7,8 +7,20 @@ import {
 } from "./v2PageBranchScope";
 
 const BRANCHES = [
-  { id: "id-pq", code: "PQ", name: "Phổ Quang", branchNo: "01" },
-  { id: "id-dt", code: "ĐT", name: "Đào Trí", branchNo: "02" },
+  {
+    id: "id-pq",
+    code: "PQ",
+    name: "Phổ Quang",
+    branchNo: "01",
+    unitKeys: ["garage"],
+  },
+  {
+    id: "id-dt",
+    code: "ĐT",
+    name: "Đào Trí",
+    branchNo: "02",
+    unitKeys: ["dao-tri"],
+  },
 ];
 
 describe("resolveV2PageBranchScope", () => {
@@ -18,6 +30,15 @@ describe("resolveV2PageBranchScope", () => {
     expect(resolveV2PageBranchScope(BRANCHES, "id-pq")?.label).toBe(
       "PQ · Phổ Quang",
     );
+  });
+
+  it("khóa nhóm đơn vị được ưu tiên hơn mã chi nhánh", () => {
+    expect(resolveV2PageBranchScope(BRANCHES, "dao-tri")?.id).toBe("id-dt");
+    const moved = [
+      { id: "id-a", code: "GARAGE", name: "Kho cũ" },
+      { id: "id-q7", code: "Q7", name: "Quận 7", unitKeys: ["garage"] },
+    ];
+    expect(resolveV2PageBranchScope(moved, "garage")?.id).toBe("id-q7");
   });
 
   it("không khớp hoặc trống thì null", () => {

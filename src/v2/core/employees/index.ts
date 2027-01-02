@@ -21,6 +21,7 @@ export * from "./api/mutations/useEmployeeImportMutations";
 
 // Components
 export * from "./components/molecules/employee-status-badge";
+export * from "./components/molecules/employee-link";
 export * from "./components/organisms/employee-form";
 export * from "./components/molecules/employee-import-edit-cell";
 export * from "./components/organisms/employee-import-review";
@@ -34,6 +35,7 @@ export {
 export * from "./drawers/EmployeeDrawer.type";
 export * from "./drawers/EmployeeDrawer.hook";
 export * from "./drawers/EmployeeDrawer";
+export * from "./drawers/EmployeeDetailProvider";
 export * from "./drawers/EmployeeImportDrawer.type";
 export * from "./drawers/EmployeeImportDrawer.hook";
 export * from "./drawers/EmployeeImportDrawer.view";

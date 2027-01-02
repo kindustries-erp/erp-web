@@ -391,7 +391,7 @@ describe("ReconciliationSheetGrid", () => {
       document.querySelector('td[data-row="r2"][data-key="amount"]')!,
     );
     rerender(grid("b"));
-    expect(active()).toBeUndefined();
+    expect(active()).toMatchObject({ row: "r0", key: "code" });
     rerender(grid("a"));
     expect(active()).toMatchObject({ row: "r2", key: "amount" });
   });
@@ -587,5 +587,54 @@ describe("ReconciliationSheetGrid", () => {
       '{"amount":160}',
     );
     localStorage.clear();
+  });
+
+  describe("phím khi chưa bấm ô nào", () => {
+    it("mở trang: đứng ở ô đầu, lưới có con trỏ, mũi tên đi được ngay", () => {
+      const { grid, at } = setup();
+      expect(at()).toBe("r0:code");
+      expect(grid).toHaveFocus();
+      fireEvent.keyDown(document.activeElement!, { key: "ArrowDown" });
+      expect(at()).toBe("r1:code");
+    });
+
+    it("con trỏ rơi ra trang hoặc nằm ở nút: mũi tên vẫn đi, con trỏ về lưới", () => {
+      const { grid, at } = setup();
+      grid.blur();
+      fireEvent.keyDown(document.body, { key: "ArrowRight" });
+      expect(at()).toBe("r0:amount");
+      expect(grid).toHaveFocus();
+    });
+
+    it("dữ liệu về sau: có hàng mới chọn ô đầu", () => {
+      const props: ReconciliationSheetGridProps = {
+        ariaLabel: "Đối soát",
+        columns,
+        rows: [],
+        view: EMPTY_SHEET_VIEW,
+        onViewChange: vi.fn(),
+        emptyLabel: "Trống",
+      };
+      const { rerender } = render(<ReconciliationSheetGrid {...props} />);
+      const grid = screen.getByTestId("reconciliation-sheet-grid");
+      expect(grid).not.toHaveAttribute("aria-activedescendant");
+      rerender(<ReconciliationSheetGrid {...props} rows={makeRows(2)} />);
+      expect(grid).toHaveAttribute("aria-activedescendant");
+    });
+
+    it("ô trang tự chọn chưa hiện thẻ tóm tắt; đi sang ô khác thì hiện", () => {
+      const { press } = setup({ renderRowCard: () => "Thẻ hàng" });
+      expect(screen.queryByText("Thẻ hàng")).toBeNull();
+      press("ArrowDown");
+      expect(screen.getByText("Thẻ hàng")).toBeInTheDocument();
+    });
+
+    it("Alt+mũi tên lên, xuống chuyển sheet, kể cả sheet trống", () => {
+      const onStepSheet = vi.fn();
+      const { press } = setup({ onStepSheet, rows: [] });
+      press("ArrowDown", { altKey: true });
+      press("ArrowUp", { altKey: true });
+      expect(onStepSheet.mock.calls).toEqual([[1], [-1]]);
+    });
   });
 });

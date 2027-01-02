@@ -1,4 +1,5 @@
 import { FormulaErrorCode } from "../domain/enums/spreadsheet.enum";
+import type { CellScalarValue } from "../domain/types/spreadsheet.types";
 import {
   FormulaEvalError,
   collectNumbers,
@@ -8,8 +9,10 @@ import {
   toBoolean,
   toNumber,
   toText,
+  toValues,
   type FormulaFn,
 } from "./formula-values.helper";
+import { matchingPositions } from "./formula-index.helper";
 import { DATE_FUNCTIONS } from "./formula-functions-date";
 import { LOOKUP_FUNCTIONS } from "./formula-functions-lookup";
 import { TEXT_FUNCTIONS } from "./formula-functions-text";
@@ -67,21 +70,13 @@ const BASE_FUNCTIONS: Record<string, FormulaFn> = {
     }
     const sumRange =
       args[0].kind === "range" ? args[0].values : [args[0].value];
-    let total = 0;
-    for (let i = 0; i < sumRange.length; i += 1) {
-      let ok = true;
-      for (let p = 1; p < args.length; p += 2) {
-        const crArg = args[p];
-        const crRange = crArg.kind === "range" ? crArg.values : [crArg.value];
-        const crit = requireScalar(args[p + 1]);
-        if (!matchesCriteria(crRange[i] ?? null, crit)) {
-          ok = false;
-          break;
-        }
-      }
-      if (ok && typeof sumRange[i] === "number") total += sumRange[i] as number;
-    }
-    return total;
+    const pairs: [CellScalarValue[], CellScalarValue][] = [];
+    for (let p = 1; p < args.length; p += 2)
+      pairs.push([toValues(args[p]), requireScalar(args[p + 1])]);
+    return matchingPositions(sumRange.length, pairs).reduce((total, i) => {
+      const v = sumRange[i];
+      return typeof v === "number" ? total + v : total;
+    }, 0);
   },
 
   AVERAGEIF: (args) => {
@@ -117,7 +112,9 @@ const BASE_FUNCTIONS: Record<string, FormulaFn> = {
     const n = toNumber(requireScalar(args[0]));
     const d = args[1] ? Math.trunc(toNumber(requireScalar(args[1]))) : 0;
     const factor = 10 ** d;
-    return Math.round((n + Number.EPSILON) * factor) / factor;
+    // Nửa thì làm tròn ra xa số 0 như Excel, kể cả số âm.
+    const rounded = Math.round((Math.abs(n) + Number.EPSILON) * factor);
+    return n < 0 ? -rounded / factor : rounded / factor;
   },
 
   ROUNDUP: (args) => {

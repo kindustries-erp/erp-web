@@ -13,6 +13,12 @@ export const invoicesSyncLocale = {
       portalLogin: "Đăng nhập Cổng Thuế",
       originalPdf: "Đồng bộ & tải PDF gốc NCC",
       matchAdjustments: "Ghép hóa đơn điều chỉnh",
+      reconcile: "Đối soát với sao kê",
+      reconcileSource: "Nguồn tiền",
+      reconcileBank: "Sao kê ngân hàng",
+      reconcileCash: "Sổ quỹ",
+      reconcileHint:
+        "Bấm một kỳ để mở trang đối soát ở tab mới, sheet Theo hóa đơn.",
     },
     stage: {
       session: "Phiên",
@@ -176,6 +182,12 @@ export const invoicesSyncLocale = {
       portalLogin: "Sign in to Tax Portal",
       originalPdf: "Sync & download supplier PDFs",
       matchAdjustments: "Match adjustment invoices",
+      reconcile: "Reconcile with statement",
+      reconcileSource: "Source",
+      reconcileBank: "Bank statement",
+      reconcileCash: "Cash book",
+      reconcileHint:
+        "Pick a period to open the reconciliation page in a new tab, on the By invoice sheet.",
     },
     stage: {
       session: "Session",

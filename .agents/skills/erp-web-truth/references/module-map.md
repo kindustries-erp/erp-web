@@ -8,6 +8,7 @@ Tra module cần sửa ở bảng dưới, rồi đọc `../../modules/<module>/
 | `ai-hub` | Tri thức AI Hub phía erp-web V2 (core/ai-hub, bộ component chat nổi dùng chung trong v2/shared, trợ lý AI đọc hóa đơn gắn vào trang garage-p… |
 | `app-store` | Module tri thức Quản lý App State, Multi-tab Navigation, Routing, Themes & Core Stores (useAppStore) trong erp-web (core/config/appStore) |
 | `approvals-inbox` | Module tri thức hộp "Chờ tôi duyệt" (/approvals) trong erp-web V2 - bảng gom chứng từ đang chờ người đăng nhập duyệt (đề nghị mua Garage, đơ… |
+| `attendance-management` | Module tri thức Chấm công V2 trong erp-web (route /attendance-management, lõi src/v2/core/attendance, module src/v2/modules/attendance-manag… |
 | `audit-logs` | Module tri thức Nhật ký hoạt động V2 trong erp-web gồm lõi src/v2/core/audit và module src/v2/modules/audit-logs (route /v2/admin/audit-logs… |
 | `bank-statements` | Tri thức frontend cho drawer xuất Excel sao kê ngân hàng / sổ quỹ tiền mặt (bản V2 trong src/v2/modules/bank-statements) |
 | `bom-core` | Module tri thức Định mức vật tư (BOM - Bill of Materials) trong erp-web |
@@ -43,9 +44,11 @@ Tra module cần sửa ở bảng dưới, rồi đọc `../../modules/<module>/
 | `journal-entries-finance` | Trang Nhật ký chung V2 (/journal-entries-finance) - duyệt, từ chối, hủy, tạo bút toán chờ duyệt |
 | `loans-tool` | Module tri thức Frontend Quản lý Khoản Vay & Mô Phỏng Dòng Tiền (Loans & Cashflow Simulator V2) trong erp-web (v2/core/loans và v2/modules/l… |
 | `operating-expenses-garage` | Module tri thức Chi phí vận hành Garage V2 trong erp-web gồm lõi src/v2/core/operating-expenses (kiểu, rule nhóm chi phí, số tiền/OJ, kỳ, lặ… |
+| `payroll-finance` | Module tri thức Tính lương V2 trong erp-web (route /payroll-finance, lõi src/v2/core/payroll, module src/v2/modules/payroll-finance) gồm tab… |
 | `posting-rules-finance` | Trang Quy tắc hạch toán V2 (/posting-rules-finance) |
 | `production-core` | Module tri thức Quản lý Lệnh sản xuất (Production Orders / Manufacturing Orders) trong erp-web |
 | `rbac-core` | Module tri thức Quản lý Phân quyền, Vai trò & RBAC Core (Roles, Permissions & User Role Assignments) trong erp-api (rbac-core) và erp-web |
+| `social-insurance-finance` | Module tri thức Bảo hiểm xã hội V2 trong erp-web (route /social-insurance-finance, lõi src/v2/core/social-insurance, module src/v2/modules/s… |
 | `spreadsheet-personal` | Module Frontend V2 Bảng tính cá nhân giống Excel (/spreadsheet-personal, slug cũ /personal-spreadsheets chuyển hướng) thuộc nhóm CÁ NHÂN (se… |
 | `transfer-qr` | Tri thức frontend cho drawer tạo mã QR chuyển khoản VietQR (lõi transfer-qr-core, module transfer-qr-bank-statements, nối vào dropdown Thao … |
 | `users-management` | Module tri thức Quản lý tài khoản V2 trong erp-web gồm lõi src/v2/core/users và thin module src/v2/modules/users-management (route /v2/users… |

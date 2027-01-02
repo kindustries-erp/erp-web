@@ -137,3 +137,14 @@ export function toGrid(arg: EvalArg | undefined): EvalGrid {
 export function toValues(arg: EvalArg | undefined): CellScalarValue[] {
   return toGrid(arg).values;
 }
+
+/** So bằng như Excel: ô trống bằng "" và bằng 0, chữ không phân biệt hoa thường, khác kiểu thì khác. */
+export function looseEqual(a: CellScalarValue, b: CellScalarValue): boolean {
+  if (a === null || b === null) {
+    const other = a ?? b;
+    return other === null || other === "" || other === 0 || other === false;
+  }
+  return typeof a === "string" && typeof b === "string"
+    ? a.toLowerCase() === b.toLowerCase()
+    : a === b;
+}

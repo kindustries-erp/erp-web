@@ -12,6 +12,10 @@ export * from "./hooks/spreadsheetShortcuts.helper";
 export * from "./hooks/useSpreadsheetDraft";
 export { useSpreadsheetHistory } from "./hooks/useSpreadsheetHistory";
 export { useSheetSwitch } from "./hooks/useSheetSwitch";
+export {
+  canTakeGridFocus,
+  useGridKeyFallback,
+} from "./hooks/useGridKeyFallback";
 export { useSpreadsheetState } from "./hooks/useSpreadsheetState.hook";
 export {
   SpreadsheetPivotNotice,

@@ -24,6 +24,7 @@ import {
 import { InvoiceHeaderActions } from "./InvoiceShapePage.actions.header";
 import { InvoiceHeaderOverlays } from "./InvoiceShapePage.header.overlays";
 import { useInvoiceHeaderOverlays } from "./useInvoiceHeaderOverlays";
+import { useInvoiceReconcileSources } from "../drawers/invoice-reconcile";
 import { useInvoiceShapePage } from "./InvoiceShapePage.hook";
 import { buildInvoiceTabs } from "./InvoiceShapePage.tabs";
 import {
@@ -52,6 +53,7 @@ const InvoiceShapeContent: React.FC<InvoicesFinancePageProps> = ({
   const tabStats = useInvoiceTabStats();
   const refreshStats = useV2InvalidateQueries(INVOICE_TAB_STATS_QUERY_KEY);
   const header = useInvoiceHeaderOverlays();
+  const reconcileSources = useInvoiceReconcileSources();
   const drafts = useEinvoiceDraftsTab({
     hasGarage: Boolean(GarageEinvoice),
     onOpenInvoice: (id) => state.openDetail(id, "view", "info"),
@@ -91,6 +93,7 @@ const InvoiceShapeContent: React.FC<InvoicesFinancePageProps> = ({
             canUpdate={state.canUpdate}
             onOpen={header.open}
             syncRunning={syncRunning}
+            canReconcile={reconcileSources.length > 0}
           />
         </div>
       }
@@ -106,6 +109,7 @@ const InvoiceShapeContent: React.FC<InvoicesFinancePageProps> = ({
             canUpdate={state.canUpdate}
             selectedIds={state.selected}
             selectedDirection={state.selectedDirection}
+            reconcileSources={reconcileSources}
           />
         </>
       }

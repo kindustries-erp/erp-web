@@ -1,33 +1,26 @@
-import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-
-const port = vi.hoisted(() => ({
-  queryKey: ["recon-test"],
-  exportFile: vi.fn(),
-  preview: vi.fn(),
-  apply: vi.fn(),
-  history: vi.fn(),
-  downloadFile: vi.fn(),
-  revert: vi.fn(),
-  onDataChanged: vi.fn(),
-}));
-vi.mock("./useReconciliationFinancePort", () => ({
-  useReconciliationFinancePort: () => port,
-}));
-vi.mock("../../api/queries/useCashflowManagementQueries", () => ({
-  useCashflowAccountRowsQuery: () => ({ data: [] }),
-}));
-
+import { fireEvent, render, screen } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { financeReconWebApi } from "../../api/financeReconWebApi";
+import { reconciliationFinanceApi } from "../../api/reconciliationFinanceApi";
 import { ReconciliationFinanceDrawer } from "./ReconciliationFinanceDrawer";
 
-const renderDrawer = (open: boolean) =>
+vi.mock("../../api/financeReconWebApi", () => ({
+  financeReconWebApi: { list: vi.fn() },
+}));
+vi.mock("../../api/reconciliationFinanceApi", async (load) => ({
+  ...(await load<object>()),
+  reconciliationFinanceApi: { history: vi.fn() },
+}));
+const list = vi.mocked(financeReconWebApi.list);
+const history = vi.mocked(reconciliationFinanceApi.history);
+
+const setup = (open = true) =>
   render(
     <QueryClientProvider client={new QueryClient()}>
       <ReconciliationFinanceDrawer
         open={open}
-        sourceType="BANK"
-        defaultAccountId={null}
+        sourceType="CASH"
         canUpdate
         onClose={vi.fn()}
       />
@@ -35,47 +28,52 @@ const renderDrawer = (open: boolean) =>
   );
 
 describe("ReconciliationFinanceDrawer", () => {
-  it("đang đóng thì không tải lịch sử", () => {
-    renderDrawer(false);
-    expect(port.history).not.toHaveBeenCalled();
-  });
-
-  it("xem trước xong mới có nút Áp dụng ở footer", async () => {
-    port.history.mockResolvedValue({
+  beforeEach(() => {
+    list.mockReset().mockResolvedValue([]);
+    history.mockReset().mockResolvedValue({
       items: [],
       pagination: { page: 1, totalPages: 0, total: 0 },
     });
-    port.preview.mockResolvedValue({
-      batchId: "b1",
-      errors: [],
-      changes: [
-        {
-          id: "c1",
-          kind: "LINK_ADD",
-          entityCode: "BNK-1",
-          linkCode: "C26T-1",
-          field: null,
-          before: "0.00",
-          after: "1000.00",
-          current: "0.00",
-          conflict: false,
-        },
-      ],
-    });
-    renderDrawer(true);
-    const apply = () =>
-      screen.queryByRole("button", { name: /Áp dụng 1 thay đổi/ });
-    expect(apply()).toBeNull();
+  });
 
-    const input = document.querySelector('input[type="file"]')!;
-    fireEvent.change(input, {
-      target: { files: [new File(["x"], "doi-chieu.xlsx")] },
-    });
-    await waitFor(() => expect(apply()).toBeEnabled());
-    fireEvent.click(apply()!);
+  it("đang đóng thì không gọi máy chủ", () => {
+    setup(false);
+    expect(list).not.toHaveBeenCalled();
+    expect(history).not.toHaveBeenCalled();
+  });
+
+  it("có ba phần, không còn tải hay nạp file", async () => {
+    setup();
+    for (const title of ["Chọn kỳ", "Đang điền dở", "Lịch sử ghi"]) {
+      expect(screen.getByText(title)).toBeInTheDocument();
+    }
     expect(
-      screen.getAllByRole("button", { name: /xác nhận/i }).length,
+      (await screen.findAllByText("Chưa có lần đối soát nào")).length,
     ).toBeGreaterThan(0);
-    expect(port.apply).not.toHaveBeenCalled();
+    expect(document.querySelector('input[type="file"]')).toBeNull();
+  });
+
+  it("chọn kỳ mở đúng nguồn; làm tiếp mở đúng phiên của nguồn khác", async () => {
+    const open = vi.spyOn(window, "open").mockReturnValue(null);
+    list.mockResolvedValue([
+      {
+        id: "a",
+        sourceType: "BANK",
+        dateFrom: "2026-08-01",
+        dateTo: "2026-08-31",
+        filled: 2,
+        savedAt: "2026-08-31T02:00:00Z",
+      },
+    ]);
+    setup();
+    fireEvent.click(screen.getByRole("button", { name: /Tháng này/ }));
+    expect(open.mock.calls[0][0]).toMatch(
+      /^\/finance-reconciliation\?source=CASH&from=/,
+    );
+    fireEvent.click(await screen.findByRole("button", { name: /Làm tiếp/ }));
+    expect(open.mock.calls[1][0]).toBe(
+      "/finance-reconciliation?source=BANK&from=2026-08-01&to=2026-08-31",
+    );
+    open.mockRestore();
   });
 });

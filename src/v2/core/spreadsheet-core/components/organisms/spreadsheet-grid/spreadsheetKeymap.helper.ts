@@ -66,6 +66,11 @@ const SHEET_KEYS: Record<string, SpreadsheetShortcut> = {
   pageup: SpreadsheetShortcut.PREV_SHEET,
   pagedown: SpreadsheetShortcut.NEXT_SHEET,
 };
+/** Alt+mũi tên lên, xuống: như Google Sheets, cho máy không có PageUp/PageDown. */
+const ALT_SHEET_KEYS: Record<string, SpreadsheetShortcut> = {
+  arrowup: SpreadsheetShortcut.PREV_SHEET,
+  arrowdown: SpreadsheetShortcut.NEXT_SHEET,
+};
 
 /**
  * Phím tắt clipboard: không preventDefault và không xử lý ở keydown, để trình duyệt phát
@@ -85,7 +90,9 @@ export function resolveSpreadsheetShortcut(
   const meta = e.ctrlKey || e.metaKey;
   const key = e.key.toLowerCase();
   if (e.altKey) {
-    return !meta && e.key === "=" ? SpreadsheetShortcut.AUTO_SUM : null;
+    if (meta) return null;
+    if (e.key === "=") return SpreadsheetShortcut.AUTO_SUM;
+    return e.shiftKey ? null : (ALT_SHEET_KEYS[key] ?? null);
   }
   if (!meta) {
     if (e.shiftKey && e.key === "F2") return SpreadsheetShortcut.EDIT_NOTE;

@@ -54,8 +54,15 @@ E2E import: `bun run e2e:employees-import` (tự sinh file xlsx giả, cần `E2
 
 ## Xem theo chi nhánh (`?branch=`, KINDU-6092)
 
-- `useEmployeeBranchScope` (gọi trong `useEmployeeListController`) dùng `useV2PageBranchScope("employees")`, cùng quy tắc với lớp khóa chi nhánh bọc trang: `?branch=` nhận mã kèm số chi nhánh (`PQ01`), mã (`PQ`) hoặc id; quyền giới hạn chi nhánh thì luôn khóa về chi nhánh của mình. Controller trả `branchScope`, `branchScopeLocked`, `clearBranchScope`.
+- `useEmployeeBranchScope` (gọi trong `useEmployeeListController`) dùng `useV2PageBranchScope("employees")`, cùng quy tắc với lớp khóa chi nhánh bọc trang: `?branch=` nhận khóa nhóm (`garage`), mã kèm số chi nhánh (`PQ01`), mã (`PQ`) hoặc id; quyền giới hạn chi nhánh thì luôn khóa về chi nhánh của mình. Controller trả `branchScope`.
 - `useEmployeesQuery({ branchId })` gửi `branchId` cho `GET /api/v2/employees` (API lọc `:branchId = ANY(branch_ids)`); khóa cache có thêm `branchId`.
-- Trang `employees-management`: đang xem theo chi nhánh thì mô tả trang ghi "Đang xem nhân sự chi nhánh X", có nút "Xem toàn công ty" (`data-testid="employees-branch-clear"`, ẩn khi `branchScopeLocked`), tạo mới điền sẵn chi nhánh (`EmployeeDrawer.defaultBranchIds`).
+- Trang `employees-management`: đang xem theo chi nhánh thì mô tả trang ghi "Đang xem nhân sự chi nhánh X", không có nút về toàn công ty (bản đó mở từ menu Quản trị), tạo mới điền sẵn chi nhánh (`EmployeeDrawer.defaultBranchIds`).
 - Nhân viên là một bảng chung: nhập ở trang chi nhánh thì trang công ty thấy ngay và ngược lại. Nhân viên chưa gán chi nhánh chỉ hiện ở trang công ty.
 - 2026-12-24 (KINDU-6105): quy tắc đọc `?branch=` chuyển về `src/v2/shared/utils/v2PageBranchScope.ts` (`resolveV2PageBranchScope`). Trang Nhân sự nằm trong `V2_BRANCH_SCOPED_PAGES` với `banner: false` (trang tự hiện nhãn chi nhánh), nên gợi ý lọc cột cũng theo chi nhánh.
+
+## Mở hồ sơ từ tên, mã (2027-01-02, KINDU-7237, KINDU-7238)
+
+- Bảng Nhân sự: tên và mã đều bấm được (`V2TableText.onTextClick`).
+- `EmployeeDetailProvider` (đặt ở page) giữ một `EmployeeDrawer` chỉ xem; `EmployeeLink` (`employeeId`, `text`) mở drawer đó và chặn sự kiện của dòng. Đang dùng ở Chấm công, Tính lương, BHXH.
+- Là chữ thường khi: không có provider, thiếu quyền xem Nhân viên, hoặc không có `employeeId` (người chỉ có trên C12).
+- Drawer này có `baseZIndex` 460 để nổi trên `V2BottomSheet` (450) của bảng tháng trên điện thoại.

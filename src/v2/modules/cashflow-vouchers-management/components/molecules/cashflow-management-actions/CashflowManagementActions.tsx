@@ -13,11 +13,11 @@ export interface CashflowManagementActionsProps {
   onManual: () => void;
   onImport: () => void;
   onExport: () => void;
-  /** Có quyền xem hóa đơn mới truyền: đối chiếu cấn trừ bằng file. */
+  /** Có quyền xem hóa đơn mới truyền: đối soát với hóa đơn. */
   onReconcile?: () => void;
 }
 
-/** Nút chính Tạo giao dịch, kèm menu import sao kê, đối chiếu, xuất Excel. Không có quyền tạo thì chỉ còn menu. */
+/** Nút chính Tạo giao dịch, kèm menu import sao kê, đối soát, xuất Excel. Không có quyền tạo thì chỉ còn menu. */
 export const CashflowManagementActions: React.FC<
   CashflowManagementActionsProps
 > = ({ canCreate, onManual, onImport, onExport, onReconcile }) => {

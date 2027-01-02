@@ -230,12 +230,13 @@ try {
     "/api/v2/employees",
   );
   check(
-    "A9g Nhân sự mở theo chi nhánh có nút Xem toàn công ty",
-    await seen(page.getByTestId("employees-branch-clear")),
+    "A9g Nhân sự mở theo chi nhánh không có nút Xem toàn công ty",
+    (await seen(page.getByText(/Đang xem nhân sự chi nhánh ĐT/))) &&
+      (await page.getByText("Xem toàn công ty").count()) === 0,
   );
   check(
-    "A9d menu nhóm GARAGE có mục mở kèm chi nhánh PQ01",
-    (await page.locator('a[href*="branch=PQ01"]').count()) > 0 ||
+    "A9d menu nhóm GARAGE có mục mở kèm ?branch=garage",
+    (await page.locator('a[href*="branch=garage"]').count()) > 0 ||
       (await seen(page.getByText("GARAGE", { exact: true }), 5000)),
   );
 
@@ -304,6 +305,23 @@ try {
     `${own.status} / ${rows.length}`,
   );
 
+  // Thiếu quyền sửa Cấu hình kế toán: xem được nhóm menu, không sửa được nhóm hay chi nhánh.
+  // Gửi lại đúng chi nhánh đang gắn, nên kể cả khi không bị chặn thì cấu hình cũng không đổi.
+  const units = await api(userToken, "GET", "/branches/units");
+  const unit = (units.data?.items ?? []).find((u) => u.unitKey === "garage");
+  const writes = await Promise.all([
+    api(userToken, "PUT", "/branches/units/garage", {
+      branchId: unit?.branchId,
+    }),
+    api(userToken, "POST", "/branches", {}),
+    api(userToken, "PATCH", `/branches/${dt.id}`, {}),
+  ]);
+  check(
+    "B2c thiếu quyền cấu hình: đọc nhóm menu 200, sửa nhóm và chi nhánh 403",
+    units.status === 200 && writes.every((r) => r.status === 403),
+    [units, ...writes].map((r) => r.status).join("/"),
+  );
+
   const sub = await Promise.all(
     [
       "/invoices/lines?page=1&pageSize=5",
@@ -344,7 +362,7 @@ try {
     "B5b Nhân sự: khóa ĐT, có nhãn chi nhánh, không có nút Xem toàn công ty",
     staff?.branch === dt.id &&
       (await seen(upage.getByText(/chi nhánh ĐT · /))) &&
-      !(await seen(upage.getByTestId("employees-branch-clear"), 2000)),
+      !(await seen(upage.getByText("Xem toàn công ty"), 2000)),
     JSON.stringify(staff),
   );
   const otherParam = await openAndCatch(
@@ -359,7 +377,7 @@ try {
   );
   check(
     "B7 không bị trang Từ chối truy cập (403) ở Nhật ký chung",
-    !(await seen(upage.getByText(/403|Không có quyền/), 2500)),
+    !(await seen(upage.getByTestId("v2-forbidden-state"), 2500)),
   );
   check(
     "B8 menu có nhóm ĐÀO TRÍ, không có nhóm KẾ TOÁN",
@@ -382,7 +400,7 @@ try {
   check(
     "C2 Công nợ không bị 403 và có dải chi nhánh",
     (await seen(banner(upage))) &&
-      !(await seen(upage.getByText(/403|Không có quyền/), 2500)),
+      !(await seen(upage.getByTestId("v2-forbidden-state"), 2500)),
   );
   const debtApi = await api(
     userToken,

@@ -208,8 +208,9 @@ Nút hiện khi `selectCanImpersonate` (suy từ `profile.email`: `admin@liouni.
 
 ## Vai trò mẫu khi thêm vai trò (2026-12-26, KINDU-6419)
 
-- 15 mẫu tĩnh ở `domain/data/roleTemplates.data.ts` (Giám đốc, Quản lý chi nhánh, Kế toán trưởng, Kế toán viên, Thủ quỹ, ...), tên và mô tả ở `roleTemplates.locale.ts`. Không ghi sẵn vào DB: chọn mẫu chỉ điền vào form, lưu qua API cũ.
+- 16 mẫu tĩnh ở `domain/data/roleTemplates.data.ts` (Giám đốc, Quản lý chi nhánh, Kế toán trưởng, Kế toán viên, Thủ quỹ, ...), tên và mô tả ở `roleTemplates.locale.ts`. Không ghi sẵn vào DB: chọn mẫu chỉ điền vào form, lưu qua API cũ.
 - Ô chọn ở `RoleTemplatePicker`, chỉ hiện khi thêm mới; state ở `RoleDrawer.template.hook.ts`. Đã sửa tay mà đổi mẫu thì hỏi xác nhận. Chi nhánh chọn ở đây áp cho mọi tài nguyên trong `BRANCH_SCOPED_RESOURCES`; quyền riêng của Garage không chia theo chi nhánh.
+- HCNS (2027-01-02, KINDU-7239): `hrStaff` "HCNS công ty" và `hrBranchStaff` "HCNS chi nhánh" cùng quyền (nhân viên, chấm công có chốt, lương, BHXH, lịch, tệp; không chốt lương). Mẫu chi nhánh có `branchRequired`: còn tài nguyên dùng chung bảng chưa giới hạn chi nhánh (`hasUnscopedPermission`) thì không lưu được.
 - Mẫu không được chứa `*`, `admin_users`, `manage`, `purge`; mọi quyền trong mẫu phải có trên ma trận (`roleTemplate.test.ts` chặn).
 - Trên điện thoại drawer dùng `mobileRightPanelFirst` của `V2StandardDrawer` để ô chọn mẫu nằm trên ma trận.
 - E2E: `bun run e2e:role-templates-menu`.

@@ -88,7 +88,6 @@ export const garageCasePrintLocale: V2ModuleLocale = {
         amount: "Thành tiền",
         discountRate: "Giảm",
         total: "Tổng thành",
-        invoicePrice: "Đơn giá XHĐ",
       },
       totals: {
         amount: "Thành tiền",

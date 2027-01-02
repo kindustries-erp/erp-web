@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import {
+  CalendarCheck,
   Home,
   ClipboardList,
   Calculator,
@@ -10,6 +11,7 @@ import {
   MessageSquareText,
   ClipboardCheck,
   Percent,
+  ShieldCheck,
 } from "lucide-react";
 import { useAppStore, STATIC_TABS } from "@/core/config/appStore";
 import { useAuthStore } from "@/modules/auth/domain/authStore";
@@ -92,6 +94,10 @@ const TAB_ICONS: Partial<Record<PageKey, LucideIcon>> = {
   "procurement-orders-erp": FileText,
   "fixed-assets-finance": Layers,
   "employees-management": UserSquare2,
+  "attendance-management": CalendarCheck,
+  "payroll-finance": Banknote,
+  "social-insurance-finance": ShieldCheck,
+  "my-payslips": ReceiptText,
   "file-attachments": Paperclip,
   approvals: ClipboardCheck,
   "email-inbox": Mail,
@@ -233,6 +239,14 @@ export function useV2AdaptedTabs(): {
         return t("nav.items.accounts", "Hệ thống tài khoản");
       case "employees-management":
         return t("nav.items.erpEmployees", "Nhân sự");
+      case "attendance-management":
+        return t("nav.items.attendance", "Chấm công");
+      case "payroll-finance":
+        return t("nav.items.payroll", "Tính lương");
+      case "social-insurance-finance":
+        return t("nav.items.socialInsurance", "Bảo hiểm xã hội");
+      case "my-payslips":
+        return t("nav.items.myPayslips", "Phiếu lương của tôi");
       case "file-attachments":
         return t("nav.items.attachments", "Tệp đính kèm");
       case "approvals":

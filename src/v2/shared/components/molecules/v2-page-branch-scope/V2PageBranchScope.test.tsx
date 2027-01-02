@@ -9,6 +9,8 @@ const hook = vi.hoisted(() => ({
   value: {
     scope: null as { id: string; label: string } | null,
     pending: false,
+    invalid: null as "notFound" | "loadError" | null,
+    retry: vi.fn(),
     locked: false,
     options: [] as { id: string; label: string }[],
     select: vi.fn(),
@@ -46,6 +48,8 @@ describe("V2PageBranchScope", () => {
     hook.value = {
       scope: null,
       pending: false,
+      invalid: null,
+      retry: vi.fn(),
       locked: false,
       options: [],
       select: vi.fn(),
@@ -84,6 +88,21 @@ describe("V2PageBranchScope", () => {
     hook.value.pending = true;
     renderGate();
     expect(screen.queryByTestId("page")).toBeNull();
+  });
+
+  it("?branch= không đọc được thì báo lỗi và không dựng trang", () => {
+    hook.value.invalid = "notFound";
+    const { unmount } = renderGate();
+    expect(
+      screen.getByTestId("v2-page-branch-scope-invalid"),
+    ).toBeInTheDocument();
+    expect(screen.queryByTestId("page")).toBeNull();
+    expect(seenAtMount).toEqual([]);
+    unmount();
+    hook.value.invalid = "loadError";
+    renderGate();
+    fireEvent.click(screen.getByRole("button"));
+    expect(hook.value.retry).toHaveBeenCalled();
   });
 
   it("nút về toàn công ty chỉ có khi không bị giới hạn theo quyền", async () => {

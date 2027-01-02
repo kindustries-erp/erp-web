@@ -24,6 +24,13 @@ export const Empty: Story = {};
 export const AccountantOfOneBranch: Story = {
   args: { templateKey: "accountant", branchIds: ["id-dt"] },
 };
+export const BranchRequired: Story = {
+  args: {
+    templateKey: "hrBranchStaff",
+    branchRequired: true,
+    branchError: true,
+  },
+};
 export const Disabled: Story = {
   args: { templateKey: "accountant", disabled: true },
 };

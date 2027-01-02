@@ -23,7 +23,7 @@ export const V2BranchScopedPageFrame: React.FC<
     <V2PageBranchScope
       collection={page && pickReadableResource([page.collection].flat(), can)}
       banner={page?.banner}
-      canViewCompany={!page?.companyAdminOnly || isAdmin}
+      canViewCompany={!page?.branchOnly && (!page?.companyAdminOnly || isAdmin)}
     >
       {children}
     </V2PageBranchScope>

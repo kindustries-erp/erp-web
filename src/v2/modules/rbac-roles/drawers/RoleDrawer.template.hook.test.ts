@@ -72,4 +72,13 @@ describe("useRoleTemplate", () => {
     act(() => result.current.template.selectBranches(["dt"]));
     expect(setBranches).toHaveBeenCalledWith(["dt"]);
   });
+
+  it("chỉ mẫu HCNS chi nhánh bắt buộc chọn chi nhánh", () => {
+    const { result } = setup();
+    act(() => result.current.template.selectTemplate("hrBranchStaff"));
+    expect(result.current.template.branchRequired).toBe(true);
+    expect(result.current.permMap.attendance.approve).toBe(true);
+    act(() => result.current.template.selectTemplate("hrStaff"));
+    expect(result.current.template.branchRequired).toBe(false);
+  });
 });

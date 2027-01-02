@@ -40,7 +40,7 @@ export const buildEmployeeColumns = (
       <V2TableText
         text={row.employeeCode}
         enableCopy
-        onDetailClick={() => openDetail(row.id)}
+        onTextClick={() => openDetail(row.id)}
       />
     ),
   },
@@ -51,7 +51,9 @@ export const buildEmployeeColumns = (
     enableResizing: true,
     mobileSlot: "title",
     filter: { valueType: ColumnValueType.TEXT },
-    cell: (row) => <V2Text truncate>{row.fullName}</V2Text>,
+    cell: (row) => (
+      <V2TableText text={row.fullName} onTextClick={() => openDetail(row.id)} />
+    ),
   },
   {
     key: "jobTitle",

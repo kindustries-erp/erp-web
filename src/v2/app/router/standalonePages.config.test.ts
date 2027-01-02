@@ -9,6 +9,7 @@ describe("standalonePages", () => {
   it("nhận đúng đường dẫn, có hoặc không có dấu / cuối", () => {
     expect(resolveStandalonePage("/garage-reconciliation")).not.toBeNull();
     expect(resolveStandalonePage("/garage-reconciliation/")).not.toBeNull();
+    expect(resolveStandalonePage("/finance-reconciliation")).not.toBeNull();
     expect(resolveStandalonePage("/cases-garage")).toBeNull();
     expect(resolveStandalonePage("/")).toBeNull();
   });

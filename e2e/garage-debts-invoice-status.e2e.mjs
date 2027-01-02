@@ -262,7 +262,7 @@ try {
   check(
     "Menu Garage không còn mục Công nợ riêng",
     (await page
-      .locator('a[href*="invoice-debts-finance?branch=PQ01"]')
+      .locator('a[href*="invoice-debts-finance?branch=garage"]')
       .count()) === 0,
   );
 

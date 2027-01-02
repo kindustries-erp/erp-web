@@ -10,6 +10,8 @@ import { useAuthStore } from "@/modules/auth/domain/authStore";
 import { resolveLandingPage } from "@/v2/app/layouts/v2-app-layout/navigation";
 import { isAdminEmail as checkAdminEmail } from "@/v2/shared/utils/v2AdminEmail";
 import {
+  Banknote,
+  CalendarCheck,
   Home,
   Boxes,
   Users,
@@ -21,6 +23,7 @@ import {
   Shield,
   Receipt,
   ReceiptText,
+  ShieldCheck,
   Package,
   LayoutDashboard,
   Wallet,
@@ -135,6 +138,15 @@ export function useNavItems(): NavSearchItem[] {
     ErpResource.PROCUREMENT_ORDERS,
     ErpAction.READ,
   );
+  const canReadAttendance = useHasPermission(
+    ErpResource.ATTENDANCE,
+    ErpAction.READ,
+  );
+  const canReadInsurance = useHasPermission(
+    ErpResource.SOCIAL_INSURANCE,
+    ErpAction.READ,
+  );
+  const canReadPayroll = useHasPermission(ErpResource.PAYROLL, ErpAction.READ);
   const canReadFixedAssets = useHasPermission(
     ErpResource.FIXED_ASSETS,
     ErpAction.READ,
@@ -547,6 +559,33 @@ export function useNavItems(): NavSearchItem[] {
         icon: <UserSquare2 className="w-4 h-4" />,
       });
     }
+    if (canReadAttendance) {
+      items.push({
+        key: "attendance-management",
+        label: t("nav.items.attendance"),
+        section: adminSection,
+        keywords: ["cham cong", "bang cong", "attendance", "timesheet"],
+        icon: <CalendarCheck className="w-4 h-4" />,
+      });
+    }
+    if (canReadPayroll) {
+      items.push({
+        key: "payroll-finance",
+        label: t("nav.items.payroll"),
+        section: adminSection,
+        keywords: ["tinh luong", "bang luong", "payroll", "salary"],
+        icon: <Banknote className="w-4 h-4" />,
+      });
+    }
+    if (canReadInsurance) {
+      items.push({
+        key: "social-insurance-finance",
+        label: t("nav.items.socialInsurance"),
+        section: adminSection,
+        keywords: ["bhxh", "bao hiem xa hoi", "c12", "social insurance"],
+        icon: <ShieldCheck className="w-4 h-4" />,
+      });
+    }
     if (canReadAttachments) {
       items.push({
         key: "file-attachments",
@@ -692,6 +731,13 @@ export function useNavItems(): NavSearchItem[] {
           "personal",
         ],
         icon: <Calculator className="w-4 h-4" />,
+      });
+      items.push({
+        key: "my-payslips",
+        label: t("nav.items.myPayslips"),
+        section: personalSection,
+        keywords: ["phieu luong", "luong cua toi", "payslip", "ca nhan"],
+        icon: <ReceiptText className="w-4 h-4" />,
       });
       items.push({
         key: "spreadsheet-personal",
@@ -869,6 +915,9 @@ export function useNavItems(): NavSearchItem[] {
     isImpersonating,
     showAccounting,
     showHR,
+    canReadAttendance,
+    canReadPayroll,
+    canReadInsurance,
     canReadAdminUsers,
     canManageAdminUsers,
     canReadActivityLogs,

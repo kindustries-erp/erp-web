@@ -7,6 +7,7 @@ import { InvoiceShapePage } from "@/v2/modules/invoices-finance";
 const permission = vi.hoisted(() => ({ allowed: true }));
 
 vi.mock("@/v2/shared/hooks/useV2HasPermission", () => ({
+  useV2PermissionChecker: () => () => true,
   useV2HasPermission: () => permission.allowed,
 }));
 

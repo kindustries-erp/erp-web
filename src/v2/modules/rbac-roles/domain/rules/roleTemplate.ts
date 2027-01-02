@@ -12,6 +12,8 @@ export type RoleTemplateLevel =
 export interface RoleTemplate {
   key: string;
   group: string;
+  /** Phải chọn chi nhánh mới lưu được, để không vô tình cấp quyền toàn công ty. */
+  branchRequired?: boolean;
   grants: Partial<Record<RoleTemplateLevel, V2ErpResource[]>>;
 }
 

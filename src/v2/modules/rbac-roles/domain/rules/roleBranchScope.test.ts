@@ -3,6 +3,7 @@ import {
   applyRoleBranchScope,
   areRoleBranchScopesEqual,
   extractRoleBranchScope,
+  hasUnscopedPermission,
   uniformRoleBranchScope,
 } from "./roleBranchScope";
 
@@ -74,5 +75,15 @@ describe("phạm vi chi nhánh của vai trò", () => {
     expect(scope.procurement_orders).toEqual(["dt"]);
     expect(scope.garage).toBeUndefined();
     expect(uniformRoleBranchScope([])).toEqual({});
+  });
+
+  it("hasUnscopedPermission: còn tài nguyên dùng chung bảng chưa giới hạn thì true", () => {
+    const list = [
+      { resource: "payroll", action: "read" },
+      { resource: "calendar_events", action: "read" },
+    ];
+    expect(hasUnscopedPermission(list, {})).toBe(true);
+    expect(hasUnscopedPermission(list, { payroll: [] })).toBe(true);
+    expect(hasUnscopedPermission(list, { payroll: ["dt"] })).toBe(false);
   });
 });

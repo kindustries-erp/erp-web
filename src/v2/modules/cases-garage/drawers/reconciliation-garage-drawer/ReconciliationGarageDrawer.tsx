@@ -1,5 +1,9 @@
 import type * as React from "react";
-import { ReconciliationHistoryPanel } from "@/v2/core/reconciliation";
+import {
+  ReconciliationHistoryPanel,
+  ReconciliationPeriods,
+  scopedReconciliationText,
+} from "@/v2/core/reconciliation";
 import {
   DrawerSection,
   V2StandardDrawer,
@@ -9,7 +13,6 @@ import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useViewport } from "@/v2/shared/hooks/useViewport";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
-import { GarageReconPeriods } from "../../components/garage-recon-periods";
 import { GarageReconSessions } from "../../components/garage-recon-sessions";
 import { useGarageReconTabSync } from "../../hooks/useGarageReconTabSync";
 import {
@@ -36,7 +39,7 @@ export const ReconciliationGarageDrawer: React.FC<
     collection: V2ErpResource.GARAGE_CASHFLOW,
     action: V2ErpAction.CREATE,
   });
-  const k = (key: string) => t(`${GARAGE_RECON_TEXT_SCOPE}.${key}`);
+  const k = scopedReconciliationText(t, GARAGE_RECON_TEXT_SCOPE);
 
   return (
     <V2StandardDrawer
@@ -53,7 +56,7 @@ export const ReconciliationGarageDrawer: React.FC<
             <V2Text color="muted" className="mb-2">
               {k(isMobile ? "drawer.mobileHint" : "drawer.pickHint")}
             </V2Text>
-            <GarageReconPeriods onOpen={openGarageReconciliation} />
+            <ReconciliationPeriods onOpen={openGarageReconciliation} />
           </DrawerSection>
           <DrawerSection title={k("drawer.inProgress")}>
             <GarageReconSessions onOpen={openGarageReconciliation} />

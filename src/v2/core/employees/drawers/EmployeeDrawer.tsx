@@ -49,6 +49,7 @@ export function EmployeeDrawer(props: EmployeeDrawerProps) {
         id={`employee-${props.recordId ?? "new"}`}
         open={props.open}
         onClose={props.onClose}
+        baseZIndex={props.baseZIndex}
         mode={state.creating ? "edit" : state.mode}
         onToggleEdit={
           state.viewing && props.canUpdate

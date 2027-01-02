@@ -105,13 +105,19 @@ export function useRoleDrawer(props: RoleDrawerProps) {
   ) => setForm((prev) => ({ ...prev, [key]: val }));
 
   const submit = async () => {
-    const missing = validateRoleForm(form);
+    const permissions = serializePermissionsMap(permMap, permMeta);
+    const needsBranch =
+      creating && template.branchRequired && branchScope.isOpen(permissions);
+    const missing = validateRoleForm(form) ?? (needsBranch ? "branch" : null);
     if (missing) {
       setErrorField(missing);
       useV2ToastStore.getState().showToast({
         variant: "destructive",
         title: t("v2.rbacRoles.form.missingInfo", "Thiếu thông tin"),
-        description: t("v2.rbacRoles.form.required", "Tên vai trò là bắt buộc"),
+        description:
+          missing === "branch"
+            ? t("v2.rbacRoles.template.branchRequired")
+            : t("v2.rbacRoles.form.required", "Tên vai trò là bắt buộc"),
       });
       return;
     }
@@ -121,9 +127,7 @@ export function useRoleDrawer(props: RoleDrawerProps) {
       await saveRole({
         recordId: props.recordId,
         form,
-        permissions: branchScope.apply(
-          serializePermissionsMap(permMap, permMeta),
-        ),
+        permissions: branchScope.apply(permissions),
         userIds: selectedUserIds,
       });
       await queryClient.invalidateQueries({ queryKey: rolesKeys.all });

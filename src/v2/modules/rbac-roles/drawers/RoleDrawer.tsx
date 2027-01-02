@@ -69,6 +69,8 @@ export function RoleDrawer(props: RoleDrawerProps) {
                   onTemplateChange={state.template.selectTemplate}
                   branchOptions={state.branchScopeContext.options}
                   branchIds={state.template.branchIds}
+                  branchRequired={state.template.branchRequired}
+                  branchError={state.errorField === "branch"}
                   onBranchChange={state.template.selectBranches}
                   disabled={state.loading || state.saving}
                 />

@@ -15,6 +15,10 @@ const permission = vi.hoisted(() => ({ allowed: true }));
 vi.mock("@/v2/shared/hooks/useV2HasPermission", () => ({
   useV2HasPermission: ({ action }: { action: string }) =>
     permission.allowed || action === "read" || action === "READ",
+  useV2PermissionChecker:
+    () =>
+    ({ action }: { action: string }) =>
+      permission.allowed || action === "read" || action === "READ",
 }));
 vi.mock("react-chartjs-2", () => {
   const stub = () => () => <div />;

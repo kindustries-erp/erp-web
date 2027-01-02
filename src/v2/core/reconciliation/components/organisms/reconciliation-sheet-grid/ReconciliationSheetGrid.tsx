@@ -44,6 +44,7 @@ export const ReconciliationSheetGrid: React.FC<ReconciliationSheetGridProps> = (
   // Chọn nhiều hàng hoặc đang kéo chép xuống thì ẩn thẻ, để không che các hàng bên dưới.
   const card =
     activeRow &&
+    !grid.autoPicked &&
     range?.minRow === range?.maxRow &&
     columns[active.col] &&
     props.renderRowCard?.(activeRow.id, columns[active.col].key);
@@ -115,6 +116,7 @@ export const ReconciliationSheetGrid: React.FC<ReconciliationSheetGridProps> = (
                 getEditor={props.getEditor}
                 onOpenLink={props.onOpenLink}
                 onRemoveRow={props.onRemoveRow}
+                onAcceptSuggestion={props.onAcceptSuggestion}
                 offsets={grid.offsets}
                 lastPinnedKey={lastPinnedKey}
                 highlighted={row.id === props.highlightRowId}

@@ -11,6 +11,9 @@ const BRANCH_KEY = "branchIds";
  */
 export const BRANCH_SCOPED_RESOURCES: ReadonlySet<string> = new Set([
   "employees",
+  "attendance",
+  "payroll",
+  "social_insurance",
   "invoices",
   "invoice_debts",
   "bank_statements",
@@ -65,6 +68,16 @@ export function applyRoleBranchScope<T extends RawPermission>(
     return out as T;
   });
 }
+
+/** Còn quyền trên tài nguyên dùng chung bảng mà chưa giới hạn chi nhánh, tức là đang mở toàn công ty. */
+export const hasUnscopedPermission = (
+  permissions: readonly RawPermission[],
+  scope: RoleBranchScope,
+): boolean =>
+  permissions.some(
+    ({ resource }) =>
+      BRANCH_SCOPED_RESOURCES.has(resource) && !scope[resource]?.length,
+  );
 
 export function areRoleBranchScopesEqual(
   a: RoleBranchScope,

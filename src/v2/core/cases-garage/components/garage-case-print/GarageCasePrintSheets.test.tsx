@@ -162,10 +162,22 @@ describe("GarageInsuranceSettlementPrintSheet", () => {
     expect(screen.getByText("QUYẾT TOÁN LỆNH")).toBeTruthy();
     expect(container).toHaveTextContent("Bảo hiểm: Bảo hiểm DBV");
     const lines = within(screen.getByTestId("print-settlement-lines"));
-    expect(lines.getByText("Đơn giá XHĐ")).toBeTruthy();
+    expect(
+      lines.getAllByRole("columnheader").map((th) => th.textContent),
+    ).toEqual([
+      "STT",
+      "Tên công việc",
+      "ĐVT",
+      "SL",
+      "% VAT",
+      "Đơn giá",
+      "Thành tiền",
+      "Giảm",
+      "Tổng thành",
+    ]);
     expect(lines.queryByText("KHTT")).toBeNull();
     expect(lines.getByText("2.144.000")).toBeTruthy();
-    expect(lines.getByText("1.800.000")).toBeTruthy();
+    expect(lines.queryByText("1.800.000")).toBeNull();
     const adjust = within(screen.getByTestId("print-settlement-adjustments"));
     expect(adjust.getByText("10,00%")).toBeTruthy();
     expect(adjust.getByText("500.000")).toBeTruthy();

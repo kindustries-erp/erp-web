@@ -15,6 +15,10 @@ export interface V2PageBranchScopeResult {
   scope: V2PageBranchScope | null;
   /** Đang chờ danh sách chi nhánh để đọc `?branch=`. */
   pending: boolean;
+  /** `?branch=` không dùng được: không có chi nhánh đó, hoặc chưa tải được danh sách. Trang phải dừng lại. */
+  invalid: "notFound" | "loadError" | null;
+  /** Tải lại danh sách chi nhánh. */
+  retry: () => void;
   /** Người dùng bị giới hạn chi nhánh theo quyền: không bỏ khóa được. */
   locked: boolean;
   /** Các chi nhánh người dùng được cấp, khi quyền cho nhiều hơn một: để đổi chi nhánh tại chỗ. */
@@ -24,7 +28,7 @@ export interface V2PageBranchScopeResult {
 }
 
 /**
- * Chi nhánh của trang dùng chung bảng: đọc `?branch=` (ví dụ `ĐT02` khi mở từ nhóm Đào Trí)
+ * Chi nhánh của trang dùng chung bảng: đọc `?branch=` (ví dụ `dao-tri` khi mở từ nhóm Đào Trí)
  * và phạm vi chi nhánh trong quyền trên `collection`. `collection` trống thì trang không khóa.
  */
 export function useV2PageBranchScope(
@@ -64,9 +68,13 @@ export function useV2PageBranchScope(
     (branchId: string) => setParam(branchId),
     [setParam],
   );
+  const pending = wantsBranches && !!param && branches.isPending;
+  const unresolved = !!collection && !!param && !pending && !scope;
   return {
     scope,
-    pending: wantsBranches && !!param && branches.isPending,
+    pending,
+    invalid: !unresolved ? null : branches.isError ? "loadError" : "notFound",
+    retry: () => void branches.refetch(),
     locked: allowed.length > 0,
     options,
     select,

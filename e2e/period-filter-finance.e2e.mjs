@@ -1,9 +1,9 @@
-// E2E nút lọc Kỳ của Sao kê & sổ quỹ, Hóa đơn và drawer đối chiếu sao kê (KINDU-6971), trên API thật.
-// Số dòng và tổng tiền so với SQL đọc riêng. Chỉ đọc và tải file, không sửa chứng từ; cấu hình bảng của
+// E2E nút lọc Kỳ của Sao kê & sổ quỹ, Hóa đơn và ngăn đối soát sao kê (KINDU-6971), trên API thật.
+// Số dòng và tổng tiền so với SQL đọc riêng. Chỉ đọc, không sửa chứng từ; cấu hình bảng của
 // tài khoản thử được trả lại ở cuối. Chỉ demo/dev, KHÔNG production.
 // Trả về trang lưu đồ e2e/.artifacts/period-filter-finance/index.html.
 // Cấu hình: E2E_WEB_URL, E2E_API_URL, E2E_PASSWORD (bắt buộc), E2E_CHROME_PATH.
-import { readFileSync, rmSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import {
   apiCall,
@@ -16,15 +16,14 @@ import {
 } from "./file-attachments-helpers.mjs";
 import { createFlowPage, newSharpPage } from "./flow-page.mjs";
 import { FLOWS } from "./period-filter-finance.flows.mjs";
-import { readBook } from "./reconciliation-workbook-helpers.mjs";
 
 const flow = createFlowPage({
   root: SHOTS,
   name: "period-filter-finance",
-  title: "Chọn Kỳ ở Sao kê, Hóa đơn và file đối chiếu",
+  title: "Chọn Kỳ ở Sao kê, Hóa đơn và đối soát",
   web: WEB,
   flows: FLOWS,
-  dataNote: "Chỉ xem và tải file, không sửa dữ liệu.",
+  dataNote: "Chỉ xem, không sửa dữ liệu.",
   checker: makeChecker(),
 });
 if (flow.rebuild) process.exit(await flow.finish());
@@ -166,38 +165,6 @@ const openMonths = async (trigger, month) => {
     await pop().getByRole("button", { name: "Năm trước" }).click();
   return pop().getByRole("button", { name: month.button, exact: true });
 };
-const download = async (path, button) => {
-  const request = page.waitForRequest(
-    (r) => r.method() === "POST" && new URL(r.url()).pathname === path,
-  );
-  const [file, sent] = await Promise.all([
-    page.waitForEvent("download", { timeout: 60000 }),
-    request,
-    button.click(),
-  ]);
-  const target = `${SHOTS}period-filter-finance-tai-ve.xlsx`;
-  await file.saveAs(target);
-  const wb = await readBook(target);
-  rmSync(target);
-  return { wb, sent: sent.postDataJSON(), name: file.suggestedFilename() };
-};
-const iso = (value) =>
-  value instanceof Date
-    ? value.toISOString().slice(0, 10)
-    : String(value ?? "").slice(0, 10);
-/** Các hàng dữ liệu có ngày ở cột 2: mã chứng từ và ngày. */
-const dated = (wb, sheet) => {
-  const out = new Map();
-  wb.getWorksheet(sheet).eachRow((row) => {
-    const day = iso(row.getCell(2).value);
-    if (/^\d{4}-\d\d-\d\d$/.test(day))
-      out.set(String(row.getCell(1).value), day);
-  });
-  return out;
-};
-const within = (rows, { from, to }) =>
-  [...rows.values()].every((day) => day >= from && day <= to);
-
 try {
   for (const id of TABLES) await setPrefs(id, EMPTY);
   page = await newSharpPage(session.browser, session.page);
@@ -374,58 +341,63 @@ try {
     `${res.count} và ${outNow.count} hóa đơn`,
   );
 
-  // ---------- C. Drawer đối chiếu sao kê ----------
+  // ---------- C. Mở đối soát theo kỳ ----------
   part = "C";
-  const excel = () => page.getByRole("button", { name: "Tải file Excel" });
+  const inDrawer = (name) =>
+    page.getByRole("dialog").getByRole("button", { name });
   const openDrawer = async () => {
     await goto("/cashflow-management?tab=bank")();
     await pinned("periodDate").waitFor();
     await page.getByTestId("cashflow-actions-menu").click();
-    await page.getByRole("button", { name: "Đối chiếu" }).last().click();
+    await page
+      .getByText("Đối soát với hóa đơn", { exact: true })
+      .last()
+      .click();
+    await inDrawer(/^Tháng trước/).waitFor();
   };
-  const month = page
-    .getByRole("dialog")
-    .getByRole("button", { name: /^Kỳ: Tháng/ });
+  /** Bấm `button`, trả kỳ của trang vừa mở và số dòng tiền của kỳ đó trong phiên. */
+  const openRecon = async (button) => {
+    const next = page.context().waitForEvent("page");
+    await button.click();
+    const tab = await next;
+    const view = await tab.waitForResponse(
+      (r) =>
+        r.request().method() === "POST" &&
+        new URL(r.url()).pathname.endsWith("/reconciliation/web-sessions"),
+      { timeout: 60000 },
+    );
+    const body = await view.json();
+    const { dateFrom: from, dateTo: to, sources } = body.data ?? body;
+    await tab.close();
+    return {
+      from,
+      to,
+      count: sources.filter((s) => s.date >= from && s.date <= to).length,
+    };
+  };
+  const text = (day) => day.split("-").reverse().join("/");
+  const same = (opened, month, count) =>
+    opened.from === month.from &&
+    opened.to === month.to &&
+    opened.count === count;
   await openDrawer();
-  await month.waitFor();
   await mask();
-  check(
-    "Đối chiếu sao kê: chọn sẵn Theo tháng, tháng này",
-    (await month.getAttribute("aria-label"))?.includes(NOW.label) ||
-      (await month.innerText()).includes(NOW.label),
-  );
-  const drawerMonth = await openMonths(month, LAST);
   await flow.shot(page, "C", "month", [
-    [month, "Bấm ô tháng"],
-    [drawerMonth, `Chọn ${LAST.button}`],
+    [inDrawer(/^Tháng trước/), "Bấm Tháng trước"],
   ]);
-  await drawerMonth.click();
-  await page.getByText(/^File lấy dữ liệu từ/).waitFor();
-  await flow.shot(page, "C", "month", [[excel(), "Bấm Tải file Excel"]]);
-  const EXPORT = "/api/v2/netoff-flow-finance/reconciliation/export";
-  const whole = await download(EXPORT, excel());
-  const wholeRows = dated(whole.wb, "Đối chiếu");
+  const whole = await openRecon(inDrawer(/^Tháng trước/));
   check(
-    "File đối chiếu sao kê: đúng trọn tháng, đủ số giao dịch",
-    whole.sent.dateFrom === LAST.from &&
-      whole.sent.dateTo === LAST.to &&
-      within(wholeRows, LAST) &&
-      wholeRows.size === cashLast.count,
-    `${wholeRows.size} và ${cashLast.count} giao dịch`,
+    "Đối soát sao kê, Tháng trước: đúng trọn tháng, đủ số giao dịch",
+    same(whole, LAST, cashLast.count),
+    `${whole.from} ${whole.to}: ${whole.count} và ${cashLast.count} giao dịch`,
   );
 
   await openDrawer();
+  await inDrawer(/^Kỳ khác/).click();
   const custom = page.getByRole("tab", { name: "Tùy chỉnh" });
-  await custom.waitFor();
-  await mask();
-  await flow.shot(page, "C", "custom", [[custom, "Bấm Tùy chỉnh"]]);
   await custom.click();
+  await mask();
   const range = page.getByRole("button", { name: "Khoảng ngày" });
-  const text = (day) => day.split("-").reverse().join("/");
-  check(
-    "Đối chiếu sao kê, Tùy chỉnh: điền sẵn khoảng của tháng đang chọn",
-    (await range.innerText()).includes(`${text(NOW.from)} đến ${text(NOW.to)}`),
-  );
   await range.click();
   const day = (n) =>
     page
@@ -435,24 +407,34 @@ try {
       .first();
   await day(15).waitFor();
   await flow.shot(page, "C", "custom", [
-    [range, "Bấm ô khoảng ngày"],
+    [custom, "Bấm Kỳ khác, chọn Tùy chỉnh"],
+    [day(1), "Chọn ngày đầu"],
+  ]);
+  await day(1).click();
+  // Chọn ngày đầu xong lịch đóng, mở lại để chọn ngày cuối.
+  await range.click();
+  await day(15).waitFor();
+  await flow.shot(page, "C", "custom", [
+    [range, "Bấm lại ô khoảng ngày"],
     [day(15), "Chọn ngày cuối, ở đây là ngày 15"],
   ]);
   await day(15).click();
   const half = { from: NOW.from, to: `${NOW.from.slice(0, 8)}15` };
-  await page
-    .getByText(`File lấy dữ liệu từ ${text(half.from)} đến ${text(half.to)}`)
-    .waitFor();
-  const finance = await download(EXPORT, excel());
-  const rows = dated(finance.wb, "Đối chiếu");
+  check(
+    "Tùy chỉnh: ô khoảng ngày hiện đúng hai ngày vừa chọn",
+    (await range.innerText()).includes(
+      `${text(half.from)} đến ${text(half.to)}`,
+    ),
+    await range.innerText(),
+  );
+  const open = inDrawer("Mở");
+  await flow.shot(page, "C", "custom", [[open, "Bấm Mở"]]);
+  const part15 = await openRecon(open);
   const halfSql = await cashSql(half);
   check(
-    "File đối chiếu sao kê: chỉ có giao dịch trong khoảng ngày, đủ số giao dịch",
-    finance.sent.dateFrom === half.from &&
-      finance.sent.dateTo === half.to &&
-      within(rows, half) &&
-      rows.size === halfSql.count,
-    `${rows.size} và ${halfSql.count} giao dịch`,
+    "Đối soát sao kê, Tùy chỉnh: chỉ giao dịch trong khoảng ngày, đủ số giao dịch",
+    same(part15, half, halfSql.count),
+    `${part15.count} và ${halfSql.count} giao dịch`,
   );
 
   // ---------- Điện thoại ----------
@@ -475,17 +457,16 @@ try {
   }
   part = "C";
   await openDrawer();
-  await month.waitFor();
+  await inDrawer(/^Kỳ khác/).click();
   await page.waitForTimeout(600);
   const boxes = await Promise.all(
-    [page.getByRole("tab", { name: "Tùy chỉnh" }), month, excel()].map((x) =>
-      x.boundingBox(),
+    [/^Tháng này/, /^Tháng trước/, /^Cả năm/, /^Kỳ khác/, "Mở"].map((name) =>
+      inDrawer(name).boundingBox(),
     ),
   );
   check(
-    "Điện thoại: hai nút, ô tháng và nút tải xếp dọc, không đè nhau",
-    boxes.every((b) => b.x >= 0 && b.x + b.width <= 390) &&
-      boxes.every((b, i) => !i || b.y >= boxes[i - 1].y + boxes[i - 1].height),
+    "Điện thoại: các nút chọn kỳ nằm gọn trong màn hình",
+    boxes.every((b) => b.x >= 0 && b.x + b.width <= 390),
   );
   part = "A";
   check("Không có lỗi JavaScript", errors.length === 0, errors.join(" | "));
