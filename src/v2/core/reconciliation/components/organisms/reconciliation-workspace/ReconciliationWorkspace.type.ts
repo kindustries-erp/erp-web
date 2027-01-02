@@ -39,6 +39,7 @@ export interface ReconciliationWorkspaceProps
       | "onOpenLink"
       | "onRemoveRow"
       | "onAcceptSuggestion"
+      | "onAdd"
       | "editedRowIds"
       | "getRowMenu"
       | "renderRowCard"
@@ -61,6 +62,10 @@ export interface ReconciliationWorkspaceProps
   moved: number;
   /** Đọc lại phiên khi nháp đã đổi ở nơi khác. */
   onReload: () => void;
+  /** Các mục ghép chứng từ ở bảng hướng dẫn, chữ ở `guide.topics.<tên>`. */
+  guideTopics: readonly string[];
+  /** Trang có ô do chứng từ khác giữ. */
+  hasLocks?: boolean;
   /** Nút về cách xem của riêng module. */
   tools?: React.ReactNode;
 }

@@ -9,10 +9,10 @@ import {
   useV2PermissionChecker,
   type V2PermissionRequirement,
 } from "@/v2/shared/hooks/useV2HasPermission";
+import { useV2BranchRestriction } from "@/v2/shared/hooks/useV2BranchRestriction";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { pickReadableResource } from "@/v2/shared/utils/v2PermissionCheck";
 import { isAdminEmail } from "@/v2/shared/utils/v2AdminEmail";
-import { restrictedV2BranchIds } from "@/v2/shared/utils/v2PageBranchScope";
 import { v2BranchOptionsApi } from "@/v2/shared/api/v2BranchOptionsApi";
 import {
   hasBranchRestrictedGrant,
@@ -114,11 +114,7 @@ export function useV2ShellNavSections(): V2SidebarSectionData[] {
   const hasLanding =
     resolveLandingPage(permissions ?? [], employeeEmail) === "home";
 
-  const isBranchRestricted = useCallback(
-    (collection: string) =>
-      restrictedV2BranchIds(permissions ?? [], collection).length > 0,
-    [permissions],
-  );
+  const isBranchRestricted = useV2BranchRestriction();
 
   // Người bị giới hạn chi nhánh chỉ thấy mục của nhóm chi nhánh mình; người khác không cần tải danh sách.
   const branches = useQuery({

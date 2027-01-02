@@ -172,6 +172,29 @@ try {
     tabs.join(),
   );
 
+  const zones = await sheet.locator("th[data-zone]").allInnerTexts();
+  const legend = await sheet.getByRole("note").innerText();
+  const guide = sheet.getByRole("button", { name: "Hướng dẫn", exact: true });
+  await flow.shot(sheet, "A", "fill", [
+    [sheet.locator('th[data-zone="fill"]'), "Điền ở các cột nền vàng này"],
+    [guide, "Bấm Hướng dẫn để xem từng cột và cách ghép"],
+  ]);
+  await guide.click();
+  const help = sheet.getByRole("dialog");
+  await help.waitFor();
+  const helpText = await help.innerText();
+  await sheet.keyboard.press("Escape");
+  await help.waitFor({ state: "hidden" });
+  flow.check(
+    "A",
+    "Cột điền liền một khu vực, có chú thích màu và bảng hướng dẫn; Ghi chú riêng ẩn sẵn",
+    zones.filter((z) => z.includes("ĐIỀN Ở ĐÂY")).length === 1 &&
+      legend.includes("Điền được") &&
+      helpText.includes("Một khoản trả bằng nhiều sao kê") &&
+      (await cell(customer, "memo").count()) === 0,
+    zones.join(" | "),
+  );
+
   const stuck = await keyboardTour(sheet);
   flow.check(
     "A",
@@ -393,7 +416,7 @@ try {
     all === 2 &&
       onlyCustomer === 1 &&
       (await bar2.innerText()).includes("1 / 2 hàng") &&
-      heads === 3 &&
+      heads === 4 &&
       totalCell.includes(vnd(due.customer)) &&
       !totalCell.includes(vnd(due.customer + due.insurer)),
     (await bar2.innerText()).replace(/\s+/g, " "),
@@ -419,17 +442,19 @@ try {
   await hide.click();
   await sheet.reload();
   await sheet.getByRole("table", { name: "Đối soát" }).waitFor();
-  const hiddenButton = sheet.getByRole("button", { name: /^Cột \(ẩn 1\)/ });
+  const hiddenButton = sheet.getByRole("button", { name: /^Cột \(ẩn 2\)/ });
   await hiddenButton.waitFor();
   const gone = (await cell(insurer, "plate").count()) === 0;
   await hiddenButton.click();
   const columnPanel = popup();
   const showPlate = columnPanel.getByText("Biển số", { exact: true });
+  await showPlate.scrollIntoViewIfNeeded();
   await flow.shot(sheet, "D", "columns", [
     [hiddenButton, "Nút Cột cho biết đang ẩn mấy cột"],
     [showPlate, "Bấm để hiện lại, kéo để đổi chỗ"],
   ]);
   await showPlate.click();
+  await columnPanel.getByText("Ghi chú riêng", { exact: true }).click();
   await press("Escape");
   flow.check(
     "D",

@@ -1,5 +1,8 @@
 import * as React from "react";
-import { CASHFLOW_SOURCE_RESOURCE } from "@/v2/core/cashflow-vouchers";
+import {
+  CASHFLOW_SOURCE_RESOURCE,
+  useFinanceReconciliationAccess,
+} from "@/v2/core/cashflow-vouchers";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { useV2PermissionChecker } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
@@ -65,6 +68,7 @@ export function useCashflowManagementTableConfig({
     [branchOptions, openDetail, t, views],
   );
 
+  const canReconcile = useFinanceReconciliationAccess();
   const canReadInvoices = can({
     collection: V2ErpResource.INVOICES,
     action: V2ErpAction.READ,
@@ -99,17 +103,17 @@ export function useCashflowManagementTableConfig({
           action: V2ErpAction.UPDATE,
         }),
         canReadInvoices,
-        canReconcile: canReadInvoices,
+        canReconcile: canReconcile(sourceType),
         onOpenDetail: (row, options) => openDetail(row.id, options),
         onOpenMiniView,
         onCopyCode,
         onOpenExport: () => openPanel("export"),
-        onOpenReconcile: canReadInvoices
+        onOpenReconcile: canReconcile(sourceType)
           ? () => openPanel("reconcile")
           : undefined,
       });
     return { BANK: build("BANK"), CASH: build("CASH") };
-  }, [can, canReadInvoices, openDetail, openPanel, showToast, t]);
+  }, [can, canReadInvoices, canReconcile, openDetail, openPanel, showToast, t]);
 
   return { columnsBySource, rowActionsBySource };
 }

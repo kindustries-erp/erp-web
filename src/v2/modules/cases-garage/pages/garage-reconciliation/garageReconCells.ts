@@ -69,6 +69,13 @@ export function createGarageReconCells(input: Input) {
       value: String(record.base[key] ?? "") || k("page.blank"),
     });
 
+  /** Vì sao ô ở cột điền lại khóa. */
+  const closedReason = (record: GarageReconRecord, key: string) => {
+    if (isIdentityKey(key)) return record.added ? null : "addedOnly";
+    if (!isDraftKey(key)) return null;
+    return isLinkKey(key) ? "right" : "hasVoucher";
+  };
+
   const describeCell = (
     rowId: string,
     key: string,
@@ -113,6 +120,14 @@ export function createGarageReconCells(input: Input) {
       }
       if (filled) {
         return { filled, changed, flow, plain: key === GARAGE_RECON_MEMO_KEY };
+      }
+      const closed = canFill && closedReason(record, key);
+      if (closed) {
+        return {
+          flow,
+          hint: k(`page.closed.${closed}`),
+          link: isLinked(key, value),
+        };
       }
     }
     if (flow) return { flow };

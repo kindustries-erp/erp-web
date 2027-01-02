@@ -79,7 +79,7 @@ export const invoicesFinanceApi = {
     return data.data;
   },
 
-  /** Gán hoặc bỏ phân loại cho nhiều hóa đơn */
+  /** Gán hoặc bỏ mục đích cho nhiều hóa đơn */
   bulkSetCategory: async (
     ids: string[],
     categoryId: string | null,

@@ -17,6 +17,7 @@ import {
 } from "@/v2/shared/components/molecules/v2-radio-card-group";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import "../../cashflowManagement.locale";
+import { usePurposeAccountsQuery } from "../../api/queries/usePurposeAccountsQuery";
 import { purposeOptionsFor } from "../../components/helpers/cashflowPurposeOptions";
 import { CashflowVoucherFormOwn } from "./CashflowVoucherForm.own";
 import type { CashflowVoucherFormMainProps } from "./CashflowVoucherForm.type";
@@ -37,6 +38,7 @@ export const CashflowVoucherFormMain: React.FC<
 }) => {
   const { t } = useV2Translation();
   const k = (key: string) => t(`v2.cashflowManagement.voucherForm.${key}`);
+  const accounts = usePurposeAccountsQuery();
   const base = disabled || locked;
   const required = (field: typeof errorField) =>
     errorField === field ? k("required") : undefined;
@@ -124,7 +126,7 @@ export const CashflowVoucherFormMain: React.FC<
           >
             <V2Combobox
               aria-label={purposeLabel}
-              options={purposeOptionsFor(form.direction, t)}
+              options={purposeOptionsFor(form.direction, t, accounts.data)}
               value={form.purpose}
               onValueChange={(purpose) => onChange({ purpose })}
               disabled={disabled}

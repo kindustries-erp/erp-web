@@ -4,7 +4,12 @@ import type { SheetGridCellView } from "../../../domain/types/sheetGrid.types";
 import { SheetGridCellContent } from "./SheetGridCellContent";
 
 const setup = (cell: SheetGridCellView, text = "") => {
-  const calls = { onOpenLink: vi.fn(), onRemove: vi.fn(), onAccept: vi.fn() };
+  const calls = {
+    onOpenLink: vi.fn(),
+    onRemove: vi.fn(),
+    onAccept: vi.fn(),
+    onAdd: vi.fn(),
+  };
   const view = render(
     <SheetGridCellContent
       column={{ key: "a", header: "A", width: 100, format: "text" }}
@@ -46,5 +51,22 @@ describe("SheetGridCellContent", () => {
     setup({ repeat: "code" }, "BNK-1");
     expect(screen.getByText("↳ BNK-1")).toBeInTheDocument();
     expect(setup({ repeat: "blank" }, "x").container).toBeEmptyDOMElement();
+  });
+
+  it("nút thêm chứng từ; hết tiền thì mờ nhưng vẫn bấm được để xem lý do", () => {
+    const cell = { editable: true, link: true };
+    const first = setup({ ...cell, add: { label: "Thêm, còn 4" } }, "HD1");
+    fireEvent.click(screen.getByRole("button", { name: "Thêm, còn 4" }));
+    expect(first.onAdd).toHaveBeenCalledTimes(1);
+    first.unmount();
+    const full = setup(
+      { ...cell, add: { label: "Hết tiền", disabled: true } },
+      "HD1",
+    );
+    const button = screen.getByRole("button", { name: "Hết tiền" });
+    expect(button).toHaveAttribute("aria-disabled", "true");
+    expect(button).toHaveAttribute("title", "Hết tiền");
+    fireEvent.click(button);
+    expect(full.onAdd).toHaveBeenCalledTimes(1);
   });
 });

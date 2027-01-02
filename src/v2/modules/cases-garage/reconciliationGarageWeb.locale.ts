@@ -20,7 +20,40 @@ export const reconciliationGarageWebLocale = {
       conflictWarning:
         "{{count}} dòng có thay đổi trên hệ thống sau khi lấy số liệu, dễ tạo trùng.",
     },
+    guide: {
+      topics: {
+        sameDocument: {
+          title: "Một sao kê hoặc hóa đơn dùng cho nhiều khoản",
+          body: "Chọn cùng mã đó ở từng hàng. Cột Còn lại ở sheet Sao kê, Hóa đơn cho biết còn bao nhiêu.",
+        },
+        manyPayments: {
+          title: "Một khoản trả bằng nhiều sao kê",
+          body: "Bấm Thêm hàng, chọn cùng mã phiếu và hạng mục, rồi điền sao kê thứ hai. Mỗi hàng là một phiếu thu chi.",
+        },
+        replace: {
+          title: "Đổi hoặc gỡ chứng từ đã ghi",
+          body: "Bấm đúp vào mã sao kê hoặc mã hóa đơn. Ô đã có phiếu thu chi thì ngày, số tiền, phương thức chỉ sửa được trong phiếu dịch vụ.",
+        },
+      },
+    },
     page: {
+      hints: {
+        caseCode: "Mã phiếu dịch vụ. Chỉ điền ở hàng vừa thêm.",
+        category: "Khoản thu hay chi nào của phiếu. Chỉ điền ở hàng vừa thêm.",
+        party: "Người trả hoặc nhận tiền. Chỉ điền ở hàng vừa thêm.",
+        newDate: "Ngày thu chi. Chỉ điền khi khoản này chưa có phiếu thu chi.",
+        newAmount: "Số tiền của phiếu thu chi sẽ tạo.",
+        newMethod: "Tiền mặt, chuyển khoản hoặc cách khác, của phiếu sẽ tạo.",
+        statementCode: "Chọn sao kê có khoản tiền này.",
+        invoiceCode: "Chọn hóa đơn của khoản này.",
+        note: "Ghi chú của phiếu thu chi sẽ tạo.",
+        memo: "Ghi chú của riêng người đối soát, chỉ nằm trong nháp.",
+      },
+      closed: {
+        hasVoucher: "Khoản này đã có phiếu thu chi, sửa trong phiếu dịch vụ",
+        addedOnly: "Chỉ điền ở hàng vừa thêm",
+        right: "Cần thêm quyền để điền ô này",
+      },
       title: "Đối soát garage",
       titleCase: "Đối soát phiếu",
       noScopeHint:
@@ -83,7 +116,41 @@ export const reconciliationGarageWebLocale = {
       conflictWarning:
         "{{count}} rows changed in the system after the data was loaded and may be duplicated.",
     },
+    guide: {
+      topics: {
+        sameDocument: {
+          title: "One statement line or invoice for several items",
+          body: "Pick the same code on each row. The Remaining column on the statement and invoice sheets shows what is left.",
+        },
+        manyPayments: {
+          title: "One item paid by several statement lines",
+          body: "Press Add row, pick the same case and item, then fill in the second statement line. Each row is one voucher.",
+        },
+        replace: {
+          title: "Change or unlink a saved document",
+          body: "Double-click the statement or invoice code. Once a voucher exists, its date, amount and method can only be edited in the service case.",
+        },
+      },
+    },
     page: {
+      hints: {
+        caseCode: "Service case code. Only on a row you added.",
+        category: "Which income or cost of the case. Only on a row you added.",
+        party: "Who pays or receives the money. Only on a row you added.",
+        newDate: "Voucher date. Only while this item has no voucher.",
+        newAmount: "Amount of the voucher to be created.",
+        newMethod: "Cash, transfer or other, for the voucher to be created.",
+        statementCode: "Pick the statement line with this money.",
+        invoiceCode: "Pick the invoice of this item.",
+        note: "Note of the voucher to be created.",
+        memo: "Your own note, kept in the draft only.",
+      },
+      closed: {
+        hasVoucher:
+          "This item already has a voucher; edit it in the service case",
+        addedOnly: "Only on a row you added",
+        right: "You need more rights to fill this cell",
+      },
       title: "Garage reconciliation",
       titleCase: "Reconcile case",
       noScopeHint:

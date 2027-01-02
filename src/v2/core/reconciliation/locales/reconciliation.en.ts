@@ -39,6 +39,8 @@ export const reconciliationEn = {
       partnerId: "Partner",
       classification: "Classification",
       purpose: "Purpose",
+      invoicePurpose: "Invoice purpose",
+      invoiceNote: "Invoice note",
       branchIds: "Branch",
       note: "Note",
     },
@@ -176,7 +178,33 @@ export const reconciliationEn = {
       removedRow: "Row removed from file",
     },
   },
+  branchGate: {
+    title: "Only head office accounting can reconcile",
+    description:
+      "Reconciliation needs the documents of every branch. This account only sees some branches.",
+  },
+  legend: {
+    fill: "Editable",
+    changed: "Edited, not saved",
+    plain: "View only or already saved",
+    locked: "Held by another document",
+    lookup: "This sheet is view only. Fill in on",
+    or: "or",
+  },
+  guide: {
+    button: "Guide",
+    title: "Guide: {{sheet}} sheet",
+    fields: "Which columns to fill",
+    draftOnly: "Draft only",
+    optional:
+      "No column is required. A blank cell is left as it is in the system.",
+  },
   sheetGrid: {
+    zones: {
+      info: "Information, view only",
+      fill: "FILL IN HERE",
+      calc: "Calculated, view only",
+    },
     cellInput: "Cell content",
     readOnlyCell: "Read-only cell",
     inputHint: "Type a value; money cells accept sums such as =1200000+300000",

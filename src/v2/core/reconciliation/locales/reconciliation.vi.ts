@@ -39,6 +39,8 @@ export const reconciliationVi = {
       partnerId: "Đối tác",
       classification: "Phân loại",
       purpose: "Mục đích",
+      invoicePurpose: "Mục đích hóa đơn",
+      invoiceNote: "Ghi chú hóa đơn",
       branchIds: "Chi nhánh",
       note: "Ghi chú",
     },
@@ -176,7 +178,33 @@ export const reconciliationVi = {
       removedRow: "Dòng đã xóa khỏi file",
     },
   },
+  branchGate: {
+    title: "Chỉ kế toán tổng đối soát được",
+    description:
+      "Đối soát cần đủ chứng từ của mọi chi nhánh. Tài khoản này chỉ được xem một số chi nhánh.",
+  },
+  legend: {
+    fill: "Điền được",
+    changed: "Đã sửa, chưa ghi",
+    plain: "Chỉ xem hoặc đã ghi",
+    locked: "Chứng từ khác giữ",
+    lookup: "Sheet này chỉ để xem. Điền ở sheet",
+    or: "hoặc",
+  },
+  guide: {
+    button: "Hướng dẫn",
+    title: "Hướng dẫn: sheet {{sheet}}",
+    fields: "Điền cột nào",
+    draftOnly: "Chỉ lưu nháp",
+    optional:
+      "Không cột nào bắt buộc. Để trống là chưa xử lý, hệ thống giữ nguyên.",
+  },
   sheetGrid: {
+    zones: {
+      info: "Thông tin, chỉ xem",
+      fill: "ĐIỀN Ở ĐÂY",
+      calc: "Tự tính, chỉ xem",
+    },
     cellInput: "Nội dung ô",
     readOnlyCell: "Ô chỉ xem",
     inputHint: "Gõ giá trị; ô tiền nhận phép tính, vd. =1200000+300000",

@@ -7,6 +7,8 @@ import {
 import { ColumnValueType } from "@/v2/shared/types/v2-table";
 import { describeSuggestedAccounting } from "@/v2/core/posting-rules";
 import {
+  INVOICE_PURPOSE_GROUPS,
+  invoicePurposeGroupKey,
   resolveInvoiceBranchLabels,
   type InvoiceDirection,
   type InvoiceRow,
@@ -42,7 +44,7 @@ export const getBaseInvoiceColumns = (
     getPdfStatusColumn(t),
     {
       key: "category",
-      ...headerFilter(t("v2.invoices.columns.category", "Phân loại"), {
+      ...headerFilter(t("v2.invoices.columns.category", "Mục đích"), {
         showBlankOption: true,
       }),
       size: 180,
@@ -50,6 +52,25 @@ export const getBaseInvoiceColumns = (
       cell: (row) => (
         <V2Text as="span" variant="body-sm" truncate>
           {row.categoryName || "—"}
+        </V2Text>
+      ),
+    },
+    {
+      key: "categoryGroup",
+      ...headerFilter.select(
+        t("v2.invoices.columns.categoryGroup", "Phân loại"),
+        INVOICE_PURPOSE_GROUPS.map((value) => ({
+          value,
+          label: t(invoicePurposeGroupKey(value)),
+        })),
+      ),
+      size: 150,
+      mobileSlot: "meta",
+      cell: (row) => (
+        <V2Text as="span" variant="body-sm" truncate>
+          {row.categoryGroup
+            ? t(invoicePurposeGroupKey(row.categoryGroup))
+            : "—"}
         </V2Text>
       ),
     },

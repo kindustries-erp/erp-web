@@ -1,5 +1,5 @@
 import type * as React from "react";
-import { ArrowUpRight, Check, Lock, X } from "lucide-react";
+import { Check, Lock, X } from "lucide-react";
 import { V2Badge, V2Button, V2Text } from "@/v2/shared/components";
 import { cn } from "@/v2/shared/utils/cn";
 import type {
@@ -7,8 +7,8 @@ import type {
   SheetGridColumn,
   SheetGridValue,
 } from "../../../domain/types/sheetGrid.types";
-import { useReconciliationText } from "../../../hooks/useReconciliationText";
 import { SHEET_FLOW_CLASS, signedFlow } from "./SheetGrid.styles";
+import { SheetGridCellButtons } from "./SheetGridCellButtons";
 
 export interface SheetGridCellContentProps {
   column: SheetGridColumn;
@@ -19,6 +19,7 @@ export interface SheetGridCellContentProps {
   onOpenLink: (event: React.MouseEvent) => void;
   onRemove: () => void;
   onAccept: () => void;
+  onAdd: () => void;
 }
 
 const stop = (event: React.MouseEvent) => event.stopPropagation();
@@ -32,8 +33,8 @@ export const SheetGridCellContent: React.FC<SheetGridCellContentProps> = ({
   onOpenLink,
   onRemove,
   onAccept,
+  onAdd,
 }) => {
-  const k = useReconciliationText();
   if (cell?.repeat) {
     return cell.repeat === "code" ? (
       <V2Text as="span" variant="body-sm" color="muted" truncate>
@@ -121,7 +122,7 @@ export const SheetGridCellContent: React.FC<SheetGridCellContentProps> = ({
         variant="body-sm"
         className={cn(
           "block truncate",
-          opensLink && "pr-5",
+          opensLink && (cell?.add ? "pr-11" : "pr-5"),
           !text && "text-muted-foreground",
           flow && SHEET_FLOW_CLASS[flow],
           cell?.flow && "font-semibold",
@@ -132,19 +133,12 @@ export const SheetGridCellContent: React.FC<SheetGridCellContentProps> = ({
         {text || cell?.placeholder}
       </V2Text>
       {opensLink && (
-        // Ô vừa sửa được vừa là liên kết: bấm ô để chọn, bấm đúp để đổi, bấm nút này để mở chứng từ.
-        <V2Button
-          variant="ghost"
-          size="icon-xs"
-          tabIndex={-1}
-          aria-label={k("sheetGrid.openLink", { code: text })}
-          title={k("sheetGrid.openLink", { code: text })}
-          onClick={onOpenLink}
-          onDoubleClick={stop}
-          className="absolute right-0.5 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground"
-        >
-          <ArrowUpRight aria-hidden className="h-3.5 w-3.5" />
-        </V2Button>
+        <SheetGridCellButtons
+          code={text}
+          add={cell?.add}
+          onAdd={onAdd}
+          onOpenLink={onOpenLink}
+        />
       )}
     </>
   );

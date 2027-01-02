@@ -158,6 +158,7 @@ describe("buildInvoiceColumns", () => {
       "taxCode",
       "pdfStatus",
       "category",
+      "categoryGroup",
       "accounting",
       "totalAmount",
       "adjustmentAmount",

@@ -31,6 +31,20 @@ export interface FinanceReconFieldDraft {
   field: FinanceReconField;
   value: string | null;
 }
+/** Ô của hóa đơn sửa được. Tên khác ô của dòng tiền để nháp tự cho biết sửa chứng từ nào. */
+export const FINANCE_RECON_INVOICE_FIELDS = [
+  "invoicePurpose",
+  "invoiceNote",
+] as const;
+export type FinanceReconInvoiceField =
+  (typeof FINANCE_RECON_INVOICE_FIELDS)[number];
+export interface FinanceReconInvoiceDraft {
+  id: string;
+  kind: "INVOICE";
+  invoiceId: string;
+  field: FinanceReconInvoiceField;
+  value: string | null;
+}
 /** Ghi chú riêng của người đối soát, không ghi vào hệ thống. */
 export interface FinanceReconMemoDraft {
   id: string;
@@ -40,6 +54,7 @@ export interface FinanceReconMemoDraft {
 export type FinanceReconDraftRow =
   | FinanceReconLinkDraft
   | FinanceReconFieldDraft
+  | FinanceReconInvoiceDraft
   | FinanceReconMemoDraft;
 
 export interface FinanceReconSource {
@@ -76,6 +91,9 @@ export interface FinanceReconInvoice {
   elsewhere: number;
   /** `false`: hóa đơn điều chỉnh chờ ghép, chưa cấn được. */
   usable: boolean;
+  /** Mục đích (id danh mục hóa đơn) và ghi chú của hóa đơn. */
+  purposeId: string | null;
+  note: string | null;
 }
 
 export interface FinanceReconPair {

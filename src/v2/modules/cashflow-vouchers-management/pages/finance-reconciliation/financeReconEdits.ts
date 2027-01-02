@@ -13,11 +13,16 @@ import {
   financeLinkRoom,
   rebuildFinance,
   setFinanceField,
+  setFinanceInvoiceField,
   setFinanceLink,
   setFinanceMemo,
 } from "../../domain/financeReconDraft.rule";
 import type { FinanceReconModel } from "../../domain/financeReconModel.rule";
-import { FINANCE_FIELD_COLUMNS, financeTargetKey } from "./financeReconCells";
+import {
+  FINANCE_FIELD_COLUMNS,
+  FINANCE_INVOICE_COLUMNS,
+  financeTargetKey,
+} from "./financeReconCells";
 
 interface Result {
   draft: FinanceReconDraftRow[];
@@ -55,11 +60,14 @@ export function applyFinanceEdits(
       if (amount > room) {
         problems.add(k("page.overAmount", { max: formatNumber(room) }));
       } else next = setFinanceLink(next, model.index, { ...pair, amount });
-    } else if (key === "pairNote" && record.pair) {
-      next = setFinanceLink(next, model.index, {
-        ...record.pair,
-        note: textOf(value),
-      });
+    } else if (record.sheet === "invoice" && key in FINANCE_INVOICE_COLUMNS) {
+      next = setFinanceInvoiceField(
+        next,
+        model,
+        record.invoiceId!,
+        FINANCE_INVOICE_COLUMNS[key],
+        textOf(value),
+      );
     } else if (key in FINANCE_FIELD_COLUMNS && record.sourceId) {
       next = setFinanceField(
         next,

@@ -2,10 +2,12 @@ import type {
   ReconciliationTranslate,
   SheetGridCellView,
   SheetGridEditor,
+  SheetGridOption,
 } from "@/v2/core/reconciliation";
 import { formatNumber } from "@/v2/shared/utils/v2TableFormat";
 import type {
   FinanceReconField,
+  FinanceReconInvoiceField,
   FinanceReconRecord,
 } from "../../domain/financeRecon.type";
 import {
@@ -20,6 +22,8 @@ interface Input {
   model: FinanceReconModel;
   records: ReadonlyMap<string, FinanceReconRecord>;
   canFill: boolean;
+  /** Có quyền sửa hóa đơn: điền được mục đích, ghi chú ở sheet Theo hóa đơn. */
+  canFillInvoice: boolean;
   k: ReconciliationTranslate;
 }
 
@@ -29,8 +33,10 @@ export const FINANCE_FIELD_COLUMNS: Record<string, FinanceReconField> = {
   branch: "branchIds",
   note: "note",
 };
+export const FINANCE_INVOICE_COLUMNS: Record<string, FinanceReconInvoiceField> =
+  { purpose: "invoicePurpose", note: "invoiceNote" };
 /** Cột thuộc về từng cặp cấn trừ; các cột còn lại thuộc chứng từ nên chỉ hiện ở hàng đầu. */
-const PAIR_COLUMNS = new Set(["invoice", "statement", "amount", "pairNote"]);
+const PAIR_COLUMNS = new Set(["invoice", "statement", "amount"]);
 const PAIR_DETAILS = new Set([...PAIR_COLUMNS, "description"]);
 
 /** Cột chọn chứng từ của sheet điền. */
@@ -38,7 +44,8 @@ export const financeTargetKey = (record: FinanceReconRecord) =>
   record.sheet === "statement" ? "invoice" : "statement";
 
 /** Cách hiện và cách điền từng ô của sheet đang xem. */
-export function createFinanceReconCells({ model, records, canFill, k }: Input) {
+export function createFinanceReconCells(input: Input) {
+  const { model, records, canFill, k } = input;
   const { index, draft } = model;
   const beforeEdit = (value: unknown) =>
     k("page.beforeEdit", { value: String(value ?? "") || k("page.blank") });
@@ -79,13 +86,14 @@ export function createFinanceReconCells({ model, records, canFill, k }: Input) {
         ...(isTarget && { link: true, lockedBy: caseCode }),
       };
     }
-    if (!pair && !isTarget) return undefined;
+    if (!canFill) return isTarget && pair ? { link: true } : undefined;
     const closed =
       !pair &&
-      (record.verdict === "pending" ||
-        Boolean(index.sources.get(record.sourceId ?? "")?.loan));
-    if (!canFill || closed)
-      return isTarget && pair ? { link: true } : undefined;
+      (record.verdict === "pending"
+        ? "pending"
+        : index.sources.get(record.sourceId ?? "")?.loan && "loan");
+    if (closed) return { hint: k(`page.closed.${closed}`) };
+    if (!pair && !isTarget) return { hint: k("page.closed.pickFirst") };
     if (!pair) {
       return {
         editable: true,
@@ -94,28 +102,31 @@ export function createFinanceReconCells({ model, records, canFill, k }: Input) {
       };
     }
     const own = draft.get(linkId(pair.sourceId, pair.invoiceId));
-    const before = { amount: pair.saved?.amount, pairNote: pair.saved?.note };
+    const before = pair.saved?.amount;
     const filled =
-      own !== undefined &&
-      (isTarget
-        ? !pair.saved
-        : key === "amount"
-          ? pair.saved?.amount !== pair.amount
-          : (pair.saved?.note ?? null) !== pair.note);
+      own !== undefined && (isTarget ? !pair.saved : before !== pair.amount);
+    const left =
+      record.sheet === "statement"
+        ? model.sourceLeft(index.sources.get(pair.sourceId)!)
+        : model.invoiceLeft(index.invoices.get(pair.invoiceId)!);
     return {
       editable: true,
       filled,
-      plain: !filled && Boolean(pair.saved) && key !== "pairNote",
+      plain: !filled && Boolean(pair.saved),
       // Số đã ghi: dán hay xóa cả vùng thì bỏ qua, chỉ đổi khi chọn đúng một ô.
-      guarded: Boolean(pair.saved) && key !== "pairNote",
+      guarded: Boolean(pair.saved),
       link: isTarget,
+      add: isTarget
+        ? {
+            label: k(`page.${left > 0 ? "addNext" : "addFull"}.${key}`, {
+              left: formatNumber(left),
+            }),
+            disabled: left <= 0,
+          }
+        : undefined,
       changed: filled
         ? beforeEdit(
-            key === "amount" && before.amount !== undefined
-              ? formatNumber(before.amount)
-              : key === "pairNote"
-                ? before.pairNote
-                : null,
+            !isTarget && before !== undefined ? formatNumber(before) : null,
           )
         : undefined,
     };
@@ -131,7 +142,7 @@ export function createFinanceReconCells({ model, records, canFill, k }: Input) {
     const filled = draft.has(fieldId(source.id, field));
     const labels = {
       partnerId: index.partnerLabels.get(source.partnerId ?? ""),
-      purpose: index.purposes.get(source.purpose ?? "")?.label,
+      purpose: index.purposes.label(source.purpose, source.direction),
       branchIds: source.branchIds
         .map((id) => index.branchLabels.get(id))
         .join(", "),
@@ -142,6 +153,28 @@ export function createFinanceReconCells({ model, records, canFill, k }: Input) {
       filled,
       changed: filled ? beforeEdit(labels[field]) : undefined,
       placeholder: field === "note" ? undefined : k("page.choose"),
+    };
+  };
+
+  const describeInvoiceField = (
+    record: FinanceReconRecord,
+    column: string,
+  ): SheetGridCellView | undefined => {
+    if (!canFill) return undefined;
+    if (!input.canFillInvoice) return { hint: k("page.closed.invoiceRight") };
+    const invoice = index.invoices.get(record.invoiceId!)!;
+    const isPurpose = column === "purpose";
+    const filled = draft.has(
+      fieldId(invoice.id, FINANCE_INVOICE_COLUMNS[column]),
+    );
+    const before = isPurpose
+      ? index.purposes.invoiceLabel(invoice.purposeId, invoice.direction)
+      : invoice.note;
+    return {
+      editable: true,
+      filled,
+      changed: filled ? beforeEdit(before) : undefined,
+      placeholder: isPurpose ? k("page.choose") : undefined,
     };
   };
 
@@ -169,7 +202,12 @@ export function createFinanceReconCells({ model, records, canFill, k }: Input) {
           }
         : undefined;
     }
-    return record.sheet === "statement" && key in FINANCE_FIELD_COLUMNS
+    if (record.sheet === "invoice") {
+      return key in FINANCE_INVOICE_COLUMNS
+        ? describeInvoiceField(record, key)
+        : undefined;
+    }
+    return key in FINANCE_FIELD_COLUMNS
       ? describeField(record, key)
       : undefined;
   };
@@ -178,20 +216,31 @@ export function createFinanceReconCells({ model, records, canFill, k }: Input) {
     const record = records.get(rowId);
     if (!record) return { type: "text" };
     if (key === "amount") return { type: "money" };
+    if (record.sheet === "invoice" && key === "purpose") {
+      const invoice = index.invoices.get(record.invoiceId!)!;
+      const current = model.invoiceFieldOf(invoice, "invoicePurpose");
+      return {
+        type: "select",
+        current,
+        options: index.purposes.invoiceOptions(invoice.direction, current),
+        clearLabel: k("page.clearValue"),
+      };
+    }
     const field = FINANCE_FIELD_COLUMNS[key];
     if (record.sheet === "statement" && field && field !== "note") {
       const source = index.sources.get(record.sourceId!)!;
-      const options = {
-        partnerId: model.view.partners,
-        branchIds: model.view.branches,
-        purpose: model.view.purposes.filter((p) =>
-          p.directions.includes(source.direction),
-        ),
-      }[field];
+      const plain = (list: { id: string; label: string }[]) =>
+        list.map(({ id, label }) => ({ value: id, label }));
+      const options: SheetGridOption[] =
+        field === "purpose"
+          ? index.purposes.options(source.direction)
+          : plain(
+              field === "partnerId" ? model.view.partners : model.view.branches,
+            );
       return {
         type: "select",
         current: model.fieldOf(source, field),
-        options: options.map(({ id, label }) => ({ value: id, label })),
+        options,
         clearLabel: k("page.clearValue"),
       };
     }

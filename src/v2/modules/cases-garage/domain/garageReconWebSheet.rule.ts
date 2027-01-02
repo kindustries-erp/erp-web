@@ -1,6 +1,7 @@
 import {
   EMPTY_SHEET_VIEW,
   applySheetView,
+  newestFirst,
   sumSheetRows,
   type ReconciliationDocumentScope,
   type SheetGridBadge,
@@ -8,6 +9,11 @@ import {
   type SheetGridFlow,
   type SheetGridTotal,
 } from "@/v2/core/reconciliation";
+import {
+  GARAGE_RECON_DRAFT_KEYS,
+  GARAGE_RECON_IDENTITY_KEYS,
+  GARAGE_RECON_MEMO_KEY,
+} from "./garageReconWeb.type";
 import type {
   GarageReconComputed,
   GarageReconRecord,
@@ -51,32 +57,68 @@ const WIDTHS: Record<string, number> = {
   "work.verdict": 210,
 };
 
+const FILL_KEYS = new Set<string>([
+  ...GARAGE_RECON_IDENTITY_KEYS,
+  ...GARAGE_RECON_DRAFT_KEYS,
+]);
+
+/**
+ * Sheet Đối soát: các cột điền được đứng liền nhau sau STT, cột tính đứng sau. Mã thu chi trong file Excel là ô điền
+ * nhưng trên web chỉ xem nên nằm ở khu vực tính.
+ */
+function arrangeByZone(
+  sheet: GarageReconSheetKey,
+  columns: GarageReconFlowColumn[],
+): GarageReconFlowColumn[] {
+  if (sheet !== "work") return columns;
+  const fills = columns.filter((c) => FILL_KEYS.has(c.key));
+  const [first, ...rest] = columns.filter((c) => !FILL_KEYS.has(c.key));
+  const memo = (c: GarageReconFlowColumn) =>
+    Number(c.key === GARAGE_RECON_MEMO_KEY);
+  return [
+    first,
+    ...fills
+      .sort((a, b) => memo(a) - memo(b))
+      .map((c) => ({ ...c, tone: "fill" as const })),
+    ...rest.map((c) =>
+      c.tone === "fill" ? { ...c, tone: "calc" as const } : c,
+    ),
+  ].filter(Boolean);
+}
+
 export const toGridColumns = (
   sheet: GarageReconSheetKey,
   columns: GarageReconWebColumn[],
   headerOf: (column: GarageReconFlowColumn) => string,
+  hintOf: (key: string) => string = () => "",
 ): SheetGridColumn[] =>
-  splitFlowColumns(sheet, columns)
-    .filter((c) => !c.hidden)
-    .map((c, i) => ({
-      key: c.key,
-      header: headerOf(c),
-      width:
-        WIDTHS[c.key] ??
-        WIDTHS[`${sheet}.${c.key}`] ??
-        Math.max(
-          Math.min(MAX_WIDTH, c.width * PX_PER_CHAR + CELL_PADDING),
-          // Đủ chỗ cho tên cột và nút lọc.
-          headerOf(c).length * PX_PER_CHAR + HEADER_PADDING,
-        ),
-      format: c.format,
-      tone: c.tone,
-      sum: c.sum,
-      flow: c.flow,
-      signed: c.signed,
-      required: i === 0 || c.key === "caseCode",
-      pinned: i < PINNED[sheet],
-    }));
+  arrangeByZone(
+    sheet,
+    splitFlowColumns(sheet, columns).filter((c) => !c.hidden),
+  ).map((c, i) => ({
+    key: c.key,
+    header: headerOf(c),
+    width:
+      WIDTHS[c.key] ??
+      WIDTHS[`${sheet}.${c.key}`] ??
+      Math.max(
+        Math.min(MAX_WIDTH, c.width * PX_PER_CHAR + CELL_PADDING),
+        // Đủ chỗ cho tên cột và nút lọc.
+        headerOf(c).length * PX_PER_CHAR + HEADER_PADDING,
+      ),
+    format: c.format,
+    tone: c.tone,
+    sum: c.sum,
+    flow: c.flow,
+    signed: c.signed,
+    required: i === 0 || c.key === "caseCode",
+    pinned: i < PINNED[sheet],
+    ...(c.tone === "fill" && { hint: hintOf(c.key) }),
+    ...(c.key === GARAGE_RECON_MEMO_KEY && {
+      draftOnly: true,
+      hiddenByDefault: true,
+    }),
+  }));
 
 /** Sheet người dùng được xem; không có quyền thì không hiện sheet trống. */
 export const visibleSheets = ({ sheets, access }: GarageReconWebView) =>
@@ -213,6 +255,30 @@ export function linkTarget(
 }
 
 const DOCUMENT_SHEETS: GarageReconSheetKey[] = ["out", "in", "bank"];
+
+/** Hóa đơn và sao kê xếp mới nhất trước; các sheet khác theo thứ tự phiếu. */
+export const newestDocuments = (
+  computed: GarageReconComputed,
+): GarageReconComputed => ({
+  ...computed,
+  ...Object.fromEntries(
+    DOCUMENT_SHEETS.flatMap((sheet) => {
+      const rows = computed[sheet];
+      return rows
+        ? [
+            [
+              sheet,
+              newestFirst(
+                rows,
+                (r) => r.cells.date,
+                (r) => r.cells.code,
+              ),
+            ],
+          ]
+        : [];
+    }),
+  ),
+});
 
 /** Sheet có chứng từ ngoài kỳ nên chọn được Cả năm hay Trong kỳ. */
 export const hasDocumentScope = (

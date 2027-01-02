@@ -277,6 +277,51 @@ try {
   const D = `statement:${locked.id}`;
   await cell(A, "verdict").waitFor();
 
+  // ---------- A. Biết điền ở đâu ----------
+  const zones = await sheet.locator("th[data-zone]").allInnerTexts();
+  const legend = (await sheet.getByRole("note").innerText()).replace(
+    /\s+/g,
+    " ",
+  );
+  const locks = await cell(A, "amount").getAttribute("title");
+  const guide = sheet.getByRole("button", { name: "Hướng dẫn", exact: true });
+  await flow.shot(sheet, "A", "where", [
+    [sheet.locator('th[data-zone="fill"]'), "Các cột điền nằm liền nhau ở đây"],
+    [sheet.getByRole("note"), "Màu nào là ô điền được"],
+    [guide, "Bấm Hướng dẫn để xem từng cột"],
+  ]);
+  await guide.click();
+  const help = sheet.getByRole("dialog");
+  await help.waitFor();
+  await sheet.waitForTimeout(400);
+  const helpText = await help.innerText();
+  await flow.shot(sheet, "A", "where", [], { show: [help], maxWidth: 1440 });
+  await sheet.keyboard.press("Escape");
+  await help.waitFor({ state: "hidden" });
+  flow.check(
+    "A",
+    "Có dải khu vực, dòng chú thích màu, lý do ở ô khóa và bảng hướng dẫn cách ghép",
+    zones.join().includes("ĐIỀN Ở ĐÂY") &&
+      zones.at(-1).includes("Tự tính") &&
+      legend.includes("Điền được") &&
+      legend.includes("Phiếu garage giữ") &&
+      (locks ?? "").includes("Chọn chứng từ trước") &&
+      [
+        "Một khoản tiền trả nhiều hóa đơn",
+        "Một hóa đơn trả bằng nhiều khoản tiền",
+      ].every((title) => helpText.includes(title)),
+    `${zones.join(" | ")} / ${legend} / ${locks}`,
+  );
+  const noteHeads = (await sheet.locator("thead").innerText()).match(
+    /Ghi chú[^\n]*/g,
+  );
+  flow.check(
+    "A",
+    "Chỉ còn một cột Ghi chú",
+    noteHeads?.length === 1,
+    (noteHeads ?? []).join(", "),
+  );
+
   // ---------- A. Gợi ý ----------
   const code = (invoice) => `K26TST-${invoice.no}`;
   const hint = await textOf(B, "invoice");
@@ -326,15 +371,35 @@ try {
     "Gõ 4.000.000 cho hóa đơn 3.000.000: trang báo tối đa và giữ số cũ",
     warned && (await textOf(A, "amount")) === "3.000.000",
   );
-  await cell(A, "code").click({ button: "right" });
-  const add = sheet.getByRole("menuitem", { name: /Thêm hóa đơn/ });
-  await flow.shot(sheet, "A", "split", [[add, "Chuột phải, bấm Thêm hóa đơn"]]);
+  const add = cell(A, "invoice").getByRole("button", {
+    name: "Thêm hóa đơn, còn 2.000.000",
+  });
+  await flow.shot(sheet, "A", "split", [
+    [add, "Bấm + để thêm hóa đơn cho cùng khoản tiền"],
+  ]);
   await add.click();
   await pick(`${A}:+`, "invoice", second.no);
   flow.check(
     "A",
     "Thêm hóa đơn 2.000.000: khoản tiền thành Khớp đủ",
     (await shows(A, "verdict", "Khớp đủ")) && (await textOf(A, "left")) === "0",
+  );
+  const full = cell(A, "invoice").getByRole("button", {
+    name: /^Đã dùng hết tiền/,
+  });
+  // Thẻ thông tin của hàng dưới che hàng trên: lên một hàng thì thẻ chuyển xuống dưới.
+  await sheet.keyboard.press("ArrowUp");
+  // `aria-disabled` vẫn bấm được, nhưng Playwright coi là nút tắt.
+  await full.click({ force: true });
+  flow.check(
+    "A",
+    "Hết tiền: dấu + mờ, bấm vào thì nhắc giảm Số tiền cấn, không thêm hàng",
+    (await full.getAttribute("aria-disabled")) === "true" &&
+      (await sheet
+        .getByText("Giảm Số tiền cấn để thêm hóa đơn khác")
+        .first()
+        .isVisible()) &&
+      (await cell(`${A}:+`, "invoice").count()) === 0,
   );
   await reveal(cell(A, "verdict"));
   await flow.shot(sheet, "A", "split", [
@@ -355,6 +420,33 @@ try {
   await flow.shot(sheet, "A", "draft", [
     [tab("Theo hóa đơn"), "Chuyển sheet để xem phía hóa đơn"],
   ]);
+  // ---------- A. Mục đích, ghi chú của hóa đơn ----------
+  await reveal(cell(I(first), "purpose"));
+  await cell(I(first), "purpose").dblclick();
+  const saleOptions = await popup().getByRole("option").allInnerTexts();
+  const goods = popup()
+    .getByRole("option", { name: /^5111 - .*hàng/i })
+    .first();
+  const goodsLabel = (await goods.innerText()).split("\n")[0].trim();
+  await flow.shot(sheet, "A", "purpose", [
+    [goods, "Chọn mục đích, tài khoản đứng trước tên"],
+  ]);
+  await goods.click();
+  const invoiceNote = `HD ${tag}`;
+  await reveal(cell(I(first), "note"));
+  await type(I(first), "note", invoiceNote);
+  const accounts = saleOptions
+    .map((text) => text.match(/^(\d+) - /)?.[1])
+    .filter(Boolean);
+  flow.check(
+    "A",
+    "Mục đích hóa đơn bán: tài khoản đứng trước, xếp theo tài khoản; chọn xong Phân loại tự ra Doanh thu",
+    accounts.length >= 3 &&
+      accounts.join() === [...accounts].sort().join() &&
+      accounts.every((a) => /^[57]/.test(a)) &&
+      (await shows(I(first), "classification", "Doanh thu")),
+    saleOptions.join(" | ").replace(/\s+/g, " "),
+  );
   await tab("Theo sổ quỹ").click();
 
   // ---------- A. Bảng tính, Excel có công thức ----------
@@ -422,6 +514,18 @@ try {
     (p) => p.noInvoice && p.directions.includes("IN"),
   );
   await reveal(cell(C, "purpose"));
+  await cell(C, "purpose").dblclick();
+  const inOptions = await popup().getByRole("option").allInnerTexts();
+  await sheet.keyboard.press("Escape");
+  const codes = inOptions.map((t) => t.match(/^(\d+) - /)?.[1] ?? "~");
+  flow.check(
+    "A",
+    "Mục đích dòng tiền xếp theo tài khoản, mục chưa khai tài khoản nằm cuối",
+    codes.filter((c) => c !== "~").length >= 5 &&
+      codes.join() === [...codes].sort().join() &&
+      inOptions.every((t) => /^\d+ - |chưa khai tài khoản/.test(t)),
+    inOptions.join(" | ").replace(/\s+/g, " "),
+  );
   await pick(C, "purpose", purpose.label, (option) =>
     flow.shot(sheet, "A", "exempt", [[option, "Chọn mục đích"]]),
   );
@@ -438,18 +542,18 @@ try {
   await sheet.reload();
   await sheet.getByTestId("reconciliation-sheet-grid").waitFor();
   await search(tag);
-  const check = sheet.getByRole("button", { name: "Kiểm tra (5)" });
+  const check = sheet.getByRole("button", { name: "Kiểm tra (7)" });
   await check.waitFor();
   flow.check(
     "A",
-    "Tải lại trang: năm ô đã điền vẫn còn",
+    "Tải lại trang: bảy ô đã điền vẫn còn",
     await shows(A, "verdict", "Khớp đủ"),
   );
 
   // ---------- A. Ghi ----------
   await flow.shot(sheet, "A", "check", [[check, "Bấm Kiểm tra"]]);
   await check.click();
-  const write = sheet.getByRole("button", { name: "Ghi 5 thay đổi" });
+  const write = sheet.getByRole("button", { name: "Ghi 7 thay đổi" });
   await write.waitFor();
   await sheet.waitForTimeout(500);
   await flow.shot(sheet, "A", "check", [
@@ -481,6 +585,66 @@ try {
       miscNow.note === note &&
       !now.draft.length,
     `${wrote.status()} ${JSON.stringify(pairsOf(now, split.id))}`,
+  );
+  const firstNow = now.invoices.find((i) => i.id === first.id);
+  const listed = await send("GET", `/api/v2/invoices/${first.id}`);
+  flow.check(
+    "A",
+    "Ghi xong: hóa đơn có mục đích, ghi chú; trang Hóa đơn thấy cùng mục đích và phân loại",
+    Boolean(firstNow.purposeId) &&
+      firstNow.note === invoiceNote &&
+      goodsLabel.endsWith(listed.categoryName) &&
+      listed.categoryGroup === "REVENUE",
+    `${goodsLabel} / ${listed.categoryName} / ${listed.categoryGroup}`,
+  );
+
+  // ---------- A. Mới nhất trước, mọi chi nhánh ----------
+  await search("");
+  const newest = {};
+  for (const name of [
+    "Theo sổ quỹ",
+    "Theo hóa đơn",
+    "Hóa đơn ra",
+    "Hóa đơn vào",
+    "Sổ quỹ",
+  ]) {
+    await tab(name).click();
+    await sheet.waitForTimeout(200);
+    newest[name] = await sheet
+      .locator('td[data-key="date"]')
+      .evaluateAll((cells) =>
+        cells
+          .map((c) => c.innerText.trim().split("/").reverse().join("-"))
+          .filter(Boolean),
+      );
+  }
+  const unsorted = Object.entries(newest).filter(
+    ([, dates]) => dates.join() !== [...dates].sort().reverse().join(),
+  );
+  flow.check(
+    "A",
+    "Năm sheet đều xếp mới nhất trước",
+    !unsorted.length && Object.values(newest).some((d) => d.length > 1),
+    Object.entries(newest)
+      .map(([name, dates]) => `${name}: ${dates[0] ?? "trống"}`)
+      .join("; "),
+  );
+  await tab("Theo sổ quỹ").click();
+  const branch = now.branches[0];
+  const scoped = await call(
+    "POST",
+    `${RECON}/web-sessions`,
+    { sourceType: "CASH", dateFrom: month.from, dateTo: month.to },
+    { "x-erp-branch-id": branch.id },
+  );
+  const scopedView = scoped.body?.data ?? scoped.body;
+  flow.check(
+    "A",
+    "Đang chọn một chi nhánh vẫn đủ dòng tiền và hóa đơn của mọi chi nhánh",
+    scopedView?.id === now.id &&
+      scopedView.sources.length === now.sources.length &&
+      scopedView.invoices.length === now.invoices.length,
+    `${branch.label}: ${scopedView?.sources?.length}/${now.sources.length} dòng tiền, ${scopedView?.invoices?.length}/${now.invoices.length} hóa đơn`,
   );
   await search(tag);
   await cell(A, "verdict").waitFor();
@@ -554,7 +718,9 @@ try {
       !pairsOf(now, exact.id).length &&
       now.invoices.find((i) => i.id === first.id).open === 3_000_000 &&
       back.purpose === misc.purpose &&
-      back.note === misc.note,
+      back.note === misc.note &&
+      now.invoices.find((i) => i.id === first.id).purposeId === null &&
+      now.invoices.find((i) => i.id === first.id).note !== invoiceNote,
     String(reverted.status()),
   );
   flow.check(
@@ -612,6 +778,32 @@ try {
     (await shows(I(first), "verdict", "Khớp đủ")) &&
       (await textOf(I(first), "amount")) === vnd(3_000_000),
     await textOf(I(first), "statement"),
+  );
+  // Một hóa đơn hai dòng tiền: 2.000.000 = 777.000 + 1.223.000.
+  await pick(I(second), "statement", "777000");
+  await shows(I(second), "left", "1.223.000");
+  const more = cell(I(second), "statement").getByRole("button", {
+    name: "Thêm dòng tiền, còn 1.223.000",
+  });
+  await flow.shot(sheet, "C", "many", [[more, "Bấm + để thêm dòng tiền"]]);
+  await more.click();
+  await pick(`${I(second)}:+`, "statement", "1234000");
+  flow.check(
+    "C",
+    "Một hóa đơn 2.000.000 trả bằng hai dòng tiền: dòng sau tự lấy 1.223.000, Khớp đủ",
+    (await shows(I(second), "verdict", "Khớp đủ")) &&
+      (await shows(`${I(second)}:${exact.id}`, "amount", "1.223.000")),
+  );
+  await flow.shot(sheet, "C", "many", [
+    [cell(I(second), "verdict"), "Đủ tiền thì báo Khớp đủ"],
+  ]);
+  await tab("Hóa đơn ra").click();
+  const jump = sheet.getByRole("note");
+  flow.check(
+    "C",
+    "Sheet tra cứu nói rõ chỉ để xem và chỉ sang sheet điền",
+    /chỉ để xem.*Theo sổ quỹ.*Theo hóa đơn/s.test(await jump.innerText()),
+    (await jump.innerText()).replace(/\s+/g, " "),
   );
   await sheet.getByText(/^Đã lưu nháp/).waitFor();
   flow.check(

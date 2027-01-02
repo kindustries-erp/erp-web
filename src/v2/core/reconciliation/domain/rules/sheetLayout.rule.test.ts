@@ -5,6 +5,7 @@ import {
   moveColumnKeys,
   orderColumns,
   stepTarget,
+  zoneBands,
 } from "./sheetLayout.rule";
 
 const columns: SheetGridColumn[] = ["a", "b", "c", "d"].map((key, i) => ({
@@ -53,5 +54,27 @@ describe("sheetLayout.rule", () => {
     expect(stepTarget(columns, 0, 1, "right")).toBe("d");
     expect(stepTarget(columns, 1, 2, "right")).toBeNull();
     expect(stepTarget(columns, 2, 3, "right")).toBeUndefined();
+  });
+
+  it("cột ẩn sẵn: hiện được, và giữ hiện sau khi người dùng đã chọn", () => {
+    const list = columns.map((c) => ({ ...c, hiddenByDefault: c.key === "d" }));
+    expect(keys(arrangeColumns(list, {}).visible)).toBe("abc");
+    expect(keys(arrangeColumns(list, { hidden: [] }).visible)).toBe("abcd");
+  });
+
+  it("chia khu vực quanh cột điền; dải tách ở mép cột ghim", () => {
+    const fills: SheetGridColumn[] = columns.map((c) => ({
+      ...c,
+      tone: c.key === "c" ? "fill" : undefined,
+    }));
+    const bands = (pinned: string) =>
+      zoneBands(arrangeColumns(fills, {}).visible, (key) =>
+        pinned.includes(key),
+      ).map((b) => `${b.zone}${b.span}${b.labelled ? "" : "-"}`);
+    expect(bands("ab")).toEqual(["info2", "fill1", "calc1"]);
+    expect(bands("a")).toEqual(["info1-", "info1", "fill1", "calc1"]);
+    expect(zoneBands(arrangeColumns(columns, {}).visible, () => false)).toEqual(
+      [],
+    );
   });
 });

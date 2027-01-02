@@ -22,12 +22,22 @@ export const invoicesEn = {
     audit: "Audit / Reconciliation",
     tax: "Tax & Declaration",
   },
+  purposeGroups: {
+    GOODS: "Goods and materials",
+    TOOLS: "Tools and supplies",
+    ASSET: "Assets",
+    COGS: "Cost of goods sold",
+    EXPENSE: "Expenses",
+    REVENUE: "Revenue",
+    OTHER_INCOME: "Other income",
+    OTHER: "Other",
+  },
   bulkCategory: {
-    action: "Categorize",
-    title: "Categorize invoices",
+    action: "Purpose",
+    title: "Set invoice purpose",
     apply: "Apply",
-    success: "Category updated",
-    failed: "Unable to change category",
+    success: "Purpose updated",
+    failed: "Unable to change purpose",
   },
   table: {
     searchPlaceholder:
@@ -35,7 +45,8 @@ export const invoicesEn = {
     empty: "No matching invoices found",
   },
   columns: {
-    category: "Category",
+    category: "Purpose",
+    categoryGroup: "Category",
     accounting: "Accounts",
     invoiceNo: "Invoice no.",
     serialNo: "Serial no.",
@@ -328,7 +339,7 @@ export const invoicesEn = {
     title: "Journal entry",
     empty: "This invoice has no journal entry",
     emptyHint:
-      "Entries are created on the Journal page when posting is synced, using the accounts of the invoice category.",
+      "Entries are created on the Journal page when posting is synced, using the accounts of the invoice purpose.",
     loading: "Loading journal entry...",
     loadFailed: "Could not load the journal entry",
     forbidden: "You do not have permission to view journal entries",
@@ -465,7 +476,8 @@ export const invoicesEn = {
     exportExcel: "Export invoices to Excel",
   },
   detail: {
-    categoryPlaceholder: "Select category...",
+    categoryPlaceholder: "Select purpose...",
+    purposeUndeclared: "no account set",
     titleIn: "Purchase invoice",
     titleOut: "Sales invoice",
     partyRole: {

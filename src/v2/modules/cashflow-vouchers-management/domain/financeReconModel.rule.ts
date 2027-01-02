@@ -2,6 +2,7 @@ import type {
   FinanceReconDraftRow,
   FinanceReconField,
   FinanceReconInvoice,
+  FinanceReconInvoiceField,
   FinanceReconLivePair,
   FinanceReconPair,
   FinanceReconSource,
@@ -9,12 +10,19 @@ import type {
   FinanceReconVerdict,
   FinanceReconView,
 } from "./financeRecon.type";
+import {
+  createFinancePurposes,
+  EMPTY_FINANCE_CATALOG,
+  type FinanceReconCatalog,
+} from "./financeReconPurpose.rule";
 
 export const roundMoney = (n: number) => Math.round(n * 100) / 100;
 export const linkId = (sourceId: string, invoiceId: string) =>
   `link:${sourceId}:${invoiceId}`;
-export const fieldId = (sourceId: string, field: FinanceReconField) =>
-  `field:${sourceId}:${field}`;
+export const fieldId = (
+  entityId: string,
+  field: FinanceReconField | FinanceReconInvoiceField,
+) => `field:${entityId}:${field}`;
 
 /** Phần không đổi khi điền: dựng một lần cho mỗi bộ số liệu. */
 export interface FinanceReconIndex {
@@ -25,13 +33,16 @@ export interface FinanceReconIndex {
   room: Map<string, number>;
   partnerLabels: Map<string, string>;
   branchLabels: Map<string, string>;
-  purposes: Map<string, FinanceReconView["purposes"][number]>;
+  purposes: ReturnType<typeof createFinancePurposes>;
 }
 
 const labels = (options: { id: string; label: string }[]) =>
   new Map(options.map((o) => [o.id, o.label]));
 
-export function indexFinanceRecon(view: FinanceReconView): FinanceReconIndex {
+export function indexFinanceRecon(
+  view: FinanceReconView,
+  catalog: FinanceReconCatalog = EMPTY_FINANCE_CATALOG,
+): FinanceReconIndex {
   const room = new Map(view.invoices.map((i) => [i.id, i.open]));
   for (const p of view.pairs) {
     room.set(p.invoiceId, (room.get(p.invoiceId) ?? 0) + p.amount);
@@ -43,7 +54,7 @@ export function indexFinanceRecon(view: FinanceReconView): FinanceReconIndex {
     room,
     partnerLabels: labels(view.partners),
     branchLabels: labels(view.branches),
-    purposes: new Map(view.purposes.map((p) => [p.id, p])),
+    purposes: createFinancePurposes(catalog, view.purposes),
   };
 }
 
@@ -100,9 +111,17 @@ export function buildFinanceRecon(
       ? source.branchIds.join(",") || null
       : source[field];
   };
+  const invoiceFieldOf = (
+    invoice: FinanceReconInvoice,
+    field: FinanceReconInvoiceField,
+  ): string | null => {
+    const own = byId.get(fieldId(invoice.id, field));
+    if (own?.kind === "INVOICE") return own.value;
+    return field === "invoicePurpose" ? invoice.purposeId : invoice.note;
+  };
   const isExempt = (source: FinanceReconSource) =>
     source.loan ||
-    Boolean(index.purposes.get(fieldOf(source, "purpose") ?? "")?.noInvoice);
+    Boolean(index.purposes.get(fieldOf(source, "purpose"))?.noInvoice);
   const sourceLeft = (source: FinanceReconSource) =>
     roundMoney(source.amount - sum(bySource.get(source.id)));
   const invoiceLeft = (invoice: FinanceReconInvoice) =>
@@ -158,6 +177,7 @@ export function buildFinanceRecon(
     bySource,
     byInvoice,
     fieldOf,
+    invoiceFieldOf,
     isExempt,
     sourceLeft,
     invoiceLeft,

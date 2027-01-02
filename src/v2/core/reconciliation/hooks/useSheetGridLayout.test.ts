@@ -18,9 +18,9 @@ describe("useSheetGridLayout", () => {
   it("ẩn, đổi chỗ, cố định theo từng sheet; mở lại vẫn nhớ; khôi phục về mặc định", () => {
     const { result } = renderHook(() => useSheetGridLayout());
     act(() => {
-      result.current.hide("s", ["a", "b"]);
+      result.current.hide("s", columns, ["a", "b"]);
       result.current.move("s", columns, ["c"], "a");
-      result.current.pin("s", 2);
+      result.current.pin("s", columns, 2);
     });
     const again = renderHook(() => useSheetGridLayout()).result.current;
     const saved = again.of("s", columns);
@@ -31,17 +31,36 @@ describe("useSheetGridLayout", () => {
     expect(saved.hidden.map((c) => c.key)).toEqual(["b"]);
     expect(saved.customized).toBe(true);
     expect(again.of("other", columns).customized).toBe(false);
-    act(() => result.current.toggle("s", "b"));
+    act(() => result.current.toggle("s", columns, "b"));
     expect(result.current.of("s", columns).visible).toHaveLength(3);
-    act(() => result.current.reset("s"));
+    act(() => result.current.reset("s", columns));
     const fresh = result.current.of("s", columns);
     expect(fresh.visible.map((c) => c.key).join("")).toBe("abc");
     expect(fresh.customized).toBe(false);
   });
 
-  it("giữ cột ẩn đã lưu từ bản trước", () => {
+  it("bản trước: giữ cột đã ẩn, bỏ thứ tự đã kéo một lần để nhận bố cục mới", () => {
     localStorage.setItem("v2.sheetGrid.hidden.s", '["b"]');
+    localStorage.setItem("v2.sheetGrid.layout.s", '{"order":["c","b","a"]}');
     const { result } = renderHook(() => useSheetGridLayout());
-    expect(result.current.of("s", columns).hidden[0].key).toBe("b");
+    expect(result.current.of("s", columns).visible.map((c) => c.key)).toEqual([
+      "a",
+      "c",
+    ]);
+    act(() => result.current.move("s", columns, ["c"], "a"));
+    expect(result.current.of("s", columns).visible[0].key).toBe("c");
+  });
+
+  it("cột ẩn sẵn: không tính là đã đổi, bật lên thì nhớ, khôi phục thì ẩn lại", () => {
+    const list = columns.map((c) => ({ ...c, hiddenByDefault: c.key === "c" }));
+    const { result } = renderHook(() => useSheetGridLayout());
+    const state = () => result.current.of("s", list);
+    expect(state().hidden.map((c) => c.key)).toEqual(["c"]);
+    expect(state().customized).toBe(false);
+    act(() => result.current.toggle("s", list, "c"));
+    expect(state().hidden).toEqual([]);
+    expect(state().customized).toBe(true);
+    act(() => result.current.reset("s", list));
+    expect(state().hidden.map((c) => c.key)).toEqual(["c"]);
   });
 });

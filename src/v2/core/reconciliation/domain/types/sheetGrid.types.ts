@@ -5,6 +5,9 @@ export type SheetGridValue = string | number | null;
 export type SheetGridFlow = "in" | "out";
 export type SheetGridFormat = "money" | "percent" | "date" | "int" | "text";
 
+/** Khu vực của cột: thông tin gốc, nơi điền, số tự tính. */
+export type SheetGridZone = "info" | "fill" | "calc";
+
 export interface SheetGridColumn {
   key: string;
   header: string;
@@ -25,6 +28,14 @@ export interface SheetGridColumn {
   required?: boolean;
   /** Vị trí khi chưa ẩn cột nào; chữ A, B, C theo vị trí này nên nhảy chữ như Excel. */
   position?: number;
+  /** Cột này điền gì: hiện khi rê chuột vào tên cột và ở bảng hướng dẫn. */
+  hint?: string;
+  /** Điền vào đây chỉ lưu nháp, không ghi vào hệ thống. */
+  draftOnly?: boolean;
+  /** Ẩn sẵn tới khi người dùng bật ở nút Cột. */
+  hiddenByDefault?: boolean;
+  /** Tính từ thứ tự khai cột (`arrangeColumns`); sheet không có cột điền thì không có. */
+  zone?: SheetGridZone;
 }
 
 export interface SheetGridRow {
@@ -40,6 +51,8 @@ export interface SheetGridOption {
   group?: string;
   /** Chữ thêm để tìm (vd. số tiền không dấu chấm). */
   search?: string;
+  /** Tên khác vẫn nhận khi dán (vd. tên không kèm tài khoản). */
+  aliases?: string[];
   /** Ít khi cần: giấu sau ô tích `moreLabel` của danh sách. */
   extra?: boolean;
 }
@@ -89,6 +102,8 @@ export interface SheetGridCellView {
   repeat?: "code" | "blank";
   /** Ô trống có gợi ý điền sẵn kèm nút nhận. */
   suggestion?: SheetGridSuggestion;
+  /** Nút + trong ô để thêm một chứng từ nữa; `disabled` thì mờ, `label` nói lý do. */
+  add?: { label: string; disabled?: boolean };
 }
 
 export interface SheetGridSuggestion {

@@ -67,6 +67,8 @@ export interface ReconciliationSheetGridProps {
   onRemoveRow?: (rowId: string) => void;
   /** Bấm nút nhận ở ô có `suggestion`. */
   onAcceptSuggestion?: (rowId: string, key: string) => void;
+  /** Bấm nút + ở ô có `add`, kể cả khi nút đang mờ để trang nói lý do. */
+  onAdd?: (rowId: string, key: string) => void;
   /** Hàng có ô sẽ ghi: tô nền và số dòng. */
   editedRowIds?: ReadonlySet<string>;
   /** Mục chuột phải riêng của hàng. */

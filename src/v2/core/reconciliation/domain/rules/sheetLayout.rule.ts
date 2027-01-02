@@ -1,4 +1,4 @@
-import type { SheetGridColumn } from "../types/sheetGrid.types";
+import type { SheetGridColumn, SheetGridZone } from "../types/sheetGrid.types";
 
 /** Cách xếp cột của một sheet do người dùng đổi; phần chưa đổi thì theo mặc định. */
 export interface SheetGridLayout {
@@ -25,19 +25,63 @@ export function orderColumns(
   return keys.map((key) => byKey.get(key)!);
 }
 
+export const hiddenByDefault = (columns: SheetGridColumn[]) =>
+  columns.filter((c) => c.hiddenByDefault).map((c) => c.key);
+
+/** Cột đứng trước cột điền đầu tiên là thông tin gốc, đứng sau là số tự tính. Sheet chỉ xem thì không chia. */
+function withZones(columns: SheetGridColumn[]): SheetGridColumn[] {
+  const firstFill = columns.findIndex((c) => c.tone === "fill");
+  if (firstFill < 0) return columns;
+  return columns.map((c, i) => ({
+    ...c,
+    zone: c.tone === "fill" ? "fill" : i < firstFill ? "info" : "calc",
+  }));
+}
+
+export interface SheetZoneBand {
+  /** Khóa cột đầu dải. */
+  key: string;
+  zone: SheetGridZone;
+  span: number;
+  pinned: boolean;
+  /** Dải ghim liền với dải cùng khu vực thì để trống chữ, tên nằm ở dải sau. */
+  labelled: boolean;
+}
+
+/** Dải tên khu vực theo các cột đang hiện, kể cả khi người dùng đã kéo cột đi chỗ khác. */
+export function zoneBands(
+  columns: SheetGridColumn[],
+  isPinned: (key: string) => boolean,
+): SheetZoneBand[] {
+  const bands: SheetZoneBand[] = [];
+  for (const { key, zone } of columns) {
+    if (!zone) return [];
+    const last = bands[bands.length - 1];
+    const pinned = isPinned(key);
+    if (last?.zone === zone && last.pinned === pinned) last.span += 1;
+    else bands.push({ key, zone, span: 1, pinned, labelled: true });
+  }
+  return bands.map((band, i) => ({
+    ...band,
+    labelled: !band.pinned || bands[i + 1]?.zone !== band.zone,
+  }));
+}
+
 /** Cột theo cách xếp đã lưu: đủ cột theo thứ tự mới, cột đang hiện, cột đang ẩn. */
 export function arrangeColumns(
   columns: SheetGridColumn[],
   layout: SheetGridLayout,
 ) {
-  const hiddenKeys = new Set(layout.hidden);
+  const hiddenKeys = new Set(layout.hidden ?? hiddenByDefault(columns));
   const pinned =
     layout.pinned ?? columns.filter((column) => column.pinned).length;
-  const ordered = orderColumns(columns, layout.order).map((c, position) => ({
-    ...c,
-    position,
-    pinned: position < pinned,
-  }));
+  const ordered = orderColumns(withZones(columns), layout.order).map(
+    (c, position) => ({
+      ...c,
+      position,
+      pinned: position < pinned,
+    }),
+  );
   const isHidden = (c: SheetGridColumn) => !c.required && hiddenKeys.has(c.key);
   return {
     ordered,

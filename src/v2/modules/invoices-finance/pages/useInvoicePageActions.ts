@@ -76,13 +76,13 @@ export function useInvoicePageActions(
       await setCategory.mutateAsync({ ids: bulkCategory.ids, categoryId });
       setBulkCategory(null);
       showToast({
-        title: t("v2.invoices.bulkCategory.success", "Đã đổi phân loại"),
+        title: t("v2.invoices.bulkCategory.success", "Đã đổi mục đích"),
         variant: "success",
       });
     } catch (error) {
       const title = t(
         "v2.invoices.bulkCategory.failed",
-        "Không đổi được phân loại",
+        "Không đổi được mục đích",
       );
       showToast({
         title,

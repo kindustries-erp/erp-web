@@ -6,6 +6,7 @@ import {
   filterByVerdict,
   hasDocumentScope,
   linkTarget,
+  newestDocuments,
   scopeDocuments,
   sheetTotals,
   shownRecords,
@@ -130,5 +131,33 @@ describe("garageReconWebSheet.rule", () => {
     expect(verdictBadge("Khớp")).toBe("success");
     expect(verdictBadge("Chưa có công nợ")).toBe("secondary");
     expect(verdictBadge("Còn phải thu. ")).toBe("warning");
+  });
+
+  it("sheet Đối soát: cột điền liền nhau sau STT, ghi chú riêng ẩn sẵn", () => {
+    const fills = columns.map((c) => (c.tone === "fill" ? "x" : "."));
+    expect(fills.join("")).toMatch(/^\.x+\.+$/);
+    const memo = {
+      key: "memo",
+      header: "Ghi chú riêng",
+      width: 10,
+      format: "text" as const,
+    };
+    const all = toGridColumns(
+      "work",
+      [...view.sheets[0].columns, memo],
+      (c) => c.header,
+    );
+    expect(all.filter((c) => c.hiddenByDefault)).toEqual([
+      expect.objectContaining({ key: "memo", draftOnly: true }),
+    ]);
+  });
+
+  it("hóa đơn, sao kê mới nhất trước; sheet Đối soát giữ thứ tự phiếu", () => {
+    const sorted = newestDocuments(computed);
+    for (const sheet of ["out", "in", "bank"] as const) {
+      const dates = (sorted[sheet] ?? []).map((r) => String(r.cells.date));
+      expect(dates).toEqual([...dates].sort().reverse());
+    }
+    expect(sorted.work).toBe(computed.work);
   });
 });

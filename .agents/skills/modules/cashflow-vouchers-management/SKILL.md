@@ -63,6 +63,12 @@ description: Module tri thức Sao kê & sổ quỹ V2 trong erp-web (src/v2/mod
   - Nút nhận gợi ý hàng loạt chỉ lấy gợi ý chắc của các hàng đang hiện. Cặp của phiếu garage khóa, bấm mở đối soát garage.
   - Dòng có nhiều chi nhánh mà chọn lại chi nhánh thì chỉ còn một. Dán hoặc xóa cả vùng bỏ qua ô đã có chứng từ.
   - E2E: `bun run e2e:finance-web-reconciliation`.
+  - **Khu vực điền, hướng dẫn** (2027-01-02, KINDU-7241): mỗi sheet điền xếp thông tin gốc, cột điền liền nhau, rồi số tự tính; `tone: "fill"` quyết định dải khu vực (`zoneBands`), nền vàng và bút ở tên cột. Câu hướng dẫn cột ở `page.hints.<cột>`, lý do khóa ở `page.closed.*`, cách ghép ở `guide.topics.*` của locale. Mỗi sheet một cột Ghi chú; `memo` ẩn sẵn. Không còn cột ghi chú cấn trừ, nhưng sửa số tiền vẫn giữ `note` của cặp.
+  - **Ghép nhiều chứng từ**: nút + trong ô (`add` của `SheetGridCellView`), mờ khi hết tiền và bấm vào thì nhắc cách làm; menu chuột phải vẫn còn.
+  - **Ô của hóa đơn** (sheet Theo hóa đơn): Mục đích, Ghi chú ghi vào hóa đơn bằng nháp `INVOICE`, cần thêm quyền sửa hóa đơn. Chiều tiền IN ứng với hóa đơn bán (`accounts.direction` OUT).
+  - **Mục đích có tài khoản**: `financeReconPurpose.rule` và `purposeOptionsFor` dùng `accountOptions` (`shared/utils/v2AccountLabel`): `<mã> - <tên>`, xếp theo mã kiểu chuỗi, chưa khai thì cuối danh sách. Tài khoản từ `usePurposeAccountsQuery`; tải lỗi thì chỉ hiện tên.
+  - **Chỉ kế toán tổng**: luôn đủ mọi chi nhánh. `useFinanceReconciliationAccess` (core) ẩn nút, `ReconciliationBranchGate` chặn trang với tài khoản giới hạn chi nhánh.
+  - Mọi sheet mới nhất trước (`newestFirst`), xếp trước khi tách hàng theo cặp.
 - KINDU-5162 (2026-12-18): core lịch sử đổi nhãn theo loại lô (`historyStatusKey`: Đã xuất file, Chưa áp dụng, Đã áp dụng, Đã bỏ, Đã hoàn tác), cột "Đã áp / thay đổi", gợi ý "Ý nghĩa trạng thái". Port thêm tùy chọn `discard`, `downloadResult` (sao kê có từ KINDU-5193, xem dưới).
 - Lịch sử đối soát: `useReconciliationFinancePort` nối `reconciliationFinanceApi` (history, apply, discard, revert; tải file chỉ cho lô Excel cũ). Apply, discard, revert đi qua `flowRequest` và nhận `FlowResult`; lỗi 400 `{message, issues}` hiện bằng `V2FlowIssues`.
 - Hộp xác nhận mở trên drawer phải đặt cả `className` và `overlayClassName`, lớp nội dung cao hơn lớp phủ; chỉ đặt lớp phủ thì nút không bấm được (jsdom không bắt được).

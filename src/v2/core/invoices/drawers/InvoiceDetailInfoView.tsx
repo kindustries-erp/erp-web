@@ -13,6 +13,7 @@ import {
   resolveInvoiceBranchLabels,
 } from "../domain/invoiceLookup.rule";
 import { hasOwnDebt } from "../domain/rules/invoiceDebt.rule";
+import { invoicePurposeGroupKey } from "../domain/rules/invoicePurpose.rule";
 import {
   invoicePdfStatusOf,
   ORIGINAL_PDF_STATUS_BADGE,
@@ -67,8 +68,15 @@ export const InvoiceDetailInfoView: React.FC<Props> = ({
     },
     {
       key: "category",
-      label: t("v2.invoices.columns.category", "Phân loại"),
+      label: t("v2.invoices.columns.category", "Mục đích"),
       value: invoice.categoryName || "—",
+    },
+    {
+      key: "categoryGroup",
+      label: t("v2.invoices.columns.categoryGroup", "Phân loại"),
+      value: invoice.categoryGroup
+        ? t(invoicePurposeGroupKey(invoice.categoryGroup))
+        : "—",
     },
     {
       key: "total",

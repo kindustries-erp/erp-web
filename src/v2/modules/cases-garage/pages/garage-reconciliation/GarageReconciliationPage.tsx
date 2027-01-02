@@ -1,6 +1,7 @@
 import * as React from "react";
 import {
   INITIAL_RECONCILIATION_FILTERS,
+  ReconciliationBranchGate,
   ReconciliationPage,
   ReconciliationTextScope,
   scopedReconciliationText,
@@ -85,7 +86,9 @@ export const GarageReconciliationPage: React.FC = () => (
     <V2PermissionGate
       permission={{ collection: COLLECTION, action: V2ErpAction.READ }}
     >
-      <PageBody />
+      <ReconciliationBranchGate collections={[COLLECTION]}>
+        <PageBody />
+      </ReconciliationBranchGate>
     </V2PermissionGate>
   </main>
 );

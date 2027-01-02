@@ -12,7 +12,7 @@ export interface SheetGridHit extends CellCoord {
   axis: HitAxis;
 }
 
-/** Hàng chữ cột và hàng tên cột luôn có, cộng các hàng tổng. */
+/** Hàng chữ cột và hàng tên cột luôn có, cộng dải khu vực (sheet điền) và các hàng tổng. */
 const HEAD_ROWS = 2;
 
 /** Cuộn vừa đủ để ô không nằm dưới cột ghim, hàng dính trên hoặc ngoài khung. */
@@ -22,7 +22,9 @@ function revealCell(
   { row, col }: CellCoord,
   offsets: Record<string, number>,
 ) {
-  const head = ((totals?.length ?? 0) + HEAD_ROWS) * SHEET_ROW_HEIGHT;
+  const zoneRows = columns[0]?.zone ? 1 : 0;
+  const head =
+    ((totals?.length ?? 0) + HEAD_ROWS + zoneRows) * SHEET_ROW_HEIGHT;
   const top = row * SHEET_ROW_HEIGHT;
   const overflowY = top + SHEET_ROW_HEIGHT + head - el.clientHeight;
   if (top < el.scrollTop) el.scrollTop = top;

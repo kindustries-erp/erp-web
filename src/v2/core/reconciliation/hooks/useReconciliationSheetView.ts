@@ -2,6 +2,7 @@ import * as React from "react";
 import type { ReconciliationColumnsButtonProps } from "../components/molecules/reconciliation-columns-button";
 import type { ReconciliationFilterBarProps } from "../components/molecules/reconciliation-filter-bar";
 import { reconciliationChips } from "../domain/rules/reconciliationChips.rule";
+import { sheetGuidance } from "../domain/rules/sheetGuidance.rule";
 import type { ReconciliationTranslate } from "../domain/rules/reconciliationText.rule";
 import {
   sheetFilterOptions,
@@ -198,6 +199,7 @@ export function useReconciliationSheetView<
       hiddenKeys,
       filledKeys: isFill(key) ? hiddenKeys.filter(input.isFilledColumn) : [],
     } satisfies ReconciliationColumnsButtonProps,
+    ...sheetGuidance(sheets, input.fillSheets, sheet, selectSheet),
     filterBar: {
       columns: all,
       hiddenKeys,

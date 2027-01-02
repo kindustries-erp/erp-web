@@ -11,7 +11,7 @@ export interface InvoiceBulkCategoryModalProps {
   onClose: () => void;
 }
 
-/** Chọn một phân loại cho các hóa đơn đang chọn; để trống = bỏ phân loại */
+/** Chọn một mục đích cho các hóa đơn đang chọn; để trống = bỏ mục đích */
 export function InvoiceBulkCategoryModal(props: InvoiceBulkCategoryModalProps) {
   const { t } = useV2Translation();
   const [categoryId, setCategoryId] = React.useState<string | null>(null);
@@ -20,7 +20,7 @@ export function InvoiceBulkCategoryModal(props: InvoiceBulkCategoryModalProps) {
     <V2ConfirmModal
       open
       hideIcon
-      title={`${t("v2.invoices.bulkCategory.title", "Phân loại hóa đơn")} (${props.count})`}
+      title={`${t("v2.invoices.bulkCategory.title", "Đặt mục đích hóa đơn")} (${props.count})`}
       message={
         <InvoiceCategoryField
           value={categoryId}

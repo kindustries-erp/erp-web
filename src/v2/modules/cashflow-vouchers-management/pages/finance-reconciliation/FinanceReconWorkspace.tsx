@@ -25,8 +25,11 @@ export interface FinanceReconWorkspaceProps extends ReconciliationPageTools {
   ui: FinanceReconUiState;
   setUi: SetFinanceReconUi;
   canUpdate: boolean;
+  canUpdateInvoices: boolean;
   k: ReconciliationTranslate;
 }
+
+const GUIDE_TOPICS = ["manyInvoices", "manyStatements", "full"];
 
 /** Hai sheet điền và ba sheet tra cứu trên cùng một bản nháp. Cha đổi `key` khi có số liệu mới. */
 export const FinanceReconWorkspace: React.FC<FinanceReconWorkspaceProps> = ({
@@ -34,10 +37,17 @@ export const FinanceReconWorkspace: React.FC<FinanceReconWorkspaceProps> = ({
   ui,
   setUi,
   canUpdate,
+  canUpdateInvoices,
   k,
   ...props
 }) => {
-  const state = useFinanceReconWorkspace(view, ui, setUi, canUpdate, k);
+  const state = useFinanceReconWorkspace(
+    view,
+    ui,
+    setUi,
+    { canUpdate, canUpdateInvoices },
+    k,
+  );
   const { draft, cardToggle } = state;
   const review = useFinanceReconReview({
     view,
@@ -80,6 +90,9 @@ export const FinanceReconWorkspace: React.FC<FinanceReconWorkspaceProps> = ({
         onEdit={state.edit}
         onOpenLink={state.openLink}
         onAcceptSuggestion={state.acceptSuggestion}
+        onAdd={state.addNext}
+        guideTopics={GUIDE_TOPICS}
+        hasLocks
         editedRowIds={state.editedRowIds}
         getRowMenu={state.getRowMenu}
         renderRowCard={state.renderRowCard}

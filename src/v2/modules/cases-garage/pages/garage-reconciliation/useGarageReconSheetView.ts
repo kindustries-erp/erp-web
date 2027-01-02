@@ -17,6 +17,7 @@ import { garageReconSheetSpecs } from "../../domain/garageReconWorkbook.rule";
 import { splitFlowCells } from "../../domain/garageReconWebFlow.rule";
 import {
   hasDocumentScope,
+  newestDocuments,
   scopeDocuments,
   sheetTotals,
   shownRecords,
@@ -45,7 +46,10 @@ export function useGarageReconSheetView({
   setUi,
   k,
 }: Input) {
-  const shown = React.useMemo(() => splitFlowCells(computed), [computed]);
+  const shown = React.useMemo(
+    () => newestDocuments(splitFlowCells(computed)),
+    [computed],
+  );
   const editedRowIds = new Set(draft.filter(hasFills).map((d) => d.id));
   const sheetView = useReconciliationSheetView({
     memory: GARAGE_RECON_MEMORY,
@@ -53,11 +57,16 @@ export function useGarageReconSheetView({
     sheets: visibleSheets(view).map(({ key, label, columns }) => ({
       key,
       label,
-      columns: toGridColumns(key, columns, (c) => {
-        if (c.key === "upload") return k("page.uploadColumn");
-        if (c.signed) return k("page.diffColumn");
-        return c.flow ? k(`page.flowColumns.${key}.${c.key}`) : c.header;
-      }),
+      columns: toGridColumns(
+        key,
+        columns,
+        (c) => {
+          if (c.key === "upload") return k("page.uploadColumn");
+          if (c.signed) return k("page.diffColumn");
+          return c.flow ? k(`page.flowColumns.${key}.${c.key}`) : c.header;
+        },
+        (column) => k(`page.hints.${column}`),
+      ),
     })),
     ui,
     setUi,

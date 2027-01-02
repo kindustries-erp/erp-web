@@ -2,6 +2,7 @@ import * as React from "react";
 import { CASHFLOW_SOURCE_RESOURCE } from "@/v2/core/cashflow-vouchers";
 import {
   INITIAL_RECONCILIATION_FILTERS,
+  ReconciliationBranchGate,
   ReconciliationPage,
   ReconciliationTextScope,
   useReconciliationSession,
@@ -29,6 +30,10 @@ const PageBody: React.FC<{ scope: FinanceReconScope | null }> = ({ scope }) => {
   const k = useReconciliationText();
   const canUpdate = useV2HasPermission({
     collection: CASHFLOW_SOURCE_RESOURCE[scope?.sourceType ?? "BANK"],
+    action: V2ErpAction.UPDATE,
+  });
+  const canUpdateInvoices = useV2HasPermission({
+    collection: V2ErpResource.INVOICES,
     action: V2ErpAction.UPDATE,
   });
   const [ui, setUiState] = React.useState<FinanceReconUiState>(() => ({
@@ -59,6 +64,7 @@ const PageBody: React.FC<{ scope: FinanceReconScope | null }> = ({ scope }) => {
           ui={ui}
           setUi={setUi}
           canUpdate={canUpdate}
+          canUpdateInvoices={canUpdateInvoices}
           {...tools}
           k={k}
         />
@@ -72,12 +78,13 @@ export const FinanceReconciliationPage: React.FC = () => {
   const [scope] = React.useState(() =>
     readFinanceReconScope(window.location.search),
   );
+  const collection = CASHFLOW_SOURCE_RESOURCE[scope?.sourceType ?? "BANK"];
   return (
     <main className="flex h-dvh min-w-0 flex-col bg-[var(--surface)] text-foreground">
       <ReconciliationTextScope.Provider value={FINANCE_RECON_TEXT_SCOPE}>
         <V2PermissionGate
           permission={{
-            collection: CASHFLOW_SOURCE_RESOURCE[scope?.sourceType ?? "BANK"],
+            collection,
             action: V2ErpAction.READ,
           }}
         >
@@ -87,7 +94,11 @@ export const FinanceReconciliationPage: React.FC = () => {
               action: V2ErpAction.READ,
             }}
           >
-            <PageBody scope={scope} />
+            <ReconciliationBranchGate
+              collections={[collection, V2ErpResource.INVOICES]}
+            >
+              <PageBody scope={scope} />
+            </ReconciliationBranchGate>
           </V2PermissionGate>
         </V2PermissionGate>
       </ReconciliationTextScope.Provider>

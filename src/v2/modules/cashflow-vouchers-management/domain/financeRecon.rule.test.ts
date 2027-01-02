@@ -14,6 +14,7 @@ import {
   rebuildFinance,
   resetFinanceRow,
   setFinanceField,
+  setFinanceInvoiceField,
   setFinanceLink,
   setFinanceMemo,
 } from "./financeReconDraft.rule";
@@ -222,8 +223,8 @@ describe("sheet", () => {
     ).map((r) => r.sourceId ?? r.invoiceId);
 
   it("lọc theo kết luận; kết luận không có ở sheet thì không lọc", () => {
-    expect(shown("statement", "open")).toEqual(["s1", "s2", "s5"]);
-    expect(shown("statement", "suggested")).toEqual(["s1", "s5"]);
+    expect(shown("statement", "open")).toEqual(["s5", "s2", "s1"]);
+    expect(shown("statement", "suggested")).toEqual(["s5", "s1"]);
     expect(shown("invoice", "exempt")).toHaveLength(6);
     expect(shown("bank", "open")).not.toContain("s6");
   });
@@ -281,4 +282,116 @@ it("lỗi kiểm tra ghi mã chứng từ thay cho số hàng", () => {
   );
   expect(diff.errors[0].message).toBe("BNK-s1 · C26T-i1: Vượt số còn lại");
   expect(diff).not.toHaveProperty("draftKeys");
+});
+
+describe("mục đích có tài khoản và ô của hóa đơn", () => {
+  const catalog = {
+    locale: "vi",
+    undeclared: "chưa khai",
+    groupLabel: (group: string) => group,
+    accounts: [
+      {
+        purpose: "BANK_FEE",
+        direction: "OUT" as const,
+        accountCode: "6425",
+        accountName: "",
+      },
+    ],
+    invoicePurposes: [
+      {
+        id: "sale",
+        code: "SALE_GOODS",
+        name: "Bán hàng",
+        nameEn: null,
+        isActive: true,
+        accounts: [
+          {
+            direction: "OUT" as const,
+            accountCode: "5111",
+            accountName: "",
+            group: "REVENUE" as const,
+          },
+        ],
+      },
+    ],
+  };
+  const priced = indexFinanceRecon(view, catalog);
+  const rows = (sheet: FinanceReconSheetKey, draft: FinanceReconDraftRow[]) =>
+    financeReconRows(
+      { model: buildFinanceRecon(view, priced, draft), extra: new Set(), k },
+      sheet,
+    );
+
+  it("dòng tiền: tài khoản đứng trước tên, chưa khai thì ghi rõ ở danh sách", () => {
+    const row = rows("statement", []).find((r) => r.sourceId === "s4")!;
+    expect(row.cells.purpose).toBe("6425 - Phí ngân hàng");
+    expect(priced.purposes.options("IN").map((o) => o.label)).toEqual([
+      "Thu bán hàng (chưa khai)",
+    ]);
+  });
+
+  it("tiền thu ứng với hóa đơn bán: điền mục đích thì phân loại tự ra", () => {
+    const model = buildFinanceRecon(view, priced, []);
+    const draft = setFinanceInvoiceField(
+      [],
+      model,
+      "i1",
+      "invoicePurpose",
+      "sale",
+    );
+    expect(draft).toEqual([
+      {
+        id: "field:i1:invoicePurpose",
+        kind: "INVOICE",
+        invoiceId: "i1",
+        field: "invoicePurpose",
+        value: "sale",
+      },
+    ]);
+    for (const sheet of ["invoice", "out"] as const) {
+      const row = rows(sheet, draft).find((r) => r.invoiceId === "i1")!;
+      expect(row.cells.purpose).toBe("5111 - Bán hàng");
+      expect(row.cells.classification).toBe("REVENUE");
+    }
+    expect(priced.purposes.invoiceOptions("OUT", null)).toEqual([]);
+    expect(
+      setFinanceInvoiceField(draft, model, "i1", "invoicePurpose", null),
+    ).toEqual([]);
+  });
+
+  it("ghi chú hóa đơn không lẫn với ghi chú dòng tiền; bỏ hàng nào chỉ mất ô của hàng đó", () => {
+    const model = build();
+    const note = setFinanceInvoiceField(
+      [],
+      model,
+      "i5",
+      "invoiceNote",
+      " chờ ",
+    );
+    const draft = setFinanceField(note, model, "s5", "note", "gấp");
+    expect(rowOf("invoice", "i5", draft).cells.note).toBe("chờ");
+    expect(rowOf("statement", "s5", draft).cells.note).toBe("gấp");
+    expect(
+      resetFinanceRow(draft, rowOf("invoice", "i5", draft)).map((d) => d.id),
+    ).toEqual(["field:s5:note"]);
+  });
+});
+
+it("sheet nào cũng mới nhất trước, cùng ngày thì mã lớn trước", () => {
+  for (const sheet of ["statement", "invoice", "out", "in", "bank"] as const) {
+    const keys = rowsOf(sheet).map((r) => `${r.cells.date} ${r.cells.code}`);
+    expect(keys).toEqual([...keys].sort().reverse());
+  }
+});
+
+it("cột điền của mỗi sheet đứng liền nhau, chỉ một cột ghi chú hiện sẵn", () => {
+  for (const { key, columns } of financeReconSheets("BANK", k)) {
+    const fills = columns.map((c) => (c.tone === "fill" ? "x" : "."));
+    expect(fills.join("")).toMatch(/^\.+(x+\.+)?$/);
+    if (key === "statement" || key === "invoice") {
+      expect(
+        columns.filter((c) => c.hiddenByDefault).map((c) => c.key),
+      ).toEqual(["memo"]);
+    }
+  }
 });

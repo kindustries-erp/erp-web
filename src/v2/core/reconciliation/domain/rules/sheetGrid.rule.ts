@@ -85,6 +85,20 @@ export function applySheetView<Row extends SheetGridRow>(
   });
 }
 
+/** Mới nhất trước; cùng ngày thì mã lớn trước. Xếp trước khi tách hàng để các hàng của một chứng từ vẫn liền nhau. */
+export const newestFirst = <T>(
+  items: readonly T[],
+  dateOf: (item: T) => unknown,
+  codeOf: (item: T) => unknown,
+): T[] => {
+  const text = (value: unknown) => String(value ?? "");
+  return [...items].sort(
+    (a, b) =>
+      text(dateOf(b)).localeCompare(text(dateOf(a))) ||
+      text(codeOf(b)).localeCompare(text(codeOf(a)), "vi", { numeric: true }),
+  );
+};
+
 export const sumSheetRows = (
   rows: SheetGridRow[],
   columns: SheetGridColumn[],
@@ -186,7 +200,9 @@ export function coerceSheetValue(
   }
   if (editor.type === "select") {
     return editor.options.find((o) =>
-      [o.value, o.label].some((v) => v.toLowerCase() === text.toLowerCase()),
+      [o.value, o.label, ...(o.aliases ?? [])].some(
+        (v) => v.toLowerCase() === text.toLowerCase(),
+      ),
     )?.value;
   }
   return text;

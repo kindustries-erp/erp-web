@@ -30,6 +30,8 @@ export * from "./components/molecules/invoice-unmatch-modal";
 export * from "./components/organisms/invoice-link-selection";
 export * from "./components/organisms/invoice-table";
 export * from "./components/organisms/invoice-category-field";
+export * from "./api/useInvoicePurposesQuery";
+export * from "./domain/rules/invoicePurpose.rule";
 export * from "./components/organisms/invoice-shape-dashboard";
 export { invoiceOverviewFixture } from "./components/organisms/invoice-shape-dashboard/invoiceShapeDashboard.fixture";
 export * from "./drawers";

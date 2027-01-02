@@ -20,6 +20,7 @@ export interface SheetGridRowProps extends Pick<
   | "onOpenLink"
   | "onRemoveRow"
   | "onAcceptSuggestion"
+  | "onAdd"
 > {
   row: ReconciliationSheetGridProps["rows"][number];
   index: number;
@@ -77,6 +78,7 @@ export const SheetGridRow = React.memo<SheetGridRowProps>((props) => {
           onOpenLink={props.onOpenLink}
           onRemoveRow={props.onRemoveRow}
           onAcceptSuggestion={props.onAcceptSuggestion}
+          onAdd={props.onAdd}
         />
       ))}
     </tr>

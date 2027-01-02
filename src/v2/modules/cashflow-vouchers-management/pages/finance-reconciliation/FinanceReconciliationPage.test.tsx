@@ -5,11 +5,20 @@ import { financeReconWebApi } from "../../api/financeReconWebApi";
 import { financeReconFixture as view } from "../../testing/financeRecon.fixture";
 import { FinanceReconciliationPage } from "./FinanceReconciliationPage";
 
-const rights = vi.hoisted(() => ({ update: true }));
+const rights = vi.hoisted(() => ({ update: true, invoices: true }));
+const account = vi.hoisted(() => ({ restricted: false }));
+vi.mock("@/v2/shared/hooks/useV2BranchRestriction", () => ({
+  useV2BranchRestriction: () => () => account.restricted,
+}));
+vi.mock("@/v2/shared/api/v2HttpClient", async (load) => ({
+  ...(await load<object>()),
+  v2HttpClient: { get: vi.fn().mockRejectedValue(new Error("offline")) },
+}));
 const apply = vi.hoisted(() => vi.fn());
 vi.mock("@/v2/shared/hooks/useV2HasPermission", () => ({
-  useV2HasPermission: ({ action }: { action: string }) =>
-    action === "read" || rights.update,
+  useV2HasPermission: (need: { action: string; collection: string }) =>
+    need.action === "read" ||
+    (rights.update && (need.collection !== "invoices" || rights.invoices)),
 }));
 vi.mock("../../api/reconciliationFinanceApi", async (load) => ({
   ...(await load<object>()),
@@ -50,6 +59,8 @@ const fill = (row: string, key: string, text: string) => {
 describe("FinanceReconciliationPage", () => {
   beforeEach(() => {
     rights.update = true;
+    rights.invoices = true;
+    account.restricted = false;
     localStorage.clear();
     api.open.mockReset().mockResolvedValue(view);
     api.saveDraft
@@ -182,5 +193,53 @@ describe("FinanceReconciliationPage", () => {
     expect(document.querySelector("td[data-editable]")).toBeNull();
     expect(screen.queryByRole("button", { name: /Nhận/ })).toBeNull();
     expect(screen.queryByRole("button", { name: /Kiểm tra/ })).toBeNull();
+  });
+
+  it("nút + trong ô: còn tiền thì thêm hàng, hết tiền thì nhắc cách làm", async () => {
+    await open();
+    fireEvent.click(screen.getByRole("button", { name: "Nhận C26T-i1" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Thêm hóa đơn, còn 2.000.000" }),
+    );
+    fireEvent.doubleClick(cell("statement:s1:+", "invoice"));
+    fireEvent.click(await screen.findByRole("option", { name: /C26T-i2/ }));
+    expect(cell("statement:s1:i2", "amount")).toHaveTextContent("2.000.000");
+    const full = screen.getAllByRole("button", {
+      name: /^Đã dùng hết tiền/,
+    })[0];
+    expect(full).toHaveAttribute("aria-disabled", "true");
+    fireEvent.click(full);
+    expect(cell("statement:s1:+", "invoice")).toBeNull();
+  });
+
+  it("ô đang khóa ở cột điền nói lý do", async () => {
+    await open();
+    expect(cell("statement:s1", "amount").title).toContain(
+      "Chọn chứng từ trước",
+    );
+  });
+
+  it("sheet Theo hóa đơn: ghi chú của hóa đơn cần quyền sửa hóa đơn", async () => {
+    const search = `?source=BANK&${PERIOD}&sheet=invoice`;
+    await open(search);
+    fill("invoice:i1", "note", "chờ khách");
+    expect(cell("invoice:i1", "note")).toHaveTextContent("chờ khách");
+  });
+
+  it("không sửa được hóa đơn thì ô của hóa đơn khóa, ô ghép vẫn điền được", async () => {
+    rights.invoices = false;
+    await open(`?source=BANK&${PERIOD}&sheet=invoice`);
+    expect(cell("invoice:i1", "note")).not.toHaveAttribute("data-editable");
+    expect(cell("invoice:i1", "note").title).toContain("quyền sửa hóa đơn");
+    expect(cell("invoice:i1", "statement")).toHaveAttribute("data-editable");
+  });
+
+  it("tài khoản giới hạn chi nhánh thì không lấy số liệu", async () => {
+    account.restricted = true;
+    await open();
+    expect(
+      screen.getByText("Chỉ kế toán tổng đối soát được"),
+    ).toBeInTheDocument();
+    expect(api.open).not.toHaveBeenCalled();
   });
 });
