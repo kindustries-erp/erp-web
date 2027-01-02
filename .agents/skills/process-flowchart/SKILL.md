@@ -80,7 +80,7 @@ node $S/build-page.mjs <thư mục>/index.html <thư mục>/spec-a.json [<thư m
 
 Đường dẫn ảnh trong spec tính từ thư mục của `index.html`. Script dừng và liệt kê lỗi khi: bước do người làm thiếu thao tác hoặc thiếu ảnh, bước tự động thiếu kết quả, số trên ảnh không khớp số thao tác, thiếu file ảnh, chữ quá dài, hai ô cùng chỗ, mũi tên xuyên qua ô khác, ô không có mũi tên, điểm rẽ thiếu nhánh hoặc thiếu nhãn.
 
-Nơi đặt: ERP để ở `erp/erp-web/e2e/.artifacts/<tên>/`, không vào git, web dev mở được tại `http://<IP Tailscale>:<cổng web>/e2e/.artifacts/<tên>/index.html`. Giữ spec cạnh `index.html` để lần sau sửa.
+Nơi đặt: ERP để ở `erp/erp-web/e2e/.artifacts/<tên>/`, không vào git, web dev mở được tại `http://<host>:<cổng web>/e2e/.artifacts/<tên>/index.html`. Giữ spec cạnh `index.html` để lần sau sửa.
 
 ### Bước 5. Soát
 
@@ -101,21 +101,21 @@ Còn lỗi thì sửa, dựng lại, soát lại từ đầu bước này.
 
 ### Bước 6. Gửi
 
-**Bắt buộc, mỗi lần dựng hoặc cập nhật lưu đồ:** gửi link web dev với host là IP Tailscale, giữ đúng đường dẫn e2e, để người dùng mở được trên điện thoại:
+**Bắt buộc, mỗi lần dựng hoặc cập nhật lưu đồ:** gửi link web dev, giữ đúng đường dẫn e2e. Host = biến môi trường `ERP_LINK_HOST` của máy (đặt ngoài repo, ví dụ `127.0.0.1` trên máy cá nhân); chưa đặt thì dùng IP Tailscale để mở được trên điện thoại:
 
-`http://<IP Tailscale>:<cổng web>/e2e/.artifacts/<tên>/index.html`
+`http://<host>:<cổng web>/e2e/.artifacts/<tên>/index.html`
 
 ```bash
 cd <workspace>/erp/erp-web
 PORT_WEB=$(sed -n 's/^PORT=//p' .env)              # 5171, 5172 hoặc 5173 theo workspace
-URL="http://$(tailscale ip -4 | head -1):$PORT_WEB/e2e/.artifacts/<tên>/index.html"
+URL="http://${ERP_LINK_HOST:-$(tailscale ip -4 | head -1)}:$PORT_WEB/e2e/.artifacts/<tên>/index.html"
 curl -s "$URL" | grep -o "<title>[^<]*"            # phải ra đúng tên trang
 ```
 
-- Không gửi `localhost`, `127.0.0.1` hay chỉ đường dẫn file. Không mở cổng hay server riêng.
+- Không chỉ gửi đường dẫn file. Không mở cổng hay server riêng. Đổi host qua `ERP_LINK_HOST` ở máy, không sửa tay trong skill (sync từ Elite sẽ ghi đè skill, không ghi đè biến máy).
 - Kiểm bằng tên trang, không chỉ mã 200: sai đường dẫn thì web dev vẫn có thể trả trang chủ của app.
-- Web dev chưa chạy thì chạy `bun run dev` trong đúng workspace. `VITE_HOST` trong `.env` phải là IP Tailscale, nếu không thì chạy `VITE_HOST=<IP Tailscale> bun run dev`.
-- Link chỉ mở được khi web dev còn chạy và thiết bị đã bật Tailscale: báo người dùng điều này.
+- Web dev chưa chạy thì chạy `bun run dev` trong đúng workspace. `VITE_HOST` trong `.env` phải khớp host của link (`ERP_LINK_HOST` hoặc IP Tailscale), nếu không thì chạy `VITE_HOST=<host> bun run dev`.
+- Link chỉ mở được khi web dev còn chạy; host Tailscale cần thiết bị bật Tailscale, host `127.0.0.1` chỉ mở trên chính máy này: báo người dùng điều này.
 - Ai trong mạng Tailscale cũng xem được mà không cần đăng nhập, nên ảnh phải sạch dữ liệu thật (mục 1).
 
 Báo người dùng: link Tailscale đặt đầu tin, đường dẫn tuyệt đối của `index.html`, trang gồm những lưu đồ nào, bước nào chưa có ảnh, chỗ nào vẽ theo suy luận.
@@ -194,4 +194,4 @@ Vị trí số và vùng cắt đọc từ `<ảnh>.json`. Ghi đè trong spec k
 | Ảnh đúng tên nhưng sai nội dung | Mở ảnh xem trước khi gắn, không tin tên file |
 | Spec cũ chỉ có `img` và `detail` | Trang cũ vẫn mở được. Muốn dựng lại phải chụp lại theo bước 3 và chuyển sang `shots`, `actions` |
 | Không thấy `playwright-core` | Chạy `check-page.mjs` từ `erp/erp-web` |
-| Người dùng không mở được trên điện thoại | Đã gửi đường dẫn file hoặc `localhost`: gửi link web dev theo IP Tailscale (bước 6), nhắc bật Tailscale |
+| Người dùng không mở được trên điện thoại | Đã gửi đường dẫn file hoặc link `127.0.0.1` cho người xem ở thiết bị khác: đặt `ERP_LINK_HOST` thành IP Tailscale (bước 6), nhắc bật Tailscale |
