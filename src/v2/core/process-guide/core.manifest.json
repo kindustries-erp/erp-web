@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "layer": "web",
+  "family": "process-guide",
+  "entity": "ProcessGuide",
+  "barrel": "src/v2/core/process-guide/index.ts",
+  "localeNamespace": "processGuide",
+  "exports": null
+}

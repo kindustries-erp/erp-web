@@ -13,6 +13,7 @@ import {
   toCardAction,
   toViewCard,
 } from "../data/process/sectionProcessView";
+import { hasProcessGuide } from "../data/guides/guides.data";
 import { resolveHomeCards } from "../data/resolveHomeCards";
 import { useHomeGuide } from "../hooks/useHomeGuide";
 import { HOME_INTENT_CONTENT } from "../intents/homeIntents.data";
@@ -105,6 +106,7 @@ export function useSectionProcessPage(props: SectionProcessPageProps) {
     viewer,
     known: Boolean(def),
     hasAccess: view?.hasAccess ?? false,
+    hasGuide: hasProcessGuide(group),
     title: t("v2.home.process.title", { section: sectionTitle }),
     model,
     guide,

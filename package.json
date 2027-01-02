@@ -140,6 +140,8 @@
     "e2e:home": "bun e2e/home.e2e.mjs",
     "e2e:employees-branch": "bun e2e/employees-branch.e2e.mjs",
     "e2e:daotri-branch": "bun e2e/daotri-branch.e2e.mjs",
+    "e2e:process-guide-shots": "node e2e/process-guide-shots.e2e.mjs",
+    "e2e:process-guide-accounting": "node e2e/process-guide-accounting.e2e.mjs",
     "e2e:workflow": "bun e2e/workflow-accounting.e2e.mjs",
     "e2e:approvals": "bun e2e/approvals-inbox.e2e.mjs",
     "e2e:garage-order-payment": "bun e2e/garage-order-payment.e2e.mjs",

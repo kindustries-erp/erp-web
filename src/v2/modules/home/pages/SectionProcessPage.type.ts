@@ -4,6 +4,7 @@ import type { HomeProcessStepView } from "../components/home-process-stepper";
 import type { HomeViewCard } from "../data/homeWorkflowView";
 import type { SectionProcessView } from "../data/process/buildSectionProcess";
 import type { HomeMenuSection, HomeViewer } from "../home.type";
+import type { ProcessGuidePosition } from "./ProcessGuideContent.type";
 
 export interface SectionProcessPageProps {
   /** Giá trị `?group=` trên URL. */
@@ -19,6 +20,10 @@ export interface SectionProcessPageProps {
   onGoHome: () => void;
   /** Mở sơ đồ toàn công ty (tầng 1); không truyền thì không hiện nút. */
   onOpenCompany?: () => void;
+  /** Lưu đồ và bước đang xem (`?flow=&step=`), chỉ với phân hệ có lưu đồ. */
+  flowId?: string | null;
+  stepId?: string | null;
+  onPositionChange?: (position: ProcessGuidePosition) => void;
   /** Người dùng đổi câu đang chọn trên sơ đồ; host ghi lại vào `?intent=`. */
   onIntentChange?: (intentId: string | null) => void;
 }

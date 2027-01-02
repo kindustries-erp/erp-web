@@ -11,7 +11,12 @@ import { useSectionProcessPage } from "./SectionProcessPage.hook";
 import { SectionProcessPageMobile } from "./SectionProcessPage.mobile";
 import type { SectionProcessPageProps } from "./SectionProcessPage.type";
 
-/** Trang quy trình của một phân hệ: desktop là sơ đồ (cột bước, hoặc cột phòng ban và hàng bước), điện thoại là danh sách. */
+// Lưu đồ chỉ nạp khi mở phân hệ có lưu đồ
+const ProcessGuideContent = React.lazy(async () => ({
+  default: (await import("./ProcessGuideContent")).ProcessGuideContent,
+}));
+
+/** Trang quy trình của một phân hệ. Có lưu đồ thì hiện lưu đồ kèm hướng dẫn; chưa có thì desktop là sơ đồ (cột bước, hoặc cột phòng ban và hàng bước), điện thoại là danh sách. */
 export const SectionProcessPage: React.FC<SectionProcessPageProps> = (
   props,
 ) => {
@@ -44,14 +49,16 @@ export const SectionProcessPage: React.FC<SectionProcessPageProps> = (
     <V2PageLayout
       title={state.title}
       desc={t(
-        isMobile
-          ? "v2.home.process.desc"
-          : view.departments.length
-            ? "v2.home.process.canvasDescByDepartment"
-            : "v2.home.process.canvasDesc",
+        state.hasGuide
+          ? "v2.home.process.guide.desc"
+          : isMobile
+            ? "v2.home.process.desc"
+            : view.departments.length
+              ? "v2.home.process.canvasDescByDepartment"
+              : "v2.home.process.canvasDesc",
       )}
       icon={<Workflow className="h-5 w-5" />}
-      contentClassName={isMobile ? undefined : "pb-0"}
+      contentClassName={isMobile || state.hasGuide ? undefined : "pb-0"}
       actions={
         props.onOpenCompany && (
           <V2Button
@@ -66,7 +73,27 @@ export const SectionProcessPage: React.FC<SectionProcessPageProps> = (
         )
       }
     >
-      {isMobile ? (
+      {state.hasGuide && props.group ? (
+        <React.Suspense fallback={null}>
+          <ProcessGuideContent
+            group={props.group}
+            sections={props.sections}
+            viewer={state.viewer}
+            intents={model.intents}
+            intentId={props.intentId}
+            flowId={props.flowId}
+            stepId={props.stepId}
+            stepCards={model.steps.flatMap((step) => step.cards)}
+            setup={model.setup}
+            legacy={model.legacy}
+            actions={model.actions}
+            onIntentChange={props.onIntentChange}
+            onPositionChange={props.onPositionChange}
+            onNavigate={props.onNavigate}
+            onViewGuide={state.openGuide}
+          />
+        </React.Suspense>
+      ) : isMobile ? (
         <SectionProcessPageMobile
           intents={model.intents}
           intentId={props.intentId}

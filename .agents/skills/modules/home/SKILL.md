@@ -135,7 +135,34 @@ Quy tắc:
 - Vùng kéo canvas (`panExtent` / `usePanExtent` trong `core/workflow/WorkflowCanvasFit.tsx`): sơ đồ nhỏ hơn khung thì nới `translateExtent` tới mép khung, neo mép trái và mép trên. Nếu để extent đúng bằng sơ đồ, thư viện tự canh giữa khi kéo và sơ đồ giật.
 - Mũi tên quy trình phân hệ chia phòng ban (KINDU-6133): `buildCellEdges` trong `sectionProcessCanvas.flows.ts` gom theo ô, mỗi cặp (phòng ban bước trước, phòng ban bước sau) một mũi tên từ thẻ cuối ô nguồn tới thẻ đầu ô đích; thẻ cùng trang với bước trước vẫn nối một-một. `covers` (id mũi tên → các thẻ nó đại diện) truyền cho `buildIntentFlows` để câu "Tôi muốn…" trỏ tới thẻ bất kỳ trong ô vẫn làm sáng mũi tên. Garage từ hơn 40 còn 9 mũi tên. Phân hệ không chia phòng ban vẫn dùng `buildProcessEdges` (nối từng thẻ).
 
+### 5.z Lưu đồ kèm hướng dẫn có hình (Kế toán, KINDU-7282)
+
+`/workflow?group=accounting` không còn vẽ sơ đồ thẻ. Phân hệ có trong `LOADERS` của `data/guides/guides.data.ts` thì `SectionProcessPage` mở `ProcessGuideContent`; phân hệ khác giữ sơ đồ cũ. Bỏ dòng `accounting` trong `LOADERS` là về sơ đồ cũ.
+
+| Nơi | Việc |
+| :--- | :--- |
+| `src/v2/core/process-guide/` | Sơ đồ (làn là người làm, cột là giai đoạn), thẻ bước, ảnh đánh số, khung ảnh lớn. Không biết tên module. `processGuideCheck.ts` bắt mũi tên xuyên ô, ô trùng chỗ, nhánh thiếu nhãn |
+| `data/guides/<phân hệ>/*.data.ts`, `*.text.data.ts` | Bước, mũi tên, thẻ mở trang; lời VI và EN |
+| `data/guides/<phân hệ>/guide.generated.json` | Tên nút thật, ảnh, bước lỗi thời. Kịch bản chụp ghi, **không sửa tay** |
+| `public/guides/<phân hệ>/*.webp` | Ảnh. Ai có link cũng mở được nên chỉ dùng số liệu mẫu |
+| `e2e/process-guide/` | API giả lập, kịch bản từng bước (`accounting.scenes.mjs`), `drift.mjs` |
+
+- URL có thêm `flow` và `step`; chọn câu "Tôi muốn…" thì mở đúng lưu đồ và bước, câu chưa có bước thì hiện khung cũ.
+- Trong lời, tên nút viết `{tên}` và khai khóa i18n ở `labels`. Không gõ thẳng tên nút.
+- Mỗi bước khai `watch.web` và `watch.api`: thư mục mà bước phụ thuộc.
+
+**Tự theo dõi thay đổi**
+
+1. Push lên `erp-master` đụng thư mục đang theo dõi, hoặc sáng thứ Hai: `.github/workflows/process-guide.yml` build web, đi lại từng bước và chụp lại. Màn hình không đổi thì giữ ảnh cũ (so bằng chữ ký `look`, không so điểm ảnh).
+2. Có khác thì CI mở hoặc cập nhật PR nhánh `bot/process-guide`, kèm danh sách bước nên đọc lại. CI không tự merge và không chặn deploy. Repo phải bật "Allow GitHub Actions to create and approve pull requests"; chưa bật thì CI chỉ đẩy nhánh và in link mở PR.
+3. Bước không đi lại được giữ ảnh cũ, lý do nằm trong `outdated`, trang hiện "Đang cập nhật" sau khi merge. Sửa lời và `accounting.scenes.mjs` rồi chạy `bun run e2e:process-guide-shots`.
+4. API đổi: `erp-api/.github/workflows/process-guide-notice.yml` cảnh báo theo bảng `.github/process-guide-watch.json`.
+
+**Thêm phân hệ mới**: tạo `data/guides/<phân hệ>/` theo mẫu `accounting/`, thêm vào `LOADERS`, viết API mẫu và kịch bản chụp, thêm `watch.web` vào `paths` của workflow, rồi chạy `node e2e/process-guide/drift.mjs --write-api`. Hiện `GROUP` trong kịch bản chụp và `drift.mjs` đang cố định là Kế toán, phải mở rộng khi có phân hệ thứ hai. Không sửa component.
+
 ## 6. Kiểm tra
+
+- `bun run e2e:process-guide-shots` (chụp lại ảnh, tự build), `bun run e2e:process-guide-accounting` (đi thử trang)
 
 - `bunx vitest run src/v2/modules/home src/v2/app/composition/Home.test.tsx`
 - `VITEST_ALL=1 bunx vitest run src/shared/utils/pageUrl.test.ts`

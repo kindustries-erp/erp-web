@@ -24,15 +24,23 @@ const subscribe = (onChange: () => void) => {
 };
 const readSearch = () => window.location.search;
 
-/** Ghi câu đang chọn vào `?intent=` mà không thêm bước lịch sử, rồi báo cho nơi đang đọc URL. */
-const writeIntent = (intentId: string | null) => {
+/** Ghi tham số lên URL mà không thêm bước lịch sử, rồi báo cho nơi đang đọc URL; `null` là bỏ tham số. */
+const writeParams = (params: Record<string, string | null>) => {
   const url = new URL(window.location.href);
-  if (intentId) url.searchParams.set("intent", intentId);
-  else url.searchParams.delete("intent");
+  for (const [name, value] of Object.entries(params)) {
+    if (value) url.searchParams.set(name, value);
+    else url.searchParams.delete(name);
+  }
   if (url.search === window.location.search) return;
   window.history.replaceState(window.history.state, "", url);
   window.dispatchEvent(new PopStateEvent("popstate"));
 };
+
+/** Câu "Tôi muốn…" và vị trí trên lưu đồ thay nhau: chọn cái này thì bỏ cái kia. */
+const writeIntent = (intent: string | null) =>
+  writeParams({ intent, flow: null, step: null });
+const writePosition = (position: { flowId: string; stepId: string | null }) =>
+  writeParams({ intent: null, flow: position.flowId, step: position.stepId });
 
 /**
  * Ghép trang quy trình với menu của shell, người đang đăng nhập và tham số trên URL.
@@ -68,6 +76,9 @@ export const SectionProcess: React.FC<SectionProcessProps> = ({
     <SectionProcessPage
       group={group}
       intentId={params.get("intent")}
+      flowId={params.get("flow")}
+      stepId={params.get("step")}
+      onPositionChange={writePosition}
       sections={V2_SHELL_SECTIONS}
       isAdmin={isAdmin}
       isImpersonating={isImpersonating}

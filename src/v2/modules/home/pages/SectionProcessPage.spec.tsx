@@ -9,6 +9,7 @@ import {
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { V2_SHELL_SECTIONS } from "@/v2/app/layouts/v2-app-layout/navigation/v2ShellNavigation.config";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
+import type { HomeMenuSection } from "../home.type";
 import { SectionProcessPage } from "./SectionProcessPage";
 
 const viewport = vi.hoisted(() => ({ isMobile: true }));
@@ -28,6 +29,20 @@ const ALL = Object.values(V2ErpResource).map((collection) => ({
   actions: Object.values(V2ErpAction),
 }));
 
+/** Menu thật, đổi một trang thành chỉ dành cho admin. */
+const lockFirst = (id: string) => {
+  const lock = (items: HomeMenuSection["items"]): HomeMenuSection["items"] =>
+    items.map((item) => ({
+      ...item,
+      adminOnly: item.adminOnly || item.id === id,
+      children: item.children && lock(item.children),
+    }));
+  return (V2_SHELL_SECTIONS as HomeMenuSection[]).map((sec) => ({
+    ...sec,
+    items: lock(sec.items),
+  }));
+};
+
 const renderPage = (
   over: Partial<React.ComponentProps<typeof SectionProcessPage>> = {},
 ) => {
@@ -35,7 +50,7 @@ const renderPage = (
   const onGoHome = vi.fn();
   render(
     <SectionProcessPage
-      group="accounting"
+      group="garage"
       sections={V2_SHELL_SECTIONS}
       isAdmin={false}
       isImpersonating={false}
@@ -55,56 +70,27 @@ describe("SectionProcessPage", () => {
 
   it("hiện tên phân hệ, 6 bước, Thiết lập và Bản cũ", () => {
     renderPage();
-    expect(screen.getByText("Kế toán · Quy trình")).toBeInTheDocument();
+    expect(screen.getByText(/· Quy trình$/)).toBeInTheDocument();
     expect(screen.getAllByTestId(/^process-step-/)).toHaveLength(6);
     expect(
-      within(screen.getByTestId("process-step-closing")).getByText(
-        "Chưa hỗ trợ",
-      ),
-    ).toBeInTheDocument();
-    expect(
-      within(screen.getByTestId("process-setup")).getByRole("link", {
-        name: "Hệ thống tài khoản",
-      }),
-    ).toBeInTheDocument();
-    const legacy = within(screen.getByTestId("process-legacy"));
-    expect(legacy.getByText(/Dòng tiền/)).toBeInTheDocument();
-    expect(legacy.queryByText("Nhật ký chung")).toBeNull();
+      within(screen.getByTestId("process-setup")).getAllByRole("link").length,
+    ).toBeGreaterThan(0);
+    expect(screen.getByTestId("process-legacy")).toBeInTheDocument();
   });
 
-  it("bấm Nhật ký chung mở trang ở tab Chờ duyệt", () => {
+  it("bấm thẻ mở trang kèm đúng tab", () => {
     const { onNavigate } = renderPage();
-    const step = screen.getByTestId("process-step-posting");
-    const link = within(step).getByRole("link", { name: "Nhật ký chung" });
-    expect(link).toHaveAttribute(
-      "href",
-      "/journal-entries-finance?tab=pending",
-    );
+    const step = screen.getByTestId("process-step-supply");
+    const link = within(step).getAllByRole("link")[0];
+    expect(link).toHaveAttribute("href", "/garage-procurement?tab=requests");
     fireEvent.click(link);
-    expect(onNavigate).toHaveBeenCalledWith(
-      "journal-entries-finance",
-      "pending",
-    );
-  });
-
-  it("thẻ Báo cáo B03 mở Báo cáo tài chính ở tab b03", () => {
-    const { onNavigate } = renderPage();
-    const step = screen.getByTestId("process-step-reports");
-    fireEvent.click(
-      within(step).getByRole("link", { name: "Lưu chuyển tiền tệ (B03)" }),
-    );
-    expect(onNavigate).toHaveBeenCalledWith(
-      "financial-statements-finance",
-      "b03",
-    );
+    expect(onNavigate).toHaveBeenCalledWith("garage-procurement", "requests");
   });
 
   it("trang adminOnly khóa với người thường", () => {
-    renderPage();
-    const step = screen.getByTestId("process-step-posting");
-    expect(
-      within(step).queryByRole("link", { name: "Chi phí vận hành" }),
-    ).toBeNull();
+    renderPage({ sections: lockFirst("garage-procurement") });
+    const step = screen.getByTestId("process-step-supply");
+    expect(within(step).queryByRole("link", { name: /Đề nghị/ })).toBeNull();
   });
 
   it("intent trên URL tự bung câu và mở được trang đích kèm tab", () => {
@@ -119,12 +105,14 @@ describe("SectionProcessPage", () => {
   it("ô tìm lọc câu không dấu", async () => {
     renderPage();
     fireEvent.change(screen.getByPlaceholderText("Tìm việc muốn làm…"), {
-      target: { value: "trich truoc" },
+      target: { value: "ton kho" },
     });
     await waitFor(() =>
       expect(screen.getAllByTestId(/^home-intent-/)).toHaveLength(1),
     );
-    expect(screen.getByTestId("home-intent-accrual")).toBeInTheDocument();
+    expect(
+      screen.getByTestId("home-intent-garage-check-stock"),
+    ).toBeInTheDocument();
   });
 
   it("group lạ: báo chưa có trang quy trình và về Trang chủ", () => {
@@ -159,41 +147,35 @@ describe("SectionProcessPage", () => {
     });
 
     it("mô tả theo bố cục: phân hệ chia phòng ban đọc từ trên xuống, còn lại trái sang phải", () => {
-      renderPage();
+      renderPage({ group: "sales" });
       expect(screen.getByText(/Chứng từ đi từ trái sang phải/)).toBeVisible();
       cleanup();
-      renderPage({ group: "garage" });
+      renderPage();
       expect(screen.getByText(/Cột là phòng ban, hàng là bước/)).toBeVisible();
     });
 
     it("intent trên URL chọn sẵn câu: sơ đồ nhận luồng, khung dưới hiện các bước và mở được trang", () => {
-      const { onNavigate } = renderPage({ intentId: "approve-pending" });
+      const { onNavigate } = renderPage({ intentId: "garage-receive-car" });
       expect(screen.getByTestId("process-canvas")).toHaveAttribute(
         "data-active-intent",
-        "approve-pending",
+        "garage-receive-car",
       );
       const detail = screen.getByTestId("process-intent-detail");
       expect(within(detail).getByText("Có")).toBeInTheDocument();
-      fireEvent.click(
-        within(detail).getByRole("link", { name: "Mở Chờ duyệt" }),
-      );
-      expect(onNavigate).toHaveBeenCalledWith("approvals", undefined);
+      fireEvent.click(within(detail).getAllByRole("link")[0]);
+      expect(onNavigate).toHaveBeenCalledWith("cases-garage", undefined);
     });
 
-    it("chọn câu ở ô chọn thì báo ra ngoài để ghi URL; câu chưa hỗ trợ vẫn hiện cách làm tạm", async () => {
+    it("chọn câu ở ô chọn thì báo ra ngoài để ghi URL", async () => {
       const onIntentChange = vi.fn();
       renderPage({ onIntentChange });
       expect(screen.queryByTestId("process-intent-detail")).toBeNull();
       fireEvent.click(screen.getByRole("combobox", { name: "Tôi muốn…" }));
       fireEvent.click(
-        await screen.findByText("Trích trước doanh thu, chi phí"),
+        await screen.findByText("Xem tồn kho phụ tùng của xưởng"),
       );
-      expect(onIntentChange).toHaveBeenCalledWith("accrual");
-      const detail = screen.getByTestId("process-intent-detail");
-      expect(within(detail).getByText("Chưa hỗ trợ")).toBeInTheDocument();
-      expect(
-        within(detail).getByText("Phần chưa làm được"),
-      ).toBeInTheDocument();
+      expect(onIntentChange).toHaveBeenCalledWith("garage-check-stock");
+      expect(screen.getByTestId("process-intent-detail")).toBeInTheDocument();
     });
   });
 });

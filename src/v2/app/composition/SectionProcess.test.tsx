@@ -15,12 +15,24 @@ vi.mock("@/v2/modules/home", () => ({
     group: string | null;
     intentId: string | null;
     isAdmin: boolean;
+    flowId: string | null;
+    stepId: string | null;
     onIntentChange: (id: string | null) => void;
+    onPositionChange: (p: { flowId: string; stepId: string | null }) => void;
   }) => (
     <div>
       {`${props.group}|${props.intentId}|${props.isAdmin ? "admin" : "staff"}`}
       <button type="button" onClick={() => props.onIntentChange("accrual")}>
         pick
+      </button>
+      <p>{`vị trí ${props.flowId}/${props.stepId}`}</p>
+      <button
+        type="button"
+        onClick={() =>
+          props.onPositionChange({ flowId: "sales", stepId: "netoff" })
+        }
+      >
+        move
       </button>
       <button type="button" onClick={() => props.onIntentChange(null)}>
         clear
@@ -85,5 +97,21 @@ describe("SectionProcess", () => {
     act(() => screen.getByText("clear").click());
     expect(window.location.search).toBe("?group=accounting");
     expect(window.history.length).toBe(before);
+  });
+
+  it("lưu đồ và bước ghi lên URL, thay cho câu đang chọn và ngược lại", () => {
+    window.history.replaceState(
+      null,
+      "",
+      "/workflow?group=accounting&intent=accrual",
+    );
+    render(<SectionProcess {...handlers()} />);
+    act(() => screen.getByText("move").click());
+    expect(window.location.search).toBe(
+      "?group=accounting&flow=sales&step=netoff",
+    );
+    expect(screen.getByText("vị trí sales/netoff")).toBeInTheDocument();
+    act(() => screen.getByText("pick").click());
+    expect(window.location.search).toBe("?group=accounting&intent=accrual");
   });
 });

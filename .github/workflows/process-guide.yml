@@ -1,0 +1,110 @@
+name: Process guide — refresh screenshots
+
+# Đi lại từng bước trong lưu đồ hướng dẫn trên bản web mới, chụp lại ảnh và lấy lại tên nút.
+# Có gì khác thì mở PR cho người duyệt; không tự merge, không chặn deploy.
+# Danh sách `paths` phải chứa mọi `watch.web` của lưu đồ (accountingGuides.spec.ts kiểm tra).
+on:
+  push:
+    branches: [erp-master]
+    paths:
+      - "e2e/process-guide/**"
+      - "e2e/process-guide-shots.e2e.mjs"
+      - "src/modules/accounting/**"
+      - "src/modules/erp-invoices-core/**"
+      - "src/v2/core/cashflow-vouchers/**"
+      - "src/v2/core/financial-statements/**"
+      - "src/v2/core/invoices/**"
+      - "src/v2/core/journal-entries/**"
+      - "src/v2/core/netoff/**"
+      - "src/v2/modules/cashflow-vouchers-management/**"
+      - "src/v2/modules/financial-statements-finance/**"
+      - "src/v2/modules/journal-entries-finance/**"
+  # Khung chung (menu, nút, bảng) đổi mà không đụng các thư mục trên: rà lại mỗi sáng thứ Hai
+  schedule:
+    - cron: "0 22 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: process-guide
+  cancel-in-progress: true
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      BRANCH: bot/process-guide
+      BASE: erp-master
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: erp-master
+          fetch-depth: 0
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.14
+      - name: Cache Bun dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: ${{ runner.os }}-bun-cache-${{ hashFiles('**/bun.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-bun-cache-
+      - run: bun install --frozen-lockfile
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      # Mã thoát 1 nghĩa là có bước không đi lại được: vẫn mở PR để trang hiện "Đang cập nhật"
+      - name: Walk through every step
+        run: |
+          set +e
+          bun run e2e:process-guide-shots 2>&1 | tee "$RUNNER_TEMP/shots.txt"
+          code=${PIPESTATUS[0]}
+          if ! grep -qE "^[0-9]+ ảnh, [0-9]+ bước cần cập nhật$" "$RUNNER_TEMP/shots.txt"; then exit "$code"; fi
+
+      - name: Open or update the pull request
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          git add public/guides src/v2/modules/home/data/guides
+          if git diff --cached --quiet; then echo "Hướng dẫn vẫn khớp màn hình."; exit 0; fi
+
+          changed=""
+          if git cat-file -e "${BEFORE:-none}^{commit}" 2>/dev/null; then
+            changed=$(node e2e/process-guide/drift.mjs "$BEFORE" || true)
+          fi
+          {
+            echo "CI đi lại các bước trong lưu đồ Kế toán và thấy màn hình đã khác hướng dẫn. Ảnh và tên nút trong PR này lấy từ bản mới."
+            echo
+            if grep -q "^FAIL" "$RUNNER_TEMP/shots.txt"; then
+              echo "### Bước không đi lại được, cần người sửa"
+              echo "Sau khi merge, trang hiện \"Đang cập nhật\" ở các bước này cho tới khi kịch bản hoặc lời được sửa."
+              echo '```'
+              grep "^FAIL" "$RUNNER_TEMP/shots.txt"
+              echo '```'
+            fi
+            if [ -n "$changed" ]; then
+              echo "### Bước có code vừa đổi, nên đọc lại lời"
+              echo "$changed"
+            fi
+            echo
+            echo "Merge PR này sẽ deploy như mọi thay đổi khác trên \`$BASE\`."
+          } > "$RUNNER_TEMP/body.md"
+          cat "$RUNNER_TEMP/body.md" >> "$GITHUB_STEP_SUMMARY"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git commit --no-verify -m "docs(process-guide): cập nhật ảnh và tên nút theo màn hình mới"
+          git push --force origin "$BRANCH"
+
+          title="Cập nhật hướng dẫn quy trình theo màn hình mới"
+          if [ -n "$(gh pr list --head "$BRANCH" --base "$BASE" --state open --json number --jq '.[].number')" ]; then
+            gh pr edit "$BRANCH" --body-file "$RUNNER_TEMP/body.md"
+          elif ! gh pr create --head "$BRANCH" --base "$BASE" --title "$title" --body-file "$RUNNER_TEMP/body.md"; then
+            echo "::warning title=Hướng dẫn quy trình cần duyệt::Repo chưa cho Actions mở PR. Mở tay tại $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/$BASE...$BRANCH"
+          fi

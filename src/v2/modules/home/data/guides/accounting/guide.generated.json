@@ -1,0 +1,615 @@
+{
+  "labels": {
+    "debts:tabs.customers": {
+      "vi": "Khách hàng",
+      "en": "Customers"
+    },
+    "debts:tabs.suppliers": {
+      "vi": "Nhà cung cấp",
+      "en": "Suppliers"
+    },
+    "invoices:actionEdit": {
+      "vi": "Chỉnh sửa",
+      "en": "Edit"
+    },
+    "invoices:actionSaveChange": {
+      "vi": "Lưu thay đổi",
+      "en": "Save Changes"
+    },
+    "invoices:inbound": {
+      "vi": "Hóa đơn mua vào",
+      "en": "Inbound Invoices"
+    },
+    "invoices:invoiceTypeIn": {
+      "vi": "Phân loại hóa đơn mua vào",
+      "en": "Input Invoice Category"
+    },
+    "invoices:invoiceTypeOut": {
+      "vi": "Phân loại hóa đơn bán ra",
+      "en": "Output Invoice Category"
+    },
+    "invoices:outbound": {
+      "vi": "Hóa đơn bán ra",
+      "en": "Outbound Invoices"
+    },
+    "invoices:syncInvoices": {
+      "vi": "Đồng bộ",
+      "en": "Sync Invoices"
+    },
+    "v2.cashflowManagement.columns.branches": {
+      "vi": "Chi nhánh",
+      "en": "Branches"
+    },
+    "v2.cashflowManagement.columns.purpose": {
+      "vi": "Mục đích",
+      "en": "Purpose"
+    },
+    "v2.cashflowManagement.drawer.edit": {
+      "vi": "Chỉnh sửa",
+      "en": "Edit"
+    },
+    "v2.cashflowManagement.form.save": {
+      "vi": "Lưu",
+      "en": "Save"
+    },
+    "v2.cashflowManagement.import.account.BANK": {
+      "vi": "Tài khoản ngân hàng",
+      "en": "Bank account"
+    },
+    "v2.cashflowManagement.import.check": {
+      "vi": "Kiểm tra",
+      "en": "Check"
+    },
+    "v2.cashflowManagement.import.create": {
+      "vi": "Import sao kê",
+      "en": "Import statement"
+    },
+    "v2.cashflowManagement.import.files": {
+      "vi": "Tệp sao kê",
+      "en": "Statement files"
+    },
+    "v2.cashflowManagement.manual.create": {
+      "vi": "Tạo giao dịch",
+      "en": "Create transaction"
+    },
+    "v2.cashflowManagement.rowActions.viewDetail": {
+      "vi": "Chi tiết giao dịch",
+      "en": "Transaction details"
+    },
+    "v2.cashflowManagement.tabs.BANK": {
+      "vi": "Sao kê ngân hàng",
+      "en": "Bank statements"
+    },
+    "v2.cashflowManagement.tabs.CASH": {
+      "vi": "Sổ quỹ",
+      "en": "Cash books"
+    },
+    "v2.cashflowManagement.voucherForm.account.CASH": {
+      "vi": "Sổ quỹ",
+      "en": "Cash book"
+    },
+    "v2.cashflowManagement.voucherForm.amount": {
+      "vi": "Số tiền (VNĐ)",
+      "en": "Amount (VND)"
+    },
+    "v2.cashflowManagement.voucherForm.directions.IN": {
+      "vi": "Thu",
+      "en": "Receipt"
+    },
+    "v2.cashflowManagement.voucherForm.directions.OUT": {
+      "vi": "Chi",
+      "en": "Payment"
+    },
+    "v2.financeInvoiceSync.gdt.sync": {
+      "vi": "Bắt đầu đồng bộ",
+      "en": "Start sync"
+    },
+    "v2.financeInvoiceSync.period.label": {
+      "vi": "Kỳ đồng bộ",
+      "en": "Sync period"
+    },
+    "v2.financeInvoiceSync.source.gdt": {
+      "vi": "Từ hệ thống",
+      "en": "From system"
+    },
+    "v2.financeInvoiceSync.source.xml": {
+      "vi": "Tải file lên",
+      "en": "Upload file"
+    },
+    "v2.financialStatements.tabs.b01": {
+      "vi": "Cân đối kế toán",
+      "en": "Balance sheet"
+    },
+    "v2.financialStatements.tabs.b02": {
+      "vi": "Kết quả kinh doanh",
+      "en": "Income statement"
+    },
+    "v2.financialStatements.tabs.b03": {
+      "vi": "Lưu chuyển tiền tệ",
+      "en": "Cash flow"
+    },
+    "v2.financialStatements.tabs.trialBalance": {
+      "vi": "Cân đối phát sinh",
+      "en": "Trial balance"
+    },
+    "v2.invoices.columns.viewDetail": {
+      "vi": "Xem chi tiết hóa đơn",
+      "en": "View invoice details"
+    },
+    "v2.journalEntries.actions.approve": {
+      "vi": "Duyệt",
+      "en": "Approve"
+    },
+    "v2.journalEntries.actions.reject": {
+      "vi": "Từ chối",
+      "en": "Reject"
+    },
+    "v2.journalEntries.actions.remove": {
+      "vi": "Xóa",
+      "en": "Delete"
+    },
+    "v2.journalEntries.actions.view": {
+      "vi": "Xem chi tiết",
+      "en": "View detail"
+    },
+    "v2.journalEntries.create": {
+      "vi": "Tạo bút toán",
+      "en": "Create entries"
+    },
+    "v2.journalEntries.sync.range": {
+      "vi": "Khoảng ngày chứng từ",
+      "en": "Document date range"
+    },
+    "v2.journalEntries.sync.run": {
+      "vi": "Tạo bút toán",
+      "en": "Create entries"
+    },
+    "v2.journalEntries.sync.source": {
+      "vi": "Nguồn chứng từ",
+      "en": "Source documents"
+    },
+    "v2.journalEntries.tDiagram.title": {
+      "vi": "Sơ đồ chữ T",
+      "en": "T-account view"
+    },
+    "v2.journalEntries.tabs.pending": {
+      "vi": "Chờ duyệt",
+      "en": "Pending"
+    },
+    "v2.journalEntries.tabs.posted": {
+      "vi": "Đã ghi sổ",
+      "en": "Posted"
+    },
+    "v2.netoff.candidates": {
+      "vi": "Hóa đơn còn phải cấn",
+      "en": "Open invoices"
+    },
+    "v2.netoff.partner.autoDistribute": {
+      "vi": "Phân bổ tự động",
+      "en": "Auto distribute"
+    },
+    "v2.netoff.submit": {
+      "vi": "Cấn trừ",
+      "en": "Net off"
+    }
+  },
+  "shots": {
+    "cash/classify/form": {
+      "file": "5b3bee7a9ef2.webp",
+      "width": 1366,
+      "height": 820,
+      "crop": [123, 173, 873, 262],
+      "marks": [
+        [777, 216, 193, 12],
+        [149, 379, 403, 12]
+      ],
+      "look": "c861313849df"
+    },
+    "cash/classify/open": {
+      "file": "795f7c5421d1.webp",
+      "width": 1366,
+      "height": 820,
+      "crop": [110, 0, 1078, 323],
+      "marks": [[1082, 19, 80, 28]],
+      "look": "5fb361dc2e0e"
+    },
+    "cash/classify/save": {
+      "file": "5b3bee7a9ef2.webp",
+      "width": 1366,
+      "height": 820,
+      "crop": [906, 682, 460, 138],
+      "marks": [[1283, 768, 44, 28]],
+      "look": "c861313849df"
+    },
+    "cash/netoff/distribute": {
+      "file": "bcc59153fdb9.webp",
+      "width": 1366,
+      "height": 820,
+      "crop": [136, 426, 847, 254],
+      "marks": [[162, 576, 120, 32]],
+      "look": "1384df6e3c3b"
+    },
+    "cash/netoff/list": {
+      "file": "c9da26fb44c2.webp",
+      "width": 1366,
+      "height": 820,
+      "crop": [492, 76, 791, 237],
+      "marks": [
+        [518, 119, 126, 28],
+        [1233, 247, 24, 24]
+      ],
+      "look": "a476b4dfaba9"
+    },
+    "cash/netoff/submit": {
+      "file": "1cfeddae4f6a.webp",
+      "width": 1366,
+      "height": 820,
+      "crop": [123, 451, 1230, 369],
+      "marks": [
+        [778, 727, 144, 32],
+        [1263, 768, 64, 28]
+      ],
+      "look": "bea377ff559f"
+    },
+    "cash/statement/confirm": {
+      "file": "70d1c0daa296.webp",
+      "width": 1366,
+      "height": 820,
+      "crop": [731, 633, 622, 187],
+      "marks": [[1224, 768, 103, 28]],
+      "look": "5277903d2f1f"
+    },
+    "cash/statement/file": {
+      "file": "59ac75917a29.webp",
+      "width": 1366,
+      "height": 820,
+      "crop": [230, 161, 1136, 659],
+      "marks": [
+        [367, 189, 947, 32],
+        [376, 474, 103, 20],
+        [1257, 768, 70, 28]
+      ],
+      "look": "6c08fdbb23c3"
+    },
+    "cash/statement/menu": {
+      "file": "2db8ccc18ed6.webp",
+      "width": 1366,
+      "height": 820,
+      "crop": [318, 0, 1006, 302],
+      "marks": [
+        [344, 119, 189, 28],
+        [1200, 138, 78, 18]
+      ],
+      "look": "1f58e7dc9a19"
+    },
+    "cash/voucher/form": {
+      "file": "1dc277dd7b45.webp",
+      "width": 1366,
+      "height": 820,
+      "crop": [123, 79, 663, 199],
+      "marks": [
+        [258, 135, 19, 18],
+        [149, 190, 193, 32],
+        [567, 190, 193, 32]
+      ],
+      "look": "20e8fce6d735"
+    },
+    "cash/voucher/list": {
+      "file": "efbca329ab9b.webp",
+      "width": 1366,
+      "height": 820,
+      "crop": [492, 0, 832, 250],
+      "marks": [
+        [518, 119, 126, 28],
+        [1174, 63, 124, 32]
+      ],
+      "look": "6ebc66d99356"
+    },
+    "cash/voucher/save": {
+      "file": "1dc277dd7b45.webp",
+      "width": 1366,
+      "height": 820,
+      "crop": [906, 682, 460, 138],
+      "marks": [[1283, 768, 44, 28]],
+      "look": "20e8fce6d735"
+    },
+    "posting/approve/button": {
+      "file": "776588972725.webp",
+      "width": 1366,
+      "height": 820,
+      "crop": [906, 682, 460, 138],
+      "marks": [[1271, 768, 56, 28]],
+      "look": "2d737a642725"
+    },
+    "posting/approve/confirm": {
+      "file": "b4c7f7190c4e.webp",
+      "width": 1366,
+      "height": 820,
+      "crop": [574, 375, 460, 138],
+      "marks": [[760, 428, 88, 32]],
+      "look": "5f54ac75f2fc"
+    },
+    "posting/check/diagram": {
+      "file": "776588972725.webp",
+      "width": 1366,
+      "height": 820,
+      "crop": [67, 242, 916, 531],
+      "marks": [[367, 268, 86, 16]],
+      "look": "2d737a642725"
+    },
+    "posting/check/list": {
+      "file": "a8a1dddcb8b6.webp",
+      "width": 1366,
+      "height": 820,
+      "crop": [227, 8, 1056, 317],
+      "marks": [
+        [253, 111, 72, 31],
+        [1233, 197, 24, 24]
+      ],
+      "look": "c9032170aeef"
+    },
+    "posting/create/form": {
+      "file": "d913fcca3d28.webp",
+      "width": 1366,
+      "height": 820,
+      "crop": [442, 345, 482, 214],
+      "marks": [
+        [468, 371, 430, 32],
+        [468, 440, 430, 32],
+        [800, 501, 98, 32]
+      ],
+      "look": "c352e519bf92"
+    },
+    "posting/create/list": {
+      "file": "da904b2b666a.webp",
+      "width": 1366,
+      "height": 820,
+      "crop": [906, 10, 460, 138],
+      "marks": [[1233, 63, 98, 32]],
+      "look": "b29a69b06b33"
+    },
+    "posting/fix/buttons": {
+      "file": "8018351feb81.webp",
+      "width": 1366,
+      "height": 820,
+      "crop": [906, 682, 460, 138],
+      "marks": [[1147, 768, 44, 28], null, null],
+      "look": "2d737a642725"
+    },
+    "posting/report/b02": {
+      "file": "ae4a9fcc6803.webp",
+      "width": 1366,
+      "height": 820,
+      "crop": [227, 85, 466, 167],
+      "marks": [[253, 111, 127, 31]],
+      "look": "29d5eb3cd4b6"
+    },
+    "posting/report/trial-balance": {
+      "file": "53151e1a092e.webp",
+      "width": 1366,
+      "height": 820,
+      "crop": [653, 85, 531, 211],
+      "marks": [[679, 111, 116, 31]],
+      "look": "5be4a81524a4"
+    },
+    "purchase/classify/category": {
+      "file": "6e2c9edca469.webp",
+      "width": 1366,
+      "height": 820,
+      "crop": [878, 478, 460, 138],
+      "marks": [[1033, 564, 163, 17]],
+      "look": "e669382c573e"
+    },
+    "purchase/classify/open": {
+      "file": "fce622076a50.webp",
+      "width": 1366,
+      "height": 820,
+      "crop": [394, 160, 460, 138],
+      "marks": [[443, 217, 24, 24]],
+      "look": "0ca78a48ed52"
+    },
+    "purchase/debts/detail": {
+      "file": "e3ceb2e8de08.webp",
+      "width": 1366,
+      "height": 820,
+      "crop": [0, 0, 1366, 820],
+      "marks": [null],
+      "look": "3f24681175c0"
+    },
+    "purchase/debts/list": {
+      "file": "ca060e2f78d7.webp",
+      "width": 1366,
+      "height": 820,
+      "crop": [307, 44, 933, 280],
+      "marks": [
+        [457, 113, 94, 33],
+        [333, 224, 131, 15]
+      ],
+      "look": "fc068169f173"
+    },
+    "purchase/get/list": {
+      "file": "fce622076a50.webp",
+      "width": 1366,
+      "height": 820,
+      "crop": [325, 0, 999, 300],
+      "marks": [
+        [351, 113, 117, 33],
+        [1199, 59, 99, 32]
+      ],
+      "look": "0ca78a48ed52"
+    },
+    "purchase/get/sync": {
+      "file": "e1413d607232.webp",
+      "width": 1366,
+      "height": 820,
+      "crop": [575, 132, 791, 459],
+      "marks": [
+        [1024, 158, 141, 24],
+        [1020, 416, 294, 32],
+        [1020, 529, 294, 36]
+      ],
+      "look": "40a42e1fc3b3"
+    },
+    "purchase/netoff/distribute": {
+      "file": "8804cb7ad5b6.webp",
+      "width": 1366,
+      "height": 820,
+      "crop": [136, 426, 847, 254],
+      "marks": [[162, 576, 120, 32]],
+      "look": "66bae938606d"
+    },
+    "purchase/netoff/list": {
+      "file": "e99231b5df36.webp",
+      "width": 1366,
+      "height": 820,
+      "crop": [318, 69, 965, 290],
+      "marks": [
+        [344, 119, 189, 28],
+        [1233, 285, 24, 24]
+      ],
+      "look": "6c51619d0555"
+    },
+    "purchase/netoff/submit": {
+      "file": "5403f401d3c1.webp",
+      "width": 1366,
+      "height": 820,
+      "crop": [123, 451, 1230, 369],
+      "marks": [
+        [778, 727, 144, 32],
+        [1263, 768, 64, 28]
+      ],
+      "look": "1fd7c1ae35be"
+    },
+    "sales/classify/category": {
+      "file": "0fda3498e87f.webp",
+      "width": 1366,
+      "height": 820,
+      "crop": [906, 664, 460, 156],
+      "marks": [
+        [1033, 692, 152, 17],
+        [1234, 768, 93, 28]
+      ],
+      "look": "0e1709badd10"
+    },
+    "sales/classify/edit": {
+      "file": "0bba37c89c72.webp",
+      "width": 1366,
+      "height": 820,
+      "crop": [91, 0, 1127, 338],
+      "marks": [[1112, 19, 80, 28]],
+      "look": "e360b0dc1138"
+    },
+    "sales/classify/open": {
+      "file": "b44aeb79df12.webp",
+      "width": 1366,
+      "height": 820,
+      "crop": [394, 160, 460, 138],
+      "marks": [[443, 217, 24, 24]],
+      "look": "a1faf5f3f9d8"
+    },
+    "sales/debts/detail": {
+      "file": "d82edd9ccb93.webp",
+      "width": 1366,
+      "height": 820,
+      "crop": [0, 0, 1366, 820],
+      "marks": [null],
+      "look": "be369c882f80"
+    },
+    "sales/debts/list": {
+      "file": "6f72c841ff22.webp",
+      "width": 1366,
+      "height": 820,
+      "crop": [307, 67, 933, 280],
+      "marks": [
+        [351, 113, 82, 33],
+        [333, 270, 110, 15]
+      ],
+      "look": "fc0e29db6d86"
+    },
+    "sales/get/list": {
+      "file": "b44aeb79df12.webp",
+      "width": 1366,
+      "height": 820,
+      "crop": [644, 1, 680, 204],
+      "marks": [
+        [670, 113, 103, 33],
+        [1199, 59, 99, 32]
+      ],
+      "look": "a1faf5f3f9d8"
+    },
+    "sales/get/sync": {
+      "file": "5078da5241df.webp",
+      "width": 1366,
+      "height": 820,
+      "crop": [575, 132, 791, 459],
+      "marks": [
+        [1024, 158, 141, 24],
+        [1020, 416, 294, 32],
+        [1020, 529, 294, 36]
+      ],
+      "look": "cd38f83618ca"
+    },
+    "sales/netoff/distribute": {
+      "file": "795f7c5421d1.webp",
+      "width": 1366,
+      "height": 820,
+      "crop": [136, 414, 847, 254],
+      "marks": [[162, 564, 120, 32]],
+      "look": "5fb361dc2e0e"
+    },
+    "sales/netoff/list": {
+      "file": "ba2c8180ecf7.webp",
+      "width": 1366,
+      "height": 820,
+      "crop": [318, 50, 965, 290],
+      "marks": [
+        [344, 119, 189, 28],
+        [1233, 247, 24, 24]
+      ],
+      "look": "c8a5f7050503"
+    },
+    "sales/netoff/submit": {
+      "file": "c444be6eaa9c.webp",
+      "width": 1366,
+      "height": 820,
+      "crop": [123, 451, 1230, 369],
+      "marks": [
+        [778, 727, 144, 32],
+        [1263, 768, 64, 28]
+      ],
+      "look": "e50a727529e3"
+    },
+    "sales/statement/confirm": {
+      "file": "70d1c0daa296.webp",
+      "width": 1366,
+      "height": 820,
+      "crop": [731, 633, 622, 187],
+      "marks": [[1224, 768, 103, 28]],
+      "look": "5277903d2f1f"
+    },
+    "sales/statement/file": {
+      "file": "59ac75917a29.webp",
+      "width": 1366,
+      "height": 820,
+      "crop": [230, 161, 1136, 659],
+      "marks": [
+        [367, 189, 947, 32],
+        [376, 474, 103, 20],
+        [1257, 768, 70, 28]
+      ],
+      "look": "6c08fdbb23c3"
+    },
+    "sales/statement/menu": {
+      "file": "2db8ccc18ed6.webp",
+      "width": 1366,
+      "height": 820,
+      "crop": [318, 0, 1006, 302],
+      "marks": [
+        [344, 119, 189, 28],
+        [1200, 138, 78, 18]
+      ],
+      "look": "1f58e7dc9a19"
+    }
+  },
+  "outdated": {}
+}
