@@ -141,7 +141,7 @@ function buildSettlementSplit(record: GarageCaseDetail) {
 }
 
 /**
- * Dữ liệu bản in Quyết toán lệnh (mọi xe) và Báo giá sửa chữa của xe bảo hiểm: dòng dịch vụ trước, phụ tùng sau, STT đánh
+ * Dữ liệu bản in Quyết toán lệnh và Báo giá sửa chữa của xe bảo hiểm: dòng dịch vụ trước, phụ tùng sau, STT đánh
  * liền. Dòng Tổng cộng của bảng hạng mục bằng Thành tiền cộng Tiền thuế như mẫu giấy; số phải thanh toán nằm ở
  * bảng chia cuối. In theo dịch vụ xuất hóa đơn thì chỉ thay dòng; tiền chia theo bên trả vẫn lấy của cả phiếu.
  */

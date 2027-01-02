@@ -56,6 +56,16 @@ export const OverpaidInsuranceSettlement: StoryObj = {
   ),
 };
 
+/** Xe thường: mẫu báo giá, chỉ đổi tiêu đề. */
+export const CustomerSettlement: StoryObj = {
+  render: () => (
+    <GarageInsuranceSettlementPrintSheet
+      record={printCase({ paidAmount: 1_000_000 })}
+      header={header}
+    />
+  ),
+};
+
 export const RepairOrder: StoryObj = {
   render: () => <GarageRepairOrderPrintSheet record={insuranceQuoteCase()} />,
 };
