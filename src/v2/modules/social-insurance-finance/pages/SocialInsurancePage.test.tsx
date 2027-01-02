@@ -8,7 +8,10 @@ import {
 
 const http = vi.hoisted(() => ({ get: vi.fn() }));
 const auth = vi.hoisted(() => ({ actions: [] as string[] }));
-vi.mock("@/v2/shared/api/v2HttpClient", () => ({ v2HttpClient: http }));
+vi.mock("@/v2/shared/api/v2HttpClient", () => ({
+  v2HttpClient: http,
+  V2_API_BASE_URL: "",
+}));
 vi.mock("@/modules/auth/domain/authStore", () => ({
   useAuthStore: (selector?: (s: object) => unknown) => {
     const state = {

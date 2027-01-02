@@ -100,6 +100,16 @@ try {
       .then(() => true)
       .catch(() => false);
 
+  // Bấm tên mở hồ sơ nhân viên, nên mở dòng bằng ô khác
+  const openRow = (table) =>
+    table
+      .getByRole("row")
+      .filter({ hasText: name })
+      .first()
+      .locator("td")
+      .nth(3)
+      .click();
+
   const fill = async (scope, label, value) => {
     const input = scope.getByRole("textbox", { name: label, exact: true });
     await input.fill(value);
@@ -111,7 +121,7 @@ try {
     { waitUntil: "domcontentloaded" },
   );
   const profiles = page.getByTestId("payroll-profiles");
-  await profiles.getByText(name).first().click();
+  await openRow(profiles);
   const drawer = page.getByRole("dialog");
   await fill(drawer, "Lương tháng", String(SALARY));
   await shot("1-ho-so");
@@ -136,7 +146,7 @@ try {
     },
   );
   const sheet = page.getByTestId("payroll-sheet");
-  await sheet.getByText(name).first().click();
+  await openRow(sheet);
   await fill(page.getByTestId("pay-items-editor"), "Thưởng", "500000");
   await shot("2-phieu-luong");
   await drawer.getByRole("button", { name: "Lưu", exact: true }).click();

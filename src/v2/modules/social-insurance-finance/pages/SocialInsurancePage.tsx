@@ -1,5 +1,6 @@
 import { ShieldCheck } from "lucide-react";
 import type { InsuranceBranchRow } from "@/v2/core/social-insurance";
+import { EmployeeDetailProvider } from "@/v2/core/employees";
 import { V2Combobox } from "@/v2/shared/components/molecules/v2-combobox";
 import { V2MonthPicker } from "@/v2/shared/components/molecules/v2-month-picker";
 import { V2PermissionGate } from "@/v2/shared/components/organisms/v2-permission-gate";
@@ -64,7 +65,9 @@ export function SocialInsurancePage() {
         action: V2ErpAction.READ,
       }}
     >
-      <SocialInsuranceContent />
+      <EmployeeDetailProvider>
+        <SocialInsuranceContent />
+      </EmployeeDetailProvider>
     </V2PermissionGate>
   );
 }

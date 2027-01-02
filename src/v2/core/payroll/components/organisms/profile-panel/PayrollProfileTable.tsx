@@ -1,5 +1,6 @@
 import * as React from "react";
 import { monthLabel } from "@/v2/core/attendance";
+import { EmployeeLink } from "@/v2/core/employees";
 import { V2Badge, V2Text } from "@/v2/shared/components/atoms";
 import {
   V2StandardTable,
@@ -68,7 +69,12 @@ export function PayrollProfileTable({
         size: 240,
         mobileSlot: "title",
         accessor: (row) => `${row.employeeCode} ${row.fullName}`,
-        cell: (row) => `${row.fullName} · ${row.employeeCode}`,
+        cell: (row) => (
+          <EmployeeLink
+            employeeId={row.employeeId}
+            text={`${row.fullName} · ${row.employeeCode}`}
+          />
+        ),
       },
       {
         key: "status",

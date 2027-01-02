@@ -69,6 +69,16 @@ export function applyRoleBranchScope<T extends RawPermission>(
   });
 }
 
+/** Còn quyền trên tài nguyên dùng chung bảng mà chưa giới hạn chi nhánh, tức là đang mở toàn công ty. */
+export const hasUnscopedPermission = (
+  permissions: readonly RawPermission[],
+  scope: RoleBranchScope,
+): boolean =>
+  permissions.some(
+    ({ resource }) =>
+      BRANCH_SCOPED_RESOURCES.has(resource) && !scope[resource]?.length,
+  );
+
 export function areRoleBranchScopesEqual(
   a: RoleBranchScope,
   b: RoleBranchScope,

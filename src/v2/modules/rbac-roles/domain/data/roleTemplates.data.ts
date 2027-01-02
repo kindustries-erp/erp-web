@@ -15,6 +15,19 @@ const ALL_BUSINESS = PERMISSION_GROUPS.flatMap(
   (group) => group.resources,
 ).filter((resource) => !TECHNICAL.has(resource));
 
+/** HCNS lập và chốt công, lập lương và BHXH; chốt lương thuộc người duyệt (Giám đốc, Quản lý, Kế toán trưởng). */
+const HR_GRANTS: RoleTemplate["grants"] = {
+  write: [
+    R.EMPLOYEES,
+    R.ATTENDANCE,
+    R.PAYROLL,
+    R.SOCIAL_INSURANCE,
+    R.CALENDAR_EVENTS,
+    R.ATTACHMENTS,
+  ],
+  approve: [R.ATTENDANCE],
+};
+
 /**
  * Vai trò mẫu của một doanh nghiệp, chỉ dùng để điền sẵn ma trận khi thêm vai trò; không ghi vào DB.
  * Tên và mô tả: `v2.rbacRoles.templates.<key>`. Không mẫu nào có quyền quản trị, `manage` hay `purge`.
@@ -213,19 +226,12 @@ export const ROLE_TEMPLATES: RoleTemplate[] = [
       ],
     },
   },
+  { key: "hrStaff", group: "administration", grants: HR_GRANTS },
   {
-    key: "hrStaff",
+    key: "hrBranchStaff",
     group: "administration",
-    grants: {
-      write: [
-        R.EMPLOYEES,
-        R.ATTENDANCE,
-        R.PAYROLL,
-        R.SOCIAL_INSURANCE,
-        R.CALENDAR_EVENTS,
-        R.ATTACHMENTS,
-      ],
-    },
+    branchRequired: true,
+    grants: HR_GRANTS,
   },
   {
     key: "auditor",

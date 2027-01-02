@@ -8,7 +8,7 @@ description: Module tri thức Bảo hiểm xã hội V2 trong erp-web (route /s
 Chốt 2027-01-02, KINDU-7176. Quy tắc so C12: skill `social-insurance-finance` của erp-api.
 
 ## Trang `/social-insurance-finance`
-- PageKey `social-insurance-finance`, menu Quản trị, Garage, Đào Trí; `?branch=PQ01` khóa chi nhánh.
+- PageKey `social-insurance-finance`, menu Quản trị, Garage, Đào Trí; `?branch=garage` khóa chi nhánh.
 - URL: `?tab=overview|sheet|changes`, `?period=yyyy-MM`, `?sheet=<id chi nhánh>`. Tab dạng chip ở `pages/SocialInsurancePage.tabs.tsx`.
 - Quyền `social_insurance`: `read` xem và xuất Excel; `update` nạp, gỡ C12, khai mã số, ghi chú.
 

@@ -10,6 +10,12 @@ export const v2Vi = {
       viewingOwn: "Đang xem theo chi nhánh của bạn",
       clear: "Xem toàn công ty",
       switch: "Đổi chi nhánh",
+      notFound: "Không tìm thấy chi nhánh",
+      notFoundHint:
+        "Mở lại trang từ menu. Nếu vẫn lỗi, chọn chi nhánh cho nhóm này ở Thiết lập > Chi nhánh.",
+      loadError: "Chưa tải được danh sách chi nhánh",
+      loadErrorHint: "Kiểm tra kết nối rồi thử lại.",
+      retry: "Thử lại",
     },
     nav: {
       openProcess: "Mở quy trình {{section}}",

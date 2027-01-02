@@ -116,7 +116,7 @@ src/v2/modules/debts-garage/               # module mỏng
 
 ## Tab Đối chiếu sổ cái (2026-12-29, KINDU-6679)
 
-- Khóa `ledger`, cuối thanh tab của `/cashflow-garage`, chỉ hiện khi có `INVOICE_DEBTS:READ` và `INVOICES:READ`. Ghép ở `v2/app/composition/GarageLedgerDebtsTab.tsx` bằng `InvoiceDebtsPanel` của module `invoice-debts`, khóa chi nhánh PQ01 qua `InvoiceDebtsBranchContext`. Phần đang xem nằm ở URL `ledger.view`.
+- Khóa `ledger`, cuối thanh tab của `/cashflow-garage`, chỉ hiện khi có `INVOICE_DEBTS:READ` và `INVOICES:READ`. Ghép ở `v2/app/composition/GarageLedgerDebtsTab.tsx` bằng `InvoiceDebtsPanel` của module `invoice-debts`, khóa chi nhánh của nhóm Garage (`GARAGE_BRANCH`) qua `InvoiceDebtsBranchContext`. Phần đang xem nằm ở URL `ledger.view`.
 - Menu Garage ẩn mục "Công nợ" với người có `GARAGE_CASHFLOW:READ`; URL cũ `/invoice-debts-finance?branch=PQ01` vẫn mở được. Đào Trí không đổi.
 - Không cộng số tab này với công nợ theo phiếu: một bên đọc bút toán 131/331, một bên đọc `debts_garage`.
 - E2E: `bun run e2e:garage-debts-invoice-status` (18 kiểm tra, có ghi và tự dọn, ra trang lưu đồ).

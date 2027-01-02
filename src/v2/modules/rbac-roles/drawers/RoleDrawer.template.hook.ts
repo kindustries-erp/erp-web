@@ -74,6 +74,8 @@ export function useRoleTemplate({
 
   return {
     templateKey,
+    branchRequired: !!ROLE_TEMPLATES.find((item) => item.key === templateKey)
+      ?.branchRequired,
     selectTemplate,
     branchIds,
     selectBranches,

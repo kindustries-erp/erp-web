@@ -404,7 +404,7 @@ describe("buildCompanyFlow", () => {
     const cards = view.lanes.flatMap((l) => l.cards);
     const hr = cards.find((c) => c.nodeId === "unit-lane/garage/hr");
     expect(hr?.target?.id).toBe("employees-management");
-    expect(hr?.query).toEqual({ branch: "PQ01" });
+    expect(hr?.query).toEqual({ branch: "garage" });
     expect(nodeOf(view, "unit-lane/garage/hr")?.badges?.[0].key).toBe(
       "v2.home.company.org.notes.byBranch",
     );

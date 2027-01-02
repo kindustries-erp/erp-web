@@ -1,4 +1,5 @@
 import * as React from "react";
+import { EmployeeLink } from "@/v2/core/employees";
 import { V2Badge } from "@/v2/shared/components/atoms";
 import {
   V2StandardTable,
@@ -34,7 +35,12 @@ export function PaymentLineTable({
         size: 260,
         mobileSlot: "title",
         accessor: (row) => `${row.employeeCode} ${row.fullName}`,
-        cell: (row) => `${row.fullName} · ${row.employeeCode}`,
+        cell: (row) => (
+          <EmployeeLink
+            employeeId={row.employeeId}
+            text={`${row.fullName} · ${row.employeeCode}`}
+          />
+        ),
       },
       {
         key: "state",

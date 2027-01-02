@@ -14,8 +14,11 @@ export interface RoleTemplatePickerProps {
   templateKey: string | null;
   onTemplateChange: (key: string | null) => void;
   branchOptions: V2MultiSelectOption[];
-  /** Trống: toàn công ty */
+  /** Trống: toàn công ty, trừ mẫu bắt buộc chọn chi nhánh */
   branchIds: string[];
+  branchRequired?: boolean;
+  /** Vừa bấm lưu mà chưa chọn chi nhánh */
+  branchError?: boolean;
   onBranchChange: (ids: string[]) => void;
   disabled?: boolean;
 }
@@ -27,6 +30,8 @@ export const RoleTemplatePicker: React.FC<RoleTemplatePickerProps> = ({
   branchOptions,
   branchIds,
   onBranchChange,
+  branchRequired = false,
+  branchError = false,
   disabled = false,
 }) => {
   const { t } = useV2Translation();
@@ -37,6 +42,8 @@ export const RoleTemplatePicker: React.FC<RoleTemplatePickerProps> = ({
     description: t(`v2.rbacRoles.templates.${template.key}.description`),
     group: t(`v2.rbacRoles.templateGroups.${template.group}`),
   }));
+
+  const missing = branchRequired && !branchIds.length;
 
   return (
     <DrawerSection title={label("title")}>
@@ -58,19 +65,30 @@ export const RoleTemplatePicker: React.FC<RoleTemplatePickerProps> = ({
         <div className="flex flex-col gap-1.5">
           <V2Text variant="body-sm" weight="medium">
             {label("branch")}
+            {branchRequired && " *"}
           </V2Text>
           <V2MultiSelect
             aria-label={label("branch")}
             options={branchOptions}
             value={branchIds}
             onValueChange={onBranchChange}
-            placeholder={label("wholeCompany")}
+            placeholder={label(branchRequired ? "pickBranch" : "wholeCompany")}
             searchable={false}
             clearable
             disabled={disabled}
           />
-          <V2Text variant="helper" as="p">
-            {label(branchIds.length ? "branchHint" : "wholeCompanyHint")}
+          <V2Text
+            variant="helper"
+            as="p"
+            color={missing && branchError ? "destructive" : undefined}
+          >
+            {label(
+              branchIds.length
+                ? "branchHint"
+                : missing
+                  ? "branchRequired"
+                  : "wholeCompanyHint",
+            )}
           </V2Text>
         </div>
       </div>

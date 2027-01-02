@@ -6,6 +6,7 @@ import {
   applyRoleBranchScope,
   areRoleBranchScopesEqual,
   extractRoleBranchScope,
+  hasUnscopedPermission,
   uniformRoleBranchScope,
   type RoleBranchScope,
 } from "../domain/rules/roleBranchScope";
@@ -48,6 +49,9 @@ export function useRoleDrawerBranchScope(open: boolean) {
     load,
     reset,
     setAll,
+    /** Có quyền nào đang mở toàn công ty không. */
+    isOpen: (list: { resource: string; action: string }[]) =>
+      hasUnscopedPermission(list, scope),
     dirty: !areRoleBranchScopesEqual(scope, initial),
     apply: <T extends { resource: string; action: string }>(list: T[]) =>
       applyRoleBranchScope(list, scope),

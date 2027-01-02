@@ -57,6 +57,15 @@ describe("V2BranchScopedPageFrame", () => {
     );
   });
 
+  it.each([
+    ["employees-management", "employees"],
+    ["attendance-management", "attendance"],
+    ["payroll-finance", "payroll"],
+    ["social-insurance-finance", "social_insurance"],
+  ])("%s: không ai có nút về toàn công ty, kể cả admin", (page, collection) => {
+    expect(scopeOf(page, "admin@liouni.com")).toBe(`${collection}:false`);
+  });
+
   it("Báo cáo tài chính: có nhật ký thì khóa theo nhật ký, không thì theo sao kê", () => {
     auth.permissions = [{ collection: "bank_statements", actions: ["read"] }];
     expect(scopeOf("financial-statements-finance", "user@example.com")).toBe(

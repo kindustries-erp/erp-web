@@ -97,6 +97,30 @@ try {
     .waitFor({ state: "detached" });
 
   const names = { pq: `${TAG} Phổ Quang`, dt: `${TAG} Đào Trí` };
+  // Hồ sơ phải nằm trên cùng thật: tiêu đề cho trình đọc màn hình luôn có, nên xét phần tử giữa màn hình
+  const profileOnTop = () =>
+    page
+      .waitForFunction(
+        () =>
+          [
+            ...document.querySelectorAll('[data-v2-standard-drawer="true"]'),
+          ].some((el) => {
+            const box = el.getBoundingClientRect();
+            const x =
+              (Math.max(box.left, 0) + Math.min(box.right, innerWidth)) / 2;
+            return (
+              el.textContent.includes("Chi tiết nhân viên") &&
+              box.left < innerWidth * 0.9 &&
+              box.top < innerHeight * 0.3 &&
+              el.contains(document.elementFromPoint(x, innerHeight / 2))
+            );
+          }),
+        undefined,
+        { timeout: 10000 },
+      )
+      .then(() => page.waitForTimeout(400))
+      .then(() => true)
+      .catch(() => false);
   const has = (name, timeout = 15000) => seen(page.getByText(name), timeout);
   const search = async () => {
     const box = page.getByPlaceholder(/Tìm/).first();
@@ -117,8 +141,8 @@ try {
     .getAttribute("href")
     .catch(() => null);
   check(
-    "N2 thẻ mở /employees-management?branch=PQ01",
-    /employees-management\?.*branch=PQ01/.test(href ?? ""),
+    "N2 thẻ mở /employees-management?branch=garage",
+    /employees-management\?.*branch=garage/.test(href ?? ""),
     href,
   );
   check(
@@ -131,7 +155,7 @@ try {
   );
   await page.screenshot({ path: `${SHOTS}01-so-do.png`, fullPage: true });
 
-  await page.goto(`${WEB}/employees-management?branch=PQ01`, {
+  await page.goto(`${WEB}/employees-management?branch=garage`, {
     waitUntil: "domcontentloaded",
   });
   check(
@@ -157,17 +181,120 @@ try {
   );
   await page.keyboard.press("Escape");
 
-  await page.goto(`${WEB}/employees-management?branch=PQ01`, {
+  // Hồ sơ mở từ tên và từ mã, ở chế độ xem
+  await page.goto(`${WEB}/employees-management?branch=garage`, {
     waitUntil: "domcontentloaded",
   });
-  await page.getByTestId("employees-branch-clear").click();
   check(
-    "N8 bấm Xem toàn công ty: URL bỏ branch",
-    await page
-      .waitForFunction(() => !location.search.includes("branch="))
-      .then(() => true)
-      .catch(() => false),
+    "N8 trang chi nhánh không có nút Xem toàn công ty",
+    (await seen(page.getByText(/Đang xem nhân sự chi nhánh PQ/))) &&
+      (await page.getByText("Xem toàn công ty").count()) === 0,
   );
+  await search();
+  for (const text of [names.pq, atPq.employeeCode]) {
+    await page.getByRole("button", { name: text, exact: true }).click();
+    check(`N8b bấm "${text}" mở chi tiết nhân viên`, await profileOnTop());
+    await page.keyboard.press("Escape");
+    await page
+      .getByText("Chi tiết nhân viên")
+      .first()
+      .waitFor({ state: "hidden" })
+      .catch(() => {});
+  }
+
+  // Mã chi nhánh không có thật: báo lỗi, không gọi dữ liệu
+  for (const path of [
+    "employees-management",
+    "attendance-management",
+    "payroll-finance",
+    "social-insurance-finance",
+    "invoices-finance",
+  ]) {
+    const calls = [];
+    const watch = (r) => {
+      const p = new URL(r.url()).pathname;
+      if (
+        /^\/api\/v2\/(employees|attendance|payroll|social-insurance|invoices)/.test(
+          p,
+        )
+      )
+        calls.push(p);
+    };
+    page.on("request", watch);
+    await page.goto(`${WEB}/${path}?branch=ABC`, {
+      waitUntil: "domcontentloaded",
+    });
+    const shown = await seen(page.getByTestId("v2-page-branch-scope-invalid"));
+    await page.waitForTimeout(800);
+    page.off("request", watch);
+    check(
+      `N11 /${path}?branch=ABC báo không tìm thấy, không gọi dữ liệu`,
+      shown && calls.length === 0,
+      calls.join(", "),
+    );
+  }
+  await page.screenshot({ path: `${SHOTS}03-chi-nhanh-sai.png` });
+
+  // Chấm công: bấm tên mở hồ sơ; 390px mở từ bảng tháng của người đó
+  const openAttendance = async (width) => {
+    await page.setViewportSize({ width, height: width < 500 ? 844 : 900 });
+    await page.goto(`${WEB}/attendance-management?tab=sheet&branch=garage`, {
+      waitUntil: "domcontentloaded",
+    });
+  };
+  await openAttendance(1440);
+  await page.getByRole("button", { name: names.pq, exact: true }).click();
+  check("N12 Chấm công: bấm tên mở chi tiết nhân viên", await profileOnTop());
+  await page.screenshot({ path: `${SHOTS}04-cham-cong-ho-so.png` });
+  await openAttendance(390);
+  await page
+    .getByTestId("attendance-members")
+    .getByRole("button", { name: new RegExp(names.pq) })
+    .click();
+  await page.getByRole("button", { name: names.pq, exact: true }).click();
+  await page.waitForTimeout(800);
+  check(
+    "N13 Chấm công 390px: bấm tên trong bảng tháng mở chi tiết nhân viên",
+    await profileOnTop(),
+  );
+  await page.screenshot({ path: `${SHOTS}05-cham-cong-ho-so-390.png` });
+
+  // Lương: bấm tên mở hồ sơ nhân viên, không mở hồ sơ lương
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(`${WEB}/payroll-finance?tab=profiles&branch=garage`, {
+      waitUntil: "domcontentloaded",
+    });
+    const box = page.getByPlaceholder(/Tìm/).first();
+    if (await seen(box, 4000)) await box.fill(TAG);
+    await page
+      .getByRole("button", { name: new RegExp(`^${names.pq} · `) })
+      .first()
+      .click();
+    check(
+      `N14 Hồ sơ lương ${width}px: bấm tên mở chi tiết nhân viên`,
+      await profileOnTop(),
+    );
+    await page.screenshot({ path: `${SHOTS}06-luong-ho-so-${width}.png` });
+  }
+
+  // Thiết lập > Chi nhánh: ba ô chọn chi nhánh cho nhóm menu (chỉ xem, không đổi)
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(`${WEB}/settings-branch`, {
+      waitUntil: "domcontentloaded",
+    });
+    check(
+      `N15 Thiết lập chi nhánh ${width}px: ô Garage đang là Phổ Quang`,
+      await seen(page.getByTestId("branch-unit-garage").getByText(/Phổ Quang/)),
+    );
+    await page.screenshot({ path: `${SHOTS}07-thiet-lap-${width}.png` });
+  }
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`${WEB}/employees-management`, {
+    waitUntil: "domcontentloaded",
+  });
   await search();
   check(
     "N9 trang công ty tổng hợp cả hai chi nhánh",

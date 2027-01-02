@@ -192,9 +192,13 @@ try {
   );
 
   await hr.reload({ waitUntil: "domcontentloaded" });
+  // Bấm tên mở hồ sơ nhân viên, nên mở phiếu lương bằng ô khác của dòng
   await hr
-    .getByText(new RegExp(`^${NAME}`))
+    .getByRole("row")
+    .filter({ hasText: NAME })
     .first()
+    .locator("td")
+    .nth(3)
     .click();
   const payslip = hr.getByRole("dialog");
   await payslip
@@ -256,8 +260,11 @@ try {
     await seen(panel.getByText("Lệch mức đóng")),
   );
   await panel
-    .getByText(new RegExp(`^${NAME}`))
+    .getByRole("row")
+    .filter({ hasText: NAME })
     .first()
+    .locator("td")
+    .nth(3)
     .click();
   const person = hr.getByRole("dialog");
   const code = `9${STAMP}0`;

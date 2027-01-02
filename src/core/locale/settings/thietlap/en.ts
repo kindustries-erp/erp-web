@@ -167,12 +167,20 @@ export const thietlapEn = {
     debit: "Debit",
     credit: "Credit",
   },
-  garageDefaultBranch: {
-    label: "Garage default branch",
-    confirmTitle: "Change garage default branch",
+  branchUnits: {
+    title: "Branch of each menu group",
+    units: {
+      garage: "Garage",
+      "dao-tri": "Đào Trí",
+      "le-van-luong": "Lê Văn Lương",
+    },
+    empty: "Not set",
+    confirmTitle: "Change the branch of {unit}",
     confirmMessage:
-      "New purchase orders and service cases will be prefilled with {branch}. Saved documents stay unchanged.",
-    saved: "Garage default branch updated",
+      "The {unit} menu will open data of {branch}. Saved documents keep their branch.",
+    confirmGarageMessage:
+      "The {unit} menu will open data of {branch}, and new purchase orders and service cases will be prefilled with {branch}. Saved documents keep their branch.",
+    saved: "Group branch updated",
     noPermission: "Requires permission to edit Accounting settings",
   },
 };

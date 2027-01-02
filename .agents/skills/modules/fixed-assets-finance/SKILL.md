@@ -8,7 +8,7 @@ description: Module tri thức Tài sản và công cụ dụng cụ V2 trong er
 Chốt 2026-12-26, KINDU-6380 đến 6383. Quy tắc nghiệp vụ và hạch toán: skill `fixed-assets-finance` và `procurement-orders-erp` của erp-api.
 
 ## Tài sản `/fixed-assets-finance`
-- PageKey `fixed-assets-finance`, menu Kế toán, Garage, Đào Trí; `?branch=PQ01` khóa chi nhánh.
+- PageKey `fixed-assets-finance`, menu Kế toán, Garage, Đào Trí; `?branch=garage` khóa chi nhánh.
 - Tab `?tab=`: `assets`, `run`, `movements`, `counts`, `report`, `categories`. `?open=<id>` mở thẻ rồi tự bỏ khỏi URL.
 - Lõi `src/v2/core/fixed-assets`: `api`, `domain/fixedAssets.rules.ts`, `components`, `drawers`, `locale`. Module chỉ ghép trang (`pages/FixedAssetsPage.*`).
 - Drawer thẻ có ba chế độ `view`, `edit`, `use` (đưa vào dùng). Phiếu biến động mở từ nút Thao tác.

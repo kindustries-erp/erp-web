@@ -1,5 +1,6 @@
 import * as React from "react";
 import { payMoney, useOpenDetail } from "@/v2/core/payroll";
+import { EmployeeLink } from "@/v2/core/employees";
 import { V2Badge, V2Text } from "@/v2/shared/components/atoms";
 import {
   V2StandardTable,
@@ -57,8 +58,12 @@ export function InsuranceCompareTable({
         size: 250,
         mobileSlot: "title",
         accessor: (row) => `${row.employeeCode ?? ""} ${row.fullName}`,
-        cell: (row) =>
-          [row.fullName, row.employeeCode].filter(Boolean).join(" · "),
+        cell: (row) => (
+          <EmployeeLink
+            employeeId={row.employeeId}
+            text={[row.fullName, row.employeeCode].filter(Boolean).join(" · ")}
+          />
+        ),
       },
       ...(compared
         ? [

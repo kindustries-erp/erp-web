@@ -1,5 +1,6 @@
 import * as React from "react";
 import { formatDays } from "@/v2/core/attendance";
+import { EmployeeLink } from "@/v2/core/employees";
 import { V2Badge, V2Text, V2Tooltip } from "@/v2/shared/components/atoms";
 import {
   V2StandardTable,
@@ -54,7 +55,12 @@ export function PayrollLineTable({
         size: 230,
         mobileSlot: "title",
         accessor: (row) => `${row.employeeCode} ${row.fullName}`,
-        cell: (row) => `${row.fullName} · ${row.employeeCode}`,
+        cell: (row) => (
+          <EmployeeLink
+            employeeId={row.employeeId}
+            text={`${row.fullName} · ${row.employeeCode}`}
+          />
+        ),
       },
       {
         key: "warnings",

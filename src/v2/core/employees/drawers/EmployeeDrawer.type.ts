@@ -9,4 +9,6 @@ export interface EmployeeDrawerProps {
   config: EmployeeModuleConfig;
   /** Chi nhánh điền sẵn khi tạo mới (mở từ trang nhân sự của một chi nhánh) */
   defaultBranchIds?: string[];
+  /** z-index tầng đầu, khi mở từ trong lớp phủ cao hơn drawer thường */
+  baseZIndex?: number;
 }

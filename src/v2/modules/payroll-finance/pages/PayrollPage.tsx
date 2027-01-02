@@ -1,5 +1,6 @@
 import { Banknote } from "lucide-react";
 import type { PayrollBranchRow } from "@/v2/core/payroll";
+import { EmployeeDetailProvider } from "@/v2/core/employees";
 import { V2Combobox } from "@/v2/shared/components/molecules/v2-combobox";
 import { V2MonthPicker } from "@/v2/shared/components/molecules/v2-month-picker";
 import { V2PermissionGate } from "@/v2/shared/components/organisms/v2-permission-gate";
@@ -59,7 +60,9 @@ export function PayrollPage() {
         action: V2ErpAction.READ,
       }}
     >
-      <PayrollContent />
+      <EmployeeDetailProvider>
+        <PayrollContent />
+      </EmployeeDetailProvider>
     </V2PermissionGate>
   );
 }

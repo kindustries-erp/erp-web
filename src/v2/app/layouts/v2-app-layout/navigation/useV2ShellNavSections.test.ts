@@ -28,8 +28,20 @@ vi.mock("@/modules/auth/domain/authStore", () => ({
 /** Danh sách chi nhánh mà hook tải khi người dùng có quyền bị giới hạn chi nhánh. */
 const branchList: { data: unknown } = {
   data: [
-    { id: "id-pq", code: "PQ", name: "Phổ Quang", branchNo: "01" },
-    { id: "id-dt", code: "ĐT", name: "Đào Trí", branchNo: "02" },
+    {
+      id: "id-pq",
+      code: "PQ",
+      name: "Phổ Quang",
+      branchNo: "01",
+      unitKeys: ["garage"],
+    },
+    {
+      id: "id-dt",
+      code: "ĐT",
+      name: "Đào Trí",
+      branchNo: "02",
+      unitKeys: ["dao-tri"],
+    },
   ],
 };
 vi.mock("@tanstack/react-query", () => ({
@@ -253,11 +265,11 @@ describe("useV2ShellNavSections", () => {
       return result.current.flatMap((s) => flattenIds(s.items));
     };
     expect(idsWith(["invoices"])).toContain(
-      "branch:PQ01:invoice-debts-finance",
+      "branch:garage:invoice-debts-finance",
     );
     const both = idsWith(["invoices", "garage_cashflow"]);
-    expect(both).not.toContain("branch:PQ01:invoice-debts-finance");
-    expect(both).toContain("branch:ĐT02:invoice-debts-finance");
+    expect(both).not.toContain("branch:garage:invoice-debts-finance");
+    expect(both).toContain("branch:dao-tri:invoice-debts-finance");
   });
 
   it("marks V2 garage pages with isV2 while keeping V1 garage pages unmarked", () => {
@@ -271,10 +283,10 @@ describe("useV2ShellNavSections", () => {
       "sub-garage-supply",
       "sub-garage-money",
       "sub-garage-books",
-      "branch:PQ01:employees-management",
-      "branch:PQ01:attendance-management",
-      "branch:PQ01:payroll-finance",
-      "branch:PQ01:social-insurance-finance",
+      "branch:garage:employees-management",
+      "branch:garage:attendance-management",
+      "branch:garage:payroll-finance",
+      "branch:garage:social-insurance-finance",
     ]);
     const pages = (garage?.items ?? []).flatMap((i) => i.children ?? [i]);
     const v1Ids = pages.filter((i) => !i.isV2).map((i) => i.id);
@@ -301,16 +313,16 @@ describe("useV2ShellNavSections", () => {
     ]);
     // Trang dùng chung bảng với kế toán tổng, mở kèm chi nhánh Phổ Quang.
     expect(pages.filter((i) => isBranchItem(i.id)).map((i) => i.href)).toEqual([
-      "/procurement-orders-erp?branch=PQ01",
-      "/cashflow-management?branch=PQ01",
-      "/invoices-finance?branch=PQ01",
-      "/journal-entries-finance?branch=PQ01",
-      "/financial-statements-finance?branch=PQ01",
-      "/fixed-assets-finance?branch=PQ01",
-      "/employees-management?branch=PQ01",
-      "/attendance-management?branch=PQ01",
-      "/payroll-finance?branch=PQ01",
-      "/social-insurance-finance?branch=PQ01",
+      "/procurement-orders-erp?branch=garage",
+      "/cashflow-management?branch=garage",
+      "/invoices-finance?branch=garage",
+      "/journal-entries-finance?branch=garage",
+      "/financial-statements-finance?branch=garage",
+      "/fixed-assets-finance?branch=garage",
+      "/employees-management?branch=garage",
+      "/attendance-management?branch=garage",
+      "/payroll-finance?branch=garage",
+      "/social-insurance-finance?branch=garage",
     ]);
   });
 
@@ -373,8 +385,8 @@ describe("useV2ShellNavSections", () => {
     ];
     const { result } = renderHook(() => useV2ShellNavSections());
     const ids = result.current.flatMap((s) => flattenIds(s.items));
-    expect(ids).toContain("branch:ĐT02:invoices-finance");
-    expect(ids).not.toContain("branch:PQ01:invoices-finance");
+    expect(ids).toContain("branch:dao-tri:invoices-finance");
+    expect(ids).not.toContain("branch:garage:invoices-finance");
     expect(result.current.some((s) => s.id === "sec-garage")).toBe(false);
   });
 
@@ -390,10 +402,12 @@ describe("useV2ShellNavSections", () => {
     expect(daoTri?.label).toBe("ĐÀO TRÍ");
     expect(flattenIds(daoTri?.items ?? [])).toEqual([
       "sub-vinfast-books",
-      "branch:ĐT02:journal-entries-finance",
-      "branch:ĐT02:financial-statements-finance",
+      "branch:dao-tri:journal-entries-finance",
+      "branch:dao-tri:financial-statements-finance",
     ]);
-    expect(daoTri?.items[0].href).toBe("/journal-entries-finance?branch=ĐT02");
+    expect(daoTri?.items[0].href).toBe(
+      "/journal-entries-finance?branch=dao-tri",
+    );
     const accounting = result.current.find((s) => s.id === "sec-accounting");
     expect(flattenIds(accounting?.items ?? [])).toContain(
       "journal-entries-finance",
@@ -415,8 +429,8 @@ describe("useV2ShellNavSections", () => {
     ];
     const { result } = renderHook(() => useV2ShellNavSections());
     const ids = result.current.flatMap((s) => flattenIds(s.items));
-    expect(ids).toContain("branch:ĐT02:journal-entries-finance");
-    expect(ids).toContain("branch:ĐT02:employees-management");
+    expect(ids).toContain("branch:dao-tri:journal-entries-finance");
+    expect(ids).toContain("branch:dao-tri:employees-management");
     expect(ids).not.toContain("journal-entries-finance");
     expect(ids).not.toContain("employees-management");
   });

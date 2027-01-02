@@ -59,8 +59,14 @@ export const ROLE_TEMPLATE_LABELS = {
           "Nhập, xuất, điều chuyển, tồn kho và danh mục hàng garage.",
       },
       hrStaff: {
-        name: "Nhân sự",
-        description: "Nhân viên, lịch chung, tệp đính kèm.",
+        name: "HCNS công ty",
+        description:
+          "Nhân viên, chấm công (có chốt công), lương, BHXH, lịch chung, tệp đính kèm; không chốt lương.",
+      },
+      hrBranchStaff: {
+        name: "HCNS chi nhánh",
+        description:
+          "Như HCNS công ty nhưng chỉ trong chi nhánh được chọn; phải chọn chi nhánh mới lưu được.",
       },
       auditor: {
         name: "Chỉ xem (kiểm toán)",
@@ -83,8 +89,10 @@ export const ROLE_TEMPLATE_LABELS = {
       branch: "Chi nhánh",
       wholeCompany: "Toàn công ty",
       wholeCompanyHint: "Để trống là xem toàn công ty.",
+      pickBranch: "Chọn chi nhánh",
+      branchRequired: "Vai trò này phải chọn ít nhất một chi nhánh.",
       branchHint:
-        "Chi nhánh áp cho hóa đơn, công nợ, sao kê, sổ quỹ, nhật ký, nhân viên, đơn mua chung và tài sản. Quyền khác, gồm quyền riêng của Garage, vẫn là toàn công ty.",
+        "Chi nhánh áp cho hóa đơn, công nợ, sao kê, sổ quỹ, nhật ký, nhân viên, chấm công, lương, BHXH, đơn mua chung và tài sản. Quyền khác, gồm quyền riêng của Garage, vẫn là toàn công ty.",
       overwriteTitle: "Thay quyền đang chọn?",
       overwriteMessage:
         "Ma trận đã được sửa tay. Đổi mẫu sẽ thay toàn bộ quyền đang chọn.",
@@ -154,8 +162,14 @@ export const ROLE_TEMPLATE_LABELS = {
           "Garage receipts, issues, transfers, stock and item catalog.",
       },
       hrStaff: {
-        name: "HR staff",
-        description: "Employees, shared calendar and attachments.",
+        name: "Company HR",
+        description:
+          "Employees, attendance (including closing), payroll, social insurance, calendar and attachments; cannot close payroll.",
+      },
+      hrBranchStaff: {
+        name: "Branch HR",
+        description:
+          "Same as Company HR, limited to the chosen branches; a branch is required to save.",
       },
       auditor: {
         name: "Read-only (auditor)",
@@ -178,8 +192,10 @@ export const ROLE_TEMPLATE_LABELS = {
       branch: "Branches",
       wholeCompany: "Whole company",
       wholeCompanyHint: "Leave empty for the whole company.",
+      pickBranch: "Choose branches",
+      branchRequired: "This role needs at least one branch.",
       branchHint:
-        "Branches apply to invoices, debts, bank statements, cash books, journal, employees, shared purchase orders and assets. Other permissions, including garage-only ones, still cover the whole company.",
+        "Branches apply to invoices, debts, bank statements, cash books, journal, employees, attendance, payroll, social insurance, shared purchase orders and assets. Other permissions, including garage-only ones, still cover the whole company.",
       overwriteTitle: "Replace selected permissions?",
       overwriteMessage:
         "The matrix was edited by hand. Changing the template replaces every selected permission.",

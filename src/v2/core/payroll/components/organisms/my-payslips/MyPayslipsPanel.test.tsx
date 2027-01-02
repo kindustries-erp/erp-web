@@ -6,7 +6,10 @@ import {
 } from "../../../test/payroll.fixtures";
 
 const http = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }));
-vi.mock("@/v2/shared/api/v2HttpClient", () => ({ v2HttpClient: http }));
+vi.mock("@/v2/shared/api/v2HttpClient", () => ({
+  v2HttpClient: http,
+  V2_API_BASE_URL: "",
+}));
 import { MyPayslipsPanel } from "./MyPayslipsPanel";
 
 const answerUrl = "/api/v2/my-payslips/s1/answer";

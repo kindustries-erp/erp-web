@@ -8,7 +8,10 @@ import {
 import type { PayrollSlip } from "../../../domain/settlement.types";
 
 const http = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }));
-vi.mock("@/v2/shared/api/v2HttpClient", () => ({ v2HttpClient: http }));
+vi.mock("@/v2/shared/api/v2HttpClient", () => ({
+  v2HttpClient: http,
+  V2_API_BASE_URL: "",
+}));
 import { PayslipStatusSection } from "./PayslipStatusSection";
 
 const key = { period: PERIOD, branchId: "dt" };

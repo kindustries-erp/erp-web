@@ -8,7 +8,7 @@ description: Module tri thức Chấm công V2 trong erp-web (route /attendance-
 Chốt 2027-01-01, KINDU-7174. Quy tắc nghiệp vụ: skill `attendance-management` của erp-api.
 
 ## Trang `/attendance-management`
-- PageKey `attendance-management`, menu Quản trị, Garage, Đào Trí; `?branch=PQ01` khóa chi nhánh (`V2_BRANCH_SCOPED_PAGES`).
+- PageKey `attendance-management`, menu Quản trị, Garage, Đào Trí; `?branch=garage` khóa chi nhánh (`V2_BRANCH_SCOPED_PAGES`).
 - URL giữ trạng thái: `?tab=overview|sheet`, `?period=yyyy-MM`, `?sheet=<id chi nhánh>`. Không có `sheet` thì mở chi nhánh đầu tiên có nhân viên.
 - Tab dạng chip giống `/cases-garage`: `V2ModulePageTabVariant.HEADER`, `badgeCount` + `metrics` + `tooltipRows`, dựng ở `pages/AttendancePage.tabs.tsx`.
 - Danh sách chi nhánh của ô chọn lấy từ `overview` (API đã lọc theo quyền), không gọi API chi nhánh.

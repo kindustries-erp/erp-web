@@ -66,11 +66,11 @@ describe("cơ cấu tổ chức khớp menu", () => {
     expect(findOrgUnit("garage")?.departments.map((d) => d.id)).toContain(
       "purchasing",
     );
-    expect(findOrgUnit("garage")?.branchNo).toBe("PQ01");
-    expect(findOrgUnit("vinfast")?.branchNo).toBe("ĐT02");
+    expect(findOrgUnit("garage")?.branchUnit).toBe("garage");
+    expect(findOrgUnit("vinfast")?.branchUnit).toBe("dao-tri");
     expect(findOrgUnitBySection("sec-garage")?.id).toBe("garage");
     const lvl = findOrgUnit("lvl");
-    expect(lvl?.branchNo).toBe("LVL03");
+    expect(lvl?.branchUnit).toBe("le-van-luong");
     expect(lvl?.departments.map((d) => d.id)).toEqual([
       "sales",
       "purchasing",

@@ -15,6 +15,7 @@ interface BranchRowDto {
   code: string;
   name: string;
   branchNo?: string | null;
+  unitKeys?: string[];
 }
 
 /** `unscoped`: lấy đủ chi nhánh dù trang đang khóa một chi nhánh (để đọc `?branch=`). */
@@ -45,12 +46,15 @@ export const v2BranchOptionsApi = {
   },
   /** Chi nhánh kèm mã và mã số, để nhận diện `?branch=` của trang */
   listBranchScopeOptions: async (): Promise<V2BranchScopeOption[]> =>
-    (await fetchBranchRows(true)).map(({ id, code, name, branchNo }) => ({
-      id,
-      code,
-      name,
-      branchNo,
-    })),
+    (await fetchBranchRows(true)).map(
+      ({ id, code, name, branchNo, unitKeys }) => ({
+        id,
+        code,
+        name,
+        branchNo,
+        unitKeys,
+      }),
+    ),
   /** Chi nhánh mặc định của chứng từ garage, do server quyết định */
   garageDefault: async (): Promise<V2DefaultBranch> => {
     const { data } = await v2HttpClient.get<V2DefaultBranch>(

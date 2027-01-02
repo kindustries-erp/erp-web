@@ -1,4 +1,5 @@
 import { V2ErpResource } from "@/v2/shared/types/v2-rbac";
+import { V2_BRANCH_UNIT } from "@/v2/shared/utils/v2BranchUnits";
 import { buildV2BranchNavId } from "@/v2/shared/types/v2-nav.type";
 import type { V2PermissionRequirement } from "@/v2/shared/utils/v2PermissionCheck";
 
@@ -19,11 +20,11 @@ const journal = { collection: V2ErpResource.JOURNAL_ENTRIES };
 const garageDebts = { collection: V2ErpResource.GARAGE_DEBTS };
 
 /**
- * Mục menu Công nợ (bản V2, theo sổ cái 131/331) của Đào Trí. Mã phải khớp `DAO_TRI_BRANCH` của menu;
+ * Mục menu Công nợ (bản V2, theo sổ cái 131/331) của Đào Trí. Khóa nhóm phải khớp `DAO_TRI_BRANCH` của menu;
  * Garage xem ở tab Đối chiếu sổ cái của `cashflow-garage`; `unitProcesses.spec.ts` chặn khi lệch.
  */
 export const DAO_TRI_DEBTS_ID = buildV2BranchNavId(
-  "ĐT02",
+  V2_BRANCH_UNIT.DAO_TRI,
   "invoice-debts-finance",
 );
 const LEDGER_DEBT_TABS: PageTabDef[] = [

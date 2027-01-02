@@ -8,7 +8,7 @@ description: Module tri thức Tính lương V2 trong erp-web (route /payroll-fi
 Chốt 2027-01-02, KINDU-7175, KINDU-7176, KINDU-7177. Quy tắc nghiệp vụ: skill `payroll-finance` của erp-api.
 
 ## Trang `/payroll-finance`
-- PageKey `payroll-finance`, menu Quản trị, Garage, Đào Trí; `?branch=PQ01` khóa chi nhánh (`V2_BRANCH_SCOPED_PAGES`).
+- PageKey `payroll-finance`, menu Quản trị, Garage, Đào Trí; `?branch=garage` khóa chi nhánh (`V2_BRANCH_SCOPED_PAGES`).
 - URL giữ trạng thái: `?tab=overview|sheet|payments|summary|profiles|settings`, `?period=yyyy-MM`, `?sheet=<id chi nhánh>`.
 - Tab dạng chip giống `/cases-garage`, dựng ở `pages/PayrollPage.tabs.tsx`. Danh sách chi nhánh lấy từ `overview`.
 - Quyền `payroll`: `update` sửa hồ sơ, khoản phát sinh, nạp file; `approve` chốt, bỏ chốt, duyệt mức. Người giới hạn chi nhánh chỉ xem tab Mức pháp định (`companyWide`).

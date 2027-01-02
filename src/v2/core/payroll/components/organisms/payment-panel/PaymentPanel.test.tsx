@@ -11,7 +11,10 @@ const http = vi.hoisted(() => ({
   post: vi.fn(),
   delete: vi.fn(),
 }));
-vi.mock("@/v2/shared/api/v2HttpClient", () => ({ v2HttpClient: http }));
+vi.mock("@/v2/shared/api/v2HttpClient", () => ({
+  v2HttpClient: http,
+  V2_API_BASE_URL: "",
+}));
 import { PaymentPanel } from "./PaymentPanel";
 
 const BASE = "/api/v2/payroll-finance/payments";

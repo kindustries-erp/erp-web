@@ -1,5 +1,5 @@
 import * as React from "react";
-import { V2Text } from "@/v2/shared/components/atoms";
+import { EmployeeLink } from "@/v2/core/employees";
 import { V2Popover } from "@/v2/shared/components/molecules/v2-popover";
 import { cn } from "@/v2/shared/utils/cn";
 import { formatDays, weekdayOf } from "../../../domain/attendance.rules";
@@ -46,12 +46,17 @@ export const AttendanceGridRow = React.memo(function AttendanceGridRow({
         scope="row"
         className="sticky left-0 z-10 border-b border-r border-border bg-background px-3 py-1 text-left font-normal"
       >
-        <V2Text as="span" variant="body-sm" truncate className="block w-44">
-          {member.fullName}
-        </V2Text>
-        <V2Text as="span" variant="helper" color="muted" className="block">
-          {member.employeeCode}
-        </V2Text>
+        <EmployeeLink
+          employeeId={member.employeeId}
+          text={member.fullName}
+          className="w-44 text-sm"
+        />
+        <EmployeeLink
+          employeeId={member.employeeId}
+          text={member.employeeCode}
+          className="w-44 text-xs text-muted-foreground"
+          textClassName="text-xs font-normal"
+        />
       </th>
       <td className={cn(TOTAL_CLASS, "font-semibold")}>
         {formatDays(totals.work)}

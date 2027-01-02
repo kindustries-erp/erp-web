@@ -30,8 +30,20 @@ describe("GarageLedgerDebtsTab", () => {
     vi.clearAllMocks();
     window.history.replaceState(null, "", "/cashflow-garage?tab=ledger");
     branches = [
-      { id: "dt", code: "ĐT", name: "Đào Trí", branchNo: "02" },
-      { id: "pq", code: "PQ", name: "Phổ Quang", branchNo: "01" },
+      {
+        id: "dt",
+        code: "ĐT",
+        name: "Đào Trí",
+        branchNo: "02",
+        unitKeys: ["dao-tri"],
+      },
+      {
+        id: "pq",
+        code: "PQ",
+        name: "Phổ Quang",
+        branchNo: "01",
+        unitKeys: ["garage"],
+      },
     ];
     http.get.mockImplementation((url: string) =>
       Promise.resolve({

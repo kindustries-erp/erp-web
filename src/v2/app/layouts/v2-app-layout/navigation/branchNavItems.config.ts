@@ -13,20 +13,21 @@ import {
 import { FINANCIAL_STATEMENTS_RESOURCES } from "@/v2/app/branch-scope/v2BranchScopedPages.config";
 import type { V2SidebarItem } from "@/v2/shared/components/organisms/v2-sidebar";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
+import { V2_BRANCH_UNIT } from "@/v2/shared/utils/v2BranchUnits";
 import { buildV2BranchNavId } from "@/v2/shared/types/v2-nav.type";
 import type { V2PermissionRequirement } from "@/v2/shared/utils/v2PermissionCheck";
 import type { V2ShellNavItemDef } from "./v2ShellNavigation.type";
 
-/** Mã kèm mã số chi nhánh Đào Trí (`code` + `branch_no`), cùng cách sơ đồ công ty gọi đơn vị. */
-export const DAO_TRI_BRANCH = "ĐT02";
+/** Khóa nhóm Đào Trí; chi nhánh của nhóm chọn ở Thiết lập > Chi nhánh. */
+export const DAO_TRI_BRANCH = V2_BRANCH_UNIT.DAO_TRI;
 
 const read = (collection: V2ErpResource) => ({
   collection,
   action: V2ErpAction.READ,
 });
 
-/** Mã kèm mã số chi nhánh Phổ Quang, chi nhánh của nhóm Garage. */
-export const GARAGE_BRANCH = "PQ01";
+/** Khóa nhóm Garage; cùng chi nhánh với chứng từ garage của API. */
+export const GARAGE_BRANCH = V2_BRANCH_UNIT.GARAGE;
 
 /** Báo cáo tài chính mở khi có quyền nhật ký, hoặc sao kê / sổ quỹ (chỉ thấy B03). */
 export const FINANCIAL_STATEMENTS_READ: V2PermissionRequirement =

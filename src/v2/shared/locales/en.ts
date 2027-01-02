@@ -11,6 +11,12 @@ export const v2En: V2Dictionary = {
       viewingOwn: "Viewing your own branch",
       clear: "Show whole company",
       switch: "Switch branch",
+      notFound: "Branch not found",
+      notFoundHint:
+        "Open the page again from the menu. If it still fails, pick a branch for this group in Settings > Branches.",
+      loadError: "Could not load the branch list",
+      loadErrorHint: "Check your connection and try again.",
+      retry: "Try again",
     },
     nav: {
       openProcess: "Open the {{section}} workflow",

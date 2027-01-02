@@ -1,3 +1,4 @@
+import { EmployeeLink } from "@/v2/core/employees";
 import { V2NumberInput, V2Text } from "@/v2/shared/components/atoms";
 import { V2TableSelectCheckbox } from "@/v2/shared/components/molecules/v2-table-select-checkbox";
 import {
@@ -98,17 +99,21 @@ export function PaymentReceiverTable({
             onCheckedChange={() => toggle(row)}
           />
         );
-      case "name":
+      case "name": {
+        const name = (
+          <EmployeeLink employeeId={row.employeeId} text={row.fullName} />
+        );
         return isMobile ? (
           <>
-            {row.fullName}
+            {name}
             <V2Text as="span" variant="caption" color="muted" className="block">
               {p("pay.remaining")}: {payMoney(row.remaining)}
             </V2Text>
           </>
         ) : (
-          row.fullName
+          name
         );
+      }
       case "remaining":
         return payMoney(row.remaining);
       default:

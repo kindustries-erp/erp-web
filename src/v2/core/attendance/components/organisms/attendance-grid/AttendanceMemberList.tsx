@@ -1,4 +1,5 @@
 import * as React from "react";
+import { EmployeeLink } from "@/v2/core/employees";
 import { V2Badge, V2Button, V2Text } from "@/v2/shared/components/atoms";
 import { V2BottomSheet } from "@/v2/shared/components/molecules/v2-bottom-sheet";
 import { formatDays } from "../../../domain/attendance.rules";
@@ -64,8 +65,23 @@ export function AttendanceMemberList({
       <V2BottomSheet
         open={Boolean(opened)}
         onOpenChange={(open) => !open && setOpenId(null)}
-        title={opened?.fullName}
-        subtitle={opened?.employeeCode}
+        title={
+          opened && (
+            <EmployeeLink
+              employeeId={opened.employeeId}
+              text={opened.fullName}
+              textClassName="text-base"
+            />
+          )
+        }
+        subtitle={
+          opened && (
+            <EmployeeLink
+              employeeId={opened.employeeId}
+              text={opened.employeeCode}
+            />
+          )
+        }
       >
         {opened && (
           <AttendanceMemberMonth
