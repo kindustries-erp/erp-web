@@ -1,7 +1,11 @@
 import * as React from "react";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import type { GarageCaseDetail, GarageCaseInvoiceLine } from "../../cases";
-import { buildGarageInsuranceSettlementPrint } from "./garageInsuranceSettlementPrint.helper";
+import { GarageCustomerQuotePrintSheet } from "./GarageCustomerQuotePrintSheet";
+import {
+  buildGarageInsuranceSettlementPrint,
+  isGarageInsurancePrint,
+} from "./garageInsuranceSettlementPrint.helper";
 import {
   QUOTE_HEADER_VARS,
   QUOTE_PAGE_CSS,
@@ -21,8 +25,8 @@ export interface GarageInsuranceSettlementPrintSheetProps {
   invoiceLines?: readonly GarageCaseInvoiceLine[];
 }
 
-/** Bản in A4 "Quyết toán lệnh" của phiếu; xe thường thì phần bảo hiểm bằng 0 (cùng đầu trang, font với Báo giá sửa chữa). */
-export const GarageInsuranceSettlementPrintSheet = React.forwardRef<
+/** Mẫu xe bảo hiểm: bảng hạng mục và bảng chia theo bên trả (cùng đầu trang, font với Báo giá sửa chữa). */
+const GarageInsuredSettlementPrintSheet = React.forwardRef<
   HTMLDivElement,
   GarageInsuranceSettlementPrintSheetProps
 >(({ record, header, invoiceLines }, ref) => {
@@ -61,5 +65,19 @@ export const GarageInsuranceSettlementPrintSheet = React.forwardRef<
     </div>
   );
 });
+GarageInsuredSettlementPrintSheet.displayName =
+  "GarageInsuredSettlementPrintSheet";
+
+/** Bản in A4 "Quyết toán lệnh". Xe thường dùng mẫu Báo giá sửa chữa, chỉ đổi tiêu đề và cách ghi Nội bộ thanh toán. */
+export const GarageInsuranceSettlementPrintSheet = React.forwardRef<
+  HTMLDivElement,
+  GarageInsuranceSettlementPrintSheetProps
+>((props, ref) =>
+  isGarageInsurancePrint(props.record) ? (
+    <GarageInsuredSettlementPrintSheet ref={ref} {...props} />
+  ) : (
+    <GarageCustomerQuotePrintSheet ref={ref} settlement {...props} />
+  ),
+);
 GarageInsuranceSettlementPrintSheet.displayName =
   "GarageInsuranceSettlementPrintSheet";

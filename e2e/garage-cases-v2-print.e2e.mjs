@@ -373,11 +373,18 @@ try {
       `${API}/api/v2/cases-garage/${donePlain.id}/export/insurance-settlement`,
       { headers },
     );
+    const quote = donePlain.quoteDetail;
+    const internal = quote?.internalPaymentApplied
+      ? (quote.generalCommissionAmount ?? 0)
+      : 0;
     check(
-      "D1c xe thường: Quyết toán lệnh có tổng của phiếu, Excel tải được",
-      settlement.includes(
-        Math.round(donePlain.totalAmountWithTax).toLocaleString("vi-VN"),
-      ) && res.ok,
+      "D1c xe thường: Quyết toán lệnh theo mẫu báo giá, Tổng cộng gồm nội bộ thanh toán, Excel tải được",
+      settlement.includes("Tổng Cộng VẬT TƯ PHỤ TÙNG") &&
+        !settlement.includes("BH thanh toán") &&
+        settlement.includes(
+          (donePlain.totalAmountWithTax + internal).toLocaleString("en-US"),
+        ) &&
+        res.ok,
       `${donePlain.totalAmountWithTax} / ${res.status}`,
     );
   }

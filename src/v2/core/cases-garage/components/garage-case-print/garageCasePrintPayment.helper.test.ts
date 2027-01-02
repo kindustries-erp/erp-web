@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   buildGaragePrintPayments,
+  garageInternalPaidAsPayment,
   garageWholePayment,
   hasGarageOverPayment,
   type GaragePrintPaymentInput,
@@ -77,6 +78,22 @@ describe("buildGaragePrintPayments", () => {
       customer: null,
       insurer: null,
       total: { paid: 2_260_000, remaining: 1_900_000, over: 0 },
+    });
+  });
+
+  it("nội bộ thanh toán tính vào Tổng cộng và Đã TT, không đổi số còn lại", () => {
+    expect(
+      garageInternalPaidAsPayment({
+        internalPaid: 100_000,
+        total: 972_000,
+        ...garageWholePayment(972_000, 500_000),
+      }),
+    ).toEqual({
+      internalPaid: 0,
+      total: 1_072_000,
+      paid: 600_000,
+      remaining: 472_000,
+      over: 0,
     });
   });
 

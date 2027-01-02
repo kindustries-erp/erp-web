@@ -189,6 +189,56 @@ describe("GarageInsuranceSettlementPrintSheet", () => {
   });
 });
 
+describe("GarageInsuranceSettlementPrintSheet xe thường", () => {
+  /** 5.882.000, nội bộ chịu 82.000, thuế 8% trên phần còn lại: khách phải trả 6.264.000, đã trả 1.000.000. */
+  const internalCase = () => {
+    const record = printCase({
+      totalAmountWithTax: 6_264_000,
+      vatAmount: 464_000,
+      paidAmount: 1_000_000,
+    });
+    return {
+      ...record,
+      quoteDetail: {
+        ...record.quoteDetail!,
+        generalCommissionAmount: 82_000,
+        internalPaymentApplied: true,
+      },
+    };
+  };
+  const totalsText = () => screen.getByTestId("print-quote-totals").textContent;
+
+  it("dùng mẫu báo giá, chỉ đổi tiêu đề", () => {
+    const quote = render(<GarageRepairQuotePrintSheet record={printCase()} />);
+    const quoteText = quote.container.textContent ?? "";
+    quote.unmount();
+    const { container } = render(
+      <GarageInsuranceSettlementPrintSheet record={printCase()} />,
+    );
+    expect(
+      screen.getByTestId("garage-insurance-settlement-print-sheet"),
+    ).toBeTruthy();
+    expect(screen.queryByTestId("print-settlement-split")).toBeNull();
+    expect(container.textContent).toBe(
+      quoteText.replace("BÁO GIÁ SỬA CHỮA", "QUYẾT TOÁN LỆNH"),
+    );
+  });
+
+  it("nội bộ thanh toán nằm trong Đã TT, Tổng cộng gồm khoản này; báo giá giữ dòng riêng", () => {
+    const { container, unmount } = render(
+      <GarageInsuranceSettlementPrintSheet record={internalCase()} />,
+    );
+    expect(totalsText()).toBe(
+      "Cộng:5,882,000Tổng CK:0Thuế VAT:464,000Tổng cộng:6,346,000Đã TT:1,082,000Còn phải TT:5,264,000",
+    );
+    expect(container).toHaveTextContent("Sáu triệu ba trăm bốn mươi sáu");
+    unmount();
+    render(<GarageRepairQuotePrintSheet record={internalCase()} />);
+    expect(totalsText()).toContain("Nội bộ thanh toán:82,000");
+    expect(totalsText()).toContain("Đã TT:1,000,000");
+  });
+});
+
 describe("GarageRepairQuotePrintSheet xe bảo hiểm", () => {
   it("in mẫu tách KHTT/BHTT, dịch vụ trên phụ tùng dưới và bảng chia theo bên trả", () => {
     const { container } = render(
