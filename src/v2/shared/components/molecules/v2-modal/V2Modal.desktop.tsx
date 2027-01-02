@@ -13,14 +13,18 @@ import { useV2ModalFloatingToolBridge } from "./useV2ModalFloatingToolBridge";
 import { V2ModalBackdrop } from "./V2ModalBackdrop";
 import type { V2ModalProps, V2ModalSize } from "./V2Modal.type";
 
+// Theme Modern có thanh menu trên cùng nằm đè lên hộp thoại: hộp cao phải nằm gọn giữa menu và thanh trạng thái
+const BETWEEN_BARS =
+  "top-[calc(50%+(var(--v2-drawer-top,0px)-var(--v2-drawer-bottom,0px))/2)]";
+
 const SIZE_CLASSES: Record<V2ModalSize, string> = {
   sm: "max-w-[380px]",
   md: "max-w-[480px]",
   lg: "max-w-[560px]",
   xl: "max-w-[680px]",
   "2xl": "max-w-[1100px] w-[94vw]",
-  full: "max-w-[92vw] w-[92vw] max-h-[90vh]",
-  screen: "max-w-[96vw] w-[96vw] h-[94vh] max-h-[94vh]",
+  full: `max-w-[92vw] w-[92vw] max-h-[min(90vh,calc(100vh-var(--v2-drawer-top,0px)-var(--v2-drawer-bottom,0px)-16px))] ${BETWEEN_BARS}`,
+  screen: `max-w-[96vw] w-[96vw] h-[94vh] max-h-[min(94vh,calc(100vh-var(--v2-drawer-top,0px)-var(--v2-drawer-bottom,0px)-16px))] ${BETWEEN_BARS}`,
 };
 
 export const V2ModalDesktop: React.FC<V2ModalProps> = ({

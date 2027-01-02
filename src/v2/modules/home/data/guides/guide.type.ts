@@ -1,4 +1,7 @@
-import type { ProcessGuideDiagram } from "@/v2/core/process-guide";
+import type {
+  ProcessGuideDiagram,
+  ProcessGuideExample,
+} from "@/v2/core/process-guide";
 import type { V2PermissionRequirement } from "@/v2/shared/utils/v2PermissionCheck";
 import type { SectionProcessCardDef } from "../process/sectionProcess.type";
 
@@ -40,6 +43,10 @@ export interface GuideNodeText {
   /** Thao tác theo thứ tự; `{ten}` thay bằng chữ của nút trong `labels`. */
   actions?: string[];
   result?: string;
+  /** Ví dụ bằng số, chỉ hiện khi mở bước. */
+  example?: ProcessGuideExample;
+  /** Trường hợp hay gặp ở bước này. */
+  cases?: string[];
 }
 
 export interface GuideFlowText {
@@ -50,8 +57,6 @@ export interface GuideFlowText {
   nodes: Record<string, GuideNodeText>;
   decisions: Record<string, string>;
   branches: Record<string, string>;
-  example?: { head: string[]; rows: string[][] };
-  cases: string[];
 }
 
 export type GuideLocale = "vi" | "en";

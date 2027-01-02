@@ -27,6 +27,12 @@ export interface ProcessGuideOpenAction {
   lockedReason?: string;
 }
 
+/** Bảng ví dụ bằng số: cột đầu là tên dòng, các cột sau là số. */
+export interface ProcessGuideExample {
+  head: string[];
+  rows: string[][];
+}
+
 /** Một bước đã dịch và gắn quyền, sẵn sàng để hiện. */
 export interface ProcessGuideStepView {
   id: string;
@@ -38,6 +44,9 @@ export interface ProcessGuideStepView {
   auto: boolean;
   actions: string[];
   result?: string;
+  example?: ProcessGuideExample;
+  /** Trường hợp hay gặp ở bước này. */
+  cases?: string[];
   shots: ProcessGuideShotView[];
   open?: ProcessGuideOpenAction;
   /** Màn hình thật đã đổi khác hướng dẫn, đang chờ người duyệt nội dung mới. */

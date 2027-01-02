@@ -28,6 +28,9 @@ export const POSTING_TEXT: Record<GuideLocale, GuideFlowText> = {
           "Bấm “{run}” ở cuối khung",
         ],
         result: "Bút toán nằm ở tab Chờ duyệt",
+        cases: [
+          "Trích trước: chưa có bút toán tự nhập, tạm thời theo dõi ở sổ ngoài.",
+        ],
       },
       build: {
         title: "Dựng bút toán",
@@ -43,6 +46,18 @@ export const POSTING_TEXT: Record<GuideLocale, GuideFlowText> = {
           "Xem “{diagram}”: đúng tài khoản và hai bên bằng nhau",
         ],
         result: "Biết bút toán đúng hay sai",
+        example: {
+          head: ["Tài khoản", "Nợ", "Có"],
+          rows: [
+            ["131 Phải thu khách hàng", "11.000.000đ", ""],
+            ["511 Doanh thu", "", "10.000.000đ"],
+            ["3331 Thuế GTGT phải nộp", "", "1.000.000đ"],
+          ],
+        },
+        cases: [
+          "Bút toán báo “Cần kiểm tra”: thường do thiếu quy tắc hạch toán hoặc mã hàng chưa khai tài khoản.",
+          "Bút toán báo “Lệch nguồn”: chứng từ gốc đã đổi sau khi tạo. Tạo lại để lấy số mới.",
+        ],
       },
       fix: {
         title: "Sửa rồi tạo lại",
@@ -53,12 +68,18 @@ export const POSTING_TEXT: Record<GuideLocale, GuideFlowText> = {
           "Bấm “{create}” để dựng lại",
         ],
         result: "Bút toán mới quay lại tab Chờ duyệt",
+        cases: [
+          "Nút “Từ chối”: lần tạo sau phần mềm bỏ qua chứng từ đó, trừ khi chứng từ gốc đã được sửa. Muốn dựng lại ngay thì dùng “Xóa”.",
+        ],
       },
       approve: {
         title: "Duyệt bút toán",
         brief: "Kế toán trưởng hoặc người được giao",
         actions: ["Bấm “{approve}”", "Bấm “{approve}” lần nữa để xác nhận"],
         result: "Bút toán chuyển sang tab Đã ghi sổ",
+        cases: [
+          "Đã ghi sổ mới thấy sai: bấm “Hủy bút toán”, sửa chứng từ gốc rồi tạo lại.",
+        ],
       },
       posted: {
         title: "Ghi sổ",
@@ -73,27 +94,14 @@ export const POSTING_TEXT: Record<GuideLocale, GuideFlowText> = {
           "Mở “{b02}”. Hai tab “{b01}” và “{b03}” nằm cạnh đó",
         ],
         result: "Báo cáo B02 có doanh thu 10.000.000đ",
+        cases: [
+          "Khóa kỳ và kết chuyển: phần mềm chưa có. Chốt số xong thì thống nhất trong phòng không sửa chứng từ của kỳ đó.",
+          "Số dư đầu kỳ: chưa có màn hình nhập, gửi bảng số dư cho quản trị hệ thống.",
+        ],
       },
     },
     decisions: { correct: "Bút toán đúng chưa?" },
     branches: { yes: "Đúng", no: "Sai" },
-    example: {
-      head: ["Tài khoản", "Nợ", "Có"],
-      rows: [
-        ["131 Phải thu khách hàng", "11.000.000đ", ""],
-        ["511 Doanh thu", "", "10.000.000đ"],
-        ["3331 Thuế GTGT phải nộp", "", "1.000.000đ"],
-      ],
-    },
-    cases: [
-      "Bút toán báo “Cần kiểm tra”: thường do thiếu quy tắc hạch toán hoặc mã hàng chưa khai tài khoản.",
-      "Bút toán báo “Lệch nguồn”: chứng từ gốc đã đổi sau khi tạo. Tạo lại để lấy số mới.",
-      "Đã ghi sổ mới thấy sai: bấm “Hủy bút toán”, sửa chứng từ gốc rồi tạo lại.",
-      "Nút “Từ chối”: lần tạo sau phần mềm bỏ qua chứng từ đó, trừ khi chứng từ gốc đã được sửa. Muốn dựng lại ngay thì dùng “Xóa”.",
-      "Khóa kỳ và kết chuyển: phần mềm chưa có. Chốt số xong thì thống nhất trong phòng không sửa chứng từ của kỳ đó.",
-      "Số dư đầu kỳ: chưa có màn hình nhập, gửi bảng số dư cho quản trị hệ thống.",
-      "Trích trước: chưa có bút toán tự nhập, tạm thời theo dõi ở sổ ngoài.",
-    ],
   },
   en: {
     title: "Posting and reports",
@@ -122,6 +130,9 @@ export const POSTING_TEXT: Record<GuideLocale, GuideFlowText> = {
           "Click “{run}” at the bottom of the box",
         ],
         result: "The entry is in the pending tab",
+        cases: [
+          "Accruals: manual entries are not supported yet, so track them outside the system.",
+        ],
       },
       build: {
         title: "Build the entry",
@@ -138,6 +149,18 @@ export const POSTING_TEXT: Record<GuideLocale, GuideFlowText> = {
           "Read “{diagram}”: right accounts, both sides equal",
         ],
         result: "You know whether the entry is right",
+        example: {
+          head: ["Account", "Debit", "Credit"],
+          rows: [
+            ["131 Receivables", "11,000,000đ", ""],
+            ["511 Revenue", "", "10,000,000đ"],
+            ["3331 Output VAT", "", "1,000,000đ"],
+          ],
+        },
+        cases: [
+          "“Needs review”: usually a missing posting rule or an item without an account.",
+          "“Source changed”: the document changed after the entry was built. Create it again to pick up the new figures.",
+        ],
       },
       fix: {
         title: "Fix and create again",
@@ -148,12 +171,18 @@ export const POSTING_TEXT: Record<GuideLocale, GuideFlowText> = {
           "Click “{create}” to build it again",
         ],
         result: "The new entry is back in the pending tab",
+        cases: [
+          "Rejecting: the document is skipped next time unless it has been changed. Delete the entry instead if you want to rebuild it right away.",
+        ],
       },
       approve: {
         title: "Approve the entry",
         brief: "Chief accountant or delegate",
         actions: ["Click “{approve}”", "Click “{approve}” again to confirm"],
         result: "The entry moves to the posted tab",
+        cases: [
+          "Found a mistake after posting: cancel the entry, correct the source document and create it again.",
+        ],
       },
       posted: {
         title: "Post to the ledger",
@@ -168,26 +197,13 @@ export const POSTING_TEXT: Record<GuideLocale, GuideFlowText> = {
           "Open “{b02}”. “{b01}” and “{b03}” are right next to it",
         ],
         result: "B02 shows revenue of 10,000,000đ",
+        cases: [
+          "Closing a period is not supported yet. Once figures are final, agree not to edit that period.",
+          "Opening balances have no screen yet. Send the balances to your system administrator.",
+        ],
       },
     },
     decisions: { correct: "Is it right?" },
     branches: { yes: "Yes", no: "No" },
-    example: {
-      head: ["Account", "Debit", "Credit"],
-      rows: [
-        ["131 Receivables", "11,000,000đ", ""],
-        ["511 Revenue", "", "10,000,000đ"],
-        ["3331 Output VAT", "", "1,000,000đ"],
-      ],
-    },
-    cases: [
-      "“Needs review”: usually a missing posting rule or an item without an account.",
-      "“Source changed”: the document changed after the entry was built. Create it again to pick up the new figures.",
-      "Found a mistake after posting: cancel the entry, correct the source document and create it again.",
-      "Rejecting: the document is skipped next time unless it has been changed. Delete the entry instead if you want to rebuild it right away.",
-      "Closing a period is not supported yet. Once figures are final, agree not to edit that period.",
-      "Opening balances have no screen yet. Send the balances to your system administrator.",
-      "Accruals: manual entries are not supported yet, so track them outside the system.",
-    ],
   },
 };

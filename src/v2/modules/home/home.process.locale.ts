@@ -29,10 +29,6 @@ export const homeProcessVi = {
   guide: {
     desc: "Chọn lưu đồ, bấm một ô để xem cách làm kèm hình.",
     flows: "Các lưu đồ",
-    example: "Ví dụ bằng số",
-    cases: "Trường hợp hay gặp",
-    others: "Trang khác",
-    othersDesc: "Dùng khi phát sinh, không nằm trong các lưu đồ trên.",
     loadError: "Chưa tải được hướng dẫn",
     loadErrorHint: "Kiểm tra kết nối rồi thử lại.",
     retry: "Thử lại",
@@ -255,10 +251,6 @@ export const homeProcessEn: typeof homeProcessVi = {
   guide: {
     desc: "Pick a flowchart, then click a box to see how it is done.",
     flows: "Flowcharts",
-    example: "Worked example",
-    cases: "Common situations",
-    others: "Other pages",
-    othersDesc: "Used when needed, outside the flowcharts above.",
     loadError: "The guide did not load",
     loadErrorHint: "Check your connection and try again.",
     retry: "Try again",

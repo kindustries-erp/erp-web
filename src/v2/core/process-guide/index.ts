@@ -6,5 +6,5 @@ export * from "./processGuideLayout";
 export * from "./processGuideCheck";
 export * from "./components/process-guide-board";
 export * from "./components/process-guide-shot";
-export * from "./components/process-guide-step-card";
+export * from "./components/process-guide-step-list";
 export * from "./components/process-guide-viewer";

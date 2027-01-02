@@ -141,13 +141,14 @@ Quy tắc:
 
 | Nơi | Việc |
 | :--- | :--- |
-| `src/v2/core/process-guide/` | Sơ đồ (làn là người làm, cột là giai đoạn), thẻ bước, ảnh đánh số, khung ảnh lớn. Không biết tên module. `processGuideCheck.ts` bắt mũi tên xuyên ô, ô trùng chỗ, nhánh thiếu nhãn |
+| `src/v2/core/process-guide/` | Sơ đồ (làn là người làm, cột là giai đoạn), danh sách bước trên điện thoại, ảnh đánh số, khung hướng dẫn. Không biết tên module. `processGuideCheck.ts` bắt mũi tên xuyên ô, ô trùng chỗ, nhánh thiếu nhãn |
 | `data/guides/<phân hệ>/*.data.ts`, `*.text.data.ts` | Bước, mũi tên, thẻ mở trang; lời VI và EN |
 | `data/guides/<phân hệ>/guide.generated.json` | Tên nút thật, ảnh, bước lỗi thời. Kịch bản chụp ghi, **không sửa tay** |
 | `public/guides/<phân hệ>/*.webp` | Ảnh. Ai có link cũng mở được nên chỉ dùng số liệu mẫu |
 | `e2e/process-guide/` | API giả lập, kịch bản từng bước (`accounting.scenes.mjs`), `drift.mjs` |
 
-- URL có thêm `flow` và `step`; chọn câu "Tôi muốn…" thì mở đúng lưu đồ và bước, câu chưa có bước thì hiện khung cũ.
+- **Trang chỉ có tab và lưu đồ.** Ảnh, thao tác, kết quả, nút mở trang, ví dụ (`example`) và trường hợp hay gặp (`cases`) khai theo từng bước, chỉ hiện trong khung mở khi bấm bước. Không thêm ô "Tôi muốn…" vào trang này: hai cách chọn cạnh nhau làm người dùng rối.
+- Bước đang mở nằm trên URL (`flow`, `step`), đóng khung thì bỏ `step`. Câu "Tôi muốn…" từ Ctrl+K mở thẳng bước; câu chưa có bước thì hiện cách làm tạm phía trên lưu đồ.
 - Trong lời, tên nút viết `{tên}` và khai khóa i18n ở `labels`. Không gõ thẳng tên nút.
 - Mỗi bước khai `watch.web` và `watch.api`: thư mục mà bước phụ thuộc.
 

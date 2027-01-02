@@ -1,3 +1,4 @@
+import * as React from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -29,8 +30,10 @@ const renderGuide = async (
     onIntentChange: vi.fn(),
     onPositionChange: vi.fn(),
   };
-  render(
-    <QueryClientProvider client={new QueryClient()}>
+  // Vị trí đang xem do URL giữ: trang thật ghi URL rồi truyền lại
+  const Host = () => {
+    const [position, setPosition] = React.useState<object>({});
+    return (
       <SectionProcessPage
         group="accounting"
         sections={V2_SHELL_SECTIONS}
@@ -39,11 +42,30 @@ const renderGuide = async (
         onGoHome={vi.fn()}
         {...spies}
         {...over}
+        {...position}
+        onPositionChange={(next) => {
+          spies.onPositionChange(next);
+          setPosition(next);
+        }}
       />
+    );
+  };
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <Host />
     </QueryClientProvider>,
   );
   await screen.findByTestId("process-guide", undefined, { timeout: 15_000 });
   return spies;
+};
+
+const openStep = (no: number) => {
+  fireEvent.click(
+    within(screen.getByTestId("process-guide-board")).getByRole("button", {
+      name: new RegExp(`^Bước ${no}`),
+    }),
+  );
+  return within(screen.getByRole("dialog"));
 };
 
 describe("trang Kế toán có lưu đồ", () => {
@@ -69,36 +91,47 @@ describe("trang Kế toán có lưu đồ", () => {
     });
   });
 
+  it("trang chỉ có tab và lưu đồ; hướng dẫn, ví dụ nằm trong bước", async () => {
+    await renderGuide();
+    expect(screen.queryByRole("combobox")).toBeNull();
+    expect(screen.queryByText("Ví dụ bằng số")).toBeNull();
+    expect(screen.queryByText("Trường hợp hay gặp")).toBeNull();
+    expect(screen.queryByText("Bấm “Đồng bộ”")).toBeNull();
+    const dialog = openStep(5);
+    expect(dialog.getByText("Ví dụ bằng số")).toBeInTheDocument();
+    expect(dialog.getByText("Trường hợp hay gặp")).toBeInTheDocument();
+  });
+
   it("thao tác mang tên nút thật, nút mở trang kèm đúng tab", async () => {
     const { onNavigate } = await renderGuide();
-    const card = within(screen.getByTestId("process-guide-step-get"));
-    expect(card.getByText("Bấm “Đồng bộ”")).toBeInTheDocument();
-    fireEvent.click(card.getByRole("button", { name: "Mở Hóa đơn" }));
+    const dialog = openStep(1);
+    expect(dialog.getByText("Bấm “Đồng bộ”")).toBeInTheDocument();
+    fireEvent.click(dialog.getByRole("button", { name: "Mở Hóa đơn" }));
     expect(onNavigate).toHaveBeenCalledWith("erp-invoices", "out");
   });
 
-  it("bấm ô trên sơ đồ mở ảnh lớn của bước và ghi vị trí lên URL", async () => {
+  it("bấm ô ghi bước lên URL, đóng khung thì bỏ bước", async () => {
     const { onPositionChange } = await renderGuide();
-    const board = within(screen.getByTestId("process-guide-board"));
-    fireEvent.click(board.getByRole("button", { name: /^Bước 5/ }));
-    expect(screen.getByTestId("process-guide-viewer")).toBeInTheDocument();
-    expect(onPositionChange).toHaveBeenCalledWith({
+    openStep(5);
+    expect(onPositionChange).toHaveBeenLastCalledWith({
       flowId: "sales",
       stepId: "netoff",
     });
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+    expect(onPositionChange).toHaveBeenLastCalledWith({
+      flowId: "sales",
+      stepId: null,
+    });
+    expect(screen.queryByTestId("process-guide-viewer")).toBeNull();
   });
 
-  it("câu Tôi muốn mở đúng lưu đồ và bước; câu chưa có bước thì hiện cách làm tạm", async () => {
+  it("câu Tôi muốn từ Ctrl+K mở thẳng bước đó", async () => {
     await renderGuide({ intentId: "post-journal" });
     expect(screen.getByTestId("process-guide")).toHaveAttribute(
       "data-flow",
       "posting",
     );
-    const board = within(screen.getByTestId("process-guide-board"));
-    expect(board.getByRole("button", { name: /^Bước 1/ })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
+    expect(screen.getByText("Bước 1: Tạo bút toán")).toBeInTheDocument();
     expect(screen.queryByTestId("process-intent-detail")).toBeNull();
   });
 
@@ -118,28 +151,21 @@ describe("trang Kế toán có lưu đồ", () => {
       (p) => ({ ...p, actions: p.actions.filter((a) => !blocked.includes(a)) }),
     );
     await renderGuide({ flowId: "posting" });
-    const approve = within(screen.getByTestId("process-guide-step-approve"));
+    const approve = openStep(5);
     expect(approve.getByRole("button", { name: /^Mở/ })).toBeDisabled();
     expect(approve.getByText("Bấm “Duyệt”")).toBeInTheDocument();
-    const check = within(screen.getByTestId("process-guide-step-check"));
-    expect(check.getByRole("button", { name: /^Mở/ })).toBeEnabled();
+    for (let i = 0; i < 2; i++)
+      fireEvent.click(approve.getByRole("button", { name: "Trước" }));
+    expect(screen.getByText("Bước 3: Kiểm tra bút toán")).toBeInTheDocument();
+    expect(approve.getByRole("button", { name: /^Mở/ })).toBeEnabled();
   });
 
-  it("trang không có trong lưu đồ vẫn còn lối vào", async () => {
-    await renderGuide();
-    expect(
-      within(screen.getByTestId("process-others")).getByRole("link", {
-        name: /Chờ duyệt/,
-      }),
-    ).toBeInTheDocument();
-    expect(screen.getByTestId("process-setup")).toBeInTheDocument();
-    expect(screen.getByTestId("process-legacy")).toBeInTheDocument();
-  });
-
-  it("điện thoại bỏ sơ đồ, giữ thẻ từng bước", async () => {
+  it("điện thoại thay sơ đồ bằng danh sách bước", async () => {
     viewport.isMobile = true;
     await renderGuide();
     expect(screen.queryByTestId("process-guide-board")).toBeNull();
-    expect(screen.getAllByTestId(/^process-guide-step-/)).toHaveLength(5);
+    const list = within(screen.getByTestId("process-guide-list"));
+    fireEvent.click(list.getByRole("button", { name: /^Bước 5/ }));
+    expect(screen.getByTestId("process-guide-viewer")).toBeInTheDocument();
   });
 });

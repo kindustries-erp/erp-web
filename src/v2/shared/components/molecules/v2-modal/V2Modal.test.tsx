@@ -133,5 +133,7 @@ describe("V2Modal size screen", () => {
       </V2Modal>,
     );
     expect(screen.getByRole("dialog").className).toContain("w-[96vw]");
+    // Theme Modern: hộp nằm dưới thanh menu trên cùng, không bị che tiêu đề
+    expect(screen.getByRole("dialog").className).toContain("--v2-drawer-top");
   });
 });

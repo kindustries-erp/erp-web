@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   ProcessGuideBoard,
   ProcessGuideShot,
-  ProcessGuideStepCard,
+  ProcessGuideStepList,
   ProcessGuideViewer,
 } from "..";
 import { sampleBoard, sampleShot, sampleSteps } from "./processGuide.sample";
@@ -51,53 +51,19 @@ describe("ProcessGuideShot", () => {
   });
 });
 
-describe("ProcessGuideStepCard", () => {
-  it("có thao tác, kết quả, bước tự động đi kèm; bấm ảnh và nút mở trang", () => {
-    const onZoom = vi.fn();
-    const onOpen = vi.fn();
+describe("ProcessGuideStepList", () => {
+  it("xếp đủ các bước theo thứ tự, bấm thì mở đúng bước", () => {
+    const onSelect = vi.fn();
     render(
-      <ProcessGuideStepCard
-        step={{ ...first, open: { label: "Mở Phiếu", href: "/phieu", onOpen } }}
-        followUps={[auto]}
-        onZoom={onZoom}
+      <ProcessGuideStepList
+        steps={[first, { ...auto, outdated: true }]}
+        onSelect={onSelect}
       />,
     );
-    expect(screen.getByText("Nhập số tiền")).toBeInTheDocument();
-    expect(screen.getByText("Phần mềm: Sổ tăng 100đ")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Xem ảnh lớn bước 1" }));
-    expect(onZoom).toHaveBeenCalledWith("create");
-    fireEvent.click(screen.getByRole("button", { name: "Mở Phiếu" }));
-    expect(onOpen).toHaveBeenCalledOnce();
-  });
-
-  it("thiếu quyền thì khóa nút kèm lý do, vẫn đọc được hướng dẫn", () => {
-    render(
-      <ProcessGuideStepCard
-        step={{
-          ...first,
-          open: {
-            label: "Mở Phiếu",
-            href: "/phieu",
-            onOpen: vi.fn(),
-            lockedReason: "Chưa có quyền",
-          },
-        }}
-        onZoom={vi.fn()}
-      />,
-    );
-    expect(screen.getByRole("button", { name: "Mở Phiếu" })).toBeDisabled();
-    expect(screen.getByText("Chưa có quyền")).toBeInTheDocument();
-    expect(screen.getByText("Nhập số tiền")).toBeInTheDocument();
-  });
-
-  it("màn hình đã đổi thì báo Đang cập nhật", () => {
-    render(
-      <ProcessGuideStepCard
-        step={{ ...first, outdated: true }}
-        onZoom={vi.fn()}
-      />,
-    );
+    expect(screen.getAllByRole("listitem")).toHaveLength(2);
     expect(screen.getByText("Đang cập nhật")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Bước 2: Ghi sổ" }));
+    expect(onSelect).toHaveBeenCalledWith("save");
   });
 });
 
@@ -138,5 +104,42 @@ describe("ProcessGuideViewer", () => {
       />,
     );
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  const openFirst = (over: Partial<typeof first> = {}) =>
+    render(
+      <ProcessGuideViewer
+        steps={[{ ...first, ...over }]}
+        stepId="create"
+        onChange={vi.fn()}
+        context="Ví dụ: lập phiếu 01"
+      />,
+    );
+
+  it("gom thao tác, kết quả, ví dụ, trường hợp hay gặp và nút mở trang", () => {
+    const onOpen = vi.fn();
+    openFirst({ open: { label: "Mở Phiếu", href: "/phieu", onOpen } });
+    for (const text of ["Nhập số tiền", "→ Có phiếu mới", "100đ"])
+      expect(screen.getByText(text)).toBeInTheDocument();
+    expect(screen.getByText(/Nhập nhầm/)).toBeInTheDocument();
+    expect(screen.getByText(/Ví dụ: lập phiếu 01/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Mở Phiếu" }));
+    expect(onOpen).toHaveBeenCalledOnce();
+  });
+
+  it("thiếu quyền thì khóa nút kèm lý do; màn hình đã đổi thì báo", () => {
+    openFirst({
+      outdated: true,
+      open: {
+        label: "Mở Phiếu",
+        href: "/phieu",
+        onOpen: vi.fn(),
+        lockedReason: "Chưa có quyền",
+      },
+    });
+    expect(screen.getByRole("button", { name: "Mở Phiếu" })).toBeDisabled();
+    expect(screen.getByText("Chưa có quyền")).toBeInTheDocument();
+    expect(screen.getByText(/Đang cập nhật/)).toBeInTheDocument();
+    expect(screen.getByText("Nhập số tiền")).toBeInTheDocument();
   });
 });

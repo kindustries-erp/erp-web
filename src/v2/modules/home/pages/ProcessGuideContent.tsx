@@ -1,8 +1,7 @@
 import * as React from "react";
-import { History, LayoutGrid, Settings2 } from "lucide-react";
 import {
   ProcessGuideBoard,
-  ProcessGuideStepCard,
+  ProcessGuideStepList,
   ProcessGuideViewer,
 } from "@/v2/core/process-guide";
 import {
@@ -14,15 +13,11 @@ import {
 } from "@/v2/shared/components";
 import { useViewport } from "@/v2/shared/hooks/useViewport";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
-import { cn } from "@/v2/shared/utils/cn";
-import { GuideFacts } from "../components/guide-facts";
 import { HomeIntentDetail } from "../components/home-intent-detail";
-import { HomeIntentPicker } from "../components/home-intent-picker";
-import { ProcessCardGroup } from "../components/process-card-group";
 import { useProcessGuideContent } from "./ProcessGuideContent.hook";
 import type { ProcessGuideContentProps } from "./ProcessGuideContent.type";
 
-/** Nội dung trang quy trình có lưu đồ: chọn việc, sơ đồ, thẻ từng bước có hình và phần tra cứu. */
+/** Trang quy trình có lưu đồ: chỉ hiện tab và lưu đồ; ảnh, thao tác, ví dụ nằm trong khung mở khi bấm một bước. */
 export const ProcessGuideContent: React.FC<ProcessGuideContentProps> = (
   props,
 ) => {
@@ -30,10 +25,6 @@ export const ProcessGuideContent: React.FC<ProcessGuideContentProps> = (
   const { isMobile } = useViewport();
   const state = useProcessGuideContent(props);
   const { flow, text, intent } = state;
-  const groupProps = {
-    actions: props.actions,
-    onViewGuide: props.onViewGuide,
-  };
 
   if (state.isError)
     return (
@@ -59,12 +50,6 @@ export const ProcessGuideContent: React.FC<ProcessGuideContentProps> = (
       data-testid="process-guide"
       data-flow={flow.id}
     >
-      <HomeIntentPicker
-        intents={props.intents}
-        value={props.intentId ?? null}
-        onChange={(id) => props.onIntentChange?.(id)}
-        className="w-full max-w-xl"
-      />
       {intent && (
         <section
           className="space-y-3 rounded-lg border border-border bg-card p-4"
@@ -87,8 +72,9 @@ export const ProcessGuideContent: React.FC<ProcessGuideContentProps> = (
         activeTabId={flow.id}
         onTabSelect={state.pickFlow}
       />
-      <V2Text as="p">{text.lead}</V2Text>
-      {!isMobile && (
+      {isMobile ? (
+        <ProcessGuideStepList steps={state.steps} onSelect={state.pickStep} />
+      ) : (
         <ProcessGuideBoard
           key={flow.id}
           title={text.title}
@@ -98,57 +84,15 @@ export const ProcessGuideContent: React.FC<ProcessGuideContentProps> = (
           phases={text.phases}
           decisions={text.decisions}
           branches={text.branches}
-          activeId={state.activeId}
-          onSelect={state.zoom}
+          activeId={state.stepId}
+          onSelect={state.pickStep}
         />
       )}
-      <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
-        {state.cards.map(({ step, followUps }) => (
-          <div
-            key={`${flow.id}/${step.id}`}
-            data-guide-card={`${flow.id}/${step.id}`}
-            className={cn(
-              "grid rounded-lg",
-              step.id === state.activeId && "ring-2 ring-primary",
-            )}
-          >
-            <ProcessGuideStepCard
-              step={step}
-              followUps={followUps}
-              onZoom={state.zoom}
-            />
-          </div>
-        ))}
-      </div>
-      <GuideFacts example={text.example} cases={text.cases} />
-      <ProcessCardGroup
-        testId="process-others"
-        title={t("v2.home.process.guide.others")}
-        description={t("v2.home.process.guide.othersDesc")}
-        icon={<LayoutGrid className="h-3.5 w-3.5" />}
-        cards={state.others}
-        {...groupProps}
-      />
-      <ProcessCardGroup
-        testId="process-setup"
-        title={t("v2.home.process.setupTitle")}
-        description={t("v2.home.process.setupDesc")}
-        icon={<Settings2 className="h-3.5 w-3.5" />}
-        cards={props.setup}
-        {...groupProps}
-      />
-      <ProcessCardGroup
-        testId="process-legacy"
-        title={t("v2.home.process.legacyTitle")}
-        description={t("v2.home.process.legacyDesc")}
-        icon={<History className="h-3.5 w-3.5" />}
-        cards={props.legacy}
-        {...groupProps}
-      />
       <ProcessGuideViewer
         steps={state.steps}
-        stepId={state.zoomId}
-        onChange={state.zoom}
+        stepId={state.stepId}
+        onChange={state.pickStep}
+        context={text.lead}
       />
     </div>
   );

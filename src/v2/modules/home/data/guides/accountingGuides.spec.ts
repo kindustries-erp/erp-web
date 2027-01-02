@@ -49,7 +49,6 @@ describe.each(ACCOUNTING_GUIDES.map((flow) => [flow.id, flow] as const))(
       for (const id of phases) expect(text.phases[id], id).toBeTruthy();
       for (const { label } of edges)
         if (label) expect(text.branches[label], label).toBeTruthy();
-      expect(text.cases.length).toBeGreaterThan(0);
     });
 
     it("bước người làm có nguồn và thao tác; bước tự động thì không", () => {

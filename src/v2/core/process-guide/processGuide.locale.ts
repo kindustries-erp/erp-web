@@ -4,7 +4,8 @@ import { registerV2ModuleLocale } from "@/v2/shared/locales";
 registerV2ModuleLocale("processGuide", {
   vi: {
     step: "Bước {{no}}: {{title}}",
-    zoom: "Xem ảnh lớn bước {{no}}",
+    example: "Ví dụ bằng số",
+    cases: "Trường hợp hay gặp",
     outdated: "Đang cập nhật",
     outdatedHint:
       "Màn hình vừa thay đổi, hướng dẫn của bước này có thể chưa khớp.",
@@ -15,7 +16,8 @@ registerV2ModuleLocale("processGuide", {
   },
   en: {
     step: "Step {{no}}: {{title}}",
-    zoom: "Enlarge step {{no}}",
+    example: "Worked example",
+    cases: "Common situations",
     outdated: "Being updated",
     outdatedHint:
       "This screen has just changed, so the steps here may not match yet.",

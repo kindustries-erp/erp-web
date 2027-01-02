@@ -1,5 +1,5 @@
 // E2E trang quy trình Kế toán có lưu đồ (/workflow?group=accounting): 4 lưu đồ, ảnh lớn, mở trang đúng tab,
-// "Tôi muốn…", Ctrl+K, link chia sẻ, thiếu quyền, điện thoại, nền tối, tiếng Anh.
+// Ctrl+K, link chia sẻ, thiếu quyền, điện thoại, theme Modern, nền tối, tiếng Anh.
 // API giả lập trong trình duyệt: không cần tài khoản, không đụng dữ liệu. Chỉ cần web đang chạy.
 // Cuối lượt dựng trang bàn giao `e2e/.artifacts/process-guide-accounting/index.html` bằng khung flow-page.
 // Chạy: bun run e2e:process-guide-accounting. Muốn nhanh thì trỏ `E2E_WEB_URL` tới `vite preview`, `E2E_SHARE_URL` tới web dev.
@@ -57,13 +57,30 @@ async function session(options, run) {
     await browser.close();
   }
 }
-const loadImages = (page) =>
-  page.evaluate(async () => {
-    const images = [...document.querySelectorAll('[data-testid="process-guide"] article img')];
-    for (const img of images) img.loading = "eager";
-    await Promise.all(images.map((img) => img.decode().catch(() => {})));
-    return { total: images.length, broken: images.filter((i) => !i.naturalWidth).length };
-  });
+const viewerOf = (page) => page.getByTestId("process-guide-viewer");
+const stepButton = (page, no) => page.getByTestId("process-guide-board").getByRole("button", { name: new RegExp(`^Bước ${no}:`) });
+/** Mở bước đầu rồi bấm Sau tới hết, đếm ảnh và ảnh hỏng. */
+const walkImages = async (page) => {
+  await stepButton(page, 1).click();
+  await viewerOf(page).waitFor();
+  const next = page.getByRole("button", { name: "Sau", exact: true });
+  const count = { total: 0, broken: 0 };
+  for (;;) {
+    const seen = await viewerOf(page).evaluate(async (el) => {
+      const images = [...el.querySelectorAll("img")];
+      for (const img of images) img.loading = "eager";
+      await Promise.all(images.map((img) => img.decode().catch(() => {})));
+      return [images.length, images.filter((i) => !i.naturalWidth).length];
+    });
+    count.total += seen[0];
+    count.broken += seen[1];
+    if (await next.isDisabled()) break;
+    await next.click();
+  }
+  await page.keyboard.press("Escape");
+  await viewerOf(page).waitFor({ state: "detached" });
+  return count;
+};
 const overflow = (page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
 const desktop = session({ name: "Máy tính" }, async ({ open, go }) => {
@@ -71,14 +88,15 @@ const desktop = session({ name: "Máy tính" }, async ({ open, go }) => {
     (async () => {
       const page = await open();
       check("Mở trang thấy lưu đồ Bán ra và thu tiền, không còn sơ đồ cũ", (await page.getByTestId("process-guide").getAttribute("data-flow")) === "sales" && !(await page.getByTestId("process-canvas").count()));
+      check("Trang chỉ có tab và lưu đồ, không còn ô chọn việc và phần hướng dẫn bên dưới", !(await page.getByTestId("process-guide").getByRole("combobox").count()) && !(await page.getByText("Trường hợp hay gặp").count()));
       for (const [id, name] of Object.entries(FLOWS)) {
         await page.getByText(name, { exact: true }).first().click();
         const shown = await page.locator(`[data-testid="process-guide"][data-flow="${id}"]`).waitFor().then(() => true, () => false);
-        const images = await loadImages(page);
-        check(`Lưu đồ ${name}: mở được, mọi ảnh tải được, không tràn ngang`, shown && images.total > 0 && images.broken === 0 && (await overflow(page)) <= 0, `${images.total} ảnh`);
         await page.screenshot({ path: `${SHOTS}${id}.png` });
+        const images = await walkImages(page);
+        check(`Lưu đồ ${name}: mở được, mọi ảnh tải được, không tràn ngang`, shown && images.total > 0 && images.broken === 0 && (await overflow(page)) <= 0, `${images.total} ảnh`);
       }
-      check("Lưu đồ đang xem nằm trên URL", urlOf(page).endsWith("flow=posting"), urlOf(page));
+      check("Lưu đồ đang xem nằm trên URL", urlOf(page).includes("flow=posting"), urlOf(page));
     })(),
     (async () => {
       const page = await open();
@@ -86,9 +104,10 @@ const desktop = session({ name: "Máy tính" }, async ({ open, go }) => {
       await board.getByRole("button", { name: /^Bước 5/ }).click();
       const viewer = page.getByTestId("process-guide-viewer");
       await viewer.waitFor();
+      await viewer.locator("img").first().evaluate((img) => img.decode());
       await page.waitForTimeout(500);
       await page.screenshot({ path: `${SHOTS}anh-lon.png` });
-      check("Bấm ô trên sơ đồ mở ảnh lớn đúng bước", await page.getByText("Bước 5: Ghép tiền với hóa đơn").first().isVisible());
+      check("Bấm ô trên sơ đồ mở đúng bước, có ví dụ và trường hợp hay gặp", (await page.getByText("Bước 5: Ghép tiền với hóa đơn").first().isVisible()) && (await viewer.getByText("Ví dụ bằng số").isVisible()) && (await viewer.getByText("Trường hợp hay gặp").count()) === 1);
       await page.keyboard.press("ArrowRight");
       const next = await page.getByText("Bước 6: Trừ công nợ").first().waitFor().then(() => true, () => false);
       await page.keyboard.press("ArrowLeft");
@@ -100,21 +119,16 @@ const desktop = session({ name: "Máy tính" }, async ({ open, go }) => {
     })(),
     (async () => {
       const page = await open();
-      await page.getByTestId("process-guide-step-debts").getByRole("button", { name: /^Mở/ }).click();
+      await stepButton(page, 7).click();
+      await viewerOf(page).getByRole("button", { name: /^Mở/ }).click();
       check("Nút Mở trang ở bước Theo dõi công nợ mở Công nợ, tab Khách hàng", await until(page, (u) => u === "/invoice-debts?tab=customers"), urlOf(page));
     })(),
     (async () => {
       const page = await open(`${PAGE}&flow=posting&step=approve`);
-      const card = page.getByTestId("process-guide-step-approve");
-      await page.waitForTimeout(900);
-      const box = await card.boundingBox();
-      check("Link chia sẻ mở đúng lưu đồ và kéo tới đúng bước", box && box.y >= 0 && box.y < 768, `y=${Math.round(box?.y ?? -1)}`);
+      check("Link chia sẻ mở thẳng bước", await page.getByText("Bước 5: Duyệt bút toán").first().waitFor().then(() => true, () => false));
     })(),
     (async () => {
-      const page = await open();
-      await page.getByRole("combobox", { name: "Tôi muốn…" }).click();
-      await page.getByPlaceholder("Tìm việc muốn làm…").fill("trich truoc");
-      await page.getByText("Trích trước doanh thu, chi phí", { exact: true }).last().click();
+      const page = await open(`${PAGE}&intent=accrual`);
       check("Việc chưa hỗ trợ vẫn hiện cách làm tạm", await page.getByTestId("process-intent-detail").getByText("Phần chưa làm được").waitFor().then(() => true, () => false));
     })(),
     (async () => {
@@ -125,7 +139,7 @@ const desktop = session({ name: "Máy tính" }, async ({ open, go }) => {
       await page.getByText("Ghép tiền đã thu, đã chi với hóa đơn").first().click();
       const flow = page.locator('[data-testid="process-guide"][data-flow="sales"]');
       await flow.waitFor();
-      check("Ctrl+K gõ “gạch nợ” mở đúng bước Ghép tiền với hóa đơn", await page.getByTestId("process-guide-board").getByRole("button", { name: /^Bước 5/, pressed: true }).count(), urlOf(page));
+      check("Ctrl+K gõ “gạch nợ” mở đúng bước Ghép tiền với hóa đơn", await page.getByText("Bước 5: Ghép tiền với hóa đơn").first().waitFor().then(() => true, () => false), urlOf(page));
     })(),
     (async () => {
       const page = await open();
@@ -154,8 +168,24 @@ const desktop = session({ name: "Máy tính" }, async ({ open, go }) => {
       const english = await page.getByText("Posting and reports").first().waitFor().then(() => true, () => false);
       await page.waitForTimeout(300);
       await page.screenshot({ path: `${SHOTS}tieng-anh.png` });
-      const text = await page.getByTestId("process-guide").innerText();
+      await page.keyboard.press("Escape");
+      await page.getByTestId("process-guide-board").getByRole("button", { name: /^Step 5:/ }).click();
+      const text = await viewerOf(page).innerText();
       check("Tiếng Anh: lưu đồ, thao tác và tên nút đều đổi theo", english && text.includes("Click “Approve”") && !/Bấm|v2\./.test(text));
+    })(),
+    (async () => {
+      const page = await open();
+      await page.getByRole("button", { name: "Chuyển giao diện Sáng/Tối" }).first().click();
+      await page.getByText("Light Modern").last().click();
+      await page.keyboard.press("Escape");
+      const bar = page.getByTestId("v2-top-nav-bar");
+      await bar.waitFor();
+      await stepButton(page, 3).click();
+      await viewerOf(page).waitFor();
+      await page.waitForTimeout(500);
+      await page.screenshot({ path: `${SHOTS}modern.png` });
+      const [menu, box] = [await bar.boundingBox(), await page.getByRole("dialog").last().boundingBox()];
+      check("Theme Modern: khung hướng dẫn nằm trọn dưới menu, trong màn hình", box.y >= menu.y + menu.height && box.y + box.height <= 820, `menu tới ${menu.y + menu.height}px, khung ${Math.round(box.y)}–${Math.round(box.y + box.height)}px`);
     })(),
     (async () => {
       const page = await go("/workflow?group=garage");
@@ -168,26 +198,27 @@ const staff = session(
   { name: "Kế toán không có quyền duyệt", permissions: ["read", "create", "update", "delete"].map((action) => ({ resource: "journal_entries", action })) },
   async ({ open }) => {
     const page = await open(`${PAGE}&flow=posting`);
-    const button = (step) => page.getByTestId(`process-guide-step-${step}`).getByRole("button", { name: /^Mở/ });
-    check("Bước Duyệt bị khóa kèm lý do, hướng dẫn vẫn đọc được", (await button("approve").isDisabled()) && (await page.getByTestId("process-guide-step-approve").getByText("Bấm “Duyệt”", { exact: true }).isVisible()));
-    check("Bước Kiểm tra vẫn mở được", await button("check").isEnabled());
+    await stepButton(page, 5).click();
+    const openButton = viewerOf(page).getByRole("button", { name: /^Mở/ });
+    check("Bước Duyệt bị khóa kèm lý do, hướng dẫn vẫn đọc được", (await openButton.isDisabled()) && (await viewerOf(page).getByText("Bấm “Duyệt”", { exact: true }).isVisible()));
+    await page.getByRole("button", { name: "Trước", exact: true }).click();
+    await page.getByRole("button", { name: "Trước", exact: true }).click();
+    check("Bước Kiểm tra vẫn mở được", await openButton.isEnabled());
   },
 );
 
 const phone = session({ name: "Điện thoại", viewport: { width: 390, height: 844 }, touch: true }, async ({ open }) => {
   const page = await open();
-  check("Điện thoại: bỏ sơ đồ, hiện thẻ từng bước, không tràn ngang", !(await page.getByTestId("process-guide-board").count()) && (await page.getByTestId(/^process-guide-step-/).count()) === 5 && (await overflow(page)) <= 0);
+  const list = page.getByTestId("process-guide-list").getByRole("button");
+  check("Điện thoại: các bước xếp dọc thành danh sách, không tràn ngang", !(await page.getByTestId("process-guide-board").count()) && (await list.count()) === 8 && (await overflow(page)) <= 0);
   await page.screenshot({ path: `${SHOTS}dien-thoai.png` });
-  const card = page.getByTestId("process-guide-step-get");
-  await card.scrollIntoViewIfNeeded();
-  await page.screenshot({ path: `${SHOTS}dien-thoai-the.png` });
-  const small = await card.getByRole("button", { name: /^Mở/ }).boundingBox();
-  check("Điện thoại: nút cao ít nhất 44px", small.height >= 44, `${small.height}px`);
-  await card.getByRole("button", { name: /ảnh lớn/ }).first().tap();
-  await page.getByTestId("process-guide-viewer").waitFor();
+  const row = await list.first().boundingBox();
+  check("Điện thoại: mỗi bước cao ít nhất 44px", row.height >= 44, `${row.height}px`);
+  await list.nth(4).tap();
+  await viewerOf(page).waitFor();
   await page.waitForTimeout(500);
   await page.screenshot({ path: `${SHOTS}dien-thoai-anh-lon.png` });
-  check("Điện thoại: bấm ảnh mở ảnh lớn", true);
+  check("Điện thoại: chạm một bước mở hướng dẫn", await viewerOf(page).getByText("Trường hợp hay gặp").count());
 });
 
 // Ảnh cho trang bàn giao: nét gấp đôi, đi đúng bốn việc của người dùng
@@ -203,12 +234,10 @@ const guide = session({ name: "Trang bàn giao", scale: 2 }, async ({ open }) =>
     [page.getByText("Mở tab “Sao kê ngân hàng”").last(), "Làm theo số, số trên ảnh khớp số ở cột bên phải"],
     [page.getByRole("button", { name: "Sau", exact: true }), "Bấm Sau để sang bước kế tiếp"],
   ], { maxWidth: 1366 });
-  await page.keyboard.press("Escape");
-  const card = page.getByTestId("process-guide-step-debts");
-  const openButton = card.getByRole("button", { name: /^Mở/ });
-  await handover.shot(page, "A", "open", [[openButton, "Bấm Mở trang để làm ngay"]], { show: [card], maxWidth: 1366 });
+  const openButton = viewerOf(page).getByRole("button", { name: /^Mở/ });
+  await handover.shot(page, "A", "open", [[openButton, "Bấm Mở trang để làm ngay"]], { show: [viewerOf(page).getByText("Trường hợp hay gặp")], maxWidth: 1366 });
   await openButton.click();
-  check("Đi hết bốn việc trên trang bàn giao", await until(page, (u) => u.startsWith("/invoice-debts")), urlOf(page));
+  check("Đi hết bốn việc trên trang bàn giao", await until(page, (u) => u.startsWith("/cashflow-management")), urlOf(page));
 });
 
 await Promise.all([desktop, staff, phone, guide]);

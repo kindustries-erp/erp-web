@@ -8,12 +8,6 @@ import {
 import type { GuideFlow, GuideLocale, GuideStepSource } from "./guide.type";
 import type { ProcessGuideSource } from "./guides.data";
 
-/** Thẻ của một bước: bước người làm, kèm các bước tự động diễn ra ngay sau. */
-export interface GuideCardView {
-  step: ProcessGuideStepView;
-  followUps: ProcessGuideStepView[];
-}
-
 const fill = (text: string, labels: Record<string, string>): string =>
   text.replace(/\{(\w+)\}/g, (raw, name: string) => labels[name] ?? raw);
 
@@ -27,7 +21,7 @@ export function buildGuideSteps(
   const text = flow.text[locale];
   return layoutProcessGuide(flow.diagram).nodes.flatMap(({ node, no }) => {
     if (no === undefined) return [];
-    const { title, brief, actions = [], result } = text.nodes[node.id];
+    const { title, brief, actions = [], ...rest } = text.nodes[node.id];
     const source = flow.steps[node.id];
     const key = `${flow.id}/${node.id}`;
     const labels = Object.fromEntries(
@@ -58,27 +52,15 @@ export function buildGuideSteps(
         lane: text.lanes[node.lane],
         auto: node.kind === ProcessGuideNodeKind.AUTO,
         actions: actions.map((action) => fill(action, labels)),
-        result,
+        result: rest.result,
+        example: rest.example,
+        cases: rest.cases,
         shots,
         open: source && openOf(source),
         outdated: key in manifest.outdated,
       },
     ];
   });
-}
-
-/** Gộp bước tự động vào thẻ của bước người làm ngay trước nó; đứng đầu thì vào thẻ kế tiếp. */
-export function toGuideCards(steps: ProcessGuideStepView[]): GuideCardView[] {
-  const cards: GuideCardView[] = [];
-  let leading: ProcessGuideStepView[] = [];
-  for (const step of steps) {
-    if (!step.auto) {
-      cards.push({ step, followUps: leading });
-      leading = [];
-    } else if (cards.length) cards[cards.length - 1].followUps.push(step);
-    else leading.push(step);
-  }
-  return cards;
 }
 
 /** Lưu đồ và bước đang xem theo URL: `flow`, `step` trước, rồi tới câu "Tôi muốn…". */

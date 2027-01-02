@@ -27,14 +27,14 @@ const use = {
       col: 1,
       lane: "acc",
       title: "Bấm ô cần xem",
-      result: "Mở ảnh lớn của bước đó",
+      result: "Mở hướng dẫn của bước đó",
     },
     {
       id: "read",
       col: 2,
       lane: "acc",
-      title: "Xem ảnh có đánh số",
-      result: "Biết bấm nút nào trước, nút nào sau",
+      title: "Xem hướng dẫn",
+      result: "Ảnh đánh số, ví dụ, trường hợp hay gặp",
       detail: "Dùng phím mũi tên để chuyển bước, Esc để đóng.",
     },
     {
@@ -112,7 +112,7 @@ const use = {
       items: [
         "Tìm nhanh: bấm Ctrl+K, gõ “gạch nợ”, trang mở đúng bước Ghép tiền với hóa đơn.",
         "Gửi đồng nghiệp đường dẫn đang xem thì người đó mở đúng bước.",
-        "Trên điện thoại không vẽ sơ đồ, các bước xếp thành thẻ từ trên xuống.",
+        "Trên điện thoại không vẽ sơ đồ, các bước xếp thành danh sách từ trên xuống.",
         "Garage, VinFast và các phân hệ khác vẫn dùng sơ đồ cũ.",
       ],
     },

@@ -13,6 +13,11 @@ export const statementVi: GuideNodeText = {
     "Đúng số dòng thì bấm nút Import ở góc dưới",
   ],
   result: "Có giao dịch thu 8.000.000đ của Công ty ABC, chưa cấn trừ",
+  cases: [
+    "Nhập trùng file sao kê: dòng đã có tự động bỏ qua.",
+    "Nhập nhầm file: mở lại Import sao kê, tab “Lịch sử”, hoàn tác lô đó. Lô đã cấn trừ thì không hoàn tác được.",
+    "Ngân hàng khác TCB và BIDV: tải file mẫu, điền vào rồi nhập.",
+  ],
 };
 export const statementEn: GuideNodeText = {
   title: "Import the statement",
@@ -26,6 +31,11 @@ export const statementEn: GuideNodeText = {
     "If the row count is right, click the Import button at the bottom",
   ],
   result: "An 8,000,000đ receipt from ABC appears, not matched yet",
+  cases: [
+    "Same statement imported twice: existing rows are skipped.",
+    "Wrong file: reopen the import, go to its history tab and undo that batch. A batch that has been matched cannot be undone.",
+    "Banks other than TCB and BIDV: download the template, fill it in and import it.",
+  ],
 };
 
 export const netoffActionsVi = (amount: string) => [

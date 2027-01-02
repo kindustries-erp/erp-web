@@ -4,7 +4,6 @@ import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import {
   buildGuideSteps,
   resolveGuidePosition,
-  toGuideCards,
 } from "../data/guides/buildGuideView";
 import type { GuideStepSource } from "../data/guides/guide.type";
 import { loadProcessGuide } from "../data/guides/guides.data";
@@ -15,9 +14,8 @@ import type { ProcessGuideContentProps } from "./ProcessGuideContent.type";
 /** Lưu đồ, các bước và vị trí đang xem của trang hướng dẫn quy trình. */
 export function useProcessGuideContent(props: ProcessGuideContentProps) {
   const { group, sections, viewer, onNavigate, onPositionChange } = props;
-  const { intentId, flowId, stepId, stepCards } = props;
+  const { intentId, flowId, stepId } = props;
   const { t, locale } = useV2Translation();
-  const [zoomId, setZoomId] = React.useState<string | null>(null);
   const guide = useQuery({
     queryKey: ["v2", "home", "process-guide", group],
     queryFn: () => loadProcessGuide(group),
@@ -58,29 +56,7 @@ export function useProcessGuideContent(props: ProcessGuideContentProps) {
     );
   }, [source, flow, sections, viewer, locale, t, onNavigate]);
 
-  const others = React.useMemo(() => {
-    const shown = new Set(
-      source?.flows.flatMap((f) =>
-        Object.values(f.steps).flatMap(({ card }) => [card.id, card.v2Id]),
-      ),
-    );
-    return stepCards.filter(
-      (card, i) =>
-        !shown.has(card.target.id) &&
-        stepCards.findIndex((c) => c.target.id === card.target.id) === i,
-    );
-  }, [source, stepCards]);
-
-  // Đến từ "Tôi muốn…", Ctrl+K hoặc link chia sẻ: kéo tới thẻ của bước. Bấm trên sơ đồ thì khung ảnh đã mở.
-  const activeId = position?.stepId ?? null;
-  const zoomed = React.useRef(false);
-  React.useEffect(() => {
-    if (!activeId || !flow || zoomed.current) return;
-    document
-      .querySelector(`[data-guide-card="${flow.id}/${activeId}"]`)
-      ?.scrollIntoView?.({ block: "center" });
-  }, [activeId, flow]);
-
+  // Bước đang mở nằm trên URL nên link chia sẻ, Ctrl+K và bấm trên sơ đồ đi chung một đường
   const move = (nextStep: string | null, nextFlow = flow?.id) => {
     if (nextFlow) onPositionChange?.({ flowId: nextFlow, stepId: nextStep });
   };
@@ -92,18 +68,11 @@ export function useProcessGuideContent(props: ProcessGuideContentProps) {
     isError: guide.isError,
     retry: guide.refetch,
     steps,
-    cards: React.useMemo(() => toGuideCards(steps), [steps]),
-    others,
-    activeId,
-    zoomId,
+    stepId: position?.stepId ?? null,
     intent: position?.intentMatched
       ? undefined
       : props.intents.find((i) => i.id === intentId),
     pickFlow: (id: string) => move(null, id),
-    zoom: (id: string | null) => {
-      zoomed.current = id !== null;
-      setZoomId(id);
-      if (id) move(id);
-    },
+    pickStep: (id: string | null) => move(id),
   };
 }

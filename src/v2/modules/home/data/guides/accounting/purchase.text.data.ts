@@ -22,6 +22,9 @@ export const PURCHASE_TEXT: Record<GuideLocale, GuideFlowText> = {
         title: "Gửi hóa đơn",
         brief: "Kế toán nhắc, chờ hóa đơn về",
         result: "Nhà cung cấp xuất hóa đơn thì mới lấy về được",
+        cases: [
+          "Mua ngoài xưởng cần sếp duyệt: phần mềm chưa có đề nghị thanh toán riêng, tạm thời xin duyệt ngoài phần mềm.",
+        ],
       },
       get: {
         title: "Lấy hóa đơn mua vào",
@@ -54,6 +57,18 @@ export const PURCHASE_TEXT: Record<GuideLocale, GuideFlowText> = {
         brief: "Cấn 5.500.000đ vào HĐ 88",
         actions: netoffActionsVi("5.500.000đ vào hóa đơn 88"),
         result: "Khoản chi chuyển sang đã cấn trừ",
+        example: {
+          head: ["Minh Phát", "Phát sinh", "Còn phải trả"],
+          rows: [
+            ["Có hóa đơn 88", "+5.500.000đ", "5.500.000đ"],
+            ["Cấn khoản đã chuyển", "−5.500.000đ", "0đ"],
+          ],
+        },
+        cases: [
+          "Chưa thấy khoản đã chi: nhập sao kê trước, xem lưu đồ “Sao kê và sổ quỹ”.",
+          "Trả bằng tiền mặt: ghi phiếu chi ở Sổ quỹ rồi cấn trừ như chuyển khoản.",
+          "Trả trước khi có hóa đơn: để khoản tiền trên đối tượng, có hóa đơn rồi cấn.",
+        ],
       },
       reduce: {
         title: "Trừ công nợ",
@@ -73,19 +88,6 @@ export const PURCHASE_TEXT: Record<GuideLocale, GuideFlowText> = {
     },
     decisions: { issued: "Có hóa đơn chưa?" },
     branches: { yes: "Có", no: "Chưa" },
-    example: {
-      head: ["Minh Phát", "Phát sinh", "Còn phải trả"],
-      rows: [
-        ["Có hóa đơn 88", "+5.500.000đ", "5.500.000đ"],
-        ["Cấn khoản đã chuyển", "−5.500.000đ", "0đ"],
-      ],
-    },
-    cases: [
-      "Chưa thấy khoản đã chi: nhập sao kê trước, xem lưu đồ “Sao kê và sổ quỹ”.",
-      "Trả bằng tiền mặt: ghi phiếu chi ở Sổ quỹ rồi cấn trừ như chuyển khoản.",
-      "Trả trước khi có hóa đơn: để khoản tiền trên đối tượng, có hóa đơn rồi cấn.",
-      "Mua ngoài xưởng cần sếp duyệt: phần mềm chưa có đề nghị thanh toán riêng, tạm thời xin duyệt ngoài phần mềm.",
-    ],
   },
   en: {
     title: "Purchases and payments",
@@ -107,6 +109,9 @@ export const PURCHASE_TEXT: Record<GuideLocale, GuideFlowText> = {
         title: "Send the invoice",
         brief: "Remind them and wait",
         result: "You can only fetch it after the supplier issues it",
+        cases: [
+          "Purchases outside the workshop that need approval: there is no payment request yet, so ask for approval outside the system.",
+        ],
       },
       get: {
         title: "Get purchase invoices",
@@ -139,6 +144,18 @@ export const PURCHASE_TEXT: Record<GuideLocale, GuideFlowText> = {
         brief: "5,500,000đ to invoice 88",
         actions: netoffActionsEn("5,500,000đ to invoice 88"),
         result: "The payment is now marked as matched",
+        example: {
+          head: ["Minh Phát", "Change", "Still to pay"],
+          rows: [
+            ["Invoice 88 arrives", "+5,500,000đ", "5,500,000đ"],
+            ["Payment is matched", "−5,500,000đ", "0đ"],
+          ],
+        },
+        cases: [
+          "You cannot find the payment: import the statement first, see “Statements and cash book”.",
+          "Paid in cash: record a cash payment in the cash book, then match it the same way.",
+          "Paid before the invoice arrives: leave the money with the supplier and match it later.",
+        ],
       },
       reduce: {
         title: "Reduce the debt",
@@ -158,18 +175,5 @@ export const PURCHASE_TEXT: Record<GuideLocale, GuideFlowText> = {
     },
     decisions: { issued: "Invoice issued?" },
     branches: { yes: "Yes", no: "No" },
-    example: {
-      head: ["Minh Phát", "Change", "Still to pay"],
-      rows: [
-        ["Invoice 88 arrives", "+5,500,000đ", "5,500,000đ"],
-        ["Payment is matched", "−5,500,000đ", "0đ"],
-      ],
-    },
-    cases: [
-      "You cannot find the payment: import the statement first, see “Statements and cash book”.",
-      "Paid in cash: record a cash payment in the cash book, then match it the same way.",
-      "Paid before the invoice arrives: leave the money with the supplier and match it later.",
-      "Purchases outside the workshop that need approval: there is no payment request yet, so ask for approval outside the system.",
-    ],
   },
 };

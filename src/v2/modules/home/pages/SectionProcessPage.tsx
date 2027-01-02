@@ -83,14 +83,8 @@ export const SectionProcessPage: React.FC<SectionProcessPageProps> = (
             intentId={props.intentId}
             flowId={props.flowId}
             stepId={props.stepId}
-            stepCards={model.steps.flatMap((step) => step.cards)}
-            setup={model.setup}
-            legacy={model.legacy}
-            actions={model.actions}
-            onIntentChange={props.onIntentChange}
             onPositionChange={props.onPositionChange}
             onNavigate={props.onNavigate}
-            onViewGuide={state.openGuide}
           />
         </React.Suspense>
       ) : isMobile ? (

@@ -4,13 +4,15 @@ import { V2Button, V2Modal, V2Text } from "@/v2/shared/components";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import type { ProcessGuideStepView } from "../../processGuideView.type";
 import { ProcessGuideShot } from "../process-guide-shot";
-import { ProcessGuideStepBody } from "../process-guide-step-card";
+import { ProcessGuideStepBody } from "../process-guide-step-body";
 
 export interface ProcessGuideViewerProps {
   steps: ProcessGuideStepView[];
   /** Bước đang mở; `null` là đóng. */
   stepId: string | null;
   onChange: (stepId: string | null) => void;
+  /** Bối cảnh của ví dụ xuyên suốt lưu đồ, hiện dưới tên bước. */
+  context?: string;
 }
 
 /** Khung ảnh lớn: cả màn hình của một bước, chuyển bước bằng nút hoặc phím mũi tên. */
@@ -18,6 +20,7 @@ export const ProcessGuideViewer: React.FC<ProcessGuideViewerProps> = ({
   steps,
   stepId,
   onChange,
+  context,
 }) => {
   const { t } = useV2Translation();
   const index = steps.findIndex((step) => step.id === stepId);
@@ -43,7 +46,7 @@ export const ProcessGuideViewer: React.FC<ProcessGuideViewerProps> = ({
       title={
         step && t("v2.processGuide.step", { no: step.no, title: step.title })
       }
-      description={step?.lane}
+      description={step && [step.lane, context].filter(Boolean).join(" · ")}
       footer={
         step && (
           <div className="flex w-full items-center justify-between gap-2">
@@ -92,11 +95,8 @@ export const ProcessGuideViewer: React.FC<ProcessGuideViewerProps> = ({
               ))}
             </div>
           )}
-          <div className="space-y-2 lg:sticky lg:top-0">
+          <div className="lg:sticky lg:top-0">
             <ProcessGuideStepBody step={step} />
-            {step.actions.length === 0 && !step.result && (
-              <V2Text as="p">{step.brief}</V2Text>
-            )}
           </div>
         </div>
       )}

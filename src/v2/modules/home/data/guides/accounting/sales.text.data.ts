@@ -54,6 +54,18 @@ export const SALES_TEXT: Record<GuideLocale, GuideFlowText> = {
         brief: "Cấn 8.000.000đ vào HĐ 125",
         actions: netoffActionsVi("8.000.000đ vào hóa đơn 125"),
         result: "Dòng tiền chuyển sang đã cấn trừ",
+        example: {
+          head: ["Công ty ABC", "Phát sinh", "Còn nợ"],
+          rows: [
+            ["Có hóa đơn 125", "+11.000.000đ", "11.000.000đ"],
+            ["Cấn khoản khách chuyển", "−8.000.000đ", "3.000.000đ"],
+          ],
+        },
+        cases: [
+          "Khách chuyển dư: phần dư nằm lại trên đối tượng, cấn vào hóa đơn sau lúc nào cũng được.",
+          "Một lần chuyển trả nhiều hóa đơn: “Phân bổ tự động” rải vào hóa đơn cũ nhất trước, sửa được từng dòng.",
+          "Cấn nhầm: mở lại dòng tiền, bấm “Gỡ” ở phần đã cấn trừ. Công nợ trở lại như trước.",
+        ],
       },
       reduce: {
         title: "Trừ công nợ",
@@ -69,6 +81,9 @@ export const SALES_TEXT: Record<GuideLocale, GuideFlowText> = {
           "Xem từng hóa đơn còn nợ và số ngày nợ",
         ],
         result: "Biết hóa đơn nào còn nợ bao nhiêu",
+        cases: [
+          "Tiền đã về mà nợ chưa giảm: khoản tiền chưa được cấn trừ với hóa đơn.",
+        ],
       },
       settled: {
         title: "Hết nợ",
@@ -78,19 +93,6 @@ export const SALES_TEXT: Record<GuideLocale, GuideFlowText> = {
     },
     decisions: { paid: "Khách trả đủ chưa?" },
     branches: { yes: "Rồi", no: "Chưa" },
-    example: {
-      head: ["Công ty ABC", "Phát sinh", "Còn nợ"],
-      rows: [
-        ["Có hóa đơn 125", "+11.000.000đ", "11.000.000đ"],
-        ["Cấn khoản khách chuyển", "−8.000.000đ", "3.000.000đ"],
-      ],
-    },
-    cases: [
-      "Tiền đã về mà nợ chưa giảm: khoản tiền chưa được cấn trừ với hóa đơn.",
-      "Khách chuyển dư: phần dư nằm lại trên đối tượng, cấn vào hóa đơn sau lúc nào cũng được.",
-      "Một lần chuyển trả nhiều hóa đơn: “Phân bổ tự động” rải vào hóa đơn cũ nhất trước, sửa được từng dòng.",
-      "Cấn nhầm: mở lại dòng tiền, bấm “Gỡ” ở phần đã cấn trừ. Công nợ trở lại như trước.",
-    ],
   },
   en: {
     title: "Sales and receipts",
@@ -139,6 +141,18 @@ export const SALES_TEXT: Record<GuideLocale, GuideFlowText> = {
         brief: "8,000,000đ to invoice 125",
         actions: netoffActionsEn("8,000,000đ to invoice 125"),
         result: "The payment is now marked as matched",
+        example: {
+          head: ["ABC", "Change", "Still owed"],
+          rows: [
+            ["Invoice 125 arrives", "+11,000,000đ", "11,000,000đ"],
+            ["Payment is matched", "−8,000,000đ", "3,000,000đ"],
+          ],
+        },
+        cases: [
+          "The customer overpaid: the extra stays with the customer and can be matched to a later invoice at any time.",
+          "One payment covers several invoices: automatic matching fills the oldest first, and you can change each line.",
+          "Matched by mistake: open the payment again and remove the match. The debt goes back to what it was.",
+        ],
       },
       reduce: {
         title: "Reduce the debt",
@@ -154,6 +168,9 @@ export const SALES_TEXT: Record<GuideLocale, GuideFlowText> = {
           "See each unpaid invoice and how old it is",
         ],
         result: "You know which invoice is unpaid and by how much",
+        cases: [
+          "The money arrived but the debt did not drop: the payment has not been matched to an invoice.",
+        ],
       },
       settled: {
         title: "Fully paid",
@@ -163,18 +180,5 @@ export const SALES_TEXT: Record<GuideLocale, GuideFlowText> = {
     },
     decisions: { paid: "Paid in full?" },
     branches: { yes: "Yes", no: "No" },
-    example: {
-      head: ["ABC", "Change", "Still owed"],
-      rows: [
-        ["Invoice 125 arrives", "+11,000,000đ", "11,000,000đ"],
-        ["Payment is matched", "−8,000,000đ", "3,000,000đ"],
-      ],
-    },
-    cases: [
-      "The money arrived but the debt did not drop: the payment has not been matched to an invoice.",
-      "The customer overpaid: the extra stays with the customer and can be matched to a later invoice at any time.",
-      "One payment covers several invoices: automatic matching fills the oldest first, and you can change each line.",
-      "Matched by mistake: open the payment again and remove the match. The debt goes back to what it was.",
-    ],
   },
 };

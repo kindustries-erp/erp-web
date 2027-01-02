@@ -686,16 +686,21 @@ try {
     urlOf(page),
   );
   await waitGuideReady(page);
-  const boxes = await page
-    .getByTestId(/^process-guide-step-/)
-    .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()));
+  // Danh mục đang đóng thì trang còn bị ẩn với getByRole: chờ nút đầu hiện rồi mới đo
+  const steps = page.getByTestId("process-guide-list").getByRole("button");
+  await steps.first().waitFor();
+  const boxes = await steps.evaluateAll((els) =>
+    els.map((el) => el.getBoundingClientRect().toJSON()),
+  );
   check(
-    "C2 mobile: thẻ từng bước xếp dọc một cột, không vẽ sơ đồ",
+    "C2 mobile: các bước xếp dọc một cột, không vẽ sơ đồ",
     boxes.length > 1 &&
       boxes.every(
-        (b, i) => i === 0 || (b.x === boxes[0].x && b.y > boxes[i - 1].y),
+        (b, i) =>
+          i === 0 || (Math.abs(b.x - boxes[0].x) < 1 && b.y > boxes[i - 1].y),
       ) &&
       (await page.getByTestId("process-guide-board").count()) === 0,
+    boxes.map((b) => `${b.x.toFixed(2)},${b.y.toFixed(2)}`).join(" "),
   );
   await page.screenshot({ path: SHOTS + "05-mobile-quy-trinh.png" });
 } finally {
@@ -749,13 +754,13 @@ Quy trình con của Garage: mỗi cột là một phòng ban của Garage (Dị
 
 ## 2. Đọc quy trình Kế toán
 
-Trang Kế toán có bốn lưu đồ: **Bán ra và thu tiền**, **Mua vào và chi tiền**, **Sao kê và sổ quỹ**, **Hạch toán và báo cáo**. Hàng là người làm, cột là giai đoạn. Bấm một ô để xem ảnh màn hình có đánh số theo từng thao tác; bên dưới sơ đồ là thẻ từng bước, có nút mở đúng trang.
+Trang Kế toán có bốn lưu đồ: **Bán ra và thu tiền**, **Mua vào và chi tiền**, **Sao kê và sổ quỹ**, **Hạch toán và báo cáo**. Hàng là người làm, cột là giai đoạn. Bấm một ô để xem ảnh màn hình có đánh số theo từng thao tác, ví dụ bằng số, trường hợp hay gặp và nút mở đúng trang.
 
 ![Quy trình Kế toán](01-trang-quy-trinh.png)
 
 ## 3. Chọn việc muốn làm để thấy đường đi
 
-Ở phân hệ chưa có lưu đồ (ví dụ Garage), bấm ô **Chọn việc bạn muốn làm để xem đường đi**, gõ \`ton kho\` (không cần dấu) rồi chọn **Xem tồn kho phụ tùng của xưởng**. Các thẻ cần dùng sáng lên, phần còn lại mờ đi. Ở Kế toán, chọn việc thì trang mở đúng lưu đồ và kéo tới đúng bước.
+Ở phân hệ chưa có lưu đồ (ví dụ Garage), bấm ô **Chọn việc bạn muốn làm để xem đường đi**, gõ \`ton kho\` (không cần dấu) rồi chọn **Xem tồn kho phụ tùng của xưởng**. Các thẻ cần dùng sáng lên, phần còn lại mờ đi. Ở Kế toán không có ô này: chọn lưu đồ ở tab rồi bấm bước, hoặc tìm việc bằng Ctrl+K.
 
 ![Chọn việc, đường đi sáng lên](01b-chon-viec-sang-duong-di.png)
 
