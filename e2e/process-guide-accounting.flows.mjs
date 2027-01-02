@@ -35,7 +35,7 @@ const use = {
       lane: "acc",
       title: "Xem hướng dẫn",
       result: "Ảnh đánh số, ví dụ, trường hợp hay gặp",
-      detail: "Dùng phím mũi tên để chuyển bước, Esc để đóng.",
+      detail: "Bấm một thao tác thì ảnh chỉ đúng chỗ đó. Dải đầu khung để nhảy tới bước khác; phím mũi tên đi lần lượt, Esc để đóng.",
     },
     {
       id: "open",

@@ -6,16 +6,24 @@ import type { ProcessGuideStepView } from "../../processGuideView.type";
 
 /** Ví dụ bằng số và trường hợp hay gặp của một bước; không có thì không hiện gì. */
 export const ProcessGuideStepFacts: React.FC<
-  Pick<ProcessGuideStepView, "example" | "cases">
-> = ({ example, cases = [] }) => {
+  Pick<ProcessGuideStepView, "example" | "cases"> & {
+    /** Một câu nêu bối cảnh của ví dụ. */
+    exampleNote?: string;
+  }
+> = ({ example, cases = [], exampleNote }) => {
   const { t } = useV2Translation();
   return (
     <>
       {example && (
-        <section className="space-y-1.5 border-t border-border pt-3">
+        <section className="space-y-1.5 rounded-md border border-dashed border-border bg-muted p-3">
           <V2Text as="h3" weight="semibold">
             {t("v2.processGuide.example")}
           </V2Text>
+          {exampleNote && (
+            <V2Text as="p" color="muted">
+              {exampleNote}
+            </V2Text>
+          )}
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-border">

@@ -9,7 +9,7 @@ import {
 export const CASH_TEXT: Record<GuideLocale, GuideFlowText> = {
   vi: {
     title: "Sao kê và sổ quỹ",
-    lead: "Ghi mọi khoản tiền vào, ra. Ví dụ tiền mặt: chi 2.200.000đ phí vận chuyển cho Công ty Sao Mai.",
+    lead: "Ví dụ: chi 2.200.000đ tiền mặt trả phí vận chuyển cho Công ty Sao Mai.",
     lanes: { bank: "Tiền ngân hàng", cash: "Tiền mặt" },
     phases: {
       source: "Nguồn tiền",
@@ -21,7 +21,7 @@ export const CASH_TEXT: Record<GuideLocale, GuideFlowText> = {
       statement: statementVi,
       voucher: {
         title: "Ghi phiếu thu, chi",
-        brief: "Chi 2.200.000đ tiền mặt",
+        brief: "Khoản thu, chi tiền mặt",
         actions: [
           "Mở tab “{tab}”",
           "Bấm “{create}”",
@@ -30,7 +30,7 @@ export const CASH_TEXT: Record<GuideLocale, GuideFlowText> = {
           "Chọn “{account}”",
           "Bấm “{save}”",
         ],
-        result: "Sổ quỹ có phiếu chi 2.200.000đ",
+        result: "Phiếu nằm trong sổ quỹ",
       },
       classify: {
         title: "Gán mục đích",
@@ -48,9 +48,16 @@ export const CASH_TEXT: Record<GuideLocale, GuideFlowText> = {
       },
       netoff: {
         title: "Ghép tiền với hóa đơn",
-        brief: "Cấn 2.200.000đ vào HĐ 87",
-        actions: netoffActionsVi("2.200.000đ vào hóa đơn 87"),
-        result: "Công nợ giảm 2.200.000đ",
+        brief: "Trừ nợ theo hóa đơn",
+        actions: netoffActionsVi,
+        result: "Công nợ giảm đúng số tiền đã cấn",
+        example: {
+          head: ["Công ty Sao Mai", "Phát sinh", "Còn phải trả"],
+          rows: [
+            ["Có hóa đơn 87", "+2.200.000đ", "2.200.000đ"],
+            ["Cấn phiếu chi", "−2.200.000đ", "0đ"],
+          ],
+        },
         cases: [
           "Mục “Liên kết” chỉ để tra cứu, không trừ nợ. Muốn trừ nợ thì dùng “Cấn trừ”.",
         ],
@@ -61,7 +68,7 @@ export const CASH_TEXT: Record<GuideLocale, GuideFlowText> = {
   },
   en: {
     title: "Statements and cash book",
-    lead: "Record all money in and out. Cash example: pay Sao Mai 2,200,000đ for transport.",
+    lead: "Example: you pay Sao Mai 2,200,000đ in cash for transport.",
     lanes: { bank: "Bank money", cash: "Cash" },
     phases: {
       source: "Source",
@@ -73,7 +80,7 @@ export const CASH_TEXT: Record<GuideLocale, GuideFlowText> = {
       statement: statementEn,
       voucher: {
         title: "Record a cash voucher",
-        brief: "Pay 2,200,000đ in cash",
+        brief: "Cash in or out",
         actions: [
           "Open the “{tab}” tab",
           "Click “{create}”",
@@ -82,7 +89,7 @@ export const CASH_TEXT: Record<GuideLocale, GuideFlowText> = {
           "Choose “{account}”",
           "Click “{save}”",
         ],
-        result: "The cash book has a 2,200,000đ payment",
+        result: "The voucher is in the cash book",
       },
       classify: {
         title: "Set the purpose",
@@ -100,9 +107,16 @@ export const CASH_TEXT: Record<GuideLocale, GuideFlowText> = {
       },
       netoff: {
         title: "Match money to invoice",
-        brief: "2,200,000đ to invoice 87",
-        actions: netoffActionsEn("2,200,000đ to invoice 87"),
-        result: "The debt drops by 2,200,000đ",
+        brief: "Reduces the debt by invoice",
+        actions: netoffActionsEn,
+        result: "The debt drops by the amount matched",
+        example: {
+          head: ["Sao Mai", "Change", "Still to pay"],
+          rows: [
+            ["Invoice 87 arrives", "+2,200,000đ", "2,200,000đ"],
+            ["Voucher is matched", "−2,200,000đ", "0đ"],
+          ],
+        },
         cases: [
           "Links are for reference only and do not reduce debt. Use matching for that.",
         ],

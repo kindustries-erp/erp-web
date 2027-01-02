@@ -36,12 +36,12 @@ export const PURCHASE_TEXT: Record<GuideLocale, GuideFlowText> = {
           "Chọn “{period}”",
           "Bấm “{start}” và chờ chạy xong",
         ],
-        result: "Hóa đơn 88 của Minh Phát có trong danh sách",
+        result: "Hóa đơn có trong danh sách",
       },
       owe: {
         title: "Ghi nợ nhà cung cấp",
-        brief: "Mình nợ 5.500.000đ",
-        result: "Mình nợ Minh Phát 5.500.000đ",
+        brief: "Cộng nợ theo hóa đơn",
+        result: "Số tiền trên hóa đơn được cộng vào nợ phải trả nhà cung cấp",
       },
       classify: {
         title: "Gán phân loại",
@@ -54,8 +54,8 @@ export const PURCHASE_TEXT: Record<GuideLocale, GuideFlowText> = {
       },
       netoff: {
         title: "Ghép tiền với hóa đơn",
-        brief: "Cấn 5.500.000đ vào HĐ 88",
-        actions: netoffActionsVi("5.500.000đ vào hóa đơn 88"),
+        brief: "Đã trả cho hóa đơn nào",
+        actions: netoffActionsVi,
         result: "Khoản chi chuyển sang đã cấn trừ",
         example: {
           head: ["Minh Phát", "Phát sinh", "Còn phải trả"],
@@ -72,8 +72,8 @@ export const PURCHASE_TEXT: Record<GuideLocale, GuideFlowText> = {
       },
       reduce: {
         title: "Trừ công nợ",
-        brief: "Hết nợ Minh Phát",
-        result: "5.500.000 − 5.500.000 = 0đ, hết nợ",
+        brief: "Bớt phần đã cấn",
+        result: "Còn phải trả = tiền trên hóa đơn − tiền đã cấn",
       },
       debts: {
         title: "Xem nợ còn lại",
@@ -123,12 +123,12 @@ export const PURCHASE_TEXT: Record<GuideLocale, GuideFlowText> = {
           "Choose “{period}”",
           "Click “{start}” and wait for it to finish",
         ],
-        result: "Invoice 88 from Minh Phát is in the list",
+        result: "The invoice is in the list",
       },
       owe: {
         title: "Record the debt",
-        brief: "You owe 5,500,000đ",
-        result: "You owe Minh Phát 5,500,000đ",
+        brief: "Adds the invoice amount",
+        result: "The invoice amount is added to what you owe the supplier",
       },
       classify: {
         title: "Set the category",
@@ -141,8 +141,8 @@ export const PURCHASE_TEXT: Record<GuideLocale, GuideFlowText> = {
       },
       netoff: {
         title: "Match money to invoice",
-        brief: "5,500,000đ to invoice 88",
-        actions: netoffActionsEn("5,500,000đ to invoice 88"),
+        brief: "Which invoice was paid",
+        actions: netoffActionsEn,
         result: "The payment is now marked as matched",
         example: {
           head: ["Minh Phát", "Change", "Still to pay"],
@@ -159,8 +159,8 @@ export const PURCHASE_TEXT: Record<GuideLocale, GuideFlowText> = {
       },
       reduce: {
         title: "Reduce the debt",
-        brief: "Nothing left to pay",
-        result: "5,500,000 − 5,500,000 leaves nothing owed",
+        brief: "Takes off what was matched",
+        result: "Still to pay = invoice amount − amount matched",
       },
       debts: {
         title: "See what is left",

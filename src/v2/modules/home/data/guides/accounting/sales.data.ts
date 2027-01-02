@@ -1,3 +1,4 @@
+import { Receipt } from "lucide-react";
 import { ProcessGuideNodeKind as Kind } from "@/v2/core/process-guide";
 import type { GuideFlowDef } from "../guide.type";
 import {
@@ -11,6 +12,7 @@ import {
 /** Bán ra và thu tiền. Lời ở `sales.text.data.ts`. */
 export const SALES_GUIDE: GuideFlowDef = {
   id: "sales",
+  icon: Receipt,
   diagram: {
     lanes: [{ id: "accountant" }, { id: "system", auto: true }],
     phases: ["document", "classify", "money", "netoff", "debt", "done"],

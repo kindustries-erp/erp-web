@@ -2,12 +2,24 @@ import * as React from "react";
 import { V2Text } from "@/v2/shared/components";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import type { ProcessGuideStepView } from "../../processGuideView.type";
+import { ProcessGuideActionList } from "./ProcessGuideActionList";
 import { ProcessGuideOpenButton } from "./ProcessGuideOpenButton";
 import { ProcessGuideStepFacts } from "./ProcessGuideStepFacts";
 
+export interface ProcessGuideStepBodyProps {
+  step: ProcessGuideStepView;
+  /** Thao tác đang chỉ trên ảnh, đếm từ 0. */
+  activeAction?: number;
+  onSelectAction?: (index: number) => void;
+  exampleNote?: string;
+}
+
 /** Toàn bộ lời của một bước: thao tác đánh số, kết quả, nút mở trang, ví dụ và trường hợp hay gặp. */
-export const ProcessGuideStepBody: React.FC<{ step: ProcessGuideStepView }> = ({
+export const ProcessGuideStepBody: React.FC<ProcessGuideStepBodyProps> = ({
   step,
+  activeAction,
+  onSelectAction,
+  exampleNote,
 }) => {
   const { t } = useV2Translation();
   return (
@@ -18,16 +30,11 @@ export const ProcessGuideStepBody: React.FC<{ step: ProcessGuideStepView }> = ({
         </V2Text>
       )}
       {step.actions.length > 0 && (
-        <ol className="space-y-1.5">
-          {step.actions.map((action, i) => (
-            <li key={`${i}-${action}`} className="flex items-start gap-2">
-              <div className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-orange-600 text-xs font-semibold text-white">
-                {i + 1}
-              </div>
-              <V2Text as="span">{action}</V2Text>
-            </li>
-          ))}
-        </ol>
+        <ProcessGuideActionList
+          actions={step.actions}
+          active={activeAction}
+          onSelect={onSelectAction}
+        />
       )}
       {step.result ? (
         <V2Text as="p" weight="medium" className="text-success">
@@ -37,7 +44,11 @@ export const ProcessGuideStepBody: React.FC<{ step: ProcessGuideStepView }> = ({
         step.actions.length === 0 && <V2Text as="p">{step.brief}</V2Text>
       )}
       {step.open && <ProcessGuideOpenButton open={step.open} />}
-      <ProcessGuideStepFacts example={step.example} cases={step.cases} />
+      <ProcessGuideStepFacts
+        example={step.example}
+        cases={step.cases}
+        exampleNote={exampleNote}
+      />
     </div>
   );
 };

@@ -1,3 +1,4 @@
+import type { LucideIcon } from "lucide-react";
 import type {
   ProcessGuideDiagram,
   ProcessGuideExample,
@@ -29,6 +30,8 @@ export interface GuideStepSource {
 
 export interface GuideFlowDef {
   id: string;
+  /** Biểu tượng trên tab. */
+  icon: LucideIcon;
   diagram: ProcessGuideDiagram;
   /** Theo id ô; chỉ bước người làm mới có. */
   steps: Readonly<Record<string, GuideStepSource>>;

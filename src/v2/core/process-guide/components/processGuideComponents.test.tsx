@@ -1,4 +1,5 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import * as React from "react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import {
   ProcessGuideBoard,
@@ -68,23 +69,39 @@ describe("ProcessGuideStepList", () => {
 });
 
 describe("ProcessGuideViewer", () => {
-  it("chuyển bước bằng nút và phím mũi tên, dừng ở hai đầu", () => {
-    const onChange = vi.fn();
-    render(
+  const Host = () => {
+    const [stepId, setStepId] = React.useState<string | null>("create");
+    return (
       <ProcessGuideViewer
         steps={sampleSteps}
-        stepId="save"
-        onChange={onChange}
-      />,
+        stepId={stepId}
+        onChange={setStepId}
+      />
     );
-    const dialog = within(screen.getByRole("dialog"));
-    expect(dialog.getByText("2/3")).toBeInTheDocument();
-    fireEvent.click(dialog.getByRole("button", { name: "Sau" }));
-    expect(onChange).toHaveBeenLastCalledWith("approve");
-    fireEvent.keyDown(dialog.getByTestId("process-guide-viewer"), {
-      key: "ArrowLeft",
-    });
-    expect(onChange).toHaveBeenLastCalledWith("create");
+  };
+  const heading = () => screen.getByRole("heading", { name: /^Bước/ });
+
+  it("mũi tên đi từng thao tác, hết thì sang bước kế; lùi về thao tác cuối", () => {
+    render(<Host />);
+    const next = () => fireEvent.click(screen.getByText("Sau"));
+    expect(screen.getByText("Thao tác 1/2")).toBeInTheDocument();
+    next();
+    expect(screen.getByText("Thao tác 2/2")).toBeInTheDocument();
+    next();
+    expect(heading()).toHaveTextContent("Bước 2: Ghi sổ");
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "ArrowLeft" });
+    expect(heading()).toHaveTextContent("Bước 1: Tạo phiếu");
+    expect(screen.getByText("Thao tác 2/2")).toBeInTheDocument();
+  });
+
+  it("bấm một thao tác thì chỉ đúng chỗ đó, bấm dải đầu khung thì nhảy bước", () => {
+    render(<Host />);
+    const action = (name: string) => screen.getByRole("button", { name });
+    fireEvent.click(action("2 Nhập số tiền"));
+    expect(action("2 Nhập số tiền")).toHaveAttribute("aria-current", "step");
+    fireEvent.click(action("Bước 3: Duyệt phiếu"));
+    expect(heading()).toHaveTextContent("Bước 3: Duyệt phiếu");
+    expect(screen.getByText("Thao tác 1/2")).toBeInTheDocument();
   });
 
   it("bước đầu không lùi được, không chọn bước thì không mở", () => {
@@ -112,7 +129,7 @@ describe("ProcessGuideViewer", () => {
         steps={[{ ...first, ...over }]}
         stepId="create"
         onChange={vi.fn()}
-        context="Ví dụ: lập phiếu 01"
+        exampleNote="Ví dụ: lập phiếu 01"
       />,
     );
 

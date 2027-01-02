@@ -63,10 +63,13 @@ export const ProcessGuideContent: React.FC<ProcessGuideContentProps> = (
         </section>
       )}
       <V2TabBar
-        variant={V2TabBarVariant.PAGE}
+        variant={V2TabBarVariant.HEADER}
+        transparent
+        className="px-0 sm:px-0 md:px-0"
         ariaLabel={t("v2.home.process.guide.flows")}
-        tabs={state.flows.map(({ id, text: names }) => ({
+        tabs={state.flows.map(({ id, icon, text: names }) => ({
           id,
+          icon,
           label: names[state.locale].title,
         }))}
         activeTabId={flow.id}
@@ -92,7 +95,7 @@ export const ProcessGuideContent: React.FC<ProcessGuideContentProps> = (
         steps={state.steps}
         stepId={state.stepId}
         onChange={state.pickStep}
-        context={text.lead}
+        exampleNote={text.lead}
       />
     </div>
   );

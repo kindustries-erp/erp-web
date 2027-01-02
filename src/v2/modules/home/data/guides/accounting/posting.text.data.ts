@@ -35,7 +35,7 @@ export const POSTING_TEXT: Record<GuideLocale, GuideFlowText> = {
       build: {
         title: "Dựng bút toán",
         brief: "Theo quy tắc hạch toán",
-        result: "Nợ 131 11.000.000đ, Có 511 10.000.000đ, Có 3331 1.000.000đ",
+        result: "Mỗi chứng từ có một bút toán đủ hai bên Nợ và Có",
       },
       check: {
         title: "Kiểm tra bút toán",
@@ -93,7 +93,7 @@ export const POSTING_TEXT: Record<GuideLocale, GuideFlowText> = {
           "Mở “{trialBalance}”, kiểm tra tổng Nợ bằng tổng Có",
           "Mở “{b02}”. Hai tab “{b01}” và “{b03}” nằm cạnh đó",
         ],
-        result: "Báo cáo B02 có doanh thu 10.000.000đ",
+        result: "Báo cáo có số của các bút toán đã ghi sổ",
         cases: [
           "Khóa kỳ và kết chuyển: phần mềm chưa có. Chốt số xong thì thống nhất trong phòng không sửa chứng từ của kỳ đó.",
           "Số dư đầu kỳ: chưa có màn hình nhập, gửi bảng số dư cho quản trị hệ thống.",
@@ -137,8 +137,7 @@ export const POSTING_TEXT: Record<GuideLocale, GuideFlowText> = {
       build: {
         title: "Build the entry",
         brief: "Uses the posting rules",
-        result:
-          "Debit 131 11,000,000đ, credit 511 10,000,000đ, credit 3331 1,000,000đ",
+        result: "Each document gets one entry with both debit and credit sides",
       },
       check: {
         title: "Check the entry",
@@ -196,7 +195,7 @@ export const POSTING_TEXT: Record<GuideLocale, GuideFlowText> = {
           "Open “{trialBalance}” and check that debits equal credits",
           "Open “{b02}”. “{b01}” and “{b03}” are right next to it",
         ],
-        result: "B02 shows revenue of 10,000,000đ",
+        result: "The reports include every posted entry",
         cases: [
           "Closing a period is not supported yet. Once figures are final, agree not to edit that period.",
           "Opening balances have no screen yet. Send the balances to your system administrator.",

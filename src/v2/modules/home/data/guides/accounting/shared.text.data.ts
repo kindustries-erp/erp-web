@@ -12,7 +12,7 @@ export const statementVi: GuideNodeText = {
     "Bấm “{check}” để xem trước, lúc này chưa ghi gì",
     "Đúng số dòng thì bấm nút Import ở góc dưới",
   ],
-  result: "Có giao dịch thu 8.000.000đ của Công ty ABC, chưa cấn trừ",
+  result: "Các khoản thu, chi nằm trong danh sách, chưa cấn trừ",
   cases: [
     "Nhập trùng file sao kê: dòng đã có tự động bỏ qua.",
     "Nhập nhầm file: mở lại Import sao kê, tab “Lịch sử”, hoàn tác lô đó. Lô đã cấn trừ thì không hoàn tác được.",
@@ -30,7 +30,7 @@ export const statementEn: GuideNodeText = {
     "Click “{check}” to preview; nothing is saved yet",
     "If the row count is right, click the Import button at the bottom",
   ],
-  result: "An 8,000,000đ receipt from ABC appears, not matched yet",
+  result: "Money in and out is listed, not matched yet",
   cases: [
     "Same statement imported twice: existing rows are skipped.",
     "Wrong file: reopen the import, go to its history tab and undo that batch. A batch that has been matched cannot be undone.",
@@ -38,17 +38,17 @@ export const statementEn: GuideNodeText = {
   ],
 };
 
-export const netoffActionsVi = (amount: string) => [
+export const netoffActionsVi: string[] = [
   "Mở tab “{tab}”",
   "Rê chuột vào dòng tiền, bấm “{view}”",
   "Bấm “{distribute}” để phần mềm tự chọn hóa đơn cũ nhất",
-  `Xem lại số tiền cấn: ${amount}. Sửa được nếu cần`,
+  "Xem lại số tiền cấn vào từng hóa đơn. Sửa được nếu cần",
   "Bấm “{submit}” rồi xác nhận",
 ];
-export const netoffActionsEn = (amount: string) => [
+export const netoffActionsEn: string[] = [
   "Open the “{tab}” tab",
   "Hover the payment row and click “{view}”",
   "Click “{distribute}” to pick the oldest invoices first",
-  `Check the amount to match: ${amount}. You can change it`,
+  "Check the amount matched to each invoice. You can change it",
   "Click “{submit}” and confirm",
 ];

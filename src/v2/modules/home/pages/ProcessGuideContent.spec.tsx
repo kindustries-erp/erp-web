@@ -94,11 +94,11 @@ describe("trang Kế toán có lưu đồ", () => {
   it("trang chỉ có tab và lưu đồ; hướng dẫn, ví dụ nằm trong bước", async () => {
     await renderGuide();
     expect(screen.queryByRole("combobox")).toBeNull();
-    expect(screen.queryByText("Ví dụ bằng số")).toBeNull();
+    expect(screen.queryByText("Ví dụ (số liệu mẫu)")).toBeNull();
     expect(screen.queryByText("Trường hợp hay gặp")).toBeNull();
     expect(screen.queryByText("Bấm “Đồng bộ”")).toBeNull();
     const dialog = openStep(5);
-    expect(dialog.getByText("Ví dụ bằng số")).toBeInTheDocument();
+    expect(dialog.getByText("Ví dụ (số liệu mẫu)")).toBeInTheDocument();
     expect(dialog.getByText("Trường hợp hay gặp")).toBeInTheDocument();
   });
 
@@ -154,9 +154,12 @@ describe("trang Kế toán có lưu đồ", () => {
     const approve = openStep(5);
     expect(approve.getByRole("button", { name: /^Mở/ })).toBeDisabled();
     expect(approve.getByText("Bấm “Duyệt”")).toBeInTheDocument();
-    for (let i = 0; i < 2; i++)
-      fireEvent.click(approve.getByRole("button", { name: "Trước" }));
-    expect(screen.getByText("Bước 3: Kiểm tra bút toán")).toBeInTheDocument();
+    fireEvent.click(
+      approve.getByRole("button", { name: "Bước 3: Kiểm tra bút toán" }),
+    );
+    expect(
+      screen.getByRole("heading", { name: "Bước 3: Kiểm tra bút toán" }),
+    ).toBeInTheDocument();
     expect(approve.getByRole("button", { name: /^Mở/ })).toBeEnabled();
   });
 

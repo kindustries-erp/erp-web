@@ -1,3 +1,4 @@
+import { ShoppingCart } from "lucide-react";
 import { ProcessGuideNodeKind as Kind } from "@/v2/core/process-guide";
 import type { GuideFlowDef } from "../guide.type";
 import {
@@ -10,6 +11,7 @@ import {
 /** Mua vào và chi tiền. Lời ở `purchase.text.data.ts`. */
 export const PURCHASE_GUIDE: GuideFlowDef = {
   id: "purchase",
+  icon: ShoppingCart,
   diagram: {
     lanes: [
       { id: "supplier" },

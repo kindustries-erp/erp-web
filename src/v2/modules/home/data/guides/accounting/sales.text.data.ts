@@ -30,12 +30,12 @@ export const SALES_TEXT: Record<GuideLocale, GuideFlowText> = {
           "Chọn “{period}”",
           "Bấm “{start}” và chờ chạy xong",
         ],
-        result: "Hóa đơn 125 của Công ty ABC có trong danh sách",
+        result: "Hóa đơn có trong danh sách",
       },
       owe: {
         title: "Ghi nợ khách hàng",
-        brief: "ABC nợ 11.000.000đ",
-        result: "Công ty ABC nợ 11.000.000đ",
+        brief: "Cộng nợ theo hóa đơn",
+        result: "Số tiền trên hóa đơn được cộng vào công nợ của khách",
       },
       classify: {
         title: "Gán phân loại",
@@ -51,8 +51,8 @@ export const SALES_TEXT: Record<GuideLocale, GuideFlowText> = {
       statement: statementVi,
       netoff: {
         title: "Ghép tiền với hóa đơn",
-        brief: "Cấn 8.000.000đ vào HĐ 125",
-        actions: netoffActionsVi("8.000.000đ vào hóa đơn 125"),
+        brief: "Khách trả cho hóa đơn nào",
+        actions: netoffActionsVi,
         result: "Dòng tiền chuyển sang đã cấn trừ",
         example: {
           head: ["Công ty ABC", "Phát sinh", "Còn nợ"],
@@ -69,12 +69,12 @@ export const SALES_TEXT: Record<GuideLocale, GuideFlowText> = {
       },
       reduce: {
         title: "Trừ công nợ",
-        brief: "ABC còn nợ 3.000.000đ",
-        result: "11.000.000 − 8.000.000 = còn nợ 3.000.000đ",
+        brief: "Bớt phần đã cấn",
+        result: "Còn nợ = tiền trên hóa đơn − tiền đã cấn",
       },
       debts: {
         title: "Theo dõi công nợ",
-        brief: "Nhắc khách trả 3.000.000đ",
+        brief: "Ai còn nợ, nợ bao lâu",
         actions: [
           "Mở tab “{tab}”",
           "Bấm tên khách hàng",
@@ -117,12 +117,12 @@ export const SALES_TEXT: Record<GuideLocale, GuideFlowText> = {
           "Choose “{period}”",
           "Click “{start}” and wait for it to finish",
         ],
-        result: "Invoice 125 for ABC is in the list",
+        result: "The invoice is in the list",
       },
       owe: {
         title: "Record the debt",
-        brief: "ABC owes 11,000,000đ",
-        result: "ABC owes 11,000,000đ",
+        brief: "Adds the invoice amount",
+        result: "The invoice amount is added to what the customer owes",
       },
       classify: {
         title: "Set the category",
@@ -138,8 +138,8 @@ export const SALES_TEXT: Record<GuideLocale, GuideFlowText> = {
       statement: statementEn,
       netoff: {
         title: "Match money to invoice",
-        brief: "8,000,000đ to invoice 125",
-        actions: netoffActionsEn("8,000,000đ to invoice 125"),
+        brief: "Which invoice was paid",
+        actions: netoffActionsEn,
         result: "The payment is now marked as matched",
         example: {
           head: ["ABC", "Change", "Still owed"],
@@ -156,12 +156,12 @@ export const SALES_TEXT: Record<GuideLocale, GuideFlowText> = {
       },
       reduce: {
         title: "Reduce the debt",
-        brief: "ABC still owes 3,000,000đ",
-        result: "11,000,000 − 8,000,000 leaves 3,000,000đ owed",
+        brief: "Takes off what was matched",
+        result: "Still owed = invoice amount − amount matched",
       },
       debts: {
         title: "Follow up on debts",
-        brief: "Ask for the last 3,000,000đ",
+        brief: "Who still owes, and how long",
         actions: [
           "Open the “{tab}” tab",
           "Click the customer name",

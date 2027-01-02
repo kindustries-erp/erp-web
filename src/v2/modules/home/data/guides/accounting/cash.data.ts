@@ -1,3 +1,4 @@
+import { Landmark } from "lucide-react";
 import { ProcessGuideNodeKind as Kind } from "@/v2/core/process-guide";
 import type { GuideFlowDef } from "../guide.type";
 import {
@@ -10,6 +11,7 @@ import {
 /** Sao kê và sổ quỹ. Lời ở `cash.text.data.ts`. */
 export const CASH_GUIDE: GuideFlowDef = {
   id: "cash",
+  icon: Landmark,
   diagram: {
     lanes: [{ id: "bank" }, { id: "cash" }],
     phases: ["source", "record", "classify", "netoff"],

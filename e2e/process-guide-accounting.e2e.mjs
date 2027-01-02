@@ -59,27 +59,33 @@ async function session(options, run) {
 }
 const viewerOf = (page) => page.getByTestId("process-guide-viewer");
 const stepButton = (page, no) => page.getByTestId("process-guide-board").getByRole("button", { name: new RegExp(`^Bước ${no}:`) });
-/** Mở bước đầu rồi bấm Sau tới hết, đếm ảnh và ảnh hỏng. */
+const stripButton = (page, no) => page.getByTestId("process-guide-strip").getByRole("button", { name: new RegExp(`^Bước ${no}:`) });
+const titled = (page, text) => page.getByRole("heading", { name: text }).first().waitFor().then(() => true, () => false);
+/** Mở bước đầu rồi bấm phím mũi tên qua từng thao tác tới hết lưu đồ, đếm ảnh và ảnh hỏng. */
 const walkImages = async (page) => {
   await stepButton(page, 1).click();
   await viewerOf(page).waitFor();
   const next = page.getByRole("button", { name: "Sau", exact: true });
-  const count = { total: 0, broken: 0 };
+  const count = { total: 0, broken: 0, clicks: 0 };
+  const known = new Set();
   for (;;) {
     const seen = await viewerOf(page).evaluate(async (el) => {
       const images = [...el.querySelectorAll("img")];
       for (const img of images) img.loading = "eager";
       await Promise.all(images.map((img) => img.decode().catch(() => {})));
-      return [images.length, images.filter((i) => !i.naturalWidth).length];
+      return images.map((i) => [i.src, i.naturalWidth]);
     });
-    count.total += seen[0];
-    count.broken += seen[1];
+    for (const [src, width] of seen) {
+      if (!width) count.broken++;
+      known.add(src);
+    }
     if (await next.isDisabled()) break;
-    await next.click();
+    count.clicks++;
+    await page.keyboard.press("ArrowRight");
   }
   await page.keyboard.press("Escape");
   await viewerOf(page).waitFor({ state: "detached" });
-  return count;
+  return { ...count, total: known.size };
 };
 const overflow = (page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
@@ -89,15 +95,17 @@ const desktop = session({ name: "Máy tính" }, async ({ open, go }) => {
       const page = await open();
       check("Mở trang thấy lưu đồ Bán ra và thu tiền, không còn sơ đồ cũ", (await page.getByTestId("process-guide").getAttribute("data-flow")) === "sales" && !(await page.getByTestId("process-canvas").count()));
       check("Trang chỉ có tab và lưu đồ, không còn ô chọn việc và phần hướng dẫn bên dưới", !(await page.getByTestId("process-guide").getByRole("combobox").count()) && !(await page.getByText("Trường hợp hay gặp").count()));
-      for (const [id, name] of Object.entries(FLOWS)) {
-        await page.getByText(name, { exact: true }).first().click();
-        const shown = await page.locator(`[data-testid="process-guide"][data-flow="${id}"]`).waitFor().then(() => true, () => false);
-        await page.screenshot({ path: `${SHOTS}${id}.png` });
-        const images = await walkImages(page);
-        check(`Lưu đồ ${name}: mở được, mọi ảnh tải được, không tràn ngang`, shown && images.total > 0 && images.broken === 0 && (await overflow(page)) <= 0, `${images.total} ảnh`);
-      }
-      check("Lưu đồ đang xem nằm trên URL", urlOf(page).includes("flow=posting"), urlOf(page));
+      await page.getByText(FLOWS.posting, { exact: true }).first().click();
+      check("Lưu đồ đang xem nằm trên URL", await until(page, (u) => u.includes("flow=posting")), urlOf(page));
     })(),
+    ...Object.entries(FLOWS).map(async ([id, name]) => {
+      const page = await open();
+      await page.getByText(name, { exact: true }).first().click();
+      const shown = await page.locator(`[data-testid="process-guide"][data-flow="${id}"]`).waitFor().then(() => true, () => false);
+      await page.screenshot({ path: `${SHOTS}${id}.png` });
+      const images = await walkImages(page);
+      check(`Lưu đồ ${name}: mở được, mọi ảnh tải được, không tràn ngang`, shown && images.total > 0 && images.broken === 0 && (await overflow(page)) <= 0, `${images.total} ảnh, ${images.clicks} lần bấm mũi tên`);
+    }),
     (async () => {
       const page = await open();
       const board = page.getByTestId("process-guide-board");
@@ -107,13 +115,23 @@ const desktop = session({ name: "Máy tính" }, async ({ open, go }) => {
       await viewer.locator("img").first().evaluate((img) => img.decode());
       await page.waitForTimeout(500);
       await page.screenshot({ path: `${SHOTS}anh-lon.png` });
-      check("Bấm ô trên sơ đồ mở đúng bước, có ví dụ và trường hợp hay gặp", (await page.getByText("Bước 5: Ghép tiền với hóa đơn").first().isVisible()) && (await viewer.getByText("Ví dụ bằng số").isVisible()) && (await viewer.getByText("Trường hợp hay gặp").count()) === 1);
-      await page.keyboard.press("ArrowRight");
-      const next = await page.getByText("Bước 6: Trừ công nợ").first().waitFor().then(() => true, () => false);
+      check("Bấm ô trên sơ đồ mở đúng bước, có ví dụ và trường hợp hay gặp", (await page.getByText("Bước 5: Ghép tiền với hóa đơn").first().isVisible()) && (await viewer.getByText("Ví dụ (số liệu mẫu)").isVisible()) && (await viewer.getByText("Trường hợp hay gặp").count()) === 1);
+      const marked = () => viewer.locator('[data-testid="process-guide-mark"][aria-current="true"]').innerText();
+      await viewer.getByRole("button", { name: /Phân bổ tự động/ }).click();
+      const third = await marked();
+      await viewer.locator("img").first().evaluate((img) => img.decode());
+      await page.waitForTimeout(300);
+      await page.screenshot({ path: `${SHOTS}thao-tac.png` });
+      check("Bấm một thao tác thì ảnh chỉ đúng chỗ đó", third === "3", `ảnh chỉ số ${third}`);
       await page.keyboard.press("ArrowLeft");
+      check("Mũi tên lùi về thao tác trước", (await marked()) === "2");
+      await page.getByRole("button", { name: "Sau", exact: true }).click();
+      for (let i = 0; i < 3; i++) await page.keyboard.press("ArrowRight");
+      const next = await titled(page, "Bước 6: Trừ công nợ");
       await page.keyboard.press("ArrowLeft");
-      const back = await page.getByText("Bước 4: Nhập sao kê").first().waitFor().then(() => true, () => false);
-      check("Phím mũi tên chuyển bước", next && back);
+      check("Hết thao tác thì mũi tên sang bước kế, lùi lại về thao tác cuối", next && (await titled(page, "Bước 5: Ghép tiền với hóa đơn")) && (await page.getByText("Thao tác 5/5").isVisible()), await page.getByText(/^Thao tác/).innerText());
+      await stripButton(page, 2).click();
+      check("Bấm bước trên dải đầu khung thì nhảy tới bước đó", await titled(page, "Bước 2: Ghi nợ khách hàng"), urlOf(page));
       await page.keyboard.press("Escape");
       check("Esc đóng ảnh lớn", await viewer.waitFor({ state: "detached" }).then(() => true, () => false));
     })(),
@@ -201,8 +219,7 @@ const staff = session(
     await stepButton(page, 5).click();
     const openButton = viewerOf(page).getByRole("button", { name: /^Mở/ });
     check("Bước Duyệt bị khóa kèm lý do, hướng dẫn vẫn đọc được", (await openButton.isDisabled()) && (await viewerOf(page).getByText("Bấm “Duyệt”", { exact: true }).isVisible()));
-    await page.getByRole("button", { name: "Trước", exact: true }).click();
-    await page.getByRole("button", { name: "Trước", exact: true }).click();
+    await stripButton(page, 3).click();
     check("Bước Kiểm tra vẫn mở được", await openButton.isEnabled());
   },
 );
@@ -232,7 +249,7 @@ const guide = session({ name: "Trang bàn giao", scale: 2 }, async ({ open }) =>
   await page.getByTestId("process-guide-viewer").waitFor();
   await handover.shot(page, "A", "read", [
     [page.getByText("Mở tab “Sao kê ngân hàng”").last(), "Làm theo số, số trên ảnh khớp số ở cột bên phải"],
-    [page.getByRole("button", { name: "Sau", exact: true }), "Bấm Sau để sang bước kế tiếp"],
+    [page.getByRole("button", { name: "Sau", exact: true }), "Bấm Sau để sang thao tác kế tiếp, hết thì sang bước sau"],
   ], { maxWidth: 1366 });
   const openButton = viewerOf(page).getByRole("button", { name: /^Mở/ });
   await handover.shot(page, "A", "open", [[openButton, "Bấm Mở trang để làm ngay"]], { show: [viewerOf(page).getByText("Trường hợp hay gặp")], maxWidth: 1366 });

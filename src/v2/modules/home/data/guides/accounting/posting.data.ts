@@ -1,3 +1,4 @@
+import { BookOpenCheck } from "lucide-react";
 import { ProcessGuideNodeKind as Kind } from "@/v2/core/process-guide";
 import type { GuideFlowDef } from "../guide.type";
 import {
@@ -11,6 +12,7 @@ import {
 /** Hạch toán và báo cáo. Lời ở `posting.text.data.ts`. */
 export const POSTING_GUIDE: GuideFlowDef = {
   id: "posting",
+  icon: BookOpenCheck,
   diagram: {
     lanes: [
       { id: "system", auto: true },

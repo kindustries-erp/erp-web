@@ -51,6 +51,17 @@ describe.each(ACCOUNTING_GUIDES.map((flow) => [flow.id, flow] as const))(
         if (label) expect(text.branches[label], label).toBeTruthy();
     });
 
+    it("tên riêng và số tiền mẫu chỉ nằm trong khung ví dụ", () => {
+      const sample =
+        /ABC|Minh Phát|Sao Mai|\d[.,]\d{3}|(HĐ|hóa đơn|invoice) \d/i;
+      for (const locale of ["vi", "en"] as const)
+        for (const [id, node] of Object.entries(flow.text[locale].nodes)) {
+          const { title, brief, actions = [], result = "", cases = [] } = node;
+          for (const line of [title, brief, ...actions, result, ...cases])
+            expect(line, id).not.toMatch(sample);
+        }
+    });
+
     it("bước người làm có nguồn và thao tác; bước tự động thì không", () => {
       const human = flow.diagram.nodes
         .filter((n) => n.kind === ProcessGuideNodeKind.ACTION)
